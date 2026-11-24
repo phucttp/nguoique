@@ -146,7 +146,8 @@ function fireThrow(w, A, B, name, ev) {
   const dir = Math.sign(B.x - A.x) || Math.sign(A.fx) || 1, D = ev.duration || S.dur, t = w.t;
   A.upper = null; B.upper = null; A.stance = 'stand'; B.stance = 'stand';
   A.fTarget = A.fx = dir; B.fTarget = B.fx = -dir;
-  A.motion = { type: 'move', def: MOVES[name + 'A'], start: t, dur: D, fx: A.x, tx: A.x, fg: A.ground, tg: A.ground, ci: 0, imp: S.impact, ev, throwPartner: B, spec: S, name, dir };
+  const aRoot = MOVES[name + 'A'].root;                              // người vật có bước/lao vào (vd double-leg)
+  A.motion = { type: 'move', def: MOVES[name + 'A'], start: t, dur: D, fx: A.x, tx: A.x + (aRoot ? (aRoot.dx || 0) * dir : 0), fg: A.ground, tg: A.ground, ci: 0, imp: S.impact, ev, throwPartner: B, spec: S, name, dir };
   B.motion = { type: 'move', def: MOVES[name + 'V'], start: t, dur: D, fx: B.x, tx: B.x, fg: B.ground, tg: B.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: ev.t, actor: B.id, action: name + 'V', physics: ev.physics, force: ev.force }, throwPartner: A, victim: true, spec: S, name, dir,
                path: [[0, (B.x - A.x) * dir, -(B.yOff || 0)], ...S.path.map(([pt, dx, h]) => [pt, dx, h])] };
   w.contactLog.push({ t, kind: 'throw', src: A.id, tgt: B.id, part: name, state: 'active' });
@@ -183,7 +184,7 @@ function throwContacts(w) {
   const out = [];
   for (const A of w.actors) {
     const m = A.motion; if (!m || m.victim || !m.throwPartner || !m.spec) continue;
-    const p = clamp01((w.t - m.start) / m.dur); if (p >= m.spec.release || p < 0.08) continue;
+    const p = clamp01((w.t - m.start) / m.dur); if (p >= m.spec.release || p < (m.spec.gripFrom ?? 0.08)) continue;   // gripFrom: chỉ nắm khi đã áp sát
     for (const [hand, part, u] of m.spec.grips) { const c = makeContact(w, 'grab', A, hand, m.throwPartner, part, w.t, w.t); if (c) { c.u = u; c.eng = true; c.throwGrip = true; out.push(c); } }
   }
   return out;

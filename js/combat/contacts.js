@@ -114,6 +114,7 @@ function derivedContacts(w) {
     }
   }
   if (typeof throwContacts === 'function') out.push(...throwContacts(w));
+  if (typeof reapContacts === 'function') out.push(...reapContacts(w));     // chân móc/quét chạm ống chân
   return out.filter(c => c && c.src).map(c => (c.derived = true, c));
 }
 

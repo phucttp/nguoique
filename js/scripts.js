@@ -692,7 +692,7 @@ SCRIPTS['Cuồng chiến (v2)'] = {
       { by: 'b', do: 'knee', hit: 'body', strength: 'medium', snap: false, after: 0.25 },
       { by: 'a', do: 'breakFree', after: 0.15 },
       { by: 'a', do: 'hipThrow', after: 'free', wait: 0.2 },
-      { by: 'b', do: 'counterThrow', variant: 'shoulderThrow', after: 0.12 },
+      { by: 'b', do: 'counterThrow', variant: 'haraiGoshi', after: 0.12 },      // phản đòn bằng quét hông (vật thực tế)
       { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.35, after: 0.5 },
       { by: 'a', do: 'kipUp', after: 'land', wait: 0.9 },
       // 4. KHÔNG CHIẾN
@@ -703,9 +703,9 @@ SCRIPTS['Cuồng chiến (v2)'] = {
       { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
       // 5. TỐC ĐỘ CAO
       { by: 'b', do: 'cross', hit: 'face', strength: 'medium', after: 'up', wait: 0.3 },
-      { by: 'a', do: 'cross', hit: 'face', strength: 'medium', with: true },
+      { by: 'a', do: 'cross', hit: 'miss', strength: 'medium', with: true },   // cùng ra đòn nhưng chậm nửa nhịp → trượt (Xanh trúng trước)
       { by: 'a', do: 'push', hit: 'chest', strength: 'heavy', react: 'chestKnockback', after: 'free' },
-      { by: 'b', do: 'toss', after: 'free', wait: 0.3 },
+      { by: 'b', do: 'deashiBarai', after: 'free', wait: 0.3 },          // quét bàn chân (vật thực tế) thay cho nhấc ném
       { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
       // 6. KẾT LIỄU
       { by: 'a', do: 'hook', hit: 'block', strength: 'medium', after: 'up', wait: 0.3 },
@@ -754,4 +754,5 @@ SCRIPTS['Demo thư viện (v2)'] = {
     ] },
   ],
 };
+
 

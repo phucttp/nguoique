@@ -756,6 +756,31 @@ const COMBAT_TESTS = [
       return [X.i === X.beats.length, `nhịp ${X.i}/${X.beats.length} · ${res.join(' → ')} · quăng ${w.contactLog.filter(e => e.kind === 'throw').map(e => e.state).join(',')}`];
     },
   },
+
+  /* ---------------- VẬT THỰC TẾ: hông / chân làm điểm tựa ---------------- */
+  ...['osotoGari', 'ouchiGari', 'deashiBarai', 'haraiGoshi', 'doubleLeg'].map((k, i) => ({
+    id: 'TD-0' + (i + 1), name: `Vật thực tế ${THROWS[k] ? THROWS[k].name : k}: không nhấc bổng, rơi gần, chân móc chạm thật, ngã đúng chiều`,
+    script: { duration: 3.4, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 450 + (k === 'doubleLeg' ? 300 : 160), RED)],
+              events: [{ t: 0.2, actor: 'A', action: k, target: 'B' }] },
+    each: (w, A, B, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) acc.jl = w.t.toFixed(2) + ' A' + r0(A.x) + '/' + r0(A.yOff || 0) + ' B' + r0(B.x) + '/' + r0(B.yOff || 0) + ' ' + (B.motion && B.motion.def ? B.motion.def.key : '-');
+                              if (acc.landDist == null && (w.physLog || []).some(e => e.id === 'B' && (e.ev === 'land' || e.ev === 'bounce'))) { acc.landDist = Math.abs(B.x - A.x); acc.landSide = Math.sign(B.x - A.x); }
+                              if (!(B.phys && B.phys.air)) mx(acc, 'hHeld', -(B.yOff || 0));
+                              if (B.J && acc.pp) { const d = Math.hypot(B.J.pelvis.x - acc.pp.x, B.J.pelvis.y - acc.pp.y); if (d > 50 && d > (acc.pj || 0)) acc.pjl = w.t.toFixed(2) + ' ' + (B.motion && B.motion.def ? B.motion.def.key : '-') + ' p=' + (B.motion ? ((w.t - B.motion.start) / B.motion.dur).toFixed(2) : '-') + ' A:' + (A.motion && A.motion.def ? A.motion.def.key : '-'); mx(acc, 'pj', d); } if (B.J) acc.pp = { x: B.J.pelvis.x, y: B.J.pelvis.y };
+                              for (const c of (w.activeContacts || [])) if (c.reap) { acc.reap = (acc.reap || 0) + 1; mx(acc, 'rerr', c.err || 0); } },
+    end: (w, acc) => {
+      const A = w.byId.A, B = w.byId.B, S = THROWS[k], L = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B');
+      const side = acc.landSide ?? Math.sign(B.x - A.x), wantSide = S.launch.speed < 0 ? -1 : 1, dist = acc.landDist ?? Math.abs(B.x - A.x);   // đo LÚC TIẾP ĐẤT (sau đó người đứng có thể bước ra)
+      const reapOk = !S.reap || (acc.reap > 3 && acc.rerr <= 6);
+      const ok = isDown(B) && !isDown(A) && acc.hHeld <= 60 && dist <= 280 && side === wantSide && reapOk && !!L && L.S < 600 && acc.jump < 60;
+      return [ok, `B ${B.stance} · bị nhấc tối đa ${r0(acc.hHeld)}px (≤60) · đổ theo vật lý ${L ? L.S + 'px/s ω' + L.w : 'KHÔNG'} · rơi cách A ${r0(dist)}px bên ${side === wantSide ? 'đúng' : 'SAI'} · chân móc ${S.reap ? (acc.reap || 0) + ' frame lệch ' + (acc.rerr ?? 0).toFixed(1) + 'px' : '—'} · A ${A.stance} · giật gốc ${r0(acc.jump)} / hông B ${r0(acc.pj || 0)}px/frame${acc.pjl ? ' [' + acc.pjl + ']' : ''}${acc.jl ? ' @' + acc.jl : ''}`];
+    },
+  })),
+  {
+    id: 'TD-06', name: 'So sánh: vật thực tế nhấc thấp/rơi gần hơn hẳn nhấc bổng cách điệu (liftSlam)',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const run = k => sim({ duration: 3.4, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 610, RED)], events: [{ t: 0.2, actor: 'A', action: k, target: 'B' }] }, (w, acc) => mx(acc, 'h', -(w.byId.B.yOff || 0))).acc.h;
+      const r = run('osotoGari'), s = run('liftSlam'); return [r < s * 0.5, `osoto gari cao nhất ${r0(r)}px · liftSlam ${r0(s)}px`]; },
+  },
 ];
 
 /* chạy test: filter 'all' | 'P1' | 'P1-03' → { pass, total, lines } */

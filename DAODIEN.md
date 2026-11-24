@@ -398,3 +398,21 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - Trường sự kiện tương ứng (dùng được trong mọi kịch bản v2): `hScale`, `rotScale`, `yawTurns`, `force`, `reverse`, `duration`, `physics`.
 - Chuỗi 2 người: chọn "Ai làm" (Xanh/Đỏ) → "+ Thêm vào chuỗi" (chụp lại tham số hiện tại) → ↑↓✕ sắp xếp → "▶ Chạy chuỗi" (exchange, tự áp sát, tự chờ) → "⧉ JSON" (đưa vào ô JSON + copy, dán vào scripts.js để thành kịch bản). Chuỗi lưu trong localStorage.
 - Đá ngang/vòng/thẳng/thấp dùng clip CMU thật: thời lượng gốc lấy theo đoạn clip.
+
+**Vật thực tế — hông / chân làm điểm tựa (js/combat/takedowns.js)** — theo góp ý: nhấc bổng / ném bằng 2 tay / kéo tay là ngã thì phi thực tế.
+Vật thật = 3 pha: **KUZUSHI** (nắm tay áo + cổ áo, kéo/đẩy cho đối thủ ngả mất thăng bằng) → **VÀO THẾ** (bước chân / xoay hông đặt điểm tựa) →
+**THI TRIỂN** (chân móc / quét — bàn chân ghim đúng ống chân đối thủ) → đối thủ **ĐỔ THEO VẬT LÝ** quanh điểm tựa (vận tốc nhỏ, xoay vừa đủ ~90°, vòng xoay bị hãm khi sắp chạm đất) → rơi GẦN, không bay.
+| đòn | khoảng cách vào | cách ngã |
+|---|---|---|
+| `osotoGari` — đại ngoại cắt | ≤210px (tự bước vào 55px) | móc gặt chân trụ từ ngoài → NGỬA ra sau |
+| `ouchiGari` — móc chân trong | ≤200px | móc từ trong → NGỬA thẳng |
+| `deashiBarai` — quét bàn chân | ≤210px | kéo hất + quét → 2 chân bay lên, ngã |
+| `haraiGoshi` — quét hông | ≤210px | xoay hông, chân sau quét → LỘN QUA HÔNG, đáp lưng trước mặt người vật |
+| `doubleLeg` — ôm 2 chân | ≤300px (lao vào 150px) | hạ thấp, vai đẩy bụng, ôm 2 đùi → NGỬA |
+- Đo được (cinematic): đối thủ bị nhấc tối đa 4–10px (double-leg ~10, harai ~44 qua hông) — so với liftSlam 204px; rơi cách người vật 160–250px lúc chạm đất; nằm NGỬA (harai cũng đáp lưng).
+- Trình duyệt kỹ thuật tách nhóm: **Vật thực tế (hông / chân)** vs **Quăng cách điệu (anime)** (liftSlam, suplex, spinThrow, overheadThrow, toss, armDrag) — dùng nhóm cách điệu khi cố ý làm phong cách anime/siêu nhân.
+- Timeline: nhịp quăng/nắm tự CHỜ đối thủ đứng vững (không quăng người đang nằm / đang bật dậy). `gripFrom` trong THROWS: chỉ nắm khi đã áp sát (double-leg 40%).
+- Cuồng chiến (v2): nhấc ném văng → `deashiBarai`; phản đòn → `haraiGoshi`. Nghiệm thu S1-09 "túm và quật" → `osotoGari`.
+
+**Phase 9 — Nghiệm thu (js/combat/acceptance.js)**: 28 bài (spec 1: 14 test bắt buộc · spec 2: 14 acceptance preview) × 2 hồ sơ (realistic + anime) = 56 test `ACC-…`.
+Xem trước: trình duyệt kỹ thuật → "Nghiệm thu (2 spec)" (dùng hồ sơ vật lý đang chọn), hoặc `index.html#acc=S2-06&prof=anime`. Chạy: `python -I -X utf8 tools/test_combat.py ACC`.

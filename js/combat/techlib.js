@@ -9,7 +9,8 @@ const TECH_GROUPS = [
   ['Đá', ['frontKick', 'sideKick', 'roundKick', 'lowKick', 'pushKick', 'axeKick', 'spinHeelKick', 'tornadoKick', 'kick540', 'flyingKick', 'dropkick', 'meteorKick', 'knee', 'flyingKnee']],
   ['Đỡ / né (đối thủ đánh vào)', ['block', 'crossBlock', 'highBlock', 'parry', 'slip', 'duckV2', 'backstep', 'jump']],
   ['Nhào lộn', ['frontFlip', 'backflip', 'aerialFlip', 'backLeap', 'roll']],
-  ['Nắm / quăng', ['grab:wrist', 'grab:neck', 'hipThrow', 'shoulderThrow', 'liftSlam', 'suplex', 'armDrag', 'spinThrow', 'overheadThrow', 'toss']],
+  ['Vật thực tế (hông / chân)', ['grab:wrist', 'grab:neck', 'osotoGari', 'ouchiGari', 'deashiBarai', 'haraiGoshi', 'doubleLeg', 'hipThrow', 'shoulderThrow']],
+  ['Quăng cách điệu (anime)', ['liftSlam', 'suplex', 'spinThrow', 'overheadThrow', 'toss', 'armDrag']],
   ['Không chiến (tổ hợp)', ['@airChase', '@airCounter', '@airThrow', '@wallKick']],
 ];
 const TECH_REGION = { jab: 'face', cross: 'face', hook: 'face', uppercutPunch: 'face', spinBackfist: 'face', supermanPunch: 'face', hammerFist: 'face', chargedPunch: 'chest',

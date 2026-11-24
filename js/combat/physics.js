@@ -93,6 +93,10 @@ function physStep(w) {
     const ph = a.phys; if (!ph) continue;
     const P = ph.P;
     if (ph.air && ph.wallJump && ph.wallJump.cling && typeof wallKickOff === 'function') { wallKickOff(w, a); continue; }   // đang bám tường
+    if (ph.air && a.J && ph.vy > 0) {                                     // sắp chạm đất: vai/lưng chạm trước → vòng xoay bị hãm (không lộn cắm đầu xuyên đất)
+      const J = a.J, low = Math.max(J.head.y + DIM.headR, J.footF.y, J.footB.y, J.handF.y, J.handB.y, J.pelvis.y);
+      if (a.ground - low < 90) ph.w *= 0.8;
+    }
     if (ph.air) {
       ph.vy += P.g * DT; a.x += ph.vx * DT; a.yOff = (a.yOff || 0) + ph.vy * DT; ph.ang += ph.w * DT;
       if (ph.ctrl && ph.wallJump && ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) && typeof wallKickOff === 'function') { wallKickOff(w, a); }   // tự chủ chạm tường → bám, đạp bật

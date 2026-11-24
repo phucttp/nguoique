@@ -82,6 +82,8 @@ function beatReady(w, X, beat) {
     ok = P.actor === me ? (!att && (prog >= 0.75 || !m || m.ev !== P.ev)) || prog >= 0.95   // cùng người: đòn trước đã chạm/hụt và gần xong
                         : !att && t >= P.t + 0.08 && !busyJump;                             // người kia đáp trả: sau khi đòn trước chạm/hụt
   }
+  const upright = X2 => !X2.phys && X2.stance === 'stand' && !isDown(X2) && !(X2.motion && X2.motion.def && /kipUp|getup|getUpFront|struggleUp|recoverRoll|physLand/.test(X2.motion.def.key));
+  if (ok && (THROWS[beat.do] || beat.do === 'grab') && !upright(other)) ok = false;   // quăng / nắm: chờ đối thủ ĐỨNG VỮNG (không quăng người đang nằm / đang dậy)
   if (ok && waitOK) return true;
   if (t - P.t > (beat.maxWait ?? 2.5)) {
     if (w.auditLog) w.auditLog.push(`${t.toFixed(2)} exchange#${X.id} nhịp ${X.i + 1} (${beat.do}) chờ quá ${beat.maxWait ?? 2.5}s (after:${after}) → chạy luôn`);
@@ -100,8 +102,9 @@ function fireBeat(w, X, beat) {
   e.air = isAir(me) || undefined;
   // đòn đánh trên mặt đất mà ngoài tầm → tự áp sát trước (nhịp tách 2 pha)
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
+  if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= 2) X.approached = false;   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
-    const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 90 : beat.do === 'grab' ? 160 : null) ?? 220;
+    const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
     const gap = Math.abs(other.x - me.x);
     let snapMax = 0;                                              // quãng 'tự canh tầm' engine cho phép (giống fire: theo tốc độ người thật)
     if (e.snap !== false && !grappling && MOVES[beat.do]) {
@@ -136,6 +139,7 @@ function fireBeat(w, X, beat) {
   if (beat.do === 'slowmo') { /* hiệu ứng: không thay 'nhịp trước' */ }
   else if (beat.with && X.prev) { (X.prev.also || (X.prev.also = [])).push(ev._beat); X.prev.hadAtt = X.prev.hadAtt || hadAtt; if (hadAtt) X.prev.resT = null; }   // cùng lúc: gộp, chờ tất cả
   else X.prev = { t: w.t, ev, actor: me, target: ev.target ? w.byId[ev.target] : null, hadAtt };
+  X.reApp = 0;
   X.approached = false;
   return true;
 }
