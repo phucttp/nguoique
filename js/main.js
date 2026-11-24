@@ -174,6 +174,7 @@ class World extends WorldFX {
     if (this.sc.combat === 'v2' && ev.action === 'exchange') { startExchange(this, ev); return; }
     if (typeof duelOnFire === 'function') duelOnFire(this, ev, a);         // duel: cận cảnh người ra đòn lớn
     if (this.sc.combat === 'v2' && a && a.phys && a.phys.air && ev.air && ev.action !== 'slowmo') {   // ra đòn GIỮA KHÔNG TRUNG: lấy lại thăng bằng, vẫn bay theo quán tính
+      if (ev.target && this.byId[ev.target]) { const d0 = Math.sign(this.byId[ev.target].x - a.x) || Math.sign(a.fx) || 1; a.fTarget = a.fx = d0; }   // đòn trên không: quay về đối thủ
       if (!a.phys.ctrl) { const s = a.sp.rot; s.x = ((s.x % TAU) + TAU + Math.PI) % TAU - Math.PI; s.v = 0; a.phys.ctrl = true; physLog(this, a, 'airControl'); }
     } else if (this.sc.combat === 'v2' && a && a.phys && ev.action !== 'slowmo' && !ev._auto) {   // v2: lệnh mới của kịch bản → tắt vật lý văng
       if (a.phys.air && this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ra lệnh ${ev.action} khi còn đang BAY do lực (đợi tiếp đất)`);
@@ -217,7 +218,7 @@ class World extends WorldFX {
         const T = this.byId[ev.target], dir = Math.sign(T.x - a.x) || Math.sign(a.fx) || 1;
         const hitP = clamp(typeof impactFrac === 'function' ? impactFrac(ev.action) : 0.5, 0.15, 1);
         mv.snapOff = clamp((T.x - dir * MOVE_GAP[ev.action]) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? (this.sc.combat === 'v2' ? 1000 : 1400) : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có lấy đà ~1000px/s
-        if (this.auditLog && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);
+        if (this.auditLog && ev.hit !== 'miss' && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);
         mv.snapOff = clamp(mv.snapOff, -mv.snapMax, mv.snapMax);
         mv.snapT = T; mv.snapKind = 'gap'; mv.snapGap = MOVE_GAP[ev.action]; mv.snapDir = dir;
         a.fTarget = dir;
@@ -763,7 +764,7 @@ if (/audit/.test(location.hash) && world) {
       const up = a.yOff < -25;
       if (up && !air[a.id] && mv && mv.ev && mv.ev.target && W2.byId[mv.ev.target] && !(mv.def && mv.def.vault)) {
         const gap = Math.abs(W2.byId[mv.ev.target].x - a.x);
-        if (gap < 140) bad.push(`${W2.t.toFixed(2)} ${a.id} ${mv.def ? mv.def.key : mv.ev.src || mv.type} rời đất quá gần (${Math.round(gap)}px)`);
+        if (gap < 140 && !(W2.byId[mv.ev.target].yOff < -40)) bad.push(`${W2.t.toFixed(2)} ${a.id} ${mv.def ? mv.def.key : mv.ev.src || mv.type} rời đất quá gần (${Math.round(gap)}px)`);
       }
       air[a.id] = up;
       // BÁM VÀO NGƯỜI CHƯA ĐỨNG VỮNG (đang nằm / bật dậy) → không thể bế/quăng

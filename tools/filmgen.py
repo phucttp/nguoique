@@ -29,7 +29,7 @@ def knock_rush(x, kick='sideKick', meet='flyingKnee', special=False):
     y = other(x)
     sp = {'special': True} if special else {}
     return [B(x, kick, 'ĐÁ VĂNG XA (camera theo người bay)', hit='chest', strength='heavy', react='airKnockback', after='free', **sp),
-            B(y, 'airDash', 'lộn lại đáp chân → phụt lao về ↔ (GÓC RỘNG thấy khoảng cách khép lại)', after='up', cam='wide', camFor=0.5),
+            B(y, 'airDash', 'dậy → phụt lao về ↔ (GÓC RỘNG thấy khoảng cách khép lại)', after='up', cam='wide', camFor=0.5, maxWait=4),
             B(x, 'airDash', '↔ cùng lao vào nhau', **W_),
             B(y, meet, 'gặp nhau giữa đường → đỡ chéo', hit='crossBlock', strength='heavy', after='near', near=280)]
 def launch_rush(x, special=False):    # hất tung → người bị hất lộn lại trên cao → chúc xuống gặp đối thủ bật lên đón
@@ -38,7 +38,7 @@ def launch_rush(x, special=False):    # hất tung → người bị hất lộn
     return [B(x, 'uppercutPunch', 'HẤT TUNG lên cao', hit='face', strength='heavy', react='launchUp', **sp),
             B(x, 'airJump', 'bật lên đuổi theo', chase=True, after=0.12),
             B(x, 'roundKick', 'đá trên không ↔', hit='chest', strength='heavy', react='airKnockback', after='near'),
-            B(y, 'airDash', 'văng ra, lộn lại, phụt lao ngược về', after='up'),
+            B(y, 'airDash', 'văng ra, dậy, phụt lao ngược về', after='up', maxWait=4),
             B(y, 'flyingKick', 'đá bay chặn đầu → đỡ', hit='crossBlock', strength='heavy', after='near', near=280)]
 def air_clash(x, special=False):      # cùng bật lên, 2 đòn va nhau giữa không trung → cả hai văng ngược
     y = other(x)
@@ -46,14 +46,14 @@ def air_clash(x, special=False):      # cùng bật lên, 2 đòn va nhau giữa
     return [B(y, 'tornadoKick', 'tornado ↔', hit='chest', strength='heavy', react='airKnockback', after='free', **sp),
             B(x, 'flyingKnee', '↔ gối bay: VA NHAU giữa không trung, văng 2 phía', hit='chest', strength='heavy', react='airKnockback', **W_)]
 def dash_in(x, move='flyingKnee', hit='chest', **kw):   # phụt lướt trên không rồi đánh
-    return [B(x, 'airDash', 'phụt phản lực lướt tới', after='up'), B(x, move, 'đánh khi đang lướt', hit=hit, strength='heavy', after='near', near=260, **kw)]
+    return [B(x, 'airDash', 'phụt phản lực lướt tới', after='up', maxWait=4), B(x, move, 'đánh khi đang lướt', hit=hit, strength='heavy', after='near', near=260, **kw)]
 def cut(variant, by='a'):             # NGHỈ GIỮA HIỆP (không đổi bối cảnh): gườm nhau ~0.9s dưới góc cao rồi vào hồi mới.
     # Đổi bối cảnh (sceneCut / exit + chase) CHỈ dùng khi câu chuyện có lý do (rượt đuổi xuyên rừng, rơi khỏi vách…), tối đa 1–2 lần/phim — xem BIENKICH.md.
-    return [B('a', 'idle', 'nghỉ giữa hiệp: gườm nhau bằng thế đứng (góc cao)', after='land', cam='high', camFor=0.9),
+    return [B('a', 'idle', 'nghỉ giữa hiệp: gườm nhau bằng thế đứng (góc cao)', after='land', cam='high', camFor=0.9, maxWait=3.5),
             B('b', 'idle', '', **W_)]
 def standoff(note='KHOẢNG LẶNG: 2 người lùi ra gồng thế, gườm nhau (cảnh rộng)', hold=1.5):   # 1–2s căng trước khi bùng nổ
     return [B('a', 'backLeap', note, after='free'), B('b', 'backLeap', '', **W_),
-            B('a', 'idle', '', after='land', cam='wide', camFor=hold), B('b', 'idle', '', **W_),
+            B('a', 'idle', '', after='land', cam='wide', camFor=hold, maxWait=3.5), B('b', 'idle', '', **W_),
             B('a', 'slowmo', '', duration=0.02, scale=0.5, after=hold)]                 # giữ nhịp lặng rồi mới vào pha sau
 
 def flat(*xs):
@@ -66,7 +66,7 @@ a, b = 'a', 'b'   # a = Đỏ (áp đảo), b = Xanh (phản đòn)
 # ================= PHIM 1: CUỒNG CHIẾN – RỪNG TRE (tay không) =================
 F1 = [
  ('HỒI 1 – KHAI CHIẾN (khu tre ban ngày)', flat(
-   [B(a, 'jab', 'nhử', hit='miss', strength='light'), B(a, 'cross', 'lao vào cross → nghiêng đầu né', hit='slip', strength='medium'),
+   [B(a, 'jab', 'nhử', hit='miss', strength='light', snap=False, approach=False), B(a, 'cross', 'lao vào cross → nghiêng đầu né', hit='slip', strength='medium'),
     B(b, 'hook', 'móc bụng', hit='body', strength='medium'), B(a, 'hook', 'móc ngang → né', hit='slip', strength='heavy'),
     B(b, 'lowKick', 'quét chân trụ → Đỏ nhảy tránh', hit='jump', strength='medium'),
     B(a, 'spinHeelKick', 'xoay đá ngược → đỡ chéo, trượt lùi', hit='crossBlock', strength='heavy')],
@@ -84,7 +84,7 @@ F1 = [
     B(b, 'osotoGari', 'Xanh lách vào, móc sau gối → Đỏ ngã ngửa', after='free')],
  )),
  ('HỒI 3 – TRUY ĐUỔI VÀ KHÔNG CHIẾN (khu tre sương)', flat(
-   [B(b, 'wallJump', 'đạp thân tre bật ngược', after='up'),
+   [B(b, 'stalkJump', 'đạp thân trúc bật ngược', after='up'),
     B(b, 'flyingKick', 'FLYING SIDE KICK vào ngực', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='near', near=260, special=True)],
    cut('mist'),
    [B(a, 'airDash', 'văng xuyên rừng, lộn lại, phụt lao về', after='up'), B(a, 'flyingKnee', 'gối bay → Xanh tránh', hit='backstep', strength='heavy', after='near', near=280)],
@@ -97,7 +97,7 @@ F1 = [
    [B(b, 'airDash', 'lộn lại, lao vào', after='up'), B(a, 'airDash', '↔', **W_),
     B(b, 'flyingKnee', 'đụng nhau giữa đường → đỡ', hit='crossBlock', strength='heavy', after='near', near=280)],
    [B(b, 'suplex', 'luồn ra sau, khoá thân, SUPLEX', after='free'), B(b, 'slowmo', '', duration=0.12, scale=0.3, after=0.45)],
-   [B(a, 'hook', 'Đỏ móc TRÚNG bụng', hit='body', strength='heavy', after='up'), B(a, 'knee', 'thúc gối TRÚNG', hit='body', strength='heavy'),
+   [B(a, 'hook', 'Đỏ móc TRÚNG bụng', hit='body', strength='medium', after='up'), B(a, 'uppercutPunch', 'móc ngược TRÚNG bụng', hit='body', strength='medium'),
     B(a, 'spinThrow', 'xoay hông QUĂNG văng sang bên', after='free')],
  )),
  ('HỒI 5 – PHẢN CÔNG VÀ ĐẢO CHIỀU (khu tre ban ngày)', flat(
@@ -112,7 +112,7 @@ F1 = [
    [B(b, 'dropkick', 'đá bay 2 chân → Đỏ né ra ngoài', hit='backstep', strength='heavy', after='free'),
     B(a, 'hook', 'móc cực mạnh → chặn', hit='crossBlock', strength='heavy', after='up'),
     B(b, 'roundKick', 'chụp tay, đá vòng vào thân → Đỏ văng ngược', hit='body', strength='heavy', react='airKnockback', after='free')],
-   [B(a, 'meteorKick', 'lộn lại giữa trời, METEOR KICK → Xanh tránh', hit='backstep', strength='heavy', after='up', special=True)],
+   [B(a, 'meteorKick', 'dậy, bật cao, METEOR KICK → Xanh tránh', hit='backstep', strength='heavy', after='up', maxWait=4, special=True)],
    [B(b, 'backLeap', 'bật lùi lấy khoảng', after='free'),
     B(a, 'supermanPunch', 'CÙNG LAO VÀO NHAU: đấm ↔', hit='chest', strength='heavy', react='airKnockback', physics='anime', big=True, down=True, special=True, after='end'),
     B(b, 'flyingKick', '↔ đá bay: văng 2 phía, sóng xung kích', hit='chest', strength='heavy', react='airKnockback', physics='anime', big=True, down=True, **W_),
@@ -148,11 +148,11 @@ F2 = [
  )),
  ('HỒI 2 – BIẾN CỐ (15–40s): Đỏ ÁP ĐẢO, Xanh gần thua', flat(
    [B(b, 'flyingKnee', 'Xanh liều lao gối bay…', hit='crossBlock', strength='heavy', after='up'),
-    B(a, 'hook', '…Đỏ gạt rồi móc TRÚNG bụng', hit='body', strength='heavy', after='free'),
-    B(a, 'cross', 'thẳng TRÚNG mặt', hit='face', strength='heavy'),
+    B(a, 'hook', '…Đỏ gạt rồi móc TRÚNG bụng', hit='body', strength='medium', after='free'),
+    B(a, 'cross', 'thẳng TRÚNG mặt', hit='face', strength='medium'),
     B(a, 'sideKick', 'đạp văng Xanh', hit='chest', strength='heavy', react='airKnockback'),
     B(b, 'cmu_hit_stagger', 'Xanh đáp xuống LOẠNG CHOẠNG (gần thua)', after='up', camFor=1.2, cam='close')],
-   [B(a, 'airDash', 'Đỏ lao tới không cho thở', after='free'), B(a, 'hook', 'móc TRÚNG', hit='face', strength='heavy', after='near', near=260),
+   [B(a, 'airDash', 'Đỏ lao tới không cho thở', after='free'), B(a, 'hook', 'móc TRÚNG', hit='face', strength='medium', after='near', near=260),
     B(a, 'cross', 'thẳng TRÚNG', hit='chest', strength='heavy', after='free'),
     B(b, 'crossOver', 'Xanh cố thoát bằng lộn qua đầu…', after='free'),
     B(a, 'tackle', '…Đỏ quay lại HÚC trúng', hit='chest', strength='heavy', react='airKnockback', after='land'),
@@ -161,14 +161,14 @@ F2 = [
    [B(b, 'airDash', 'Xanh lộn lại, lao về', after='up'), B(b, 'roundKick', '→ Đỏ đỡ', hit='highBlock', strength='heavy', after='near', near=280),
     B(a, 'hipThrow', 'Đỏ ôm eo QUẬT QUA HÔNG', after='free'), B(a, 'slowmo', '', duration=0.1, scale=0.35, after=0.55)],
    [B(b, 'jab', 'Xanh lồm cồm dậy, đánh yếu', hit='block', strength='light', after='up'),
-    B(a, 'hook', 'Đỏ móc TRÚNG bụng', hit='body', strength='heavy', after='free'), B(a, 'knee', 'thúc gối TRÚNG', hit='body', strength='heavy'),
-    B(a, 'cross', 'thẳng TRÚNG mặt', hit='face', strength='heavy'),
+    B(a, 'hook', 'Đỏ móc TRÚNG bụng', hit='body', strength='medium', after='free'), B(a, 'uppercutPunch', 'móc ngược TRÚNG bụng', hit='body', strength='medium'),
+    B(a, 'cross', 'thẳng TRÚNG mặt', hit='face', strength='medium'),
     B(a, 'spinThrow', 'xoay hông QUĂNG', after='free')],
    [B(b, 'slideIn', 'Xanh cố lướt vào', after='up'), B(b, 'jab', '', hit='block', strength='light'),
     B(a, 'suplex', 'Đỏ bắt được, SUPLEX', after='free'), B(a, 'slowmo', '', duration=0.1, scale=0.3, after=0.45),
     B(a, 'hammerFist', 'Đỏ nện xuống → Xanh lăn né', hit='backstep', strength='heavy', after='up'),
     B(b, 'backLeap', 'Xanh bật lùi, thở dốc', after='free'),
-    B(a, 'hook', 'Đỏ dồn tiếp → Xanh chỉ kịp đỡ', hit='crossBlock', strength='heavy', after='free'),
+    B(a, 'hook', 'Đỏ dồn tiếp → Xanh chỉ kịp đỡ', hit='crossBlock', strength='heavy', after='end'),
     B(a, 'sideKick', 'đạp vỡ thế đỡ, văng', hit='chest', strength='heavy', react='airKnockback', after='free'),
     B(b, 'cmu_hit_stagger', 'Xanh loạng choạng lần nữa', after='up'),
     B(a, 'meteorKick', 'ĐỎ BẬT CAO, METEOR KICK (chiêu lớn #1) → Xanh né trong gang tấc', hit='backstep', strength='heavy', after='end', special=True)],
@@ -176,12 +176,12 @@ F2 = [
  ('HỒI 3 – LẬT KÈO (40–60s): Xanh OVERDRIVE → K.O.', flat(
    standoff('KHOẢNG LẶNG trước lật kèo: 2 bên gồng thế', 1.2),
    [B(b, 'overdrive', 'XANH BẬT SỨC MẠNH: hào quang, tối viền, speed lines (chiêu lớn #2)', after='free', **{'for': 16}),
-    B(b, 'airDash', 'phụt lao tới nhanh gấp đôi', after=0.5), B(b, 'flyingKnee', 'gối bay TRÚNG', hit='chest', strength='heavy', after='near', near=280),
+    B(b, 'airDash', 'phụt lao tới nhanh gấp đôi', after=0.5), B(b, 'flyingKnee', 'gối bay TRÚNG', hit='chest', strength='medium', after='near', near=280),
     B(b, 'jab', 'dồn: thẳng – thẳng – móc – đá', hit='face', strength='light', after='free'), B(b, 'cross', '', hit='face', strength='medium'),
     B(b, 'hook', '', hit='body', strength='medium'), B(b, 'roundKick', '', hit='chest', strength='heavy', react='airKnockback'),
     B(a, 'chargedPunch', 'Đỏ gồng đánh trả → Xanh đỡ được', hit='crossBlock', strength='heavy', after='up')],
    swap(b),
-   [B(b, 'spinHeelKick', 'ra sau lưng xoay gót TRÚNG', hit='body', strength='heavy', after='land'),
+   [B(b, 'spinHeelKick', 'ra sau lưng xoay gót TRÚNG', hit='body', strength='medium', after='land'),
     B(b, 'uppercutPunch', 'HẤT TUNG Đỏ', hit='face', strength='heavy', react='launchUp', after='free'),
     B(b, 'airJump', 'nhảy đuổi', chase=True, after=0.1), B(b, 'roundKick', 'đá trên không', hit='chest', strength='heavy', react='airKnockback', after='near'),
     B(b, 'stalkJump', 'Xanh ĐẠP THÂN TRÚC bật ngược lại', after='up'), B(b, 'flyingKick', 'đá bay TRÚNG trên không', hit='chest', strength='heavy', react='airKnockback', after='near', near=280),
@@ -255,8 +255,8 @@ HEAD2 = """/* ================= PHIM: COMBO OVERDRIVE (anime, 60s video, xuất 
 SCRIPTS['Combo Overdrive'] = {
   title: 'COMBO OVERDRIVE', subtitle: 'Anime · 60s', duration: DUR, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, open: true,
   actors: [
-    { id: 'red', color: '#ff3b3b', x: 360, y: 1400, weapon: 'none', style: 'brawler' },
-    { id: 'blue', color: '#00d2ff', x: 720, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
+    { id: 'red', color: '#ff3b3b', x: 430, y: 1400, weapon: 'none', style: 'brawler' },
+    { id: 'blue', color: '#00d2ff', x: 650, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
   ],
   music: { bpm: 150, acts: [{ t: 0, lvl: 1 }, { t: 16.5, lvl: 2 }, { t: 42.5, lvl: 3 }], end: 64 },
   events: [

@@ -57,6 +57,11 @@ function strikeShapes(a, limb, rec) {
   const from = kind === 'hand' ? { x: lerp(J[base].x, tip.x, 0.65), y: lerp(J[base].y, tip.y, 0.65) } : J[base];
   out.push({ A: from, B: tip, r: kind === 'hand' ? 12 : 13, part: 'distal' });
   out.push({ A: rec && rec.prevTip ? rec.prevTip : tip, B: tip, r: STRIKE_R[kind], part: 'tip' });   // nắm đấm / bàn chân quét từ frame trước
+  if (a.duelStyle && rec && rec.prevTip && kind !== 'knee') {                   // duel: phần SMEAR (chi vẽ dài ra khi vung nhanh) cũng chạm — thấy chạm là trúng
+    const sp = Math.hypot(tip.x - rec.prevTip.x, tip.y - rec.prevTip.y);
+    if (sp > 20) { const k = Math.min(0.55, (sp - 20) / 50), ext = { x: tip.x + (tip.x - J[base].x) * k, y: tip.y + (tip.y - J[base].y) * k };
+      out.push({ A: tip, B: ext, r: STRIKE_R[kind], part: 'smear' }); }
+  }
   if (rec) {
     rec.vel = rec.prevTip ? { x: (tip.x - rec.prevTip.x) / DT, y: (tip.y - rec.prevTip.y) / DT } : null; rec.nextTip = { x: tip.x, y: tip.y };
     const sp = rec.vel ? Math.hypot(rec.vel.x, rec.vel.y) : 0;

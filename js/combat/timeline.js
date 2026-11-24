@@ -88,7 +88,7 @@ function beatReady(w, X, beat) {
   if (ok && (THROWS[beat.do] || beat.do === 'grab') && !upright(other)) ok = false;   // quăng / nắm: chờ đối thủ ĐỨNG VỮNG (không quăng người đang nằm / đang dậy)
   if (ok && waitOK) return true;
   if (t - P.t > (beat.maxWait ?? 2.5)) {
-    if (w.auditLog) w.auditLog.push(`${t.toFixed(2)} exchange#${X.id} nhịp ${X.i + 1} (${beat.do}) chờ quá ${beat.maxWait ?? 2.5}s (after:${after}) → chạy luôn`);
+    if (w.auditLog && beat.maxWait == null) w.auditLog.push(`${t.toFixed(2)} exchange#${X.id} nhịp ${X.i + 1} (${beat.do}) chờ quá ${beat.maxWait ?? 2.5}s (after:${after}) → chạy luôn`);
     return true;
   }
   return false;
@@ -139,7 +139,7 @@ function fireBeat(w, X, beat) {
   if (beat.do === 'wallJump') { const ok = typeof wallJump === 'function' && wallJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: ok ? 'wallJump' : 'wallJump(failed)' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   if (beat.chase && beat.do === 'airJump') { airJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'airJump' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   const ev = normEvent(w, e);
-  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED * (w.od && w.od.a === me && w.t < w.od.until ? 1.25 : 1);   // duel: ra đòn nhanh hơn
+  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED * (w.od && w.od.a === me && w.t < w.od.until ? 1.1 : 1);   // duel: ra đòn nhanh hơn
   ev._beat = `${X.id}:${X.i}`;
   if (isAir(me)) ev.air = true;
   w.fire(ev);

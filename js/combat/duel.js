@@ -453,6 +453,7 @@ function stanceTick(w) {                                                 // đ�
   for (const a of w.actors) {
     if (!a.duelStyle) continue;
     const busy = !!a.motion;
+    if (!busy && !a.phys && a.stance === 'stand' && !a.koLoser) { const o = w.actors.find(q => q !== a); if (o && Math.abs(o.x - a.x) > 60) a.fTarget = a.fx = Math.sign(o.x - a.x) || a.fTarget; }   // đứng yên: quay về đối thủ
     if (a._busy && !busy) { a._shift = (a._shift || 0) + 1; if (a._shift % 2 === 0) { a.stanceI = (a.stanceI || 0) + 1; } a._idleT = w.t; }
     if (!busy && a._idleT != null && w.t - a._idleT > 2) { a.stanceI = (a.stanceI || 0) + 1; a._idleT = w.t; }
     a._busy = busy;
@@ -491,7 +492,7 @@ function duelReact(a, w, m, p, P) {                                       // ph�
 function duelHitPush(w, T, A, strength) {                                 // trúng mà không văng → trượt lùi có bụi
   if (w.sc.pace !== 'duel' || T.phys) return;
   const dir = Math.sign(T.x - A.x) || 1;
-  T.slideV = dir * (strength === 'heavy' ? 900 : strength === 'medium' ? 620 : 380);
+  T.slideV = dir * (strength === 'heavy' ? 820 : strength === 'medium' ? 260 : 120);   // nhẹ/vừa: giật lùi ít (đòn sau của combo vẫn tới)
 }
 
 
