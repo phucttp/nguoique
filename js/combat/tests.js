@@ -15,6 +15,13 @@ const mn = (acc, k, v) => { acc[k] = Math.min(acc[k] ?? Infinity, v); };
 const cErr = (w, f) => { let m = 0, n = 0; for (const c of (w.activeContacts || [])) if (f(c) && !c.reaching) { m = Math.max(m, c.err || 0); n++; } return [m, n]; };
 const jumpTrack = (w, acc) => { for (const X of w.actors) { const k = 'px' + X.id; if (acc[k] != null) mx(acc, 'jump', Math.max(Math.abs(X.x - acc[k]), Math.abs((X.yOff || 0) - acc['py' + X.id]))); acc[k] = X.x; acc['py' + X.id] = X.yOff || 0; } };
 const logOf = (w, st) => w.contactLog.filter(e => e.state === st);
+/* chạy 1 kịch bản phụ (combat v2) tới hết; each(w, acc) mỗi frame → w.acc */
+function sim(script, each) {
+  const w = new World(parseScript(JSON.stringify({ title: 'sim', combat: 'v2', ...script })));
+  w.acc = {}; let g = 0;
+  while (!w.done && g++ < 100000) { w.tick(); if (w.freeze > 0) continue; if (each) each(w, w.acc); }
+  return w;
+}
 const fmt = o => o.length ? o.map(e => (e.strike ? `[${e.strike} tip ${JSON.stringify(e.tip)} đầu ${JSON.stringify(e.head)} chạm ${e.x},${e.y}] ` : '') + e.result + (e.region ? ' ' + e.region : '') + (e.part ? '/' + e.part : '') + (e.dodge ? ' (' + e.dodge + ')' : '')).join(', ') : 'không có';
 
 const COMBAT_TESTS = [
@@ -327,6 +334,118 @@ const COMBAT_TESTS = [
               events: [{ t: 0.2, actor: 'A', action: 'shoulderThrow', target: 'B' }] },
     each: (w, A, B, acc) => mx(acc, 'h', -(B.yOff || 0)),
     end: (w, acc) => { const f = w.contactLog.find(e => e.kind === 'throw'); return [!!f && f.state === 'failed' && acc.h < 5, `throw: ${f ? f.state + ' (cách ' + f.gap + 'px)' : 'không log'} · B cao nhất ${r0(acc.h)}px`]; },
+  },
+
+  /* ---------------- PHASE 5: vật lý văng + phản ứng ---------------- */
+  {
+    id: 'P5-01', name: 'A đá ngang B → B bay theo PARABOL (gia tốc = trọng lực), tiếp đất, nằm',
+    script: { duration: 2.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 650, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'sideKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] },
+    each: (w, A, B, acc) => { if (B.phys && B.phys.air) { const y = B.yOff; if (acc.y1 != null && acc.y0 != null && !acc.bounced) (acc.ac || (acc.ac = [])).push((y - 2 * acc.y1 + acc.y0) / (DT * DT)); acc.y0 = acc.y1; acc.y1 = y; mx(acc, 'h', -y); } else { acc.y0 = acc.y1 = null; }
+                              if ((w.physLog || []).some(e => e.ev === 'bounce' || e.ev === 'land')) acc.bounced = true; },
+    end: (w, acc) => { const L = (w.physLog || []).find(e => e.ev === 'launch'), ac = (acc.ac || []).slice(2, -2), g = PHYS.cinematic.g;
+      const ok = ac.length > 10 && ac.every(v => Math.abs(v - g) < g * 0.05);
+      return [!!L && ok && acc.h > 40 && isDown(w.byId.B), `phóng ${L ? 'vx ' + L.vx + ' vy ' + L.vy + ' góc ' + L.angle + '°' : 'KHÔNG'} · cao ${r0(acc.h)}px · gia tốc đo ${ac.length ? r0(Math.min(...ac)) + '…' + r0(Math.max(...ac)) : '-'} (g=${g}) · B ${w.byId.B.stance}`]; },
+  },
+  {
+    id: 'P5-02', name: 'Hướng lực: bị đánh từ PHẢI → bay sang TRÁI',
+    script: { duration: 2.4, actors: [T_ACT('A', 700, BLUE), T_ACT('B', 440, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] },
+    each: (w, A, B, acc) => { if (w.t < 0.25) acc.x0 = B.x; acc.x1 = B.x; },
+    end: (w, acc) => { const L = (w.physLog || []).find(e => e.ev === 'launch'); return [!!L && L.vx < 0 && acc.x1 < acc.x0 - 150, `vx ${L ? L.vx : '-'} · B dời ${r0(acc.x1 - acc.x0)}px`]; },
+  },
+  {
+    id: 'P5-03', name: 'Góc hất theo quỹ đạo đòn: móc ngược (nắm đấm đi lên) dốc hơn móc ngang (đi ngang)',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const up = sim({ duration: 2.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 580, RED)], events: [{ t: 0.3, actor: 'A', action: 'uppercutPunch', target: 'B', hit: 'face', strength: 'heavy', react: 'airKnockback' }] });
+      const kk = sim({ duration: 2.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)], events: [{ t: 0.3, actor: 'A', action: 'hook', target: 'B', hit: 'face', strength: 'heavy', react: 'airKnockback' }] });
+      const a1 = ((up.physLog || []).find(e => e.ev === 'launch') || {}).angle, a2 = ((kk.physLog || []).find(e => e.ev === 'launch') || {}).angle;
+      return [a1 != null && a2 != null && a1 > a2 + 15, `móc ngược ${a1}° · móc ngang ${a2}° · trúng: ${fmt(outcomes(up, 'A'))} / ${fmt(outcomes(kk, 'A'))}`];
+    },
+  },
+  {
+    id: 'P5-04', name: 'Hồ sơ vật lý: cùng cú đá — ANIME bay xa/cao hơn REALISTIC rõ rệt',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const run = prof => { const w = sim({ duration: 3.5, physics: prof, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 560, RED)], events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] }, (w, acc) => { mx(acc, 'h', -(w.byId.B.yOff || 0)); if (acc.px != null) acc.path = (acc.path || 0) + Math.abs(w.byId.B.x - acc.px); acc.px = w.byId.B.x; });
+                            return { d: w.acc.path || 0, h: w.acc.h, b: (w.physLog || []).filter(e => e.ev === 'bounce').length }; };
+      const R = run('realistic'), C = run('cinematic'), A = run('anime'), S = run('superhuman');
+      return [A.d > R.d * 1.5 && A.h > R.h * 1.5 && S.d > A.d && C.d > R.d, `quãng bay/cao/nảy — realistic ${r0(R.d)}/${r0(R.h)}/${R.b} · cinematic ${r0(C.d)}/${r0(C.h)}/${C.b} · anime ${r0(A.d)}/${r0(A.h)}/${A.b} · superhuman ${r0(S.d)}/${r0(S.h)}/${S.b}`];
+    },
+  },
+  {
+    id: 'P5-05', name: 'A nhấc B rồi NÉM văng → B bay theo quỹ đạo vật lý, rơi xa ≥300px, không giật',
+    script: { duration: 2.6, actors: [T_ACT('A', 380, BLUE), T_ACT('B', 550, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'toss', target: 'B' }] },
+    each: (w, A, B, acc) => { jumpTrack(w, acc); mx(acc, 'h', -(B.yOff || 0)); },
+    end: (w, acc) => { const B = w.byId.B, L = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B'), d = B.x - 550;
+      return [!!L && d >= 300 && acc.jump < 60 && isDown(B), `phóng ${L ? L.angle + '°' : 'KHÔNG'} · cao ${r0(acc.h)}px · rơi cách ${r0(d)}px · giật ${r0(acc.jump)}px/frame · B ${B.stance}`]; },
+  },
+  {
+    id: 'P5-06', name: 'Hồ sơ ANIME: đòn nặng → NẢY đất rồi TRƯỢT, nằm',
+    script: { duration: 3.5, physics: 'anime', actors: [T_ACT('A', 300, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] },
+    each: (w, A, B, acc) => { if (B.phys && !B.phys.air) { if (acc.sx == null) acc.sx = B.x; acc.ex = B.x; } },
+    end: (w, acc) => { const L = w.physLog || [], b = L.filter(e => e.ev === 'bounce').length;
+      return [b >= 1 && L.some(e => e.ev === 'land') && Math.abs((acc.ex ?? 0) - (acc.sx ?? 0)) > 20 && isDown(w.byId.B), `nảy ${b} lần · trượt ${r0(Math.abs((acc.ex ?? 0) - (acc.sx ?? 0)))}px · B ${w.byId.B.stance} · log ${L.map(e => e.ev + '@' + e.t.toFixed(2) + ' x' + e.x + ' h' + e.h).join(' ')}`]; },
+  },
+  {
+    id: 'P5-07', name: 'Bị đánh NGÃ → LĂN → ĐỨNG DẬY (react knockdown, recover)',
+    script: { duration: 3.6, actors: [T_ACT('A', 380, BLUE), T_ACT('B', 640, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'knockdown', recover: true }] },
+    each: (w, A, B, acc) => { const st = combatStateOf(B, w); if (st !== acc.last) (acc.seq || (acc.seq = [])).push(st); acc.last = st; },
+    end: (w, acc) => { const B = w.byId.B, s = (acc.seq || []).join('→');
+      return [/AIRBORNE.*(FALLING|GROUNDED).*RECOVERING.*IDLE$/.test(s) && B.stance === 'stand' && Math.sign(B.fx) === Math.sign(w.byId.A.x - B.x), `trạng thái: ${s} · cuối: ${B.stance}, nhìn về A=${Math.sign(B.fx) === Math.sign(w.byId.A.x - B.x)} · log ${(w.physLog || []).map(e => e.ev + '@' + e.t.toFixed(2) + (e.recover != null ? ' rec=' + e.recover : '')).join(' ')}`]; },
+  },
+  {
+    id: 'P5-08', name: 'Xoay theo chỗ trúng: trúng ĐẦU vs QUÉT CHÂN → chiều xoay ngược nhau',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const f = sim({ duration: 2.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.3, actor: 'A', action: 'roundKick', target: 'B', hit: 'face', strength: 'heavy', react: 'airKnockback' }] });
+      const l = sim({ duration: 2.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.3, actor: 'A', action: 'lowKick', target: 'B', hit: 'legs', strength: 'heavy', react: 'legSweep' }] });
+      const wf = ((f.physLog || []).find(e => e.ev === 'launch') || {}).w, wl = ((l.physLog || []).find(e => e.ev === 'launch') || {}).w;
+      return [wf != null && wl != null && Math.sign(wf) === -Math.sign(wl) && Math.abs(wf) > 1 && Math.abs(wl) > 1, `ω trúng đầu ${wf} rad/s · ω quét chân ${wl} rad/s`];
+    },
+  },
+  {
+    id: 'P5-09', name: 'Đánh tiếp khi đang bay (móc ngược hất → bật nhảy lên gối đuổi theo) → bay cao hơn 1 đòn',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const base = { duration: 2.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 580, RED)], events: [{ t: 0.3, actor: 'A', action: 'uppercutPunch', target: 'B', hit: 'face', strength: 'heavy', react: 'launchUp' }] };
+      const one = sim(base, (w, acc) => mx(acc, 'h', -(w.byId.B.yOff || 0)));
+      const two = sim({ ...base, events: [...base.events, { t: 0.62, actor: 'A', action: 'flyingKnee', target: 'B', hit: 'body', strength: 'heavy', react: 'launchUp' }] }, (w, acc) => mx(acc, 'h', -(w.byId.B.yOff || 0)));
+      const hits2 = outcomes(two, 'A').filter(e => e.result === 'hit').length;
+      return [hits2 === 2 && two.acc.h > one.acc.h * 1.3, `1 đòn cao ${r0(one.acc.h)}px · 2 đòn (trúng ${hits2}) cao ${r0(two.acc.h)}px`];
+    },
+  },
+  {
+    id: 'P5-10', name: 'SUPERHUMAN: bị đá văng vào mép sân → ĐẬP TƯỜNG, bật lại',
+    script: { duration: 3.0, physics: 'superhuman', actors: [T_ACT('A', 800, BLUE), T_ACT('B', 1050, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] },
+    end: w => { const e = (w.physLog || []).find(e => e.ev === 'wall'); return [!!e && e.vx < 0, `đập tường ${e ? '@' + e.t.toFixed(2) + 's x=' + e.x + ' bật vx ' + e.vx : 'KHÔNG'}`]; },
+  },
+  {
+    id: 'P5-11', name: 'Slow-mo KHÔNG làm lệch quỹ đạo: điểm rơi giống hệt có/không slow-mo',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const base = { duration: 2.6, actors: [T_ACT('A', 380, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy', react: 'airKnockback' }] };
+      const a = sim(base), b = sim({ ...base, events: [...base.events, { t: 0.5, actor: 'A', action: 'slowmo', duration: 0.5, scale: 0.25 }] });
+      const la = (a.physLog || []).find(e => e.ev === 'land'), lb = (b.physLog || []).find(e => e.ev === 'land');
+      return [!!la && !!lb && Math.abs(la.x - lb.x) <= 1 && Math.abs(la.t - lb.t) < 1e-6 && b.frame > a.frame, `tiếp đất: thường x=${la && la.x} t=${la && la.t.toFixed(3)} · slow-mo x=${lb && lb.x} t=${lb && lb.t.toFixed(3)} · số frame video ${a.frame} → ${b.frame}`];
+    },
+  },
+  {
+    id: 'P5-12', name: 'Lực văng TƯƠNG QUAN lực ra đòn: đấm thẳng không hất bay; đá ngang văng mạnh hơn đá thẳng',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const run = (k, x, r) => { const w = sim({ duration: 2.0, actors: [T_ACT('A', 400, BLUE), T_ACT('B', x, RED)], events: [{ t: 0.3, actor: 'A', action: k, target: 'B', hit: r, strength: 'heavy', react: 'airKnockback' }] });
+                                  const L = (w.physLog || []).find(e => e.ev === 'launch'), h = w.hitLog.find(e => e.a === 'A');
+                                  return { S: L ? L.S : 0, hit: h && h.result, weak: (w.physLog || []).some(e => e.ev === 'tooWeak') }; };
+      const cr = run('cross', 590, 'face'), fk = run('frontKick', 640, 'chest'), sk = run('sideKick', 650, 'body');
+      return [cr.hit === 'hit' && cr.weak && cr.S === 0 && fk.S > 0 && sk.S > fk.S * 1.5,
+              `đấm thẳng: ${cr.hit}, ${cr.weak ? 'không đủ lực → giật lùi tại chỗ' : 'BAY ' + cr.S} · đá thẳng văng ${fk.S}px/s · đá ngang văng ${sk.S}px/s`];
+    },
   },
 ];
 

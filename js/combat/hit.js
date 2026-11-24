@@ -48,7 +48,11 @@ function strikeShapes(a, limb, rec) {
   const from = kind === 'hand' ? { x: lerp(J[base].x, tip.x, 0.65), y: lerp(J[base].y, tip.y, 0.65) } : J[base];
   out.push({ A: from, B: tip, r: kind === 'hand' ? 12 : 13, part: 'distal' });
   out.push({ A: rec && rec.prevTip ? rec.prevTip : tip, B: tip, r: STRIKE_R[kind], part: 'tip' });   // nắm đấm / bàn chân quét từ frame trước
-  if (rec) rec.nextTip = { x: tip.x, y: tip.y };
+  if (rec) {
+    rec.vel = rec.prevTip ? { x: (tip.x - rec.prevTip.x) / DT, y: (tip.y - rec.prevTip.y) / DT } : null; rec.nextTip = { x: tip.x, y: tip.y };
+    const sp = rec.vel ? Math.hypot(rec.vel.x, rec.vel.y) : 0;
+    rec.vmax = Math.max(sp, (rec.vmax || 0) * 0.85);                 // đỉnh tốc độ cú vung gần đây
+  }
   return out;
 }
 
@@ -79,7 +83,8 @@ function registerAttack(w, a, T, ev, time, P) {
   const pre = Math.max(0.05, 0.12 * D), post = Math.max(0.06, 0.18 * D);   // khung tiếp xúc: hơi trước → sau lúc ra đòn (đòn đang duỗi)
   const intended = REGIONS_SET.has(ev.hit) ? ev.hit : null;
   (w.attacks || (w.attacks = [])).push({
-    a, T, ev, limb: spec.limb, t0: time - pre, t1: time + post, time, P,
+    a, T, ev, limb: spec.limb, t0: time - pre, t1: time + post, time,
+    P: (typeof PHYS !== 'undefined' && (PHYS[ev.physics] || PHYS[w.sc.physics])) ? { ...P, hitstop: Math.round(P.hitstop * (PHYS[ev.physics] || PHYS[w.sc.physics]).hitstop) } : P,
     strength: ev.strength || 'medium', react: ev.react, intended, intent: ev.hit, prevTip: null, done: false,
   });
 }
@@ -90,7 +95,11 @@ function resolveAttacks(w) {
   const L = w.attacks; if (!L || !L.length) return;
   const t = w.t;
   for (const r of L) {
-    if (r.done || t < r.t0 - 1e-9) continue;
+    if (r.done) continue;
+    if (t < r.t0 - 1e-9) {                                                 // trước khung: vẫn theo dõi vận tốc chi đánh
+      if (t >= r.t0 - 0.15 && r.a.J) { strikeShapes(r.a, r.limb, r); r.prevTip = r.nextTip; }
+      continue;
+    }
     const { a, T } = r;
     if (t > r.t1 + 1e-9 || !a.J || !T.J) {                                   // hết khung, không chạm → hụt
       r.done = true;
@@ -132,8 +141,8 @@ function resolveAttacks(w) {
     if (bHit) {                                                               // TRÚNG
       r.done = true;
       const pt = bC.q, region = regionOf(T, bC.cap, pt);
-      w.applyHit({ attacker: a, target: T, region, strength: r.strength, P: r.P, react: region === r.intended ? r.react : undefined,
-                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a });
+      w.applyHit({ attacker: a, target: T, region, strength: r.strength, P: r.P, react: region === r.intended || (typeof LAUNCH_REACTS !== 'undefined' && LAUNCH_REACTS.has(r.react)) ? r.react : undefined,   // phản ứng 'kết quả' (hất/văng/ngã) áp cho mọi chỗ trúng
+                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a, vel: r.vel, vs: Math.max(r.vel ? Math.hypot(r.vel.x, r.vel.y) : 0, (r.vmax || 0) * 0.8), physics: r.ev.physics, recover: r.ev.recover });
     }
   }
   w.attacks = L.filter(r => !r.done);
@@ -142,7 +151,9 @@ function resolveAttacks(w) {
 /* trạng thái combat (suy ra) — dùng cho debug/test; Phase sau thay bằng máy trạng thái đầy đủ */
 function combatStateOf(a, w) {
   const m = a.motion, key = m && m.def ? m.def.key : m ? (m.ev && m.ev.src) || m.type : '';
+  if (a.phys) return a.phys.air ? 'AIRBORNE' : 'FALLING';
   if (a.stance !== 'stand' && /lie|down/i.test(a.stance)) return 'GROUNDED';
+  if (m && m.def && m.def.key === 'recoverRoll') return 'RECOVERING';
   if (m && m.throwPartner) return m.victim ? (a.yOff < -30 ? 'AIRBORNE' : 'GRABBED') : 'THROWING';
   if (w && (w.contacts || []).some(c => c.state === 'active' && c.tgt === a && c.kind === 'grab' && c.eng)) return 'GRABBED';
   if (w && (w.contacts || []).some(c => c.state === 'active' && c.src === a && (c.kind === 'grab' || c.kind === 'hold'))) return 'GRABBING';

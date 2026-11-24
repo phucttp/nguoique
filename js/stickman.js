@@ -407,6 +407,7 @@ class Actor {
       for (let i = 0; i < 2; i++) { s.v += (K * (tg - s.x) - C * s.v) * h; s.x += s.v * h; }
       this.pose[k] = s.x;
     }
+    if (this.phys && typeof physPose === 'function') physPose(this);   // v2: góc xoay toàn thân do vật lý
 
     /* --- facing (quay người mượt bằng spring; yaw = xoay 360° ngang) --- */
     if (m && m.ev && m.ev.target && w.byId[m.ev.target] && !(m.def && m.def.mocap)) {   // đang ra đòn: luôn hướng về mục tiêu

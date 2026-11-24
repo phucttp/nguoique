@@ -323,3 +323,24 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - `{ actor:'B', action:'counterThrow', target:'A', variant:'hipThrow'|'shoulderThrow'|'liftSlam' }` khi A đang VÀO thế quăng B (trước 45% đòn) → huỷ đòn của A, B quăng A. Trễ → counterFailed.
 - Người bị quăng xong nằm (stance down) → cần `kipUp`/`getup` mới đánh tiếp.
 - Trạng thái: GRABBING / GRABBED (chỉ khi đã khoá) / THROWING / AIRBORNE. `contactLog`: active, engaged, released, broken, timeout, failed, countered.
+
+**Phase 5 — Vật lý văng + phản ứng (js/combat/physics.js)**, chỉ khi `combat:'v2'`. Xem **"Demo vật lý (v2)"**.
+- Hồ sơ: `physics: 'realistic' | 'cinematic' (mặc định) | 'anime' | 'superhuman'` ở đầu kịch bản, hoặc trên TỪNG đòn (`physics:'anime'` cho riêng cú kết).
+  | hồ sơ | trọng lực | hệ số văng | xoay | nảy (lần) | ma sát | nằm |
+  |---|---|---|---|---|---|---|
+  | realistic | 2800 | 0.75 | 0.6 | 0.12 (1) | 2600 | 0.8s |
+  | cinematic | 2300 | 1.0 | 1.0 | 0.28 (2) | 1700 | 0.6s |
+  | anime | 1700 | 1.55 | 1.5 | 0.42 (3) | 1000 | 0.45s |
+  | superhuman | 1500 | 2.2 | 2.0 | 0.5 (3) | 750 | 0.35s |
+- **Lực văng TƯƠNG QUAN lực ra đòn** (không theo nhãn): xung = khối lượng chi (tay 0.2 · chân 0.22 · gối 0.35) × tốc độ ĐỈNH của chi lúc vung + 0.5 × đà thân người đánh, × ý đồ (heavy 1 · medium 0.6 · light 0.3) × hồ sơ.
+  Dưới ~260px/s → KHÔNG bay, chỉ giật lùi tại chỗ (jab, đấm thẳng). Đo được (cinematic, heavy): móc ngang 269 · chân thấp 408 · đẩy 431 · móc ngược 451 · gối 483 · đá thẳng 504 · đá vòng 742 · đá bay 895 · đá ngang 1071 px/s.
+  → Muốn văng xa: dùng đòn có lực thật (đá ngang/vòng/bay, gối bật nhảy) hoặc hồ sơ anime/superhuman; đừng ghi heavy cho cú đấm thọc rồi mong nó bay.
+- Hướng: ra xa người đánh; góc nâng theo vùng (mặt 22° · ngực 18° · bụng 12° · chân 10°) + quỹ đạo chi (đi lên → dốc hơn: móc ngược ~51°, móc ngang ~23°).
+- Xoay: mô-men r × F từ trọng tâm tới điểm trúng → trúng đầu ngửa ra sau, quét chân lộn đầu xuống.
+- `react`: `airKnockback` (văng) · `launchUp`/`launch` (hất thẳng lên ~75°) · `knockdown` (ngã) · `legSweep` (quét lộn). Các react này áp cho MỌI chỗ trúng. Đang bay mà trúng tiếp → cộng dồn (juggle).
+- Tiếp đất: nảy (theo hồ sơ) → nằm ngửa/sấp theo góc lúc chạm đất → trượt có ma sát. `recover:true` trên đòn → nằm xong tự LĂN LỘN ĐỨNG DẬY (recoverRoll), quay về phía đối thủ. Không có → nằm, kịch bản tự `kipUp`.
+- Mép sân (x < -250 | x > 1330) = tường: đập tường, bật lại (hệ số theo hồ sơ).
+- `toss` (0.9s): nhấc lên rồi ném văng bằng vật lý (38°, xa ~700px cinematic).
+- `uppercutPunch` (0.38s, tầm 175px): đấm móc ngược tay không (thư viện cũ chỉ có `uppercut` = chém kiếm).
+- Vật lý theo đồng hồ kịch bản: slow-mo/hitstop KHÔNG làm lệch quỹ đạo. Ra lệnh động tác mới cho người đang bay → vật lý tắt + audit báo `ra lệnh … khi còn đang BAY`.
+- `world.physLog`: launch (S, góc, ω, vs = tốc độ chi, av = đà thân) · tooWeak · bounce · wall · land (ngửa/sấp) · rest · recover. Trạng thái: AIRBORNE · FALLING · GROUNDED · RECOVERING.

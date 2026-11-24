@@ -631,3 +631,33 @@ SCRIPTS['Demo vật lộn (v2)'] = {
     { t: 16.6, actor: 'blue', action: 'victory' },
   ],
 };
+
+/* ---------------- DEMO VẬT LÝ (combat v2 — Phase 5) ----------------
+   Văng theo lực + chỗ trúng + hồ sơ vật lý: đá văng → móc ngược hất + gối đuổi (juggle) → quét chân lộn người → nhấc ném → cú kết ANIME nảy-trượt-lăn dậy. */
+SCRIPTS['Demo vật lý (v2)'] = {
+  title: 'VẬT LÝ', subtitle: 'combat v2 · Phase 5', duration: 16.5, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 260, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 700, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.3, actor: 'blue', action: 'run', target: 'red', gap: 240 },
+    { t: 0.9, actor: 'blue', action: 'sideKick', target: 'red', hit: 'body', strength: 'heavy', react: 'airKnockback' },
+    { t: 2.4, actor: 'red', action: 'kipUp' },
+    { t: 3.2, actor: 'red', action: 'run', target: 'blue', gap: 175 },
+    { t: 3.9, actor: 'red', action: 'uppercutPunch', target: 'blue', hit: 'face', strength: 'heavy', react: 'launchUp' },
+    { t: 4.22, actor: 'red', action: 'flyingKnee', target: 'blue', hit: 'body', strength: 'heavy', react: 'airKnockback' },
+    { t: 4.35, actor: 'red', action: 'slowmo', duration: 0.3, scale: 0.35 },
+    { t: 6.0, actor: 'blue', action: 'kipUp' },
+    { t: 6.8, actor: 'blue', action: 'run', target: 'red', gap: 215 },
+    { t: 7.4, actor: 'blue', action: 'lowKick', target: 'red', hit: 'legs', strength: 'heavy', react: 'legSweep' },
+    { t: 8.7, actor: 'red', action: 'kipUp' },
+    { t: 9.4, actor: 'red', action: 'run', target: 'blue', gap: 170 },
+    { t: 10.0, actor: 'red', action: 'toss', target: 'blue' },
+    { t: 11.8, actor: 'blue', action: 'kipUp' },
+    { t: 12.5, actor: 'blue', action: 'run', target: 'red', gap: 240 },
+    { t: 13.1, actor: 'blue', action: 'frontKick', target: 'red', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', recover: true },
+    { t: 13.35, actor: 'blue', action: 'slowmo', duration: 0.4, scale: 0.35 },
+    { t: 15.6, actor: 'blue', action: 'victory' },
+  ],
+};

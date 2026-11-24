@@ -38,6 +38,18 @@ const THROWS = {
       [0.86, { pelvisH: 182, lean: 0.75, headTilt: 0.3, hFx: 130, hFy: 100, hBx: 100, hBy: 110, fFx: 115, fBx: -125 }],
     ],
   },
+  toss: {
+    name: 'Nhấc lên ném văng', dur: 0.9, maxGap: 230, turn: null, release: 0.42, land: 2,
+    grips: [['handF', 'torso', 0.3], ['handB', 'torso', 0.85]],
+    path: [[0.25, 115, 30], [0.42, 140, 95], [1, 140, 95]],
+    flip: false, impact: { hitstop: 3, shake: 14 },
+    launch: { at: 0.42, angle: 38, speed: 1150, w: -5 },
+    att: [
+      [0.18, { pelvisH: 180, lean: 0.45, headTilt: 0.1, hFx: 120, hFy: 50, hBx: 105, hBy: 70, fFx: 100, fBx: -110 }],
+      [0.42, { pelvisH: 215, lean: -0.15, headTilt: -0.3, hFx: 150, hFy: -150, hBx: 130, hBy: -130, fFx: 110, fBx: -100 }],
+      [0.7, { pelvisH: 205, lean: 0.2, headTilt: 0, hFx: 160, hFy: -60, hBx: 140, hBy: -40, fFx: 110, fBx: -110 }],
+    ],
+  },
   liftSlam: {
     name: 'Nhấc bổng rồi đập xuống', dur: 1.4, maxGap: 240, turn: null, release: 0.84, land: 0.86,
     grips: [['handF', 'torso', 0.85], ['handB', 'thighF', 0.3]],
@@ -135,7 +147,7 @@ function fireThrow(w, A, B, name, ev) {
   A.upper = null; B.upper = null; A.stance = 'stand'; B.stance = 'stand';
   A.fTarget = A.fx = dir; B.fTarget = B.fx = -dir;
   A.motion = { type: 'move', def: MOVES[name + 'A'], start: t, dur: D, fx: A.x, tx: A.x, fg: A.ground, tg: A.ground, ci: 0, imp: S.impact, ev, throwPartner: B, spec: S, name, dir };
-  B.motion = { type: 'move', def: MOVES[name + 'V'], start: t, dur: D, fx: B.x, tx: B.x, fg: B.ground, tg: B.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: ev.t, actor: B.id, action: name + 'V' }, throwPartner: A, victim: true, spec: S, name, dir,
+  B.motion = { type: 'move', def: MOVES[name + 'V'], start: t, dur: D, fx: B.x, tx: B.x, fg: B.ground, tg: B.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: ev.t, actor: B.id, action: name + 'V', physics: ev.physics }, throwPartner: A, victim: true, spec: S, name, dir,
                path: [[0, (B.x - A.x) * dir, -(B.yOff || 0)], ...S.path.map(([pt, dx, h]) => [pt, dx, h])] };
   w.contactLog.push({ t, kind: 'throw', src: A.id, tgt: B.id, part: name, state: 'active' });
   return true;
@@ -151,6 +163,12 @@ function updateThrows(w) {
     B.fTarget = B.fx = -m.dir;
     const am = A.motion;
     if (am && am.throwPartner === B && S.turn != null && p >= S.turn) { A.fTarget = A.fx = -m.dir; }   // xoay lưng vào đối thủ (quăng qua hông/vai)
+    if (S.launch && !m.launched && p >= S.launch.at && typeof launchPhys === 'function') {   // thả ra bằng VẬT LÝ (bay theo quỹ đạo thật)
+      m.launched = true;
+      const L = S.launch, P = profOf(w, m.ev && m.ev.physics), an = L.angle * Math.PI / 180, sp = L.speed * P.launch;
+      launchPhys(w, B, { vx: m.dir * sp * Math.cos(an), vy: -sp * Math.sin(an), w: L.w * m.dir * P.spin, physics: m.ev && m.ev.physics, by: A.id });
+      continue;
+    }
     if (!m.landed && p >= S.land) {
       m.landed = true;
       w.hitLog.push({ t: w.t, a: A.id, b: B.id, result: 'slam', x: Math.round(B.x), y: Math.round(B.ground) });
@@ -211,4 +229,4 @@ function grappleEvent(w, ev) {
   if (THROWS[ev.action] && B) { fireThrow(w, A, B, ev.action, ev); return true; }
   return false;
 }
-const GRAPPLE_ACTIONS = { grab: 1.5, pull: 0.6, breakFree: 0.5, counterThrow: 1.15, hipThrow: 1.15, shoulderThrow: 1.2, liftSlam: 1.4 };
+const GRAPPLE_ACTIONS = { toss: 0.9, grab: 1.5, pull: 0.6, breakFree: 0.5, counterThrow: 1.15, hipThrow: 1.15, shoulderThrow: 1.2, liftSlam: 1.4 };

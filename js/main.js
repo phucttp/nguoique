@@ -52,7 +52,8 @@ function parseScript(text) {
                hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null, shake: num(e.shake) ? Math.max(0, +e.shake) : null, _i: i,
                loop: !!e.loop, snap: e.snap !== false,
                target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
-               strength: ['light', 'medium', 'heavy'].includes(e.strength) ? e.strength : 'medium', react: typeof e.react === 'string' ? e.react : null };
+               strength: ['light', 'medium', 'heavy'].includes(e.strength) ? e.strength : 'medium', react: typeof e.react === 'string' ? e.react : null,
+               physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover };
     }
     if (!(e.action in ACTIONS) && !(e.action in MOVES))
       throw new Error(`events[${i}]: action "${e.action}" chưa hỗ trợ.\nCơ bản: ${Object.keys(ACTIONS).join(', ')}\nThư viện: ${Object.keys(MOVES).join(', ')}`);
@@ -65,7 +66,7 @@ function parseScript(text) {
     const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action] ?? (typeof GRAPPLE_ACTIONS !== 'undefined' ? GRAPPLE_ACTIONS[e.action] : undefined));
     if (e.action === 'step' && !num(e.duration)) e._autoDur = true;
     return { t: +e.t, actor: String(e.actor), action: e.action, duration, to, height: +e.height || null, push: num(e.push) ? +e.push : null, prop: typeof e.prop === 'string' ? e.prop : null,
-             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
+             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
              hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null,
              shake: num(e.shake) ? Math.max(0, +e.shake) : null, _i: i,
              target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
@@ -137,6 +138,7 @@ class World extends WorldFX {
     for (let i = 0; i < this.pendingHits.length;) {
       if (this.pendingHits[i].time <= this.t + 1e-9) this.applyHit(this.pendingHits.splice(i, 1)[0]); else i++;
     }
+    if (this.sc.combat === 'v2') physStep(this);                // v2: vật lý văng (gốc + góc xoay) theo đồng hồ kịch bản
     for (const a of this.actors) a.update(this);
     if (this.sc.combat === 'v2') combatPostUpdate(this);        // v2: sân → tách thân capsule → ghim tiếp xúc → khoá chân trụ → va chạm → chống xuyên
     if (this.sc.combat !== 'v2') for (const a of this.actors) {   // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
@@ -166,6 +168,10 @@ class World extends WorldFX {
       ev = { ...ev, to: tgt || null, prop: ev.to };
     }
     const a = this.byId[ev.actor], d = ev.duration, st = ev.t;
+    if (this.sc.combat === 'v2' && a && a.phys && ev.action !== 'slowmo' && !ev._auto) {   // v2: lệnh mới của kịch bản → tắt vật lý văng
+      if (a.phys.air && this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ra lệnh ${ev.action} khi còn đang BAY do lực (đợi tiếp đất)`);
+      a.phys = null;
+    }
     if (ev.action === 'hold') { startHold(this, ev); return; }
     if (this.sc.combat === 'v2' && GRAPPLE_ACTIONS[ev.action] != null && grappleEvent(this, ev)) return;
     if ((ev.action === 'groundRoll' || ev.action === 'legCatch' || ev.action === 'stepVault') && this.byId[ev.partner]) { this.firePair(this.byId[ev.actor], this.byId[ev.partner], ev); return; }
@@ -370,6 +376,11 @@ class World extends WorldFX {
     if (h.noReact) return;
     let react = h.react || (REACTIONS[region] || REACTIONS.chest)[strength];
     if (T.yOff < -40 && !h.react) react = 'airKnockback';                     // trúng khi đang bay
+    if (this.sc.combat === 'v2' && (LAUNCH_REACTS.has(react) || (T.phys && T.phys.air))) {   // v2: văng theo VẬT LÝ (lực, hướng, chỗ trúng)
+      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, recover: h.recover, by: A.id });
+      if (ph) return;
+      react = (REACTIONS[region] || REACTIONS.chest).medium;               // cú đánh không đủ lực để hất bay → chỉ giật lùi tại chỗ
+    }
     const rTr = hasMocap() && MOCAP.tracks[react];
     const rEv = rTr && rTr.meta
       ? { t: this.t, actor: T.id, action: 'mocap', src: react, from: 0, to: rTr.meta.duration, duration: rTr.meta.duration, travel: -0.35, _auto: true }   // lùi về sau

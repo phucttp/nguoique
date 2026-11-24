@@ -627,6 +627,17 @@ const MOVES = {
     ], face: [[0, 'angry'], [0.3, 'shout']], ghost: [0.1, 0.9], yaw: [0.5, 0.66],
     cues: [{ t: 0.05, do: 'sfx', sfx: 'dash' }, { t: 0.36, do: 'sfx', sfx: 'punch', k: 0.6 }, { t: 0.4, do: 'sfx', sfx: 'jump' }, { t: 0.55, do: 'sfx', sfx: 'slash' }, { t: 0.92, do: 'land', k: 0.8 }],
   },
+  uppercutPunch: {                                            // đấm móc ngược tay không: hạ thấp lấy đà, tay sau móc thẳng lên cằm
+    handsBusy: true, name: 'Đấm móc ngược', dur: 0.38, impact: { hitstop: 3, shake: 14 },
+    root: { dx: 30, t0: 0.2, t1: 0.55, ease: 'easeOutCubic' },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.3, ease: 'easeOutCubic', pose: { pelvisH: 182, lean: 0.35, headTilt: 0.1, hFx: 60, hFy: 10, hBx: 30, hBy: 95, fFx: 100, fBx: -105 } },
+      { t: 0.52, ease: 'easeOutExpo', pose: { pelvisH: 222, lean: -0.12, headTilt: -0.15, hFx: 45, hFy: 25, hBx: 120, hBy: -150, fFx: 95, fBx: -95 } },
+      { t: 1, ease: 'easeInOutCubic', pose: 'idle' },
+    ],
+    face: 'shout', cues: [{ t: 0.3, do: 'sfx', sfx: 'slash', k: 0.5 }, { t: 0.52, do: 'punch', hand: 'B', main: true }],
+  },
   /* ===== Thư viện tư thế (bảng tham khảo 14 nhóm) ===== */
   feint: {
     handsBusy: true, name: 'Giả đòn (hạ vai rồi dừng)', dur: 0.5,
@@ -1173,7 +1184,7 @@ const PASS_MOVES = new Set(['grapple', 'throwDown', 'thrown', 'tackle', 'dive', 
 const MOVE_GAP = { uppercut: 255, flipSlash: 330, overhead: 290, thrust: 400, spinSlash: 330, flyingKick: 430, doublePunch: 300,
   jab: 220, cross: 240, hook: 200, elbow: 170, knee: 160, lowKick: 220, sideKick: 250, roundKick: 210, frontKick: 230,
   kickCombo: 230, sweep: 220, lungeStrike: 330, push: 150, flyingKnee: 200, flipKick: 230, diagThrust: 380, wideSwing: 280,
-  tackle: 360, grapple: 140 };
+  tackle: 360, grapple: 140, uppercutPunch: 175 };
 /* thời điểm RỜI ĐẤT (tỉ lệ) của đòn bay: canh tầm chỉ làm trước lúc này → không trôi người giữa không trung */
 const AIR_TAKEOFF = { flyingKick: 0.15, flyingKnee: 0.12, flipKick: 0.15, flipSlash: 0.15, heroLanding: 0.05, dive: 0.1, uppercut: 0.3, overhead: 0.15, kickCombo: 0.55 };
 

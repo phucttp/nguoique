@@ -216,7 +216,7 @@ function footLock(w, pinned) {
     if (!a.J) continue;
     const fl = a._fl || (a._fl = { footF: { pin: null, off: 0 }, footB: { pin: null, off: 0 } });
     const m = a.motion;
-    const free = a.stance !== 'stand' || a.yOff < -6 || (m && (m.type === 'jump' || m.type === 'dash' ||
+    const free = a.stance !== 'stand' || a.yOff < -6 || !!a.phys || (m && (m.type === 'jump' || m.type === 'dash' ||
                  (m.def && (m.def.pathFollow || m.def.vault || m.def.key === 'thrown' || /Knockback|airKnock|kipUp|roll|backflip|flip/i.test(m.def.key))) ||
                  (m.ev && m.ev.follow) || m.partner || m.throwPartner));
     for (const k of ['footF', 'footB']) {
@@ -264,6 +264,7 @@ function combatPostUpdate(w) {
     if (a.x < lo) shiftActor(a, (lo - a.x) * 0.12); else if (a.x > hi) shiftActor(a, -(a.x - hi) * 0.12);
   }
   if (typeof updateThrows === 'function') updateThrows(w);          // Phase 4: đặt người bị quăng theo quỹ đạo
+  if (typeof physGround === 'function') physGround(w);               // Phase 5: nảy / tiếp đất
   separateV2(w);
   const pinned = applyContacts(w);
   footLock(w, pinned);
