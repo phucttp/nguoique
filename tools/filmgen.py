@@ -64,59 +64,44 @@ def flat(*xs):
 a, b = 'a', 'b'   # a = Đỏ (áp đảo), b = Xanh (phản đòn)
 
 # ================= PHIM 1: CUỒNG CHIẾN – RỪNG TRE (tay không) =================
-F1 = [
- ('HỒI 1 – KHAI CHIẾN (khu tre ban ngày)', flat(
-   [B(a, 'jab', 'nhử', hit='miss', strength='light', snap=False, approach=False), B(a, 'cross', 'lao vào cross → nghiêng đầu né', hit='slip', strength='medium'),
+F1 = [   # LEO THANG: hồi 1 đất → hồi 2 lên trời → hồi 3 lặng rồi nổi giận → hồi 4 tăng tốc, hất lên trăng, nện xuống nước, K.O.
+ ('HỒI 1 – KHAI CHIẾN (dưới đất, nhanh)', flat(
+   [B(a, 'cross', 'lao vào cross → nghiêng đầu né', hit='slip', strength='medium'),
     B(b, 'hook', 'móc bụng', hit='body', strength='medium'), B(a, 'hook', 'móc ngang → né', hit='slip', strength='heavy'),
     B(b, 'lowKick', 'quét chân trụ → Đỏ nhảy tránh', hit='jump', strength='medium'),
     B(a, 'spinHeelKick', 'xoay đá ngược → đỡ chéo, trượt lùi', hit='crossBlock', strength='heavy')],
    knock_rush(a, 'sideKick', 'flyingKnee'),
+   combo3(b, 'duck'), counter(a),
    [B(a, 'cross', 'cross → gạt', hit='parry', strength='medium', after='free'), B(b, 'shoulderThrow', 'chụp cổ tay, kéo QUA VAI', after='free')],
    knock_rush(b, 'roundKick', 'flyingKick'),
  )),
- ('HỒI 2 – PHÁ THẾ VÀ VẬT LỘN (khu tre hoàng hôn)', flat(
-   [B(b, 'pushKick', 'đạp văng Đỏ ra khỏi khu', hit='chest', strength='heavy', react='airKnockback', after='free')], cut('dusk'),
-   [B(a, 'airDash', 'Đỏ phụt lao vào lại', after='up'), B(a, 'pushKick', 'đá tống → chặn cẳng tay', hit='block', strength='heavy', after='near', near=280),
-    B(b, 'push', 'bước lệch, thúc vai → Đỏ lùi', hit='chest', strength='heavy', react='chestKnockback', after='free')],
-   [B(a, 'hipThrow', 'ôm eo, QUẬT QUA HÔNG', after='free'), B(a, 'slowmo', '', duration=0.12, scale=0.35, after=0.55)],
+ ('HỒI 2 – LÊN TRỜI (không chiến giữa thân trúc)', flat(
    launch_rush(b),
-   [B(a, 'hook', 'Đỏ đuổi theo móc nặng → Xanh cúi né', hit='duck', strength='heavy', after='up'),
-    B(b, 'osotoGari', 'Xanh lách vào, móc sau gối → Đỏ ngã ngửa', after='free')],
- )),
- ('HỒI 3 – TRUY ĐUỔI VÀ KHÔNG CHIẾN (khu tre sương)', flat(
-   [B(b, 'stalkJump', 'đạp thân trúc bật ngược', after='up'),
-    B(b, 'flyingKick', 'FLYING SIDE KICK vào ngực', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='near', near=260, special=True)],
-   cut('mist'),
-   [B(a, 'airDash', 'văng xuyên rừng, lộn lại, phụt lao về', after='up'), B(a, 'flyingKnee', 'gối bay → Xanh tránh', hit='backstep', strength='heavy', after='near', near=280)],
+   [B(b, 'stalkJump', 'đạp thân trúc bật ngược lên cao', after='up'),
+    B(b, 'flyingKick', 'FLYING SIDE KICK TRÚNG NGỰC → Đỏ văng gãy trúc', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='near', near=260, special=True)],
+   [B(a, 'airDash', 'Đỏ dậy, phụt lao về', after='up', maxWait=4), B(a, 'flyingKnee', 'gối bay → Xanh tránh', hit='backstep', strength='heavy', after='near', near=280)],
    air_clash(a),
-   knock_rush(b, 'spinHeelKick', 'flyingKnee'),
+   dash_in(b, 'flyingKick', 'chest'),
+   knock_rush(a, 'spinHeelKick', 'flyingKnee'),
  )),
- ('HỒI 4 – ĐỈNH ĐIỂM VẬT LỘN (khu tre đêm)', flat(
-   cut('night'),
-   [B(a, 'chargedPunch', 'Đỏ NỔI GIẬN: gồng, đấm cực mạnh → đỡ vẫn văng', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='up', special=True)],
-   [B(b, 'airDash', 'lộn lại, lao vào', after='up'), B(a, 'airDash', '↔', **W_),
+ ('HỒI 3 – LẶNG RỒI NỔI GIẬN', flat(
+   standoff('KHOẢNG LẶNG CĂNG: tấn thấp, gườm nhau, lá rơi (cảnh rộng)', hold=1.2),
+   [B(a, 'chargedPunch', 'Đỏ NỔI GIẬN: gồng, lao tới đấm TRÚNG NGỰC → Xanh văng gãy trúc, nước nổ', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='free', special=True)],
+   [B(b, 'airDash', 'Xanh lộn dậy, lao vào', after='up', maxWait=4), B(a, 'airDash', '↔', **W_),
     B(b, 'flyingKnee', 'đụng nhau giữa đường → đỡ', hit='crossBlock', strength='heavy', after='near', near=280)],
    [B(b, 'suplex', 'luồn ra sau, khoá thân, SUPLEX', after='free'), B(b, 'slowmo', '', duration=0.12, scale=0.3, after=0.45)],
-   [B(a, 'hook', 'Đỏ móc TRÚNG bụng', hit='body', strength='medium', after='up'), B(a, 'uppercutPunch', 'móc ngược TRÚNG bụng', hit='body', strength='medium'),
-    B(a, 'spinThrow', 'xoay hông QUĂNG văng sang bên', after='free')],
+   [B(a, 'hipThrow', 'Đỏ ôm eo, QUẬT QUA HÔNG', after='up', maxWait=4), B(a, 'slowmo', '', duration=0.12, scale=0.35, after=0.55)],
+   launch_rush(a),
+   air_clash(b),
  )),
- ('HỒI 5 – PHẢN CÔNG VÀ ĐẢO CHIỀU (khu tre ban ngày)', flat(
-   cut('day'),
-   [B(b, 'airDash', 'Xanh lao về từ xa', after='up'), B(b, 'flyingKick', '→ đỡ', hit='crossBlock', strength='heavy', after='near', near=280),
-    B(a, 'roundKick', 'đá vòng cầu vào đầu → đỡ cao', hit='highBlock', strength='heavy', after='free')],
-   [B(b, 'lowKick', 'đá chân trụ → Đỏ nhảy tránh…', hit='jump', strength='medium', after='free')],
-   launch_rush(b, special=True),
-   knock_rush(a, 'pushKick', 'flyingKnee'),
- )),
- ('HỒI 6 – ĐÒN KẾT LIỄU', flat(
-   [B(b, 'dropkick', 'đá bay 2 chân → Đỏ né ra ngoài', hit='backstep', strength='heavy', after='free'),
-    B(a, 'hook', 'móc cực mạnh → chặn', hit='crossBlock', strength='heavy', after='up'),
-    B(b, 'roundKick', 'chụp tay, đá vòng vào thân → Đỏ văng ngược', hit='body', strength='heavy', react='airKnockback', after='free')],
-   [B(a, 'meteorKick', 'dậy, bật cao, METEOR KICK → Xanh tránh', hit='backstep', strength='heavy', after='up', maxWait=4, special=True)],
-   [B(b, 'backLeap', 'bật lùi lấy khoảng', after='free'),
-    B(a, 'supermanPunch', 'CÙNG LAO VÀO NHAU: đấm ↔', hit='chest', strength='heavy', react='airKnockback', physics='anime', big=True, down=True, special=True, after='end'),
-    B(b, 'flyingKick', '↔ đá bay: văng 2 phía, sóng xung kích', hit='chest', strength='heavy', react='airKnockback', physics='anime', big=True, down=True, **W_),
-    B(a, 'slowmo', 'khung hình đóng băng', duration=0.03, scale=0.02, after=1.2, maxWait=1.2)],
+ ('HỒI 4 – TĂNG TỐC VÀ K.O.', flat(
+   [B(b, 'idle', 'Xanh lảo đảo đứng dậy', after='up', maxWait=4),
+    B(a, 'overdrive', 'Đỏ BÙNG SỨC: mọi đòn nhanh gấp rưỡi', after='free', speed=1.5, **{'for': 12})],
+   [
+    B(a, 'chargedPunch', 'ĐẤM TỤ LỰC CHÚC NGƯỢC VÀO BỤNG — HẤT LÊN TẬN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free'),
+    B(a, 'airJump', 'bật vút lên đuổi theo', chase=True, time=0.6, gap=60, after=0.12),
+    B(a, 'airThrow', 'chộp giữa trời, NỆN CHÚC XUỐNG MẶT NƯỚC', after=0.75),
+    B(a, 'ko', 'K.O. — Đỏ đứng thở dốc', after='land', maxWait=3)],
  )),
 ]
 
@@ -226,12 +211,31 @@ def travelize(acts):                  # sceneCut → CHUYẾN ĐI qua cảnh tru
         out.append((title, nb))
     return out
 
-def emit(head, acts, tail='    ] },\n  ],\n};\n'):
-    acts = travelize(acts)
-    out = [head]
-    for title, beats in acts:
-        out.append(f"      /* ---------- {title} ---------- */")
-        out += [js_beat(d, n).rstrip() for d, n in fix_after_swap(beats)]
+FIXES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'film_fixes.json')
+def load_fixes():
+    try: return json.load(open(FIXES_PATH, encoding='utf8'))
+    except (OSError, ValueError): return {}
+
+def film_beats(acts, film=None):
+    """nhịp ĐÚNG THỨ TỰ engine chạy: [(tiêu đề hồi, d, note, chỉ số gốc | None nếu là nhịp chèn)] — đã áp cách chữa của bác sĩ phim (tools/film_fixes.json)"""
+    fx = load_fixes().get(film, {}) if film else {}
+    out, k = [], 0
+    for title, beats in travelize(acts):
+        for d, n in fix_after_swap(beats):
+            f = fx.get(str(k))
+            if f and f.get('do') == d['do']:
+                for pb in f.get('pre', []): out.append((title, dict(pb), 'bác sĩ phim: chèn', None))
+                d = {**d, **f.get('set', {})}
+                for key in f.get('unset', []): d.pop(key, None)
+                n = (n + ' ' if n else '') + '[bác sĩ phim: ' + f.get('why', '') + ']'
+            out.append((title, d, n, k)); k += 1
+    return out
+
+def emit(head, acts, tail='    ] },\n  ],\n};\n', film=None):
+    out, cur = [head], None
+    for title, d, n, _ in film_beats(acts, film):
+        if title != cur: out.append(f"      /* ---------- {title} ---------- */"); cur = title
+        out.append(js_beat(d, n).rstrip())
     return '\n'.join(out) + '\n' + tail
 
 COMMON = """   Nhịp DUEL học từ video mẫu (Supreme Duelist): cái cuốn là GÓC CAMERA ĐỔI LIÊN TỤC + SỨC NẶNG đòn + CHIÊU ĐẶC BIỆT có khoảnh khắc dừng tập trung.
@@ -274,7 +278,7 @@ if __name__ == '__main__':
     d1 = sys.argv[1] if len(sys.argv) > 1 else '56'
     d2 = sys.argv[2] if len(sys.argv) > 2 else '56'
     src = open(P, encoding='utf8').read()
-    src = replace_script(src, 'Cuồng chiến – Rừng tre', emit(HEAD1.replace('DUR', d1), F1))
-    src = replace_script(src, 'Combo Overdrive', emit(HEAD2.replace('DUR', d2), F2))
+    src = replace_script(src, 'Cuồng chiến – Rừng tre', emit(HEAD1.replace('DUR', d1), F1, film='F1'))
+    src = replace_script(src, 'Combo Overdrive', emit(HEAD2.replace('DUR', d2), F2, film='F2'))
     open(P, 'w', encoding='utf8').write(src)
     print('ok', sum(len(b) for _, b in F1), 'nhịp phim 1 ·', sum(len(b) for _, b in F2), 'nhịp phim 2')

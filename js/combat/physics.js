@@ -58,6 +58,7 @@ function launchPhys(w, T, opt) {
       S = (m * Math.min(opt.vs, 4000) + 0.5 * Math.max(0, opt.av || 0)) * k;   // tốc độ chi tối đa 4000px/s (đòn xoay ngang đo vọt phi thực tế)
     } else S = LAUNCH_SPEED * k;
     const old0 = T.phys && T.phys.air;
+    if (w.sc.pace === 'duel' && opt.special && opt.big) S = Math.max(S, opt.react === 'launchUp' ? 1500 : 1100);   // CÚ CHỐT duel: luôn đủ lực (hất lên trăng / văng xa)
     if (S < 260 && !old0) { physLog(w, T, 'tooWeak', { S: Math.round(S), vs: Math.round(opt.vs || 0) }); return null; }   // không đủ lực → không bay
     S *= P.launch * (opt.force || 1);                                     // force: hệ số lực (trình duyệt kỹ thuật)
     let ang = BASE_ANGLE[opt.region] ?? 18;
@@ -66,6 +67,7 @@ function launchPhys(w, T, opt) {
       ang += up * 30;
     }
     if (opt.react === 'launchUp' || opt.react === 'launch') { ang = 75; S *= 1.1; }
+    if (w.sc.pace === 'duel' && opt.special && opt.big && opt.react === 'launchUp') S = clamp(S, 1700, 1950);   // hất lên trăng nhưng vẫn trong tầm đuổi theo (đỉnh ~1000px)
     if (opt.react === 'knockdown') { S *= 0.7; ang = Math.max(ang, 25); }
     if (opt.react === 'legSweep') { S *= 0.55; ang = 10; }
     ang = clamp(ang, 5, 80) * Math.PI / 180;
@@ -159,13 +161,14 @@ function physGround(w) {
     const pen = low - a.ground;
     if (pen <= 0 || ph.vy < 0) continue;
     shiftActorXY(a, 0, -pen);
-    const P = ph.P, sp = ph.vy;
+    const P = ph.P; let sp = ph.vy;
     if (ph.ctrl) {                                                          // tự chủ → tiếp đất bằng chân
       a.phys = null; a.stance = 'stand';
       a.motion = { type: 'move', def: MOVES.airLand, start: w.t, dur: MOVES.airLand.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airLand' }, y0: a.yOff || 0 };   // gốc hoà dần về đất cùng lúc tư thế duỗi ra (không giật)
       w.dust(a, clamp(sp / 900, 0.4, 1)); physLog(w, a, 'landFeet', { vy: Math.round(sp) }); if (typeof duelOnLand === 'function') duelOnLand(w, a);
       continue;
     }
+    if (w.sc.pace === 'duel' && a.koLoser && !a.finaleDone && sp > 900 && typeof finaleSplash === 'function') { a.finaleDone = true; finaleSplash(w, a); sp *= 0.45; }   // CÚ KẾT nện xuống nước: cột nước + nước nuốt đà (nảy thấp)
     if (ph.bounces < P.maxB && sp * P.bounce > 220) {                        // nảy
       ph.vy = -sp * P.bounce; ph.vx *= 0.8; ph.w *= 0.55; ph.bounces++;
       w.dust(a, clamp(sp / 900, 0.4, 1.4)); w.impact(a.x, a.ground - 30, { hitstop: 0, shake: clamp(sp / 60, 4, 22) }, '#ffffff', 90); w.sfx('land', a, 0.8);

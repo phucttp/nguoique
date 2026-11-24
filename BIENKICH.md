@@ -170,3 +170,16 @@ Biên độ như người thật lên hình sẽ cứng và nhẹ hều, nên ph
 - **Trúng**:
   - Bụng: gập chữ C.
   - Mặt: đầu giật trước, thân bị kéo theo trễ 1–2 frame. Đây chính là chỗ tách "đánh" với "đẩy".
+
+## 9. Cao trào và cú kết (bài học góp ý lần 3 — phim 1)
+- **Gồng là phải nổ**: mọi nhịp `special` (gồng / focus) PHẢI TRÚNG và có hậu quả lớn ngay (văng gãy trúc, nước nổ). Không bao giờ để chiêu đặc biệt bị né → hụt hẫng. Bác sĩ phim cũng không đổi `special` thành pha né.
+  Cách chắc trúng: để ĐỐI THỦ lao vào rồi mình gồng đấm trả (`B(b,'airDash')` → `B(a,'chargedPunch', after='near', near=300)`).
+- **Leo thang theo hồi**: hồi 1 dưới đất (combo, đỡ, gạt) → hồi 2 lên trời (hất tung, đạp trúc, va nhau giữa không) → hồi 3 khoảng lặng rồi nổi giận → hồi 4 tăng tốc + cú kết. Đòn giây 50 phải KHÁC đòn giây 10.
+- **Khoảng lặng: tối đa 1 lần**, phải căng (tấn thấp, gườm nhau — `standoff`), không đứng thủ quyền anh chờ lượt. Bỏ hẳn `cut()` giữa các hồi.
+- **Công thức 10 s cuối** (khối HỒI 4 của F1):
+  1. `knock_rush` → `B(b,'idle', after='up')` (chờ người kia ĐỨNG DẬY hẳn — đánh người đang nằm = hụt)
+  2. `overdrive` `speed=1.5, for=12` (chiêu `special` không bị tăng tốc → không giật)
+  3. jab (snap=False) → `chargedPunch react='launchUp' big down special force` → hất lên ~1000px (engine kẹp lực cú chốt: luôn bay, không bay mất)
+  4. `airJump chase=True time=0.6 gap=60` (bật cao hơn bình thường) → `airThrow after=0.75` (tầm chộp rộng khi đích là koLoser)
+  5. chạm nước: `finaleSplash` tự chạy (cột nước dựng đứng ~1.3 s + impact frame 6 khung + camera khung rộng) → `ko after='land'` → người thắng tự THỞ DỐC (koPant), người thua nằm luôn.
+- **Bẫy đã gặp**: `slideIn` đi CỐ ĐỊNH 250px → đứng gần mà lướt là xuyên qua đối thủ, quay ngược mặt, mọi đòn sau hụt. Uppercut tầm ngắn + luật tách thân 70px → hụt; cú chốt dùng đòn có lao người (chargedPunch). `gap=` trên nhịp đánh = tầm áp sát riêng.

@@ -1,0 +1,744 @@
+{
+ "F2": {
+  "1": {
+   "do": "roundKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước",
+   "lv": {
+    "whiff": 2
+   }
+  },
+  "24": {
+   "do": "flyingKnee",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "27": {
+   "do": "sideKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "53": {
+   "do": "hammerFist",
+   "set": {},
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước",
+   "lv": {
+    "range": 1
+   }
+  },
+  "55": {
+   "do": "hook",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 12
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "66": {
+   "do": "flyingKnee",
+   "set": {
+    "after": "end",
+    "hit": "backstep"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "backLeap",
+     "after": "free"
+    },
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn bật lùi (tách người); chèn lướt vào trước; đổi thành pha NÉ (backstep)",
+   "lv": {
+    "whiff": 3,
+    "overlap": 1
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "69": {
+   "do": "hook",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "70": {
+   "do": "roundKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước",
+   "lv": {
+    "whiff": 2
+   }
+  },
+  "74": {
+   "do": "uppercutPunch",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    },
+    {
+     "by": "b",
+     "do": "backLeap",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip); chèn bật lùi (tách người)",
+   "lv": {
+    "range": 1,
+    "whiff": 3,
+    "overlap": 1
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "78": {
+   "do": "flyingKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước",
+   "lv": {
+    "whiff": 1,
+    "range": 1
+   }
+  },
+  "80": {
+   "do": "uppercutPunch",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "84": {
+   "do": "tornadoKick",
+   "set": {},
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước",
+   "lv": {
+    "range": 1
+   }
+  },
+  "23": {
+   "do": "hook",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 2,
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "react",
+    "down"
+   ]
+  },
+  "26": {
+   "do": "cross",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "68": {
+   "do": "cross",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn lướt vào trước; đổi thành pha NÉ (slip); đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3,
+    "range": 3
+   },
+   "unset": [
+    "down",
+    "special",
+    "react",
+    "big"
+   ]
+  },
+  "2": {
+   "do": "jab",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 10
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "3": {
+   "do": "jab",
+   "set": {},
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước",
+   "lv": {
+    "range": 1
+   }
+  },
+  "4": {
+   "do": "hook",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 10
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "31": {
+   "do": "cross",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3,
+    "range": 1
+   },
+   "unset": [
+    "special",
+    "big",
+    "down",
+    "react"
+   ]
+  },
+  "47": {
+   "do": "cross",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    },
+    {
+     "by": "a",
+     "do": "backLeap",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn bật lùi (tách người); chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 2,
+    "overlap": 1,
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "down",
+    "react"
+   ]
+  },
+  "46": {
+   "do": "uppercutPunch",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3
+   },
+   "unset": [
+    "down",
+    "react",
+    "big",
+    "special"
+   ]
+  },
+  "56": {
+   "do": "sideKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước",
+   "lv": {
+    "whiff": 2
+   }
+  },
+  "22": {
+   "do": "jab",
+   "set": {},
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước",
+   "lv": {
+    "range": 1
+   }
+  },
+  "25": {
+   "do": "hook",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "down",
+    "react"
+   ]
+  },
+  "45": {
+   "do": "hook",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "down",
+    "react"
+   ]
+  },
+  "67": {
+   "do": "jab",
+   "set": {
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "down",
+    "react"
+   ]
+  },
+  "28": {
+   "do": "cmu_hit_stagger",
+   "set": {
+    "maxWait": 4.5
+   },
+   "pre": [],
+   "why": "hạn chờ có chủ ý",
+   "lv": {
+    "wait": 1
+   }
+  },
+  "33": {
+   "do": "tackle",
+   "set": {
+    "after": "end",
+    "snap": false,
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn lướt vào trước; bỏ canh tầm; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3,
+    "range": 1,
+    "facing": 1
+   },
+   "unset": [
+    "special",
+    "big",
+    "react",
+    "down"
+   ]
+  },
+  "30": {
+   "do": "hook",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  }
+ },
+ "F1": {
+  "13": {
+   "do": "roundKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "19": {
+   "do": "flyingKick",
+   "set": {
+    "snap": false,
+    "after": "land"
+   },
+   "pre": [],
+   "why": "bỏ canh tầm; chờ tiếp đất",
+   "lv": {
+    "facing": 2
+   }
+  },
+  "20": {
+   "do": "uppercutPunch",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 3
+   },
+   "unset": [
+    "special",
+    "big",
+    "react",
+    "down"
+   ]
+  },
+  "26": {
+   "do": "flyingKick",
+   "set": {
+    "snap": false,
+    "after": "end"
+   },
+   "pre": [],
+   "why": "bỏ canh tầm; chờ động tác trước xong",
+   "lv": {
+    "facing": 1,
+    "whiff": 1
+   }
+  },
+  "32": {
+   "do": "flyingKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "50": {
+   "do": "uppercutPunch",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước; chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip); đổi thành pha NÉ (slip)",
+   "lv": {
+    "range": 2,
+    "whiff": 3
+   },
+   "unset": [
+    "down",
+    "big",
+    "special",
+    "react"
+   ]
+  },
+  "12": {
+   "do": "hook",
+   "set": {
+    "after": "end",
+    "hit": "slip"
+   },
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; chèn lướt vào trước; đổi thành pha NÉ (slip)",
+   "lv": {
+    "whiff": 2,
+    "range": 2
+   },
+   "unset": [
+    "special",
+    "big",
+    "react",
+    "down"
+   ]
+  },
+  "37": {
+   "do": "backLeap",
+   "set": {},
+   "pre": [
+    {
+     "by": "a",
+     "do": "backLeap",
+     "after": "free"
+    }
+   ],
+   "why": "chèn bật lùi (tách người)",
+   "lv": {
+    "overlap": 1
+   }
+  },
+  "55": {
+   "do": "tornadoKick",
+   "set": {},
+   "pre": [
+    {
+     "by": "a",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chèn lướt vào trước",
+   "lv": {
+    "range": 1
+   }
+  },
+  "54": {
+   "do": "flyingKick",
+   "set": {
+    "snap": false,
+    "after": "land"
+   },
+   "pre": [],
+   "why": "bỏ canh tầm; chờ tiếp đất",
+   "lv": {
+    "facing": 2
+   }
+  }
+ }
+}

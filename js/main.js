@@ -218,7 +218,7 @@ class World extends WorldFX {
         const T = this.byId[ev.target], dir = Math.sign(T.x - a.x) || Math.sign(a.fx) || 1;
         const hitP = clamp(typeof impactFrac === 'function' ? impactFrac(ev.action) : 0.5, 0.15, 1);
         mv.snapOff = clamp((T.x - dir * MOVE_GAP[ev.action]) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? (this.sc.combat === 'v2' ? 1000 : 1400) : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có lấy đà ~1000px/s
-        if (this.auditLog && ev.hit !== 'miss' && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);
+        if (this.auditLog && ev.hit !== 'miss' && !/^(slip|duck|duckV2|backstep|jump|block|parry|crossBlock|highBlock|lowBlock|roll|dive|sideStep)$/.test(ev.hit || '') && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);   // né / đỡ có chủ ý: không cần chạm tới
         mv.snapOff = clamp(mv.snapOff, -mv.snapMax, mv.snapMax);
         mv.snapT = T; mv.snapKind = 'gap'; mv.snapGap = MOVE_GAP[ev.action]; mv.snapDir = dir;
         a.fTarget = dir;
@@ -751,6 +751,7 @@ if (/audit/.test(location.hash) && world) {
   const air = {}, ov = { n: 0 };
   while (!W2.done && guard++ < 200000) {
     W2.tick();
+    if (W2.step % 6 === 0) (W2.posLog || (W2.posLog = [])).push([+W2.t.toFixed(2), ...W2.actors.map(a => [Math.round(a.x), Math.round(a.yOff || 0), Math.sign(a.fx), a.motion ? (a.motion.def ? a.motion.def.key : a.motion.ev && (a.motion.ev.src || a.motion.ev.action) || a.motion.type) : (a.koPant ? 'PANT' : a.stance)])]);
     if (W2.freeze > 0) continue;
     for (const a of W2.actors) {
       const mv = a.motion, f = Math.sign(a.fx);
@@ -788,6 +789,8 @@ if (/audit/.test(location.hash) && world) {
   const uniq = []; let last = '';
   for (const b of bad) { const k = b.split(' ').slice(1).join(' '); if (k !== last) uniq.push(b); last = k; }
   document.title = 'AUDIT ' + uniq.length;
+  { const pre = document.createElement('pre'); pre.id = 'auditjson'; pre.style.display = 'none';   // cho tools/filmdoctor.py: lỗi + nhật ký nhịp
+    pre.textContent = JSON.stringify({ bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result })) }); document.body.appendChild(pre); }
   setStatus('AUDIT ' + uniq.length + ' lỗi' + String.fromCharCode(10) + uniq.slice(0, 60).join(String.fromCharCode(10)), uniq.length ? 'err' : 'ok');
 }
 // #trace=t0,t1 → bảng vị trí 2 nhân vật mỗi 0.05s (kiểm tra khoảng cách)

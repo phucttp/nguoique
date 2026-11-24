@@ -49,7 +49,7 @@ const LIB_MOVES = {
   },
   chargedPunch: {                                              // gồng tụ lực (rung, hào quang) → bùng nổ lao tới đấm
     handsBusy: true, name: 'Đấm tụ lực', dur: 0.95, impact: { hitstop: 7, shake: 30 }, tremble: [0.1, 0.6, 5],
-    root: { dx: 200, t0: 0.6, t1: 0.79, ease: 'easeOutCubic' },   // bùng nổ nhưng liền mạch (expo: frame đầu nhảy ~87px = như dịch chuyển)
+    root: { dx: 200, t0: 0.58, t1: 0.8, ease: 'easeOutQuad' },   // bùng nổ nhưng liền mạch (expo: frame đầu nhảy ~87px = như dịch chuyển)
     keys: [
       { t: 0, pose: 'idle' },
       { t: 0.15, ease: 'easeOutCubic', pose: { pelvisH: 180, lean: -0.15, headTilt: 0.1, hFx: 60, hFy: 0, hBx: -70, hBy: 40, fFx: 110, fBx: -130, aura: 1 } },
@@ -344,10 +344,10 @@ Object.assign(THROWS, {
 })();
 
 /* ---------- QUĂNG TRÊN KHÔNG: cả 2 đang bay, A túm B quật thẳng xuống đất ---------- */
-function airThrow(w, A, B, ev) {
+function airThrow(w, A, B, ev) {   // duel: chộp người bị hất K.O. (koLoser) với tầm rộng hơn — cú kết
   if (!B || !isAir(A) || !(isAir(B) || -(B.yOff || 0) > 60)) { w.contactLog.push({ t: w.t, kind: 'throw', src: A.id, tgt: B ? B.id : '-', part: 'airThrow', state: 'failed' }); return; }
   const d = Math.hypot(B.x - A.x, (B.yOff || 0) - (A.yOff || 0));
-  if (d > 240) { w.contactLog.push({ t: w.t, kind: 'throw', src: A.id, tgt: B.id, part: 'airThrow', state: 'failed', gap: Math.round(d) }); return; }
+  if (d > (w.sc.pace === 'duel' && B.koLoser ? 420 : 240)) { w.contactLog.push({ t: w.t, kind: 'throw', src: A.id, tgt: B.id, part: 'airThrow', state: 'failed', gap: Math.round(d) }); return; }
   const dir = Math.sign(B.x - A.x) || Math.sign(A.fx) || 1, P = profOf(w, ev.physics);
   w.contactLog.push({ t: w.t, kind: 'throw', src: A.id, tgt: B.id, part: 'airThrow', state: 'active' });
   const mid = { x: (A.J.handF.x + B.J.pelvis.x) / 2, y: (A.J.handF.y + B.J.pelvis.y) / 2 };

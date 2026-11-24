@@ -98,7 +98,7 @@ function beatReady(w, X, beat) {
 function fireBeat(w, X, beat) {
   const me = beat.by === 'b' ? X.b : X.a, other = me === X.a ? X.b : X.a;
   const e = { ...beat, t: w.t, actor: me.id };
-  delete e.by; delete e.do; delete e.after; delete e.with; delete e.wait; delete e.approach; delete e.maxWait; delete e.chase; delete e.near; delete e.height;
+  delete e.by; delete e.do; delete e.after; delete e.with; delete e.wait; delete e.approach; delete e.maxWait; delete e.chase; delete e.near; delete e.height; delete e.time;
   e.action = beat.do;
   if (!NO_TARGET.has(beat.do) && e.target == null && e.partner == null) e.target = other.id;
   e.air = isAir(me) || undefined;
@@ -106,7 +106,7 @@ function fireBeat(w, X, beat) {
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
   if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= (w.sc.pace === 'duel' ? 0 : 2)) X.approached = false;   // duel: áp sát 1 lần rồi quăng (không nhích tới lui)   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
-    const need = (MOVE_GAP[beat.do] != null && w.sc.pace === 'duel' ? MOVE_GAP[beat.do] + 30 : MOVE_GAP[beat.do]) ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
+    const need = beat.gap ?? (MOVE_GAP[beat.do] != null && w.sc.pace === 'duel' ? MOVE_GAP[beat.do] + 30 : MOVE_GAP[beat.do]) ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
     const gap = Math.abs(other.x - me.x);
     let snapMax = 0;                                              // quãng 'tự canh tầm' engine cho phép (giống fire: theo tốc độ người thật)
     if (e.snap !== false && !grappling && MOVES[beat.do]) {
@@ -139,7 +139,7 @@ function fireBeat(w, X, beat) {
   if (beat.do === 'wallJump') { const ok = typeof wallJump === 'function' && wallJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: ok ? 'wallJump' : 'wallJump(failed)' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   if (beat.chase && beat.do === 'airJump') { airJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'airJump' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   const ev = normEvent(w, e);
-  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED * (w.od && w.od.a === me && w.t < w.od.until ? 1.1 : 1);   // duel: ra đòn nhanh hơn
+  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED * (w.od && w.od.a === me && w.t < w.od.until && !beat.special ? (w.od.speed || 1.1) : 1);   // duel: ra đòn nhanh hơn
   ev._beat = `${X.id}:${X.i}`;
   if (isAir(me)) ev.air = true;
   w.fire(ev);
@@ -180,7 +180,7 @@ function airJump(w, me, other, beat) {
   const vx = clamp((tx - me.x) / T, -1400, 1400), vy = -((ph + 0.5 * P.g * T * T) / T);
   me.upper = null; me.stance = 'stand'; me.fTarget = me.fx = dir;
   me.motion = { type: 'move', def: MOVES.airJump, start: w.t, dur: 10, fx: me.x, tx: me.x, fg: me.ground, tg: me.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: me.id, action: 'airJump' } };
-  me.phys = { air: true, ctrl: true, vx, vy: clamp(vy, -1900, -500), w: 0, ang: 0, bounces: 0, P, recover: false, rest: 0 };
+  me.phys = { air: true, ctrl: true, vx, vy: clamp(vy, beat.time ? -2800 : -1900, -500), w: 0, ang: 0, bounces: 0, P, recover: false, rest: 0 };
   physLog(w, me, 'airJump', { vx: Math.round(vx), vy: Math.round(me.phys.vy), px: Math.round(px), ph: Math.round(ph) });
 }
 

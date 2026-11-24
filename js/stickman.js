@@ -159,7 +159,7 @@ class Actor {
   basePose(t) {
     const I = idlePose(t, this.phase, this.weapon);
     if (this.duelStyle && typeof duelStance === 'function' && !WEAPON_DEFS[this.weapon]) Object.assign(I, duelStance(this, t));   // duel: thế đứng theo phong cách (đổi thế liên tục)
-    if (this.stance === 'down') { const P = { ...I, ...POSES.lying }; P.lean += Math.sin(t * 3.2 + this.phase) * 0.02; return P; }
+    if (this.stance === 'down') { const P = { ...I, ...POSES.lying }; P.lean += Math.sin(t * 3.2 + this.phase) * 0.02; if (this.duelStyle && typeof duelLie === 'function') duelLie(P, t, this.phase); return P; }
     if (this.stance === 'victory') { const P = { ...I, ...POSES.victory }; P.hFy += Math.sin(t * 3 + this.phase) * 4; return P; }
     if (this.stance !== 'stand' && POSES[this.stance]) {
       const P = { ...I, ...POSES[this.stance] }; P.pelvisH += Math.sin(t * 3.4 + this.phase) * 2;
