@@ -391,10 +391,10 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - Tiếp xúc mặt đất (v2): bàn chân/bàn tay không bao giờ xuống dưới đất; gối/khuỷu lọt đất → chọn hướng gập cao hơn.
 - Audit v2: "chồng người" = capsule thân lồng nhau (không còn theo khoảng cách gốc).
 
-**Phase 8 — Trình duyệt kỹ thuật (js/combat/techlib.js + js/techbrowser.js)**. Bảng "Trình duyệt kỹ thuật (combat v2)" ở cột trái (dưới Xuất video); mở thẳng bằng \`index.html#tech=kick540\` (thêm \`&mirror\`).
+**Phase 8 — Trình duyệt kỹ thuật (js/combat/techlib.js + js/techbrowser.js)**. Bảng "Trình duyệt kỹ thuật (combat v2)" ở cột trái (dưới Xuất video); mở thẳng bằng `index.html#tech=kick540` (thêm `&mirror`).
 - Chọn kỹ thuật theo nhóm: Đấm · Đá · Đỡ/né (đối thủ đánh vào đúng loại đòn mà cách né/đỡ đó chống) · Nhào lộn · Nắm/quăng · Không chiến (tổ hợp: hất+đuổi+đấm, bị phản công trên không, quăng trên không, đạp tường).
 - Xem trước trên engine thật → dùng lại ▶/⏸, thanh tua (←/→ từng frame khi dừng), Tốc độ 0.1–1×, Lặp, Xuất MP4. Đổi tham số → tự xem lại sau 0.25s.
 - Tham số (chỉ bật khi hợp với kỹ thuật): Khoảng cách (px, được TÔN TRỌNG — không tự áp sát khi xem trước), Thời lượng ×, Độ cao × (đòn có nhảy), Vòng lộn × (nhào lộn), Xoay ngang (số vòng, đòn có yaw), Lực ×, Độ mạnh, Vật lý (thực tế/điện ảnh/anime/siêu nhân), Đối thủ (đứng chịu / đỡ / đỡ chéo / đỡ cao / gạt / ngả / cúi / lùi / nhảy né), Lật trái↔phải, Phát ngược (nhào lộn).
-- Trường sự kiện tương ứng (dùng được trong mọi kịch bản v2): \`hScale\`, \`rotScale\`, \`yawTurns\`, \`force\`, \`reverse\`, \`duration\`, \`physics\`.
+- Trường sự kiện tương ứng (dùng được trong mọi kịch bản v2): `hScale`, `rotScale`, `yawTurns`, `force`, `reverse`, `duration`, `physics`.
 - Chuỗi 2 người: chọn "Ai làm" (Xanh/Đỏ) → "+ Thêm vào chuỗi" (chụp lại tham số hiện tại) → ↑↓✕ sắp xếp → "▶ Chạy chuỗi" (exchange, tự áp sát, tự chờ) → "⧉ JSON" (đưa vào ô JSON + copy, dán vào scripts.js để thành kịch bản). Chuỗi lưu trong localStorage.
 - Đá ngang/vòng/thẳng/thấp dùng clip CMU thật: thời lượng gốc lấy theo đoạn clip.
