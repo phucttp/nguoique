@@ -1,0 +1,8 @@
+# dữ liệu nặng / tải về — tái tạo được
+Video/
+tools/bvh/data/*.bvh
+tools/roto/*.mp4
+tools/roto/out/
+__pycache__/
+*.pyc
+_s_*.png

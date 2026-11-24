@@ -1,0 +1,551 @@
+[
+ {
+  "name": "cmu_guard_boxing",
+  "group": "guard",
+  "cmu": "13_17",
+  "desc": "boxing",
+  "from": 1.0,
+  "to": 4.0,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_guard_boxing2",
+  "group": "guard",
+  "cmu": "14_01",
+  "desc": "boxing",
+  "from": 1.0,
+  "to": 4.0,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_guard_defensive",
+  "group": "guard",
+  "cmu": "76_04",
+  "desc": "defensive guard pose",
+  "from": 0.5,
+  "to": 3.5,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_guard_stand",
+  "group": "guard",
+  "cmu": "77_02",
+  "desc": "standing",
+  "from": 0.5,
+  "to": 3.5,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_guard_kata",
+  "group": "guard",
+  "cmu": "135_01",
+  "desc": "Bassai",
+  "from": 0.5,
+  "to": 3.5,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_walk",
+  "group": "locomotion",
+  "cmu": "02_01",
+  "desc": "walk",
+  "from": 0.3,
+  "to": 2.8,
+  "duration": 2.5
+ },
+ {
+  "name": "cmu_walk2",
+  "group": "locomotion",
+  "cmu": "02_02",
+  "desc": "walk",
+  "from": 0.3,
+  "to": 2.5,
+  "duration": 2.2
+ },
+ {
+  "name": "cmu_run",
+  "group": "locomotion",
+  "cmu": "09_01",
+  "desc": "run",
+  "from": 0.3,
+  "to": 1.23,
+  "duration": 0.933
+ },
+ {
+  "name": "cmu_jog",
+  "group": "locomotion",
+  "cmu": "16_35",
+  "desc": "run/jog",
+  "from": 0.3,
+  "to": 1.37,
+  "duration": 1.067
+ },
+ {
+  "name": "cmu_runjog",
+  "group": "locomotion",
+  "cmu": "02_03",
+  "desc": "run/jog",
+  "from": 0.3,
+  "to": 1.47,
+  "duration": 1.167
+ },
+ {
+  "name": "cmu_punch_strike_1",
+  "group": "punch",
+  "cmu": "02_05",
+  "desc": "punch/strike",
+  "from": 10.85,
+  "to": 11.95,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_strike_2",
+  "group": "punch",
+  "cmu": "02_05",
+  "desc": "punch/strike",
+  "from": 12.38,
+  "to": 13.48,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_boxing_1",
+  "group": "punch",
+  "cmu": "13_17",
+  "desc": "boxing",
+  "from": 1.38,
+  "to": 2.48,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_boxing_2",
+  "group": "punch",
+  "cmu": "13_17",
+  "desc": "boxing",
+  "from": 10.38,
+  "to": 11.48,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_oiduki_1",
+  "group": "punch",
+  "cmu": "135_09",
+  "desc": "Oiduki",
+  "from": 10.35,
+  "to": 11.45,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_oiduki_2",
+  "group": "punch",
+  "cmu": "135_09",
+  "desc": "Oiduki",
+  "from": 13.68,
+  "to": 14.78,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_seq_1",
+  "group": "punch",
+  "cmu": "143_23",
+  "desc": "Punching",
+  "from": 1.32,
+  "to": 2.42,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_seq_2",
+  "group": "punch",
+  "cmu": "143_23",
+  "desc": "Punching",
+  "from": 4.42,
+  "to": 5.52,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_left",
+  "group": "punch",
+  "cmu": "144_13",
+  "desc": "Left_Punch_Sequence001",
+  "from": 8.72,
+  "to": 9.82,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_punch_combo",
+  "group": "punch",
+  "cmu": "144_20",
+  "desc": "Punch_Sequence",
+  "from": 14.18,
+  "to": 15.28,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_kick_front_1",
+  "group": "kick",
+  "cmu": "135_04",
+  "desc": "Front Kick",
+  "from": 4.17,
+  "to": 5.57,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_front_2",
+  "group": "kick",
+  "cmu": "135_04",
+  "desc": "Front Kick",
+  "from": 6.07,
+  "to": 7.47,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_round_1",
+  "group": "kick",
+  "cmu": "135_07",
+  "desc": "Mawashigeri",
+  "from": 3.0,
+  "to": 4.4,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_round_2",
+  "group": "kick",
+  "cmu": "135_07",
+  "desc": "Mawashigeri",
+  "from": 5.73,
+  "to": 7.13,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_side_1",
+  "group": "kick",
+  "cmu": "135_11",
+  "desc": "Yokogeri",
+  "from": 4.4,
+  "to": 5.8,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_side_2",
+  "group": "kick",
+  "cmu": "135_11",
+  "desc": "Yokogeri",
+  "from": 17.07,
+  "to": 18.47,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick",
+  "group": "kick",
+  "cmu": "74_03",
+  "desc": "kick",
+  "from": 0.97,
+  "to": 2.37,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_b",
+  "group": "kick",
+  "cmu": "74_04",
+  "desc": "kick",
+  "from": 0.73,
+  "to": 2.13,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_jump",
+  "group": "kick",
+  "cmu": "90_05",
+  "desc": "jump kick",
+  "from": 1.73,
+  "to": 3.13,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_knee",
+  "group": "kick",
+  "cmu": "86_06",
+  "desc": "walking, running, kicking, punching, knee kicking, and stretching",
+  "from": 28.53,
+  "to": 29.93,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_block_low",
+  "group": "defense",
+  "cmu": "135_05",
+  "desc": "Gedanbarai",
+  "from": 6.05,
+  "to": 7.15,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_knife",
+  "group": "defense",
+  "cmu": "135_10",
+  "desc": "Syutouuke",
+  "from": 13.92,
+  "to": 15.02,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_duck",
+  "group": "defense",
+  "cmu": "77_09",
+  "desc": "duck to avoid flying object",
+  "from": 4.3,
+  "to": 6.6,
+  "duration": 2.3
+ },
+ {
+  "name": "cmu_dodge_side",
+  "group": "defense",
+  "cmu": "78_29",
+  "desc": "DefensiveMoveSideToSide           CleanedGRS",
+  "from": 0.3,
+  "to": 1.43,
+  "duration": 1.133
+ },
+ {
+  "name": "cmu_duck_run",
+  "group": "defense",
+  "cmu": "127_29",
+  "desc": "Run Duck Underneath",
+  "from": 0.63,
+  "to": 1.77,
+  "duration": 1.133
+ },
+ {
+  "name": "cmu_fall_face",
+  "group": "fall",
+  "cmu": "90_16",
+  "desc": "fall on face",
+  "from": 2.8,
+  "to": 5.1,
+  "duration": 2.3
+ },
+ {
+  "name": "cmu_fall_rugpull",
+  "group": "fall",
+  "cmu": "90_18",
+  "desc": "RugPullFall",
+  "from": 0.3,
+  "to": 2.4,
+  "duration": 2.1
+ },
+ {
+  "name": "cmu_getup_floor",
+  "group": "fall",
+  "cmu": "111_06",
+  "desc": "Get up from floor",
+  "from": 8.67,
+  "to": 10.97,
+  "duration": 2.3
+ },
+ {
+  "name": "cmu_getup_floor2",
+  "group": "fall",
+  "cmu": "111_07",
+  "desc": "Get up from floor",
+  "from": 12.3,
+  "to": 14.6,
+  "duration": 2.3
+ },
+ {
+  "name": "cmu_laydown_getup",
+  "group": "fall",
+  "cmu": "113_08",
+  "desc": "Lay down and get up",
+  "from": 0.57,
+  "to": 2.87,
+  "duration": 2.3
+ },
+ {
+  "name": "cmu_block_left_1",
+  "group": "block",
+  "cmu": "144_07",
+  "desc": "Left_Blocks",
+  "from": 7.62,
+  "to": 8.72,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_left_2",
+  "group": "block",
+  "cmu": "144_07",
+  "desc": "Left_Blocks",
+  "from": 9.42,
+  "to": 10.52,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_left2",
+  "group": "block",
+  "cmu": "144_08",
+  "desc": "Left_Blocks001",
+  "from": 8.62,
+  "to": 9.72,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_right_1",
+  "group": "block",
+  "cmu": "144_26",
+  "desc": "Right_Blocks",
+  "from": 3.72,
+  "to": 4.82,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_right_2",
+  "group": "block",
+  "cmu": "144_26",
+  "desc": "Right_Blocks",
+  "from": 5.42,
+  "to": 6.52,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_block_right2",
+  "group": "block",
+  "cmu": "144_27",
+  "desc": "Right_Blocks001",
+  "from": 6.28,
+  "to": 7.38,
+  "duration": 1.1
+ },
+ {
+  "name": "cmu_hit_stumble",
+  "group": "hit",
+  "cmu": "22_12",
+  "desc": "A stumbles into B (2 subjects - subject A)",
+  "from": 0.3,
+  "to": 2.5,
+  "duration": 2.2
+ },
+ {
+  "name": "cmu_hit_stomach",
+  "group": "hit",
+  "cmu": "91_26",
+  "desc": "HurtStomachWalk",
+  "from": 4.0,
+  "to": 6.2,
+  "duration": 2.2
+ },
+ {
+  "name": "cmu_hit_stagger",
+  "group": "hit",
+  "cmu": "85_07",
+  "desc": "KickFlipStumble",
+  "from": 5.9,
+  "to": 8.0,
+  "duration": 2.1
+ },
+ {
+  "name": "cmu_hit_stumblewalk",
+  "group": "hit",
+  "cmu": "104_13",
+  "desc": "StumbleWalk",
+  "from": 0.5,
+  "to": 2.7,
+  "duration": 2.2
+ },
+ {
+  "name": "cmu_hit_smallstumble",
+  "group": "hit",
+  "cmu": "91_59",
+  "desc": "360 smallStumble",
+  "from": 0.4,
+  "to": 2.4,
+  "duration": 2.0
+ },
+ {
+  "name": "cmu_backflip",
+  "group": "acro",
+  "cmu": "87_03",
+  "desc": "Backflip",
+  "from": 0.3,
+  "to": 2.07,
+  "duration": 1.767
+ },
+ {
+  "name": "cmu_cartwheel_backflip",
+  "group": "acro",
+  "cmu": "88_05",
+  "desc": "cartwheel into backflip",
+  "from": 0.3,
+  "to": 1.27,
+  "duration": 0.967
+ },
+ {
+  "name": "cmu_kick_spin_jump",
+  "group": "acro",
+  "cmu": "88_06",
+  "desc": "jump and spin kick",
+  "from": 0.3,
+  "to": 1.93,
+  "duration": 1.633
+ },
+ {
+  "name": "cmu_sideflip",
+  "group": "acro",
+  "cmu": "90_08",
+  "desc": "side flip",
+  "from": 0.9,
+  "to": 2.83,
+  "duration": 1.933
+ },
+ {
+  "name": "cmu_handspring_front",
+  "group": "acro",
+  "cmu": "90_14",
+  "desc": "front hand flip",
+  "from": 3.3,
+  "to": 6.3,
+  "duration": 3.0
+ },
+ {
+  "name": "cmu_kick_jump2",
+  "group": "acro",
+  "cmu": "90_06",
+  "desc": "jump kick",
+  "from": 3.0,
+  "to": 4.4,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_jump3",
+  "group": "acro",
+  "cmu": "75_16",
+  "desc": "jump kick",
+  "from": 1.33,
+  "to": 2.73,
+  "duration": 1.4
+ },
+ {
+  "name": "cmu_kick_jump_spin",
+  "group": "acro",
+  "cmu": "87_01",
+  "desc": "Jump with kick and spin",
+  "from": 1.0,
+  "to": 3.6,
+  "duration": 2.6
+ },
+ {
+  "name": "cmu_handspring_back",
+  "group": "acro",
+  "cmu": "88_08",
+  "desc": "crouch and flip backward on hands",
+  "from": 0.4,
+  "to": 2.43,
+  "duration": 2.033
+ },
+ {
+  "name": "cmu_run_leap",
+  "group": "acro",
+  "cmu": "49_04",
+  "desc": "run, leap",
+  "from": 0.3,
+  "to": 2.1,
+  "duration": 1.8
+ }
+]

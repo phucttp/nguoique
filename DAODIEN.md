@@ -1,0 +1,263 @@
+# DAODIEN.md: Sổ tay đạo diễn (Claude viết kịch bản chi tiết)
+
+**Vai trò:** người dùng nêu ý tưởng / yêu cầu → **Claude là đạo diễn**: viết kịch bản **timeline chi tiết**
+(từng sự kiện: thời điểm, nhân vật, chiêu, vị trí, phản ứng, hitstop) → thêm vào `js/scripts.js` →
+tự kiểm tra bằng ảnh chụp → báo người dùng. Người dùng chỉ việc F5 và bấm nút trong mục **"Kịch bản Claude viết"**.
+(Đạo diễn tự động `js/director.js` vẫn còn nhưng **không dùng** để sản xuất: chất lượng không đủ.)
+
+---
+
+## 1. Quy trình mỗi lần nhận yêu cầu
+
+1. Đọc yêu cầu → chốt: độ dài (mặc định 15–25s), nhân vật, vũ khí, cảnh, các "điểm nhấn" người dùng muốn.
+2. Viết **dàn ý nhịp** (beat sheet) 6–12 pha theo §8 → rồi mới tính số.
+3. Tính từng sự kiện theo bảng §3–§6. **Ghi vị trí x của từng nhân vật sau mỗi pha** (bảng nháp) để không lệch khoảng cách.
+4. Thêm vào `js/scripts.js`: `SCRIPTS['Tên ngắn'] = { title, subtitle, duration, actors, events }`.
+5. Kiểm tra (§10): nạp không lỗi → chụp lưới ảnh tại các thời điểm va chạm → sửa đến khi đúng.
+6. Báo người dùng: tên nút, độ dài, tóm tắt các pha, điểm còn hạn chế.
+
+## 2. Toạ độ & kích thước
+
+- Canvas 1080×1920, **mặt sàn y = 1400**. x trái → phải. Camera **tự bám & lùi** (zoom tới 0.55) nên x có thể từ ~-300 đến ~1380,
+  nhưng **khung đẹp nhất: 140 ≤ x ≤ 940**. Hai nhân vật xa nhau > 900 thì camera lùi nhiều → người nhỏ.
+- Nhân vật cao ~480 (đầu r=50, thân 150, chân 256). Kiếm dài 185. Tầm với tay 180.
+- `facing` tự quay về đối thủ gần nhất (trừ chiêu `lockFacing`: launch, finisher, hang, mocap).
+- Hướng `dir` = +1 nếu đối thủ ở bên phải, -1 nếu bên trái. Mọi `dx` dưới đây tính **theo hướng đối thủ**.
+
+## 3. Action cơ bản
+
+| action | thời lượng mặc định | ghi chú |
+|---|---|---|
+| `idle` | — | huỷ mọi action, về thủ thế |
+| `dash` | 0.3 (dùng 0.22–0.35) | `to:[x,1400]` bắt buộc nên ghi. easeOutExpo: tới ~80% quãng ở 35% thời lượng |
+| `jump` | 0.7 | `to:[x,y]`, `height` (mặc định 240). Rời đất ở 18%, chạm đất ở 82% |
+| `slash` | 0.3 | **va chạm ở 50%** (= t+0.15). Không có hitstop riêng (trừ khi ghi hitstop/shake) |
+| `block` | 0.35 (nên ghi 0.3) | **toé lửa/khựng ở 28% thời lượng** (0.3 → t+0.084). Mặc định hitstop 3, shake 14 |
+| `knockback` | 0.45 | va chạm **ngay lúc bắt đầu**, `to:[x,1400]`. Mặc định hitstop 5, shake 26 |
+
+## 4. Thư viện chiêu (`js/moves.js`)
+
+`hit` = giây tính từ lúc bắt đầu chiêu tới khoảnh khắc va chạm. `dx` = quãng tự lướt (về phía đối thủ).
+`gap` = **khoảng cách 2 người lúc bắt đầu chiêu** để đòn chạm đúng.
+
+| action | dur | hit (s) | dx | gap | impact mặc định | ghi chú |
+|---|---|---|---|---|---|---|
+| `uppercut` | 0.55 | 0.231 | 60 | 255 | hs3 sh14 | chém hất, nhún nhảy nhẹ |
+| `flipSlash` | 0.90 | 0.612 | 150 | 330 | hs4 sh18 | lộn 360° trên không rồi chém xuống, cao 300 |
+| `overhead` | 0.75 | 0.375 | 80 | 290 | hs5 sh26 | bổ kiếm đập đất: nứt sàn, mảnh vỡ |
+| `thrust` | 0.50 | 0.225 | 170 | 400 | hs3 sh16 | đâm thẳng lướt tới |
+| `spinSlash` | 0.65 | 0.403 | 120 | 330 | hs3 sh14 | xoay người 360° |
+| `flyingKick` | 0.62 | 0.279 | 260 | 430 | hs4 sh18 | đá bay |
+| `heroLanding` | 1.00 | 0.50 | 80 | — | hs3 sh22 | nhảy cao rồi đáp 3 điểm (đập sàn) |
+| `victory` | 1.00 | — | 0 | — | — | tư thế thắng, **giữ nguyên** tới hết video |
+| `throwChakram` | 1.10 | 0.632 | 0 | 500–850 | (0) | ném luân boomerang. `dist` = gap − 40. Có va chạm chỉ khi ghi `hitstop/shake` |
+| `spinGuard` | 0.60 | 0.18 | 0 | — | hs3 sh12 | khiên luân (thân trên): đỡ, bắt đầu t = hit_đối_thủ − 0.18 |
+| `doublePunch` | 0.62 | 0.372 | 90 | 300 | hs4 sh18 | đấm đôi (cú 1 nhẹ ở 0.186) |
+| `hang` | 1.80 | — | (tới mép) | — | — | `prop:"tank"`: lướt tới, bật lên bám mép 0.5–1.53s, buông xuống ở 1.8 |
+| `launch` | 1.00 | 0 | −380 | — | hs6 sh30 | bị văng + xoay + **nằm gục** (giữ nằm tới khi có action khác/`getup`) |
+| `getup` | 0.80 | — | 0 | — | — | đứng dậy từ nằm |
+| `clashLock` | 1.50 | 0.15 | 0 | **440** | hs4 sh18 | 2 bên **cùng t**, cách nhau đúng ~440: vòm + tia sét |
+| `finisher` | 1.40 | 0.868 | 260 | 420 | hs10 sh42 | tụ lực 0.1–0.52, lao tới, nổ trắng màn hình |
+
+Chiêu "luân" (`throwChakram`, `spinGuard`, `doublePunch`) dành cho nhân vật `weapon:"chakram"`; chiêu kiếm cho `sword`.
+
+### 4b. Tay không, đòn nhẹ (ghép chuỗi nhanh) + phòng thủ + đòn đặc biệt
+
+| action | dur | hit (s) | dx | gap | ghi chú |
+|---|---|---|---|---|---|
+| `jab` | 0.24 | 0.084 | 0 | 220 | đấm thẳng tay trước (hs1 sh6) |
+| `cross` | 0.30 | 0.12 | 0 | 240 | đấm thẳng tay sau (hs2 sh10) |
+| `hook` | 0.34 | 0.17 | 0 | 200 | móc ngang |
+| `elbow` | 0.30 | 0.135 | 40 | 170 | cùi chỏ |
+| `knee` | 0.36 | 0.162 | 50 | 160 | lên gối (điểm va chạm = đầu gối) |
+| `lowKick` | 0.34 | 0.153 | 0 | 220 | đá thấp |
+| `sideKick` | 0.45 | 0.225 | 0 | 250 | đạp ngang |
+| `roundKick` | 0.50 | 0.275 | 0 | 210 | đá vòng cầu cao |
+| `kickCombo` | 1.30 | 0.156 / 0.52 / **0.975** | 120 | 230 | 3 cú (2 cú nhẹ + cú chính) |
+| `throwDown` | 1.00 | **0.55** (đập sàn sau lưng) | 0 | ≤130 | vật qua vai: nạn nhân `thrown` t = T+0.05, `to` = x_kẻvật − dir·230 |
+| `throwShuriken` | 0.70 | ~0.63 (bay 0.16s, bám mục tiêu) | 0 | bất kỳ | 3 phi tiêu, cú chính hs10 sh40 |
+| `flipKick` | 0.80 | 0.48 | 0 | 230 | chống tay lộn ngược, đá chân trên không |
+| `flyingKnee` | 0.60 | 0.288 | 60 | 200 | bật nhảy lên gối (cao 140) |
+| `sprint` | 0.45 | — | 300 / `to` | — | chạy khom nước rút (giày phụt lửa) |
+| `walk` | dist/260 | — | `to` | — | đi bộ thả lỏng, tay vung tự nhiên (intro, dạo quanh) |
+| `frontKick` | 0.42 | 0.21 | 0 | 230 | đá thẳng / đạp trước |
+| `sweep` | 0.60 | 0.30 | 0 | 220 | quét chân / quét kiếm thấp (xoay người) |
+| `diagThrust` | 0.50 | 0.225 | 150 | 380 | đâm xiên lên (kiếm) |
+| `wideSwing` | 0.60 | 0.33 | 90 | 280 | vung kiếm rộng |
+| `roll` | 0.60 | — | 220 | — | lộn người né / lăn đất (về trước) |
+| `backflip` | 0.80 | — | −200 | — | lộn sau (né lùi trên không) |
+| `slideLow` | 0.60 | — | 280 | — | trượt thấp sát đất (luồn dưới đòn) |
+| `dive` | 0.75 | — | 340 | — | bay người (lao ngang trên không) |
+| `skidStop` | 0.70 | — | 300 | — | lao tới phanh trượt dừng đột ngột |
+| `highBlock` / `lowBlock` / `retreatBlock` | 0.35/0.40/0.50 | +0.1 / +0.11 / +0.11 | 0/0/−130 | — | đỡ trên cao (thân trên) / đỡ thấp / vừa lùi vừa đỡ |
+| `hitBody` | 0.65 | — | −60 | — | trúng đòn gập người ôm bụng |
+| `victoryJump` / `swordSalute` | 1.0 / 1.2 | — | 0 | — | ăn mừng (giữ tư thế thắng) |
+| `run` / `sneak` | dist/720 · dist/180 | — | `to` | — | chạy (đổ người, tay vung mạnh) · đi rón rén |
+| `pose` | `duration` | — | 0 | — | giữ 1 tư thế tĩnh: `"pose": "sit"`. `"hold": true` = giữ tới action kế |
+
+Tư thế tĩnh cho `pose`: `standRelax standAlert standLean standCrouch standGuard sit kneel kneelDefeat chestHold handPlant standOver`
+(và `crouch tuck lying victory lock hit`). Xem tất cả: nút **▶ Thư viện tư thế**.
+| **Phòng thủ** | | | | | |
+| `block` | 0.3 | +0.084 | **lùi 28** | — | thêm `push:0` để không lùi |
+| `parry` | 0.30 | +0.09 | 0 | — | gạt (thân trên), tia lửa ở tay: t = H − 0.09 |
+| `slip` | 0.36 | thấp nhất +0.11 | 0 | — | ngả người ra sau né: t = H − 0.11 |
+| `duck` | 0.45 | thấp nhất +0.09 | 0 | — | cúi né: t = H − 0.09 |
+| `backstep` | 0.40 | — | −150 | — | né lùi: t = H − 0.15 |
+| **Phản ứng** | | | | | |
+| `stagger` | 0.35 | — | −50 | — | trúng đòn nhẹ, choáng lùi |
+| `thrown` | 0.72 | chạm đất +0.504 | `to` | — | bị quăng qua vai → nằm |
+| `launchUp` | 1.60 | đỉnh +0.76 | −120 | — | bị hất tung cao 520 → nằm |
+| **Di chuyển** | | | | | |
+| `step` | ~dist/420 | — | `to` | — | **bước chân thật** (2 chân luân phiên). Dùng thay `dash` cho quãng ngắn |
+
+**Đòn hụt:** ghi `hitstop:0, shake:0` cho kẻ tấn công thì không nổ va chạm (chỉ còn tiếng vung).
+
+## 4c. Nhịp đánh học từ video (BẮT BUỘC áp dụng)
+
+1. **Chuỗi đòn nhanh**: khi áp sát, 3–5 đòn liên tiếp, **0.25–0.35s/lần chạm**, mỗi lần chạm có phản ứng khác nhau
+   (đỡ → gạt → ngả né → trúng). Không đánh 1 nhát rồi đứng chờ.
+2. **Bên đỡ luôn động**: đỡ bị dội lùi, xen `parry`/`slip`/`duck`, đỡ xong phản 1 đòn (thường bị gạt lại).
+3. **Không đứng im**: giữa các chuỗi dùng `step` (dò khoảng), `backstep`, hoặc bật qua đầu đổi phía (`jump` sang bên kia).
+4. **Đổi độ cao**: xen đòn thấp (`lowKick`), cao (`roundKick`), trên không (`flyingKick`, nhảy), dưới đất (`overhead` đập sàn).
+5. **Đổi phía & vị trí**: 1–2 lần đổi phía mỗi 10s; dùng bối cảnh (đá văng vào tháp nước, đứng trên cục nóng).
+6. **Nhịp lớn**: chuỗi dồn (1–2s) → thở bằng bước chân (0.4–0.8s) → chuỗi khác; cao trào bằng `clashLock`/knockdown.
+7. Mỗi chuỗi kết bằng **1 cú nặng** (hitstop 3–6) để người xem "cảm" được lực.
+
+## 5. Phản ứng & công thức canh giờ
+
+Gọi `T` = lúc kẻ tấn công bắt đầu chiêu, `H = T + hit` (bảng §4; `slash`: T+0.15).
+
+| kết quả | sự kiện của người bị đánh | sửa sự kiện của kẻ tấn công |
+|---|---|---|
+| **đỡ (kiếm)** | `block` t = H − 0.084, duration 0.3 (hitstop 3, shake 14) | thêm `hitstop:0, shake:6` (chiêu thư viện) |
+| **đỡ (luân)** | `spinGuard` t = H − 0.18 | thêm `hitstop:0, shake:6` |
+| **trúng** | `knockback` t = H, `to:[x+dir·200, 1400]`, duration 0.45, **hitstop 0 shake 0** nếu chiêu có impact riêng | — (`slash` không có impact → để knockback mặc định hs5) |
+| **văng gục** | `launch` t = H, `to:[x+dir·380, 1400]`, **hitstop 0** | — |
+| **né (nhảy)** | `jump` t = H − 0.26, duration 0.7, height 280–320, `to:[x+dir·110,1400]` | thêm `hitstop:0, shake:6` |
+| **hụt** | (không có) | thêm `hitstop:0, shake:6` |
+| **luân ném trúng** | `knockback`/`launch` t = H (H = T+0.632), hitstop 0 | `throwChakram` thêm `hitstop:4, shake:18` |
+
+**Quy tắc hitstop:** mỗi cú va chạm chỉ **một** bên mang hitstop, nếu không hình sẽ khựng 2 lần.
+Hitstop dừng **đồng hồ kịch bản**: mọi `t` vẫn viết theo kịch bản, video sẽ dài hơn tổng số frame khựng.
+
+**Không chồng chéo:** một nhân vật không bắt đầu action toàn thân mới khi action cũ chưa xong
+(trừ khi cố ý cắt: `knockback`/`launch` cắt mọi thứ). `block`, `slash`, `spinGuard` là thân trên: chồng lên `dash`/`jump` được.
+
+**Cập nhật vị trí sau mỗi pha:** kẻ tấn công x += dx·dir; người bị knockback/launch x = `to`.
+`dash`/`jump` đặt x = `to`.
+
+## 6. Chướng ngại (bối cảnh sân thượng)
+
+| tên | x | mặt trên y | dùng |
+|---|---|---|---|
+| `tank` | 20–230 | 580 (rất cao) | `hang` (bám mép); đứng trên: `jump to:"tank"` height ≥ 900 (bay bằng giày) |
+| `ac` | 850–1010 | 1240 | `jump to:"ac"` height 200–260, duration 0.8 → đứng trên cục nóng |
+| `crates` | −300..−110 | 1170 | ngoài khung trái, chỉ thấy khi camera lùi |
+
+Đang đứng trên chướng ngại muốn xuống: `jump to:[x, 1400]` (x cách mép ≥ 150).
+Đứng trên cao vẫn đánh được, nhưng `dash` sẽ chạy ngang **ở độ cao đó**: xuống đất trước khi lướt.
+Va chạm mạnh gần chướng ngại → nó rung, lá rụng (tự động).
+
+## 7. Mocap từ video (dùng có chọn lọc)
+
+`{ "t":…, "actor":"blue", "action":"mocap", "src":"blue", "from":20.4, "to":21.1, "travel":0.6, "hits":[0.45] }`
+- `src`: track video (`blue` = phong cách kiếm, `orange` = luân). `from/to`: giây trong `Video/mau1.mp4`.
+- `hits`: giây (tính trong đoạn) xảy ra va chạm → nổ + hitstop (mặc định hs3 sh14).
+- Đoạn mocap **không tự canh khoảng cách**: phải xem video để đặt người bị đánh đúng chỗ.
+- **Chỉ dùng đoạn đã soi đạt** (xem `tools/roto` + ảnh so sánh). Đoạn bị hiệu ứng che (≈30s) không dùng.
+- Danh mục đoạn tự cắt: `MOCAP.clips` (kind attack/move/air/idle/motion, `hit`, `gap` ×travel). Nên kiểm tra lại bằng mắt.
+
+## 8. Nhịp cho YouTube Shorts
+
+- **0–1.5s: móc câu**: hành động ngay (ném luân, lao vào, nhảy lên chướng ngại). Không đứng gườm quá 0.6s.
+- **Leo thang**: 3–5 pha qua lại, mỗi pha 0.8–1.5s; xen combo dồn dập (nghỉ 0.03–0.12s) với khoảng thở (0.3–0.6s).
+- **Đảo chiều**: bên đang thắng bị phản công (launch → getup) tạo căng thẳng.
+- **Cao trào ~55–70%**: `clashLock` hoặc tương tác bối cảnh (hang, đứng trên cao).
+- **Kết liễu ~80–90%**: `finisher` + `launch` → `victory` (giữ ≥ 1.2s cuối).
+- Độ dài 15–25s. Mỗi pha nên có 1 điểm nhấn hình ảnh khác nhau (đừng lặp cùng chiêu 2 lần liền).
+- Dùng camera: hai bên cách xa → camera lùi (toàn cảnh); áp sát → camera gần (cận chiến).
+
+## 9. Mẫu khung kịch bản
+
+```js
+SCRIPTS['Tên'] = {
+  title: 'TIÊU ĐỀ', subtitle: 'phụ đề', duration: 16.5,
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 360, y: 1400, weapon: 'sword', boots: true },
+    { id: 'orange', color: '#ff6b00', x: 760, y: 1400, weapon: 'chakram' },
+  ],
+  events: [ /* sắp theo t; mỗi dòng 1 sự kiện; ghi chú pha bằng // */ ],
+};
+```
+`duration` = thời điểm kết thúc sự kiện cuối + 1.0–1.5s.
+`tempo` (mặc định 1): < 1 = chậm lại đều cả trận (vd 0.85 → dài thêm ~18%). Viết `t`/`duration` theo tempo 1 rồi đặt tempo.
+Tay tự động (lớp tay phụ): đá → dang tay giữ thăng bằng, bay/ngã → dang/quăng tay, nghỉ → gập duỗi nhịp nhàng. Chiêu tự điều khiển tay đặt `handsBusy: true`.
+
+## 10. Kiểm tra trước khi giao (bắt buộc)
+
+1. Nạp: `msedge --headless=new --dump-dom "file:///…/index.html#script=Tên"` → dòng `status` phải "✓ Đã nạp…", không `Uncaught`.
+2. Chụp lưới ảnh tại **mỗi thời điểm va chạm H** (+ vài thời điểm giữa pha):
+   `SHOT_SCRIPT_TIME=1 python -I tools/roto/shots_script.py <ra.png> "script=<tên-urlencode>" t1,t2,…`
+   (có `SHOT_SCRIPT_TIME=1` → mở bằng `#st=` = **thời gian kịch bản**, khớp thẳng với `t` trong events; không có → `#t=` thời gian video).
+3. Soi: vũ khí có chạm người/vũ khí đối thủ không; có ai tràn khỏi khung; có hai người chồng lên nhau; khựng hình đúng 1 lần mỗi cú.
+4. Sửa số rồi chụp lại tới khi đạt.
+
+## 11. Ghi chú kỹ thuật
+
+- Âm thanh tự sinh theo action (chém, đỡ, trúng, lướt, nhảy, tiếp đất, ném luân…). Không cần viết sự kiện âm thanh.
+- Hiệu ứng tự sinh: vệt chém, tia lửa, bụi, nứt sàn, vòm, nổ… theo chiêu.
+- Nhân vật khác màu/vũ khí: đổi `color`, `weapon` (`sword` | `chakram` | `none`), `boots`.
+
+## 12. Hệ thống va chạm (ƯU TIÊN dùng cho trận tay không)
+
+Thêm vào event tấn công: `"target": "<id>"`, `"hit": <vùng | phòng thủ>`, `"strength": "light|medium|heavy"`, (`"react"` ép phản ứng).
+- `hit` vùng: `face` (giật đầu / loạng choạng / bay) · `chest` (bật lùi / mất trụ) · `body` (gập bụng / gục quỳ) · `legs` (khuỵu gối / quét ngã quỳ) · `side` (loạng choạng ngang).
+- `hit` phòng thủ: `block parry duck slip backstep jump highBlock lowBlock` → engine **tự chèn** động tác đỡ/né của mục tiêu đúng lúc. `miss` = hụt.
+- Engine tự: nổ va chạm tại đúng vùng, hitstop (light 2 / medium 3 / heavy 5 frame), shake, shockwave khi heavy, phản ứng đúng vùng tại frame tiếp xúc, trúng khi đang bay → `airKnockback`.
+- **Không** cần viết event phản ứng / hitstop thủ công nữa. Vẫn phải đặt **khoảng cách** đúng (bảng gap §4/§4b).
+- Phản ứng có sẵn (dùng làm `react` hoặc action): `headSnap faceHitHeavy chestRecoil chestKnockback sideStagger legBuckle legSweep stomachHeavy airKnockback fallSide fallForward struggleUp hitBody`. Tư thế đau: `liePain lieFront kneelPain` (có thở/run).
+- `{"action":"slowmo","duration":0.3,"scale":0.3}`: slow motion (hình nội suy mượt).
+- Chống xuyên người tự động (đẩy nhau ra khi < 150px), trừ lúc vật/khóa/lộn/bay.
+- Bối cảnh: `"scene": "bamboo"` = rừng tre (tre 3 lớp đung đưa, lá tre rơi, sương, tia trăng); mặc định `rooftop`.
+
+## 13. Mocap người thật (CMU, 40 clip) — gọi như chiêu thường
+
+`{ "t": 4.0, "actor": "blue", "action": "cmu_punch_oiduki_1", "target": "red", "hit": "auto", "strength": "medium" }`
+- `action` = tên clip (danh sách + độ dài: `tools/bvh/README.md`). Mặc định chạy cả clip, `travel: 1` (chân không trượt).
+- Có `target`: engine **tự kéo dần** nhân vật để chi đánh (tay/chân theo meta `limb`) chạm mục tiêu đúng **frame va chạm** của clip
+  (meta `hit`), rồi chạy hệ thống va chạm §12. Tắt bằng `"snap": false`.
+- `hit: "auto"` = vùng trúng theo độ cao chi đánh (meta `region`: face/chest/body/legs). Phòng thủ (`block`, `slip`, `duck`…) tự chèn như §12.
+- Thời điểm va chạm (giây từ lúc bắt đầu event): đấm ≈ 0.57–0.8, đá ≈ 0.63–0.93 (xem cột `hit` khi chạy `tools/bvh/annotate.py`).
+- **Lặp**: clip thủ thế / đi / chạy có điểm nối vòng (meta `loop`): `{ "action": "cmu_guard_boxing", "loop": true, "duration": 2.5 }`
+  → chạy tốc độ gốc, nối vòng, cộng dồn quãng đi. Đi bộ ≈ 330 px/giây: tính trước khoảng cách để không đi lố.
+- Chuyển mềm tự động: 0.12s đầu và 0.1s cuối mỗi clip dùng lò xo thường.
+- Mocap không đi xuyên người (chống chồng §12 áp dụng). Mẫu: nút **▶ CMU đối kháng**.
+
+## 14. Ghép đôi (nắm / nhấc / quật) + các quy tắc an toàn
+- **Quật qua vai**: `{ actor: A, action: 'throwDown' }` + `{ t: +0.02, actor: B, action: 'thrown', follow: A }` → B đi theo **cung quanh A**
+  (trước mặt → qua vai → đập lưng sau lưng A), luôn hướng mặt về A. Không cần `to`.
+- **Bị nắm / nhấc**: `{ actor: B, action: 'carried', follow: A, followAt: 'shoulderF' | 'handF', fdx: 50, fdy: -10, duration: 0.5 }`
+  → gốc B bám khớp của A suốt event (0.15s đầu kéo dần vào).
+- **Tự canh tầm** cho mọi chiêu engine có `target` (bảng `MOVE_GAP` trong moves.js) và clip CMU; tắt bằng `snap: false` (vd lên gối khi đang ôm).
+- **Va chạm chỉ nổ khi chi đánh thật sự tới vùng trúng** (≤ 200px). Không tới → coi như hụt: không hiệu ứng, không phản ứng.
+- Clip mocap không có `target` tự quay mặt về đối thủ gần nhất.
+- Sân giới hạn mềm x ∈ [−260, 1340]; camera bám tự do + tự lùi (zoom) để giữ cả 2 người.
+
+## 15. Ghép đôi nâng cao + đá thật + kiểm tra hướng
+- **Lăn giằng co**: `{ actor: A, action: 'groundRoll', partner: B, duration: 1.3, turns: 1 }` → 2 người lăn quanh tâm chung, thay nhau ở trên; kết thúc cả 2 nằm (`kipUp` / `getup` / `struggleUp` để dậy).
+- **Chụp chân**: `{ actor: A, action: 'legCatch', partner: B, duration: 0.5–0.8 }` → A 2 tay bám đúng bàn chân trước của B (B đang đá), B lò cò; nửa sau A giật chân về. Nối tiếp: A `throwDown` + B `thrown follow:A` (nhấc quật) hoặc B `push` (đạp thoát).
+- **Đá thật**: `roundKick` / `sideKick` / `frontKick` / `lowKick` tự dùng clip CMU (có nhún, co gối, xoay hông lấy đà), ~0.85–1.0s, va chạm ≈ +0.5s. Tắt: `"realKicks": false` (kịch bản) hoặc `"real": false` (1 event).
+- **Chống xuyên người** đẩy vị trí thật (không còn lệch hình vẽ ↔ vị trí tính đòn). Ra đòn có `target` → quay mặt ngay về mục tiêu.
+- **Kiểm tra hướng**: mở `index.html#script=<tên>&audit` → dòng trạng thái liệt kê mọi lúc ra đòn quay sai / đứng quay lưng đối thủ. Phải ≈ 0 trước khi giao (lỗi lẻ 1 frame lúc tiếp đất / xoay 360° là bình thường).
+
+## 16. Khoảng cách, điểm đầu – điểm cuối của đòn (BẮT BUỘC)
+
+- **Canh tầm có giới hạn tốc độ**: tự canh chỉ được đi ~700 px/s (đòn bay có lấy đà: ~1400 px/s) trước lúc ra đòn / rời đất. Xa hơn → đòn HỤT và audit báo `thiếu tầm … (cần tiếp cận trước)`. Khi đó phải thêm bước tiếp cận:
+  `{ t, actor:'red', action:'run', target:'blue', gap: 200 }` → chạy tới, dừng cách mục tiêu 200 px (`step`/`walk` cũng nhận `target` + `gap`).
+- **Đòn bay** (flyingKick, flipKick, cmu_kick_jump*…): canh tầm chỉ diễn ra TRƯỚC lúc rời đất (bảng `AIR_TAKEOFF`, clip CMU dùng `meta.takeoff`). Muốn bay xa → cho chạy lấy đà (`run … gap: 330`) rồi mới bay.
+- **Giậm lên người đối thủ**: `{ actor:'A', action:'stepVault', partner:'B', variant:'flip'|'kick' }` (1.15 s).
+  A chạy tới, đặt bàn chân lên ngực B (IK ghim chân), B bật lùi (chestRecoil); `flip` lộn ra xa ~420 px; `kick` tung đá xoay vào mặt (heavy, airKnockback). Cần A cách B ≥ 300 px lúc bắt đầu để thấy quãng lấy đà.
+- **Quăng qua vai** (`throwDown` + `thrown follow`): người bị quăng rơi SAU LƯNG người quăng ~250 px. Nếu người quăng quay lưng vào mép sân (x < 0 hoặc > 1080) → KHÔNG quăng qua vai; dùng nhấc lên (`grapple` + `carried`) rồi `push … react:'airKnockback'` (đẩy văng về phía trước). `thrown` tối thiểu 0.75 s.
+- **Không bám vào người chưa đứng vững**: `carried`/`follow` chỉ khi người kia đứng (không trong kipUp/struggleUp). Cả 2 đứng dậy → túm → nhấc → quăng.
+- **Sau quăng/ngã**: người còn đứng phải bước ra (không đứng đè người nằm). Cẩn thận hướng mặt: `backstep` lùi theo hướng đang nhìn — nếu đối thủ ở sau lưng thì dùng `step` với `to:[x, 1400]`.
+- **Audit (`#audit`) giờ bắt thêm**: rời đất quá gần (<140 px), đòn không tới, thiếu tầm, chồng người, bám vào người chưa đứng vững, giật vị trí (>60 px/frame). `#trace=t0,t1&every=N` in bảng toạ độ 2 nhân vật để soi.

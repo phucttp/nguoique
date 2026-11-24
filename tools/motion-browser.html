@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Motion Browser — Stickman Shorts Engine</title>
+<style>
+  :root{--bg:#0a0c11;--panel:#11141b;--p2:#171b25;--line:#252a37;--text:#e7eaf2;--muted:#8891a5;--acc:#00d2ff;--acc2:#ff9a3c;--ok:#3ddc97}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13.5px/1.45 system-ui,"Segoe UI",sans-serif}
+  .app{display:grid;grid-template-columns:300px 1fr 320px;height:100vh}
+  aside,.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px}
+  .side{border-right:0;border-left:1px solid var(--line)}
+  h1{font-size:15px;margin:0 0 10px;letter-spacing:.05em} h1 b{color:var(--acc)}
+  input[type=search]{width:100%;padding:8px 10px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;color:var(--text)}
+  .grp{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .clip{display:flex;justify-content:space-between;padding:6px 9px;margin:3px 0;border-radius:7px;cursor:pointer;border:1px solid transparent}
+  .clip:hover{background:var(--p2)} .clip.on{background:#13283a;border-color:#1d4a66}
+  .clip small{color:var(--muted)}
+  main{display:flex;flex-direction:column;min-width:0}
+  #stage{flex:1;position:relative;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .bar{padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,select{background:var(--p2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:#3a4766} button.pri{background:linear-gradient(135deg,#00b4e0,#0079c2);border-color:transparent;font-weight:600}
+  label{display:flex;gap:5px;align-items:center;color:var(--muted)}
+  #tl{position:relative;overflow:hidden;height:34px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;cursor:pointer;user-select:none}
+  #tl .trim{position:absolute;top:0;bottom:0;background:rgba(0,210,255,.12);border-left:2px solid var(--acc);border-right:2px solid var(--acc)}
+  #tl .head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+  #tl .mk{position:absolute;top:0;bottom:0;width:2px}
+  #tl .ct{position:absolute;height:4px}
+  .time{font:600 12px ui-monospace,Consolas,monospace;color:var(--acc);min-width:150px}
+  .kv{display:grid;grid-template-columns:92px 1fr;gap:3px 8px;font-size:12.5px;margin-bottom:12px}
+  .kv div:nth-child(odd){color:var(--muted)}
+  textarea{width:100%;height:150px;background:#0b0e14;color:#cfe3ff;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px ui-monospace,Consolas,monospace}
+  .hint{color:var(--muted);font-size:12px} .lic{font-size:11.5px;color:#aab3c6;background:var(--p2);border-radius:8px;padding:8px}
+  .legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1><b>MOTION</b> BROWSER</h1>
+    <input type="search" id="q" placeholder="Lọc clip (vd: kick, punch)…">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <div class="bar">
+      <div id="tl"><div class="trim" id="trim"></div><div class="head" id="head"></div></div>
+      <div class="row">
+        <button class="pri" id="play">⏸ Pause</button>
+        <button id="prev" title="Lùi 1 frame (←)">◀ 1f</button><button id="next" title="Tiến 1 frame (→)">1f ▶</button>
+        <span class="time" id="time">0.000s · f0</span>
+        <label>Tốc độ <select id="speed"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+        <label><input type="checkbox" id="mirror"> Lật</label>
+        <label><input type="checkbox" id="inplace"> Tại chỗ</label>
+        <label><input type="checkbox" id="loopPts"> Lặp theo điểm nối</label>
+        <label><input type="checkbox" id="ghost" checked> Bóng mờ</label>
+      </div>
+      <div class="row">
+        <button id="setIn">[ Đặt điểm vào (I)</button><button id="setOut">Đặt điểm ra (O) ]</button><button id="resetTrim">Bỏ cắt</button>
+        <span class="hint" id="trimInfo"></span>
+        <span class="legend hint"><span style="background:#3ddc97"></span>chân trước chạm đất<span style="background:#ff9a3c"></span>chân sau<span style="background:#ff4d6d;width:3px"></span>va chạm<span style="background:#00d2ff;width:3px"></span>điểm nối lặp</span>
+      </div>
+    </div>
+  </main>
+  <div class="side">
+    <div class="kv" id="meta"></div>
+    <div class="lic" id="lic"></div>
+    <p class="grp">Dùng trong kịch bản</p>
+    <textarea id="ev" readonly></textarea>
+    <div class="row" style="margin-top:6px"><button id="copyEv">Copy event</button></div>
+    <p class="grp">Xuất clip (đã cắt / lật)</p>
+    <div class="row"><button class="pri" id="export">⬇ Export JSON</button></div>
+    <p class="hint">File JSON cùng định dạng track của engine (f, bends, contact, meta). Đặt vào <code>js/mocap_bvh/</code> rồi chạy <code>bvh2stick.py --build</code> để engine dùng.</p>
+  </div>
+</div>
+<script src="../js/mocap_bvh.js"></script>
+<script>
+'use strict';
+const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const DIM = { headR: 50, neck: 4, torso: 150, Ts: 140, upper: 92, fore: 88, thigh: 128, shin: 128 };
+const GN = { guard: 'Thủ thế', locomotion: 'Đi / chạy', punch: 'Đấm', kick: 'Đá', block: 'Đỡ đòn', defense: 'Né / đỡ', hit: 'Trúng đòn', acro: 'Nhào lộn / bay', fall: 'Ngã / đứng dậy' };
+const T = (typeof MOCAP !== 'undefined') ? MOCAP.tracks : {};
+const names = Object.keys(T).filter(k => T[k].meta);
+const $ = id => document.getElementById(id);
+let cur = null, tr = null, t = 0, playing = true, inF = 0, outF = 0, last = performance.now();
+
+/* ---------- danh sách ---------- */
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), box = $('list'); box.innerHTML = '';
+  const groups = {};
+  for (const k of names) if (!q || k.includes(q) || (T[k].meta.source || '').toLowerCase().includes(q)) (groups[T[k].meta.group || 'other'] = groups[T[k].meta.group || 'other'] || []).push(k);
+  for (const g of [...Object.keys(GN), 'other']) {
+    if (!groups[g]) continue;
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = `${GN[g] || g} (${groups[g].length})`; box.appendChild(h);
+    for (const k of groups[g].sort()) {
+      const d = document.createElement('div'); d.className = 'clip' + (k === cur ? ' on' : '');
+      d.innerHTML = `<span>${k.replace('cmu_', '')}</span><small>${T[k].meta.duration.toFixed(2)}s</small>`;
+      d.onclick = () => select(k); box.appendChild(d);
+    }
+  }
+}
+function select(k) {
+  cur = k; tr = T[k]; t = 0; inF = 0; outF = tr.f.length - 1; playing = true; $('play').textContent = '⏸ Pause';
+  renderList(); renderMeta(); renderTimeline(); updateEv();
+}
+function renderMeta() {
+  const m = tr.meta;
+  const rows = [['Tên', cur], ['Nhóm', GN[m.group] || m.group || '—'], ['Nguồn', m.source || '—'], ['FPS', tr.fps], ['Frames', tr.f.length],
+    ['Thời lượng', m.duration + ' s'], ['Va chạm', m.hit != null ? `${m.hit}s · ${m.limb} · ${m.region}` : '—'], ['Tầm với', m.reach ?? '—'],
+    ['Điểm lặp', m.loop ? `f${m.loop[0]}–f${m.loop[1]} (sai lệch ${m.loopCost})` : '—'], ['Scale', `${m.scale} · tay ×${m.armScale ?? 1}`]];
+  $('meta').innerHTML = rows.map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join('');
+  $('lic').textContent = 'Giấy phép: ' + (m.license || 'chưa rõ');
+}
+
+/* ---------- dựng khung xương từ 1 dòng dữ liệu (cùng công thức engine) ---------- */
+function ik2(ax, ay, tx, ty, l1, l2, bend) {
+  const dx = tx - ax, dy = ty - ay, d = Math.hypot(dx, dy), dc = clamp(d, Math.abs(l1 - l2) + .01, l1 + l2 - .01), a = Math.atan2(dy, dx);
+  const ja = a + bend * Math.acos(clamp((l1 * l1 + dc * dc - l2 * l2) / (2 * l1 * dc), -1, 1));
+  return { j: { x: ax + Math.cos(ja) * l1, y: ay + Math.sin(ja) * l1 }, e: { x: ax + Math.cos(a) * dc, y: ay + Math.sin(a) * dc } };
+}
+function rowAt(x) {                                            // nội suy tuyến tính giữa 2 frame (xem chậm vẫn mượt)
+  const n = tr.f.length, i = clamp(Math.floor(x), 0, n - 1), j = Math.min(i + 1, n - 1), u = clamp(x - i, 0, 1);
+  return tr.f[i].map((v, k) => v + (tr.f[j][k] - v) * u);
+}
+function skeleton(r, fi, mir, X0) {
+  let [pelvisH, lean, headA, hFx, hFy, hBx, hBy, fFx, fFy, fBx, fBy, wAng, X, yOff] = r;
+  const f = mir ? -1 : 1;
+  const rootX = $('inplace').checked ? 0 : (X - X0) * f, rootY = yOff;
+  const pel = { x: rootX, y: rootY - pelvisH };
+  const neck = { x: pel.x + Math.sin(lean) * DIM.torso * f, y: pel.y - Math.cos(lean) * DIM.torso };
+  const sh = { x: pel.x + Math.sin(lean) * DIM.Ts * f, y: pel.y - Math.cos(lean) * DIM.Ts };
+  const hd = DIM.neck + DIM.headR, head = { x: neck.x + Math.sin(headA) * hd * f, y: neck.y - Math.cos(headA) * hd };
+  const bits = tr.bends[clamp(Math.round(fi), 0, tr.bends.length - 1)], b = k => ((bits >> k) & 1 ? 1 : -1) * f;
+  const aF = ik2(sh.x, sh.y, sh.x + hFx * f, sh.y + hFy, DIM.upper, DIM.fore, b(0));
+  const aB = ik2(sh.x, sh.y, sh.x + hBx * f, sh.y + hBy, DIM.upper, DIM.fore, b(1));
+  const lF = ik2(pel.x, pel.y, rootX + fFx * f, Math.min(rootY + fFy, 0), DIM.thigh, DIM.shin, b(2));
+  const lB = ik2(pel.x, pel.y, rootX + fBx * f, Math.min(rootY + fBy, 0), DIM.thigh, DIM.shin, b(3));
+  return { pel, neck, sh, head, eF: aF.j, hF: aF.e, eB: aB.j, hB: aB.e, kF: lF.j, fF: lF.e, kB: lB.j, fB: lB.e };
+}
+
+/* ---------- vẽ ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+function draw() {
+  const W = cv.width = cv.clientWidth * devicePixelRatio, H = cv.height = cv.clientHeight * devicePixelRatio;
+  ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, W, H);
+  if (!tr) return;
+  const fps = tr.fps, fi = t * fps, X0 = tr.f[inF][12];
+  const sc = Math.min(W / 1500, H / 800) * 1.0, gy = H * 0.86;
+  // camera bám nhân vật (theo X hiện tại)
+  const r = rowAt(fi), mir = $('mirror').checked, S = skeleton(r, fi, mir, X0);
+  const cx = W / 2 - S.pel.x * sc;
+  ctx.save(); ctx.translate(cx, gy); ctx.scale(sc, sc);
+  // sàn + vạch đo
+  ctx.strokeStyle = '#1e2433'; ctx.lineWidth = 2 / sc;
+  ctx.beginPath(); ctx.moveTo(-5000, 0); ctx.lineTo(5000, 0); ctx.stroke();
+  ctx.fillStyle = '#2a3245'; ctx.font = `${14 / sc}px ui-monospace`;
+  for (let x = -4000; x <= 4000; x += 100) { ctx.fillRect(x - 1 / sc, 0, 2 / sc, x % 500 ? 8 : 18); if (x % 500 === 0) ctx.fillText(x, x + 4, 34); }
+  // bóng mờ: vài frame trước
+  if ($('ghost').checked) for (let k = 4; k >= 1; k--) {
+    const g = Math.max(inF, fi - k * 3); drawSkel(skeleton(rowAt(g), g, mir, X0), `rgba(0,210,255,${0.07 + 0.03 * (4 - k)})`, 10);
+  }
+  // đánh dấu chạm đất
+  const c = tr.contact ? tr.contact[clamp(Math.round(fi), 0, tr.contact.length - 1)] : 0;
+  if (c & 1) { ctx.fillStyle = '#3ddc97'; ctx.beginPath(); ctx.ellipse(S.fF.x, 0, 26, 7, 0, 0, TAU); ctx.fill(); }
+  if (c & 2) { ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.ellipse(S.fB.x, 0, 26, 7, 0, 0, TAU); ctx.fill(); }
+  drawSkel(S, null, 16);
+  // điểm va chạm
+  const m = tr.meta;
+  if (m.hit != null && Math.abs(fi - m.hit * fps) < 2.5) {
+    const p = m.limb === 'handF' ? S.hF : m.limb === 'handB' ? S.hB : m.limb === 'footF' ? S.fF : S.fB;
+    ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawSkel(S, col, w) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const seg = (pts, c, ww) => { ctx.strokeStyle = c; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  const back = col || '#ff9a3c', front = col || '#3ddc97', body = col || '#e7eaf2';
+  seg([S.pel, S.kB, S.fB], back, w); seg([S.sh, S.eB, S.hB], back, w);
+  seg([S.pel, S.neck], body, w + 2);
+  ctx.strokeStyle = body; ctx.lineWidth = w * 0.6; ctx.beginPath(); ctx.arc(S.head.x, S.head.y, DIM.headR, 0, TAU); if (col) { ctx.fillStyle = col; ctx.fill(); } else ctx.stroke();
+  seg([S.pel, S.kF, S.fF], front, w); seg([S.sh, S.eF, S.hF], front, w);
+  if (!col) { ctx.fillStyle = '#fff'; for (const p of [S.pel, S.sh, S.eF, S.eB, S.kF, S.kB]) { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, TAU); ctx.fill(); } }
+}
+
+/* ---------- timeline ---------- */
+function renderTimeline() {
+  const tl = $('tl'); [...tl.querySelectorAll('.mk,.ct')].forEach(e => e.remove());
+  const n = tr.f.length, pct = f => (f / (n - 1) * 100) + '%';
+  if (tr.contact) for (let i = 0; i < n; i++) for (const [bit, col, top] of [[1, '#3ddc97', 2], [2, '#ff9a3c', 26]]) if (tr.contact[i] & bit) {
+    const d = document.createElement('div'); d.className = 'ct'; d.style.cssText = `left:${pct(i)};width:${i < n - 1 ? 100 / (n - 1) : 0.4}%;top:${top}px;background:${col}`; tl.appendChild(d);
+  }
+  const mk = (f, col) => { const d = document.createElement('div'); d.className = 'mk'; d.style.cssText = `left:${pct(f)};background:${col}`; tl.appendChild(d); };
+  if (tr.meta.hit != null) mk(Math.round(tr.meta.hit * tr.fps), '#ff4d6d');
+  if (tr.meta.loop) { mk(tr.meta.loop[0], '#00d2ff'); mk(tr.meta.loop[1], '#00d2ff'); }
+  updateTimeline();
+}
+function updateTimeline() {
+  if (!tr) return;
+  const n = tr.f.length, fi = t * tr.fps;
+  $('head').style.left = (fi / (n - 1) * 100) + '%';
+  $('trim').style.left = (inF / (n - 1) * 100) + '%'; $('trim').style.width = ((outF - inF) / (n - 1) * 100) + '%';
+  $('time').textContent = `${t.toFixed(3)}s · f${Math.round(fi)}`;
+  const cut = inF > 0 || outF < n - 1;
+  $('trimInfo').textContent = cut ? `cắt f${inF}–f${outF} = ${((outF - inF) / tr.fps).toFixed(2)}s` : 'chưa cắt';
+}
+function seekFromEvent(e) {
+  const r = $('tl').getBoundingClientRect(), u = clamp((e.clientX - r.left) / r.width, 0, 1);
+  t = u * (tr.f.length - 1) / tr.fps; draw(); updateTimeline();
+}
+$('tl').addEventListener('pointerdown', e => { if (!tr) return; seekFromEvent(e); const mv = ev => seekFromEvent(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+
+/* ---------- event + xuất ---------- */
+function updateEv() {
+  if (!tr) return;
+  const from = +(inF / tr.fps).toFixed(3), to = +(outF / tr.fps).toFixed(3), full = inF === 0 && outF === tr.f.length - 1;
+  const ev = { t: 0, actor: 'blue', action: cur };
+  if (!full) { ev.from = from; ev.to = to; }
+  if (tr.meta.hit != null) { ev.target = 'red'; ev.hit = 'auto'; ev.strength = 'medium'; }
+  if (tr.meta.loop && full) { ev.loop = true; ev.duration = 2.0; }
+  $('ev').value = JSON.stringify(ev).replace(/,"/g, ', "') + '\n\n// from/to = giây trong clip; bỏ trống = cả clip\n// target + hit: hệ thống va chạm (DAODIEN.md §12–13)';
+}
+$('copyEv').onclick = () => { navigator.clipboard.writeText($('ev').value.split('\n')[0]); $('copyEv').textContent = '✓ Đã copy'; setTimeout(() => $('copyEv').textContent = 'Copy event', 1200); };
+$('export').onclick = () => {
+  if (!tr) return;
+  const mir = $('mirror').checked, f = tr.f.slice(inF, outF + 1).map(r => {
+    if (!mir) return r.slice();
+    const q = r.slice(); for (const k of [1, 2, 3, 5, 7, 9, 12]) q[k] = -q[k]; q[11] = Math.PI - q[11]; return q;
+  });
+  const sl = a => a ? a.slice(inF, outF + 1) : undefined, n = f.length;
+  const meta = { ...tr.meta, name: cur + (mir ? '_mir' : '') + (inF || outF < tr.f.length - 1 ? `_f${inF}-${outF}` : ''),
+    frames: n, duration: +(n / tr.fps).toFixed(3), trimmedFrom: [inF, outF], mirror: !!(tr.meta.mirror ^ mir),
+    hit: tr.meta.hit != null && tr.meta.hit * tr.fps >= inF && tr.meta.hit * tr.fps <= outF ? +((tr.meta.hit * tr.fps - inF) / tr.fps).toFixed(3) : undefined,
+    loop: tr.meta.loop && tr.meta.loop[0] >= inF && tr.meta.loop[1] <= outF ? [tr.meta.loop[0] - inF, tr.meta.loop[1] - inF] : undefined };
+  const out = { f, facing: Array(n).fill(1), bends: sl(tr.bends), shot: Array(n).fill(0), valid: '1'.repeat(n), contact: sl(tr.contact), fps: tr.fps, t0: 0, meta };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })); a.download = meta.name + '.json'; a.click();
+};
+
+/* ---------- điều khiển ---------- */
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸ Pause' : '▶ Play'; };
+const stepF = d => { if (!tr) return; playing = false; $('play').textContent = '▶ Play'; t = clamp(Math.round(t * tr.fps) + d, 0, tr.f.length - 1) / tr.fps; draw(); updateTimeline(); };
+$('prev').onclick = () => stepF(-1); $('next').onclick = () => stepF(1);
+$('setIn').onclick = () => { if (!tr) return; inF = Math.min(Math.round(t * tr.fps), outF - 1); updateTimeline(); updateEv(); };
+$('setOut').onclick = () => { if (!tr) return; outF = Math.max(Math.round(t * tr.fps), inF + 1); updateTimeline(); updateEv(); };
+$('resetTrim').onclick = () => { if (!tr) return; inF = 0; outF = tr.f.length - 1; updateTimeline(); updateEv(); };
+$('q').oninput = renderList;
+for (const id of ['mirror', 'inplace', 'ghost']) $(id).onchange = draw;
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'search') return;
+  if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
+  if (e.code === 'ArrowLeft') stepF(-1); if (e.code === 'ArrowRight') stepF(1);
+  if (e.code === 'KeyI') $('setIn').click(); if (e.code === 'KeyO') $('setOut').click();
+});
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (tr && playing) {
+    t += dt * +$('speed').value;
+    let a = inF, b = outF;
+    if ($('loopPts').checked && tr.meta.loop) [a, b] = tr.meta.loop;
+    if (t * tr.fps > b) t = a / tr.fps;
+    if (t * tr.fps < a) t = a / tr.fps;
+    updateTimeline();
+  }
+  draw(); requestAnimationFrame(frame);
+}
+renderList();
+const start = (location.hash.match(/clip=(\w+)/) || [])[1];
+if (names.length) select(T[start] ? start : names.includes('cmu_kick_round_1') ? 'cmu_kick_round_1' : names[0]);
+const st = (location.hash.match(/t=([\d.]+)/) || [])[1];
+if (st != null && tr) { t = +st; playing = false; $('play').textContent = '▶ Play'; updateTimeline(); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

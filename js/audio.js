@@ -1,0 +1,217 @@
+'use strict';
+/* Stickman Shorts Engine — audio.js: SFX tự tổng hợp bằng Web Audio API (không dùng file âm thanh)
+
+   Luồng:
+   - World phát "cue" {frame, type, pan, w, k, seed} mỗi khi có sự kiện (chém, đỡ, trúng, lướt, nhảy, tiếp đất).
+   - Xem trực tiếp: main.js lấy cue sau mỗi frame → AudioFX.play(cue) phát ngay.
+   - Xuất video: AudioFX.renderOffline(cues) dựng nguyên track bằng OfflineAudioContext,
+     thời điểm = cue.frame / 60 → khớp từng frame hình, không phụ thuộc máy nhanh/chậm.
+   Cùng một hàm synth dùng cho cả 2 trường hợp, nên nghe trực tiếp thế nào thì xuất ra y như vậy. */
+
+const _noiseCache = new WeakMap();
+function noiseBuffer(ac) {
+  let b = _noiseCache.get(ac);
+  if (!b) {
+    const len = ac.sampleRate;                       // 1 giây white noise, seed cố định
+    b = ac.createBuffer(1, len, ac.sampleRate);
+    const d = b.getChannelData(0);
+    let s = 12345;
+    for (let i = 0; i < len; i++) { s = (s * 1664525 + 1013904223) >>> 0; d[i] = s / 2147483648 - 1; }
+    _noiseCache.set(ac, b);
+  }
+  return b;
+}
+
+/* envelope: attack a giây lên peak, rồi tắt dần (exponential) trong d giây */
+function envGain(ac, t, a, peak, d) {
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  return g;
+}
+
+/* noise qua filter có quét tần số */
+function sNoise(ac, out, t, o) {
+  const { type = 'bandpass', f0 = 1000, f1 = f0, q = 1, a = 0.01, peak = 0.5, d = 0.2, seed = 0 } = o;
+  const src = ac.createBufferSource(); src.buffer = noiseBuffer(ac); src.loop = true;
+  const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + a + d);
+  const g = envGain(ac, t, a, peak, d);
+  src.connect(f).connect(g).connect(out);
+  src.start(t, (seed * 0.1373) % 0.8);
+  src.stop(t + a + d + 0.05);
+}
+
+/* oscillator có trượt cao độ */
+function sTone(ac, out, t, o) {
+  const { type = 'sine', f0 = 440, f1 = f0, a = 0.005, peak = 0.3, d = 0.2, glide = a + d } = o;
+  const osc = ac.createOscillator(); osc.type = type;
+  osc.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + glide);
+  const g = envGain(ac, t, a, peak, d);
+  osc.connect(g).connect(out);
+  osc.start(t); osc.stop(t + a + d + 0.05);
+}
+
+/* méo nhẹ cho tiếng "crunch" khi trúng đòn */
+function crunch(ac, out, amount = 30) {
+  const ws = ac.createWaveShaper(), n = 1024, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = (1 + amount) * x / (1 + amount * Math.abs(x)); }
+  ws.curve = c; ws.connect(out);
+  return ws;
+}
+
+/* ---------------- Thư viện SFX ---------------- */
+const SYNTH = {
+  // vung vũ khí: kiếm năng lượng = whoosh sáng + "vzzt"; song luân = whoosh trầm + tiếng xoay
+  slash(ac, out, t, c) {
+    if (c.w === 'chakram') {
+      sNoise(ac, out, t, { f0: 450, f1: 2000, q: 1.4, a: 0.04, peak: 0.55, d: 0.24, seed: c.seed });
+      sTone(ac, out, t, { type: 'triangle', f0: 240, f1: 520, a: 0.02, peak: 0.12, d: 0.22 });
+      sNoise(ac, out, t + 0.02, { type: 'highpass', f0: 4000, q: 0.7, a: 0.03, peak: 0.12, d: 0.2, seed: c.seed + 3 }); // lửa xèo
+    } else {
+      sNoise(ac, out, t, { f0: 900, f1: 5200, q: 1.6, a: 0.03, peak: 0.5, d: 0.2, seed: c.seed });
+      sTone(ac, out, t, { type: 'sawtooth', f0: 160, f1: 820, a: 0.01, peak: 0.06, d: 0.18 });
+      sTone(ac, out, t, { type: 'sine', f0: 1300, f1: 2600, a: 0.01, peak: 0.05, d: 0.14 });
+    }
+  },
+  // kim loại va nhau: các partial lệch hoà âm, tắt dần khác nhau + click sáng
+  clash(ac, out, t, c) {
+    const k = c.k;
+    sNoise(ac, out, t, { type: 'highpass', f0: 3000, q: 0.8, a: 0.002, peak: 0.7 * k, d: 0.07, seed: c.seed });
+    [620, 1480, 2310, 3170, 4420].forEach((f, i) => {
+      const jit = 1 + (((c.seed * 7 + i * 13) % 11) - 5) * 0.004;
+      sTone(ac, out, t, { type: i % 2 ? 'triangle' : 'sine', f0: f * jit, a: 0.002, peak: (0.24 / (i * 0.6 + 1)) * k, d: 0.25 + 0.6 / (i + 1) });
+    });
+    sTone(ac, out, t, { type: 'square', f0: 170, f1: 120, a: 0.002, peak: 0.08 * k, d: 0.08 });
+  },
+  // trúng đòn mạnh: boom trầm trượt xuống + noise bụp + crunch
+  hit(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 150, f1: 40, a: 0.003, peak: 0.95 * k, d: 0.45, glide: 0.3 });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 2600, f1: 250, q: 0.8, a: 0.002, peak: 0.75 * k, d: 0.28, seed: c.seed });
+    sNoise(ac, out, t, { f0: 1300, q: 0.8, a: 0.001, peak: 0.5 * k, d: 0.08, seed: c.seed + 5 });
+    sTone(ac, crunch(ac, out), t, { type: 'square', f0: 85, f1: 50, a: 0.002, peak: 0.16 * k, d: 0.14 });
+  },
+  // slash có ghi hitstop/shake (chém trúng mà không phải knockback)
+  strike(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 220, f1: 70, a: 0.003, peak: 0.6 * k, d: 0.25 });
+    sNoise(ac, out, t, { f0: 2200, f1: 600, q: 1, a: 0.002, peak: 0.5 * k, d: 0.14, seed: c.seed });
+  },
+  // lướt: whoosh quét xuống + phụt phản lực
+  dash(ac, out, t, c) {
+    sNoise(ac, out, t, { f0: 2600, f1: 500, q: 1, a: 0.02, peak: 0.42, d: 0.3, seed: c.seed });
+    sNoise(ac, out, t, { type: 'highpass', f0: 5000, q: 0.5, a: 0.005, peak: 0.12, d: 0.22, seed: c.seed + 9 });
+    sTone(ac, out, t, { f0: 110, f1: 55, a: 0.003, peak: 0.3, d: 0.1 });
+  },
+  jump(ac, out, t, c) {
+    sNoise(ac, out, t, { f0: 400, f1: 1700, q: 1.2, a: 0.03, peak: 0.26, d: 0.18, seed: c.seed });
+    sTone(ac, out, t, { f0: 95, f1: 60, a: 0.003, peak: 0.25, d: 0.08 });
+  },
+  land(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 105, f1: 42, a: 0.003, peak: 0.5 * k, d: 0.16 });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 600, q: 0.7, a: 0.002, peak: 0.35 * k, d: 0.13, seed: c.seed });
+  },
+
+  /* ---- âm thanh cho thư viện chiêu ---- */
+  // luân bay: tiếng vù vù quay (noise + tone rung)
+  throw(ac, out, t, c) {
+    for (let i = 0; i < 4; i++) sNoise(ac, out, t + i * 0.09, { f0: 700, f1: 1500, q: 2, a: 0.03, peak: 0.28 - i * 0.05, d: 0.08, seed: c.seed + i });
+    sTone(ac, out, t, { type: 'triangle', f0: 300, f1: 180, a: 0.02, peak: 0.08, d: 0.4 });
+  },
+  catch(ac, out, t, c) {
+    [1250, 2650, 3900].forEach((f, i) => sTone(ac, out, t, { f0: f, a: 0.002, peak: 0.12 / (i + 1), d: 0.18 + 0.1 / (i + 1) }));
+    sNoise(ac, out, t, { type: 'highpass', f0: 3500, q: 0.7, a: 0.002, peak: 0.25, d: 0.04, seed: c.seed });
+  },
+  // đập đất: boom rất trầm + rầm rầm mảnh vỡ
+  slam(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 110, f1: 32, a: 0.003, peak: 1.0 * k, d: 0.6, glide: 0.4 });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 1800, f1: 120, q: 0.7, a: 0.002, peak: 0.8 * k, d: 0.5, seed: c.seed });
+    for (let i = 0; i < 5; i++) sNoise(ac, out, t + 0.06 + i * 0.05, { f0: 900 + i * 250, q: 3, a: 0.002, peak: 0.12 * k, d: 0.05, seed: c.seed + 7 * i });
+    sTone(ac, crunch(ac, out, 50), t, { type: 'square', f0: 60, f1: 38, a: 0.002, peak: 0.2 * k, d: 0.25 });
+  },
+  // nổ kết liễu: boom dài + noise trắng tắt chậm + ánh "shimmer" cao
+  nova(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 90, f1: 26, a: 0.004, peak: 1.0 * k, d: 1.4, glide: 0.9 });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 6000, f1: 200, q: 0.5, a: 0.003, peak: 0.85 * k, d: 1.2, seed: c.seed });
+    sTone(ac, crunch(ac, out, 60), t, { type: 'sawtooth', f0: 70, f1: 30, a: 0.003, peak: 0.25 * k, d: 0.5 });
+    [2200, 3300, 4400].forEach((f, i) => sTone(ac, out, t + 0.05, { f0: f, f1: f * 1.5, a: 0.05, peak: 0.05, d: 1.0 + i * 0.2 }));
+  },
+  // tia sét lúc giằng co
+  zap(ac, out, t, c) {
+    const f = 300 + (c.seed % 7) * 90;
+    sTone(ac, out, t, { type: 'square', f0: f * 3, f1: f, a: 0.002, peak: 0.1 * c.k, d: 0.09 });
+    sNoise(ac, out, t, { type: 'highpass', f0: 2500, q: 0.8, a: 0.002, peak: 0.3 * c.k, d: 0.1, seed: c.seed });
+  },
+  punch(ac, out, t, c) {
+    const k = c.k;
+    sTone(ac, out, t, { f0: 190, f1: 60, a: 0.002, peak: 0.7 * k, d: 0.16 });
+    sNoise(ac, out, t, { f0: 1600, f1: 500, q: 1, a: 0.001, peak: 0.45 * k, d: 0.07, seed: c.seed });
+  },
+  // tụ lực: tone dâng lên có rung
+  charge(ac, out, t, c) {
+    sTone(ac, out, t, { type: 'sawtooth', f0: 90, f1: 520, a: 0.15, peak: 0.07, d: 0.55, glide: 0.7 });
+    sTone(ac, out, t, { type: 'sine', f0: 180, f1: 1040, a: 0.15, peak: 0.08, d: 0.55, glide: 0.7 });
+    sNoise(ac, out, t, { f0: 400, f1: 3000, q: 2, a: 0.3, peak: 0.18, d: 0.4, seed: c.seed });
+  },
+  fall(ac, out, t, c) {
+    sTone(ac, out, t, { f0: 95, f1: 38, a: 0.003, peak: 0.75 * c.k, d: 0.3 });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 900, f1: 200, q: 0.7, a: 0.003, peak: 0.5 * c.k, d: 0.3, seed: c.seed });
+  },
+  // tiếng kiếm "xoẹt" ngân khi ăn mừng
+  shing(ac, out, t, c) {
+    sNoise(ac, out, t, { type: 'highpass', f0: 5000, q: 0.6, a: 0.01, peak: 0.2, d: 0.15, seed: c.seed });
+    [2400, 3600, 5100].forEach((f, i) => sTone(ac, out, t + 0.02, { f0: f, a: 0.005, peak: 0.09 / (i + 1), d: 0.9 }));
+  },
+};
+
+/* master chain: input → compressor (cho lực) → gain (âm lượng) → dest */
+function buildChain(ac, dest, vol) {
+  const input = ac.createGain();
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 4;
+  comp.attack.value = 0.002; comp.release.value = 0.15;
+  const gain = ac.createGain(); gain.gain.value = vol;
+  input.connect(comp).connect(gain).connect(dest);
+  return { input, gain };
+}
+function playCue(ac, out, t, c) {
+  const fn = SYNTH[c.type]; if (!fn) return;
+  const p = ac.createStereoPanner(); p.pan.value = clamp(c.pan, -1, 1); p.connect(out);
+  fn(ac, p, t, c);
+}
+
+const AudioFX = {
+  ac: null, chain: null, enabled: true, volume: 0.8,
+
+  /* phải gọi trong 1 thao tác người dùng (click/phím) vì chính sách autoplay */
+  ensure() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ac = new AC({ latencyHint: 'interactive' });
+      this.chain = buildChain(this.ac, this.ac.destination, this.volume);
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+    return this.ac;
+  },
+  get ready() { return !!this.ac && this.ac.state === 'running'; },
+  setVolume(v) { this.volume = v; if (this.chain) this.chain.gain.gain.value = v; },
+  play(cue) {
+    if (!this.enabled || !this.ready) return;
+    playCue(this.ac, this.chain.input, this.ac.currentTime + 0.005, cue);
+  },
+  /* dựng nguyên track cho exporter */
+  async renderOffline(cues, seconds, sampleRate = 48000) {
+    const oac = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
+    const ch = buildChain(oac, oac.destination, this.volume);
+    for (const c of cues) playCue(oac, ch.input, c.frame * DT, c);
+    return oac.startRendering();
+  },
+};

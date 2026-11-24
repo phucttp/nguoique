@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickman Shorts Engine — Phase 2 (Juice)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="left">
+    <div class="brand">
+      <div class="logo"><b>STICKMAN</b> <i>SHORTS</i> ENGINE</div>
+      <div class="ver">Claude Director</div>
+    </div>
+
+    <section>
+      <span class="lbl">Kịch bản</span>
+      <div class="presets" id="myScripts"><span class="hint">(chưa có — nhắn Claude yêu cầu)</span></div>
+    </section>
+
+    <div class="row">
+      <button id="btnPause" class="primary">⏸ Pause</button>
+      <button id="btnRestart" title="Về 0s">⟲ Từ đầu</button>
+    </div>
+
+    <section class="timeline">
+      <div class="time"><span id="tCur">0.00s</span><span id="tTot">/ 0.00s</span></div>
+      <input type="range" id="scrub" min="0" max="6" step="0.0166667" value="0">
+    </section>
+
+    <div class="row opts">
+      <label><input type="checkbox" id="optLoop" checked> Lặp</label>
+      <label>Tốc độ
+        <select id="optSpeed">
+          <option value="0.1">0.1×</option>
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optSound" checked> 🔊</label>
+      <input type="range" id="optVol" min="0" max="1" step="0.05" value="0.8" class="vol" title="Âm lượng">
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <section class="export">
+      <span class="lbl">Xuất video</span>
+      <div class="row">
+        <button id="btnExport" class="export-btn">⬇ Xuất MP4</button>
+        <select id="optBitrate" title="Chất lượng">
+          <option value="8000000">8 Mbps</option>
+          <option value="16000000" selected>16 Mbps</option>
+          <option value="30000000">30 Mbps</option>
+        </select>
+        <label class="mini" title="Vừa xuất vừa nghe qua loa"><input type="checkbox" id="optMonitor" checked> nghe khi xuất</label>
+      </div>
+      <div class="progress"><div id="expBar"></div></div>
+      <div id="expInfo" class="status"></div>
+    </section>
+
+    <details class="help tools">
+      <summary>Công cụ nâng cao</summary>
+      <div class="tools-body">
+        <span class="lbl">Thử 1 chiêu</span>
+        <div class="row">
+          <select id="moveSel" class="move-sel"></select>
+          <button id="btnTry">▶ Thử</button>
+        </div>
+        <span class="lbl">Mocap (video gốc / CMU) · <a href="tools/motion-browser.html" target="_blank" style="color:var(--accent)">mở Motion Browser ↗</a></span>
+        <div class="row">
+          <select id="mcSrc"><option value="both">Cả hai</option><option value="blue">Xanh</option><option value="orange">Cam</option></select>
+          <label class="mini">từ <input id="mcFrom" type="number" step="0.1" value="0" class="num"></label>
+          <label class="mini">đến <input id="mcTo" type="number" step="0.1" value="6" class="num"></label>
+          <button id="btnMocap">▶ Xem</button>
+        </div>
+        <span class="lbl">Kịch bản JSON (dán / sửa tay)</span>
+        <textarea id="script" spellcheck="false" class="json"></textarea>
+        <div class="row">
+          <button id="btnLoad">▶ Chạy JSON</button>
+          <label class="mini"><input type="checkbox" id="optDebug"> khung xương</label>
+          <label class="mini"><input type="checkbox" id="optRefl" checked> phản chiếu</label>
+        </div>
+        <div class="hint">Phím: Space dừng/chạy · ←/→ từng frame khi dừng</div>
+      </div>
+    </details>
+  </aside>
+
+  <main class="right" id="stage">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="badge">1080×1920 · 60 FPS fixed</div>
+  </main>
+</div>
+
+<script src="js/math.js"></script>
+<script src="js/stickman.js"></script>
+<script src="js/mocap.js"></script>
+<script src="js/mocap_bvh.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/director.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/scripts.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
