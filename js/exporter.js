@@ -39,7 +39,7 @@ const Exporter = {
     let buf = null;
     if (opts.audio && ac) {
       say('Đang tổng hợp âm thanh…', 0);
-      buf = await AudioFX.renderOffline(cues, total * DT + 0.8);
+      buf = await AudioFX.renderOffline(cues, total * DT + 0.8, 48000, sc.music);   // + nhạc nền nếu kịch bản có
     }
 
     // 3. stream + recorder

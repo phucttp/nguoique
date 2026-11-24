@@ -150,18 +150,19 @@ function duelShot(w, base) {
       const z = clamp(S.z ?? (sep > 700 ? 0.6 : 0.72), 0.45, 0.9);
       return { x: a.x + clamp(vx * 0.18, -260, 260), y: -h * 0.75, z, rot: S.rot ?? 0, cut: !S.hit && S.cutIn && w.t - S.t0 < DT * 1.5 };
     }
+    if (S.mode === 'ko' && a) { const o = S.b || a; return { x: (a.x + o.x) / 2, y: -80, z: clamp(W / (Math.abs(a.x - o.x) + 700), 0.55, 0.85), rot: 0 }; }   // K.O.: ôm cả 2
     if (S.mode === 'hold') return { x: S.x, y: 0, z: S.z ?? base.z, rot: S.rot ?? 0 };                               // GIỮ KHUNG (người văng vụt ra khỏi khung)
     if (S.mode === 'wide') return { x: base.x, y: -120, z: clamp(base.z * 0.72, 0.45, 0.6), rot: 0 };                 // GÓC RỘNG: toàn cảnh + không gian
     if (S.mode === 'high') return { x: base.x, y: -420, z: clamp(base.z * 0.7, 0.45, 0.58), rot: S.rot ?? 0.02, sy: 0.82, cut: w.t - S.t0 < DT * 1.5 };   // GÓC CAO: nhìn xuống
     if (S.mode === 'close' && a) return { x: a.x + (Math.sign(a.fx) || 1) * 90, y: -170, z: 0.98, rot: S.rot ?? 0, cut: S.cutIn && w.t - S.t0 < DT * 1.5 };
   }
   if (S && w.t >= S.until) {                                            // hết pha → cắt sang bố cục mới
-    w.shot = null; w.compI = (w.compI || 0) + 1; w.compT = w.t; w.cutNext = S.mode === 'follow';
+    w.shot = null; w.compT = w.compT ?? w.t;                             // hết pha → trở về khung ổn định (lia mượt, không cắt)
   }
   const blade = (w.blades || []).find(q => !q.ret);                   // có vật bay → bám theo nó
   if (blade) return { x: (blade.x + blade.owner.x) / 2, y: blade.y - G + 200, z: clamp(base.z * 0.9, 0.45, 0.8), rot: Math.sign(blade.vx) * 0.04 };
   const len = SHOTS[(w.compI || 0) % SHOTS.length].len;
-  if (w.compT == null || w.t - w.compT > len) { w.compI = (w.compI || 0) + 1; w.compT = w.t; w.cutNext = w.cutNext || ((w.compI % 3) === 0); }
+  if (w.compT == null || w.t - w.compT > len) { w.compI = (w.compI || 0) + 1; w.compT = w.t; }
   const C = SHOTS[(w.compI || 0) % SHOTS.length], u = clamp((w.t - w.compT) / C.len, 0, 1);
   const att = w.lastActor && w.actors.includes(w.lastActor) ? w.lastActor : w.actors[0], def = w.actors.find(q => q !== att) || att;
   const subj = C.subj === 'att' ? att : C.subj === 'def' ? def : null;
@@ -172,15 +173,11 @@ function duelShot(w, base) {
 }
 /* DANH SÁCH CẢNH QUAY luân phiên (học mau3): đổi CHỦ THỂ (người ra đòn ↔ người chịu đòn), cỡ cảnh (cận ↔ xa), độ cao góc máy (thấp nhìn lên ↔ cao nhìn xuống), camera nâng/hạ.
    subj: 'att' người vừa ra đòn · 'def' người kia · null = 2 người. y: tâm dọc (âm = nâng khung lên, dương = hạ thấp) · sy > 1 góc thấp, < 1 góc cao. len: giây. */
-const SHOTS = [
-  { subj: 'att', z: 0.95, y0: -120, rot: -0.03, sy: 1.06, len: 1.0 },            // cận người ra đòn, hơi thấp nhìn lên
-  { subj: null, zk: 0.95, ox: -120, y0: 0, rot: 0.02, len: 1.1 },                 // trung cảnh 2 người
-  { subj: 'def', z: 0.92, y0: -140, rot: 0.04, len: 0.9 },                        // cận người chịu đòn
-  { subj: null, zk: 0.9, ox: 140, y0: -60, rot: -0.02, sy: 1.08, len: 1.0 },      // GÓC THẤP nhìn lên (giữ đầu trong khung)
-  { subj: 'att', z: 0.85, y0: -260, y1: -60, rot: 0.03, len: 1.2 },               // camera HẠ dần theo người ra đòn
-  { subj: null, zk: 0.84, ox: 0, y0: -260, rot: 0.02, sy: 0.88, len: 1.0 },       // GÓC CAO nhìn xuống
-  { subj: 'def', z: 0.9, y0: -40, y1: -240, rot: -0.04, len: 1.1 },               // camera NÂNG dần theo người kia
-];
+const SHOTS = [                                                           // CAMERA ỔN ĐỊNH (góp ý: zoom ra vào liên tục gây nhức đầu): trung / rộng, mỗi cảnh 3–4s, đổi rất nhẹ
+  { subj: null, zk: 1.0, ox: 0, y0: -40, rot: 0, len: 3.6 },                     // trung cảnh 2 người
+  { subj: null, zk: 0.9, ox: -90, y0: -80, rot: 0.012, len: 3.2 },               // rộng, lệch nhẹ
+  { subj: null, zk: 1.0, ox: 90, y0: -40, rot: -0.012, len: 3.6 },               // trung cảnh, lệch phía kia
+]
 
 /* VFX năng lượng ở điểm va chạm (đòn nặng / chiêu): tia toả + tàn lửa + vòng màu người đánh */
 function energyBurst(w, x, y, color, k = 1) {
@@ -196,10 +193,11 @@ function duelOnLaunch(w, T, S) {
   if (w.sc.pace !== 'duel' || S < 650) return;
   const heavy = S > 900, hp = T.J ? { x: T.J.neck.x, y: T.J.neck.y + 40 } : { x: T.x, y: w.sc.ground - 300 };
   if (w.shot && w.shot.mode === 'close' && w.focus) w.shot = null;          // chiêu đặc biệt vừa bung → nhường cho pha theo
-  setShot(w, { mode: 'follow', a: T, until: w.t + (heavy ? 1.6 : 1.1), rot: (T.phys && T.phys.vx > 0 ? 1 : -1) * (heavy ? 0.07 : 0.045), cutIn: true, hit: hp });
-  energyBurst(w, hp.x, hp.y, (T.phys && T.phys.by && w.byId[T.phys.by]) ? w.byId[T.phys.by].color : '#ffffff', heavy ? 1.25 : 0.85);
-  w.freeze = Math.max(w.freeze, heavy ? 4 : 3);                          // SỨC NẶNG: cú văng mạnh khựng 3–4 frame + rung + giật camera
-  w.shake = Math.max(w.shake, heavy ? 30 : 20); w.punch = Math.max(w.punch, heavy ? 0.07 : 0.045);
+  const big = !!w.focus;                                                 // cú LỚN = vừa bung chiêu đặc biệt
+  setShot(w, { mode: 'follow', a: T, until: w.t + (big ? 1.4 : 0.9), rot: 0, z: big ? null : 0.62, cutIn: big, hit: big ? hp : null });   // thường: lia theo nhẹ (khung rộng), không cận
+  energyBurst(w, hp.x, hp.y, (T.phys && T.phys.by && w.byId[T.phys.by]) ? w.byId[T.phys.by].color : '#ffffff', big ? 1.25 : 0.7);
+  w.freeze = Math.max(w.freeze, big ? 5 : 2);                            // chỉ cú lớn mới khựng dài
+  w.shake = Math.max(w.shake, big ? 26 : 8); w.punch = Math.max(w.punch, big ? 0.06 : 0.015);
 }
 function duelOnLand(w, a) {                                              // người đang được theo đã đáp → kết thúc pha theo sau 0.25s
   if (w.shot && w.shot.mode === 'follow' && w.shot.a === a) w.shot.until = Math.min(w.shot.until, w.t + 0.25);
@@ -211,6 +209,7 @@ function duelOnFire(w, ev, a) {
     if (!ev.special) return;
   }
   if (duelSpecial(w, ev, a)) return;
+  return;                                                               // camera ổn định: chỉ CHIÊU ĐẶC BIỆT mới cận (duelSpecial ở trên)
   if (w.sc.pace !== 'duel' || !a || !CLOSEUP_MOVES.has(ev.action)) return;
   if (w.shot && w.shot.mode === 'follow' && w.t < w.shot.until) return;  // đang theo cú văng: không cắt ngang
   setShot(w, { mode: 'close', a, until: w.t + Math.min(0.4, (ev.duration || 0.5) * 0.45), rot: (Math.sign(a.fx) || 1) * -0.03 });
@@ -330,6 +329,8 @@ function duelHitFx(w, h, p, A, T, strength, dir) {
   const R = w.rng, col = A.color || '#ffffff', lv = h.big ? 3 : strength === 'heavy' ? 2 : strength === 'medium' ? 1 : 0;
   const vel = h.vel && Math.hypot(h.vel.x, h.vel.y) > 50 ? h.vel : { x: dir * 1000, y: -150 }, va = Math.atan2(vel.y, vel.x);
   const W3 = ['#ffffff', '#fff6c8', '#ffe27a'];
+  if (lv >= 2) { w.freeze = Math.max(w.freeze, lv >= 3 ? 4 : 3); impactFrame(w, lv >= 3); }   // đòn nặng: KHỰNG 3–4 frame + impact frame
+  if (lv >= 2) w.sfx && w.sfx('boom', T, lv >= 3 ? 1.4 : 0.8);                // bass đập (nặng / chí mạng)
   // 1) NÉT CÀO: chùm chính theo hướng lực + vài nét toả mọi phía — sắc, tắt sau 2–4 frame
   scratches(w, p.x, p.y, va, 1.5, 10 + 6 * lv, 150 + 50 * lv, W3, 3 + lv);
   scratches(w, p.x, p.y, 0, TAU, 4 + 3 * lv, 90 + 30 * lv, ['#ffffff', col], 2.5);
@@ -350,11 +351,16 @@ function duelHitFx(w, h, p, A, T, strength, dir) {
     w.sfx && w.sfx('fall', A, 1);
   }
 }
-function duelBlockFx(w, p, A, T) {                                       // đỡ đòn: mưa tia lửa + vòng chắn
+function duelBlockFx(w, p, A, T, strength) {                             // đỡ: tia sáng + nét cào HẤT VỀ SAU theo hướng đòn; người đỡ trượt lùi, khuỵu, nước bắn
   if (w.sc.pace !== 'duel') return;
-  const dir = Math.sign(T.x - A.x) || 1;
-  w.burst(p.x, p.y, dir > 0 ? Math.PI : 0, 1.6, 22, ['#ffffff', '#ffe27a', T.color || '#ffffff'], 500, 1500, 0.32, 4, 2000, 0.93);
-  w.ring(p.x, p.y, T.color || '#ffffff', 1100, 0.2, 8);
+  const dir = Math.sign(T.x - A.x) || 1, heavy = strength === 'heavy', back = dir > 0 ? 0 : Math.PI;
+  scratches(w, p.x, p.y, back, 1.1, heavy ? 16 : 9, heavy ? 230 : 150, ['#ffffff', '#fff6c8', T.color || '#ffffff'], heavy ? 4 : 3);
+  w.burst(p.x, p.y, back, 0.6, heavy ? 14 : 7, ['#ffffff', '#ffe27a'], 900, 1900, 0.2, 3, 1600, 0.9);
+  T.slideV = dir * (heavy ? 1100 : 600); T.guardHit = w.t; T.guardDip = heavy ? 1 : 0.5;   // trượt lùi + gối khuỵu
+  T.guardCount = (T.guardT && w.t - T.guardT < 1.6 ? (T.guardCount || 0) : 0) + 1; T.guardT = w.t;
+  if (heavy) splashAt(w, T.x - dir * 30, 0.8, -dir);
+  if (T.guardCount >= 3) { T.guardBroken = w.t; T.guardCount = 0; w.sfx && w.sfx('clash', T, 1.2);   // VỠ THỦ: 2 tay bật tung, mở cửa cho đòn sau
+    scratches(w, p.x, p.y, 0, TAU, 14, 200, ['#ffffff', '#ff6b6b'], 4); }
 }
 
 
@@ -378,8 +384,13 @@ function duelCommit(a, w, m, p, P) {
   const C = commitInfo(key, d, M); if (!C) return;
   const pp = M ? (M.from + p * (M.to - M.from)) / (M.tr.meta.duration || 1) : p;    // mocap: tiến độ theo clip gốc
   const hp = C.hp;
-  const env = pp < hp ? Math.pow(clamp((pp - (hp - 0.35)) / 0.35, 0, 1), 1.6)      // dồn lực
-                      : 1 - Math.pow(clamp((pp - hp - 0.08) / 0.4, 0, 1), 1.3);     // chạm → vượt đà → thu
+  const env = pp < hp ? Math.pow(clamp((pp - (hp - 0.22)) / 0.22, 0, 1), 1.8)      // bung lực (gắt)
+                      : 1 - Math.pow(clamp((pp - hp - 0.1) / 0.45, 0, 1), 1.2);     // chạm → vượt đà (dư lực) → thu
+  const ant = Math.sin(Math.PI * clamp((pp - (hp - 0.42)) / 0.22, 0, 1));          // LẤY ĐÀ: vặn hông, kéo tay/chân về sau trước khi bung
+  if (ant > 0.001 && pp < hp - 0.18) {
+    if (!C.foot) { P.lean -= 0.3 * ant; P.hFx -= 95 * ant; P.hFy += 10 * ant; P.hBx += 40 * ant; P.pelvisH -= 14 * ant; P.fBx -= 20 * ant; }
+    else { P.lean += 0.18 * ant; P.pelvisH -= 26 * ant; P.fFx -= 50 * ant; P.fFy = Math.min(P.fFy || 0, -40 * ant); P.hFx += 30 * ant; }
+  }
   if (env <= 0.001) return;
   if (!C.foot) {                                                         // đòn TAY: đổ cả thân theo nắm đấm
     P.lean += 0.38 * env; P.pelvisH -= 30 * env; P.headTilt = (P.headTilt || 0) + 0.12 * env;
@@ -399,15 +410,15 @@ function duelCommit(a, w, m, p, P) {
      blade (Cam mau3): đứng cao hông lệch, 2 tay dang ngang.
    Gán bằng actor.style ('kungfu' | 'brawler' | 'blade'); mặc định Đỏ = brawler, Xanh = kungfu. */
 const DUEL_STANCES = {
-  kungfu: [
-    { pelvisH: 178, lean: 0.36, headTilt: 0.08, hFx: 150, hFy: -12, hBx: -70, hBy: -95, fFx: 132, fBx: -142 },   // hạc: tay trước xoè, tay sau giơ cao
-    { pelvisH: 165, lean: 0.48, headTilt: 0.12, hFx: 122, hFy: 42, hBx: 58, hBy: 18, fFx: 150, fBx: -122 },       // rắn: thấp, 2 tay chụm trước
-    { pelvisH: 212, lean: 0.16, headTilt: 0.0, hFx: 104, hFy: -44, hBx: 42, hBy: -64, fFx: 72, fBx: -74, bounce: 12 },   // nhảy chờ
+  kungfu: [                                                              // TỐC ĐỘ: trọng tâm thấp, người đổ về trước, sẵn bật
+    { pelvisH: 172, lean: 0.46, headTilt: 0.1, hFx: 150, hFy: -6, hBx: -70, hBy: -90, fFx: 136, fBx: -146 },
+    { pelvisH: 160, lean: 0.56, headTilt: 0.14, hFx: 126, hFy: 40, hBx: 58, hBy: 20, fFx: 150, fBx: -128 },
+    { pelvisH: 182, lean: 0.4, headTilt: 0.08, hFx: 118, hFy: -30, hBx: 40, hBy: -50, fFx: 120, fBx: -120, bounce: 12 },
   ],
-  brawler: [
-    { pelvisH: 190, lean: 0.3, headTilt: 0.12, hFx: 112, hFy: -22, hBx: 72, hBy: 2, fFx: 112, fBx: -122 },
-    { pelvisH: 198, lean: 0.06, headTilt: 0.16, hFx: 132, hFy: 8, hBx: -42, hBy: 28, fFx: 122, fBx: -132 },       // nghiêng sườn, tay sau cong chờ
-    { pelvisH: 170, lean: 0.52, headTilt: 0.2, hFx: 72, hFy: 58, hBx: 30, hBy: 70, fFx: 122, fBx: -152 },         // khuỵu lao
+  brawler: [                                                             // SỨC MẠNH: tấn rộng, tay buông lỏng khiêu khích, ngực ưỡn
+    { pelvisH: 196, lean: -0.04, headTilt: -0.08, hFx: 60, hFy: 95, hBx: -40, hBy: 100, fFx: 140, fBx: -150 },
+    { pelvisH: 188, lean: 0.06, headTilt: 0.0, hFx: 90, hFy: 60, hBx: -70, hBy: 85, fFx: 150, fBx: -160 },
+    { pelvisH: 200, lean: -0.08, headTilt: -0.12, hFx: 40, hFy: 110, hBx: 20, hBy: 105, fFx: 130, fBx: -145, bounce: 4 },
   ],
   blade: [
     { pelvisH: 214, lean: 0.08, headTilt: 0.0, hFx: 130, hFy: 30, hBx: -110, hBy: 20, fFx: 96, fBx: -92 },
@@ -436,8 +447,13 @@ function stanceTick(w) {                                                 // đ�
   }
 }
 const REACT_STYLE = { headSnap: 'face', faceHitHeavy: 'face', chestRecoil: 'chest', chestKnockback: 'chest', hitBody: 'gut', stomachHeavy: 'gut', legBuckle: 'legs', sideStagger: 'side' };
+function guardPose(a, w, P) {                                             // đang đỡ đòn nặng: gối khuỵu gồng chịu lực / vỡ thủ: 2 tay bật tung
+  if (a.guardHit != null && w.t - a.guardHit < 0.35) { const k = (1 - (w.t - a.guardHit) / 0.35) * (a.guardDip || 1); P.pelvisH -= 40 * k; P.lean += 0.15 * k; P.fFx += 25 * k; P.fBx -= 25 * k; }
+  if (a.guardBroken != null && w.t - a.guardBroken < 0.5) { const k = 1 - (w.t - a.guardBroken) / 0.5; P.hFy -= 130 * k; P.hBy -= 120 * k; P.hFx -= 30 * k; P.lean -= 0.35 * k; P.headTilt = (P.headTilt || 0) - 0.3 * k; }
+}
 function duelReact(a, w, m, p, P) {                                       // phóng đại phản ứng trúng đòn: cả người gập / ưỡn theo vùng trúng
   if (!w.sc || w.sc.pace !== 'duel' || !m.def) return;
+  guardPose(a, w, P);
   const kind = REACT_STYLE[m.def.key]; if (!kind) return;
   const env = p < 0.18 ? Math.pow(p / 0.18, 0.6) : 1 - Math.pow(clamp((p - 0.3) / 0.7, 0, 1), 1.4);
   if (env <= 0) return;
@@ -543,7 +559,7 @@ function floatingOrigin(w) {
 /* duel: bị quăng nằm xuống (không qua vật lý) → 0.25s sau tự lăn dậy (không cần nhịp kipUp) */
 function autoRecover(w) {
   for (const a of w.actors) {
-    if (a.phys || a.motion || !/down|lieFront/.test(a.stance)) { a._downT = null; continue; }
+    if (a.koLoser || a.phys || a.motion || !/down|lieFront/.test(a.stance)) { a._downT = null; continue; }   // K.O.: nằm luôn
     if (a._downT == null) { a._downT = w.t; continue; }
     if (w.t - a._downT < 0.25) continue;
     const d = a.stance === 'lieFront' && MOVES.getUpFront ? MOVES.getUpFront : MOVES.recoverRoll, f = Math.sign(a.fx) || 1;
@@ -553,7 +569,7 @@ function autoRecover(w) {
 }
 function chase(w, me, other, beat) {                                     // nhịp 'chase': bật nhảy phản lực đuổi tới đối thủ ở xa
   const P0 = profOf(w, beat.physics), P = { ...P0, g: P0.g * 1.3 }, dir = Math.sign(other.x - me.x) || 1;
-  const tx = other.x - dir * (beat.gap ?? 240), T = clamp(Math.abs(tx - me.x) / 1800, 0.45, 0.9);
+  const tx = other.x - dir * (beat.gap ?? 240), T = clamp(Math.abs(tx - me.x) / 2400, 0.45, 1.4);   // xa → bay lâu hơn (≤ ~3000px/s)
   me.upper = null; me.stance = 'stand'; me.fTarget = me.fx = dir;
   me.phys = { air: true, ctrl: true, vx: (tx - me.x) / T, vy: -P.g * T / 2, w: 0, ang: 0, bounces: 0, P, recover: false, rest: 0, jetUntil: w.t + T * 0.6 };
   me.motion = { type: 'move', def: MOVES.airJump, start: w.t, dur: 10, fx: me.x, tx: me.x, fg: me.ground, tg: me.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: me.id, action: 'airJump' } };
@@ -575,14 +591,142 @@ function drawWipe(w) {                                                   // màn
   ctx.restore();
 }
 
+
+/* ---------- 10. OVERDRIVE + K.O. (cấu trúc 3 hồi) ----------
+   { do:'overdrive', for: 12 }  người làm chủ BẬT SỨC MẠNH: hào quang + speed lines + viền tối màn hình suốt hồi lật kèo, ra đòn nhanh hơn.
+   { do:'ko' }                    cú chốt xong: chữ K.O. lớn + người thắng vào tư thế thắng (người thua nằm). */
+function overdrive(w, me, other, beat) {
+  w.od = { a: me, t0: w.t, until: w.t + (beat.for ?? 12) };
+  w.focus = { a: me, t0: w.t, until: w.t + 0.35, color: me.color || '#ffffff' };   // 0.35s bùng sức (nền tối + tia tập trung)
+  w.slowLeft = Math.round(0.1 / DT); w.slowScale = 0.3; w.slowAcc = 0;
+  setShot(w, { mode: 'close', a: me, until: w.t + 0.5, rot: (Math.sign(me.fx) || 1) * -0.04, cutIn: true });
+  energyBurst(w, me.J ? me.J.pelvis.x : me.x, me.J ? me.J.pelvis.y : w.sc.ground - 250, me.color, 1.4);
+  (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'overdrive', a: me.id });
+}
+function odFx(w) {
+  const O = w.od; if (!O || w.t > O.until || !O.a.J) return;
+  if (w.step % 2 === 0) { const R = w.rng, p = O.a.J.pelvis;              // hào quang bốc lên
+    w.particles.push({ type: 'spark', x: p.x + (R() - 0.5) * 120, y: p.y + 60 - R() * 200, vx: (R() - 0.5) * 80, vy: -500 - R() * 500, life: 0.3, max: 0.3, color: R() < 0.5 ? '#ffffff' : O.a.color, w: 4, g: 0, drag: 0.96 }); }
+}
+function drawOverdrive(w) {                                              // màn hình: viền tối + speed lines nhẹ khi Overdrive
+  const O = w.od; if (!O || w.t > O.until) return;
+  const k = Math.min(1, (w.t - O.t0) / 0.3) * Math.min(1, (O.until - w.t) / 0.4);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, H * 0.62);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,10,${0.55 * k})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const R = mulberry32((w.frame / 3 | 0) * 31 + 7); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 14; i++) { const y = R() * H, x = R() < 0.5 ? R() * 160 : W - R() * 160, L = 120 + R() * 260;
+    ctx.globalAlpha = 0.18 * k; ctx.fillStyle = '#ffffff'; ctx.fillRect(x - L / 2, y, L, 2); }
+  ctx.restore();
+}
+function ko(w, me, other) {
+  w.koAt = { t: w.t, f: w.frame, winner: me }; if (other) other.koLoser = true;
+  w.slowLeft = Math.round(0.12 / DT); w.slowScale = 0.25; w.slowAcc = 0;
+  setShot(w, { mode: 'ko', a: me, b: other, until: w.t + 8 });            // khung K.O.: người thắng + người thua nằm cạnh
+  w.sfx && w.sfx('slam', me, 1.3);
+  (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'ko', a: me.id });
+}
+function koTick(w) { const K = w.koAt; if (K && !K.posed && w.t - K.t > 0.6 && !K.winner.phys) { K.winner.motion = null; K.winner.stance = 'victory'; K.posed = true; } }
+function drawKO(w) {
+  const K = w.koAt; if (!K) return;
+  const k = (w.frame - K.f) / 18; if (k < 0) return;
+  const s = k < 1 ? 2.4 - 1.4 * (1 - Math.pow(1 - k, 3)) : 1;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(W / 2, H * 0.36); ctx.scale(s, s); ctx.rotate(-0.06);
+  ctx.textAlign = 'center'; ctx.font = '900 220px system-ui,"Segoe UI",sans-serif';
+  ctx.lineWidth = 18; ctx.strokeStyle = '#000'; ctx.strokeText('K.O.', 0, 0);
+  ctx.shadowColor = K.winner.color || '#fff'; ctx.shadowBlur = 40; ctx.fillStyle = '#ffffff'; ctx.fillText('K.O.', 0, 0);
+  ctx.restore();
+}
+
+
+/* IMPACT FRAME: đòn nặng chạm → 1 frame âm bản (nền đen, nhân vật trắng) + 1 frame chớp trắng */
+function impactFrame(w, big) { w.impF = { f: w.frame, big }; }
+function drawImpactFrame(w) {
+  const I = w.impF; if (!I) return;
+  const k = w.frame - I.f; if (k > 2) { w.impF = null; return; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (k <= 1) { ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); }   // âm bản
+  else { ctx.fillStyle = `rgba(255,255,255,${I.big ? 0.7 : 0.45})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
+/* MẶT NƯỚC: cột nước bắn khi ngã nặng / gót trượt khi đỡ đòn nặng */
+function splashAt(w, x, k = 1, dir = 0) {
+  const R = w.rng, G = w.sc.ground;
+  for (let i = 0; i < 26 * k; i++) {
+    const an = -Math.PI / 2 + (R() - 0.5) * (dir ? 0.9 : 1.4) + dir * 0.5, v = 500 + R() * 1300 * k;
+    w.particles.push({ type: 'spark', x: x + (R() - 0.5) * 40, y: G - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 0.55, max: 0.55, color: R() < 0.5 ? '#e8f6ff' : '#9fd6ff', w: 4 + R() * 4, g: 2600, drag: 0.98 });
+  }
+  w.particles.push({ type: 'shock', x, y: G, r: 20, vr: 1400 * k, life: 0.4, max: 0.4, color: '#bfe6ff' });
+  if (w.scene && w.scene.splash) w.scene.splash({ x, ground: G }, k);
+  w.sfx && w.sfx('land', w.actors[0], 0.8 * k);
+}
+/* THÂN TRÚC GÃY: người bị văng mạnh lao qua thân trúc → gãy, thân trên đổ, lá tung */
+function bambooBreak(w) {
+  const S = w.scene; if (!S || !S.bamboo || w.sc.pace !== 'duel') return;
+  for (const a of w.actors) {
+    const ph = a.phys; if (!ph || !ph.air || ph.ctrl || Math.abs(ph.vx) < 850) continue;
+    const ay = w.sc.ground + (a.yOff || 0) - 200;
+    for (const b of S.bamboo) {
+      if (b.layer !== 1 || b.broken) continue;
+      const bx = b.x + b.lean * 300; if (Math.abs(a.x - bx) > 26) continue;
+      b.broken = { t0: w.t, dir: Math.sign(ph.vx), y: ay }; ph.vx *= 0.72;
+      w.shake = Math.max(w.shake, 14); w.sfx && w.sfx('slam', a, 1);
+      for (let i = 0; i < 14; i++) { const an = (w.rng() - 0.5) * 2.4 + (ph.vx > 0 ? 0 : Math.PI), v = 300 + w.rng() * 900;
+        w.particles.push({ type: 'debris', x: bx, y: ay, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 300, rot: w.rng() * TAU, vr: (w.rng() - 0.5) * 20, s: 6 + w.rng() * 10, life: 0.9, max: 0.9 }); }
+      for (let i = 0; i < 10; i++) S.spawnLeaf(true);
+      (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'bambooBreak', a: a.id });
+      break;
+    }
+  }
+}
+
+
+/* ---------- 11. ĐẠP THÂN TRÚC (stalkJump) ----------
+   { do:'stalkJump' } nhảy tới thân trúc gần nhất (ưu tiên phía sau lưng, ≤ 520px), bám 0.12s (thân trúc oằn), đạp bật về phía đối thủ.
+   Nhịp sau: đòn trên không { after:'near' } (đá bay / gối bay). */
+function stalkJump(w, me, other, beat) {
+  const S = w.scene, dirO = Math.sign(other.x - me.x) || 1;
+  let best = null;
+  for (const b of (S && S.bamboo) || []) { if (b.layer !== 1 || b.broken) continue;
+    const bx = b.x + b.lean * 300, dx = bx - me.x, behind = Math.sign(dx) === -dirO;
+    if (Math.abs(dx) < 120 || Math.abs(dx) > 520) continue;
+    const sc = Math.abs(dx) + (behind ? 0 : 400); if (!best || sc < best.sc) best = { b, bx, sc }; }
+  if (!best) { airDash(w, me, other, beat); return; }
+  const P0 = profOf(w, beat.physics), P = { ...P0, g: P0.g * 1.2 }, T = 0.36, H = 300;
+  me.upper = null; me.stance = 'stand'; me.fTarget = me.fx = Math.sign(best.bx - me.x) || 1;
+  me.phys = { air: true, ctrl: true, vx: (best.bx - Math.sign(best.bx - me.x) * 30 - me.x) / T, vy: -(H / T + 0.5 * P.g * T), w: 0, ang: 0, bounces: 0, P, recover: false, rest: 0, stalk: { b: best.b, bx: best.bx, to: other } };
+  me.motion = { type: 'move', def: MOVES.airJump, start: w.t, dur: 10, fx: me.x, tx: me.x, fg: me.ground, tg: me.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: me.id, action: 'airJump' } };
+  physLog(w, me, 'stalkJump', { bx: Math.round(best.bx) });
+}
+function stalkTick(w) {
+  for (const a of w.actors) {
+    const ph = a.phys; if (!ph || !ph.stalk) continue;
+    const K = ph.stalk;
+    if (!K.cling && Math.abs(a.x - K.bx) < 40) { K.cling = w.t; ph.vx = 0; ph.vy = 0; K.b.ph = (K.b.ph || 0) + 2; w.sfx && w.sfx('land', a, 0.7);   // bám: thân trúc oằn
+      a.fTarget = a.fx = Math.sign(K.to.x - a.x) || 1; for (let i = 0; i < 6; i++) w.scene.spawnLeaf(true); }
+    if (K.cling) {
+      if (w.t - K.cling < 0.12) { ph.vx = 0; ph.vy = -P_HOLD(ph); continue; }
+      const dir = Math.sign(K.to.x - a.x) || 1;                           // đạp bật về phía đối thủ
+      ph.vx = dir * 1500; ph.vy = -420; ph.jetUntil = w.t + 0.25; ph.stalk = null;
+      physLog(w, a, 'stalkKick', { vx: Math.round(ph.vx) });
+      w.sfx && w.sfx('dash', a, 1.1);
+    }
+  }
+}
+const P_HOLD = ph => ph.P.g * DT;                                         // bù trọng lực khi bám
+
 /* ---------- đăng ký nhịp + hook ---------- */
 const DUEL_BEATS = {
   sceneCut: (w, me, other, beat) => sceneCut(w, beat),
   throwBlade: throwBlade,
   airDash: airDash,
   chase: chase,
+  overdrive: overdrive,
+  ko: ko,
+  stalkJump: stalkJump,
 };
-function duelPostUpdate(w) { updateBlades(w); jetFx(w); focusFx(w); smearTrack(w); stanceTick(w); travelTick(w); floatingOrigin(w); if (w.sc.pace === 'duel') autoRecover(w); }
+function duelPostUpdate(w) { updateBlades(w); jetFx(w); focusFx(w); smearTrack(w); stanceTick(w); travelTick(w); floatingOrigin(w); if (w.sc.pace === 'duel') { autoRecover(w); bambooBreak(w); stalkTick(w); } odFx(w); koTick(w); }
 
 Object.assign(LIB_MOVES, {
   bladeThrow: {                                                // vung tay ngang phóng luân

@@ -88,6 +88,11 @@ const SYNTH = {
     sTone(ac, out, t, { type: 'square', f0: 170, f1: 120, a: 0.002, peak: 0.08 * k, d: 0.08 });
   },
   // trúng đòn mạnh: boom trầm trượt xuống + noise bụp + crunch
+  boom(ac, out, t, c) {                                       // BASS ĐẬP cho đòn nặng / chí mạng (rung màng nhĩ)
+    const k = c.k || 1;
+    sTone(ac, out, t, { type: 'sine', f0: 110, f1: 32, a: 0.003, peak: 0.9 * k, d: 0.55 * k });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 400, f1: 80, q: 0.8, a: 0.002, peak: 0.5 * k, d: 0.35 });
+  },
   hit(ac, out, t, c) {
     const k = c.k;
     sTone(ac, out, t, { f0: 150, f1: 40, a: 0.003, peak: 0.95 * k, d: 0.45, glide: 0.3 });
@@ -187,6 +192,36 @@ function playCue(ac, out, t, c) {
   fn(ac, p, t, c);
 }
 
+
+/* ---------------- NHẠC NỀN (tổng hợp, không file) ----------------
+   sc.music = { bpm: 150, acts: [{ t: 0, lvl: 1 }, { t: 15, lvl: 2 }, { t: 40, lvl: 3 }], end: 60 } — t = giây VIDEO.
+   lvl 1: trống + bass nhẹ · lvl 2: + hi-hat dày, bass dồn · lvl 3 (cao trào): + lead arpeggio, trống dồn. */
+const BGM_BASS = [45, 45, 48, 43];                                          // A2 A2 C3 G2 (midi)
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function scheduleBgm(ac, out, music, from, until, at0) {
+  const bpm = music.bpm || 150, beat = 60 / bpm, end = Math.min(until, music.end || until);
+  const lvlAt = t => { let l = 1; for (const A of (music.acts || [])) if (t >= A.t) l = A.lvl; return l; };
+  const g = ac.createGain(); g.gain.value = music.vol ?? 0.55; g.connect(out);
+  const first = Math.ceil(from / (beat / 4));
+  for (let i = first; i * beat / 4 < end; i++) {
+    const t = i * beat / 4, T = at0 + (t - from), lv = lvlAt(t), step = i % 16, bar = Math.floor(i / 16);
+    if (step % 4 === 0 || (lv >= 3 && step % 4 === 2 && step === 10)) {                       // kick
+      sTone(ac, g, T, { type: 'sine', f0: 160, f1: 42, a: 0.002, peak: 0.55, d: 0.22 }); }
+    if ((step === 0 || step === 6 || (lv >= 2 && step === 11)) ) {                            // TAIKO (trống lớn Nhật): thân trầm + mặt da
+      sTone(ac, g, T, { type: 'triangle', f0: 95, f1: 55, a: 0.004, peak: 0.42, d: 0.42 });
+      sNoise(ac, g, T, { type: 'lowpass', f0: 900, q: 0.7, a: 0.002, peak: 0.25, d: 0.12 }); }
+    if (step === 4 || step === 12) sNoise(ac, g, T, { type: 'bandpass', f0: 1800, q: 0.8, a: 0.002, peak: lv >= 2 ? 0.32 : 0.22, d: 0.14 });   // snare
+    if (lv >= 2 || step % 4 === 2) sNoise(ac, g, T, { type: 'highpass', f0: 7000, q: 0.5, a: 0.001, peak: step % 4 === 2 ? 0.08 : 0.04, d: 0.04 });   // hi-hat
+    if (step % (lv >= 2 ? 2 : 4) === 0) {                                                    // bass
+      const m = BGM_BASS[bar % 4] + (step % 8 === 6 ? 12 : 0);
+      sTone(ac, g, T, { type: 'sawtooth', f0: midiHz(m), a: 0.005, peak: 0.12, d: beat / (lv >= 2 ? 2.2 : 1.2) }); }
+    if (lv >= 3) {                                                                          // lead arpeggio (cao trào)
+      const arp = [0, 3, 7, 10, 12, 10, 7, 3][step % 8], m = BGM_BASS[bar % 4] + 24 + arp;
+      sTone(ac, g, T, { type: 'square', f0: midiHz(m), a: 0.003, peak: 0.045, d: beat / 4.5 }); }
+  }
+  return g;
+}
+
 const AudioFX = {
   ac: null, chain: null, enabled: true, volume: 0.8,
 
@@ -203,14 +238,24 @@ const AudioFX = {
   },
   get ready() { return !!this.ac && this.ac.state === 'running'; },
   setVolume(v) { this.volume = v; if (this.chain) this.chain.gain.gain.value = v; },
+  /* nhạc nền khi xem trực tiếp: đồng bộ theo thời gian video; dừng khi pause / tua */
+  bgmSync(music, videoT, playing) {
+    if (!music || !this.ready || !playing) { if (this.bgm) { try { this.bgm.disconnect(); } catch (_) {} this.bgm = null; } return; }
+    const now = this.ac.currentTime;
+    if (this.bgm && Math.abs((now - this.bgmT0) - videoT) < 0.2) return;
+    if (this.bgm) { try { this.bgm.disconnect(); } catch (_) {} }
+    this.bgmT0 = now - videoT;
+    this.bgm = scheduleBgm(this.ac, this.chain.input, music, videoT, videoT + 70, now + 0.02);
+  },
   play(cue) {
     if (!this.enabled || !this.ready) return;
     playCue(this.ac, this.chain.input, this.ac.currentTime + 0.005, cue);
   },
   /* dựng nguyên track cho exporter */
-  async renderOffline(cues, seconds, sampleRate = 48000) {
+  async renderOffline(cues, seconds, sampleRate = 48000, music = null) {
     const oac = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
     const ch = buildChain(oac, oac.destination, this.volume);
+    if (music) scheduleBgm(oac, ch.input, music, 0, seconds, 0);                 // nhạc nền vào video xuất
     for (const c of cues) playCue(oac, ch.input, c.frame * DT, c);
     return oac.startRendering();
   },

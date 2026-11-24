@@ -31,7 +31,7 @@ Object.assign(MOVES, {
 });
 for (const k of ['airJump', 'airLand', 'resist']) MOVES[k].key = k;
 
-const NO_TARGET = new Set(['sceneCut', 'airDash', 'chase', 'crossOver', 'slideIn', 'wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
+const NO_TARGET = new Set(['sceneCut', 'airDash', 'chase', 'overdrive', 'ko', 'stalkJump', 'crossOver', 'slideIn', 'wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
 const isAir = a => !!(a.phys && a.phys.air);
 const beingThrown = a => !!(a.motion && a.motion.victim && a.motion.throwPartner && (a.motion.start + a.motion.dur) > (a.motion.def ? 0 : 0));
 const settled = a => !isAir(a) && !beingThrown(a) && ((!a.phys && !isDown(a) && Math.abs(a.yOff || 0) < 20) || Math.abs(a.yOff || 0) < 4);   // vừa đáp chân (gốc còn cao) = chưa yên   // đang bị quăng (theo quỹ đạo) = chưa tiếp đất   // đứng: chỉ cần không bay · nằm / còn trượt: gốc đã về sát đất
@@ -104,7 +104,7 @@ function fireBeat(w, X, beat) {
   e.air = isAir(me) || undefined;
   // đòn đánh trên mặt đất mà ngoài tầm → tự áp sát trước (nhịp tách 2 pha)
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
-  if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= 2) X.approached = false;   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
+  if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= (w.sc.pace === 'duel' ? 0 : 2)) X.approached = false;   // duel: áp sát 1 lần rồi quăng (không nhích tới lui)   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
     const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
     const gap = Math.abs(other.x - me.x);
@@ -139,7 +139,7 @@ function fireBeat(w, X, beat) {
   if (beat.do === 'wallJump') { const ok = typeof wallJump === 'function' && wallJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: ok ? 'wallJump' : 'wallJump(failed)' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   if (beat.chase && beat.do === 'airJump') { airJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'airJump' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   const ev = normEvent(w, e);
-  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED;   // duel: ra đòn nhanh hơn
+  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED * (w.od && w.od.a === me && w.t < w.od.until ? 1.25 : 1);   // duel: ra đòn nhanh hơn
   ev._beat = `${X.id}:${X.i}`;
   if (isAir(me)) ev.air = true;
   w.fire(ev);

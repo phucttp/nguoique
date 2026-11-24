@@ -151,7 +151,7 @@ function resolveAttacks(w) {
       r.done = true;
       const pt = bC.q, region = regionOf(T, bC.cap, pt);
       w.applyHit({ attacker: a, target: T, region, strength: r.strength, P: r.P, react: region === r.intended || (typeof LAUNCH_REACTS !== 'undefined' && LAUNCH_REACTS.has(r.react)) ? r.react : undefined,   // phản ứng 'kết quả' (hất/văng/ngã) áp cho mọi chỗ trúng
-                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a, vel: r.vel, vs: Math.max(r.vel ? Math.hypot(r.vel.x, r.vel.y) : 0, (r.vmax || 0) * 0.8), physics: r.ev.physics, recover: r.ev.recover, force: r.ev.force, weapon: a.weapon, big: r.ev.big, down: r.ev.down, exit: r.ev.exit });
+                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a, vel: r.vel, vs: Math.max(r.vel ? Math.hypot(r.vel.x, r.vel.y) : 0, (r.vmax || 0) * 0.8), physics: r.ev.physics, recover: r.ev.recover, force: r.ev.force, weapon: a.weapon, big: r.ev.big, down: r.ev.down, exit: r.ev.exit, special: r.ev.special });
     }
   }
   w.attacks = L.filter(r => !r.done);

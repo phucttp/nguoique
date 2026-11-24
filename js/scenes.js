@@ -118,9 +118,16 @@ function buildVignette() {
   return c;
 }
 
-function drawTitle(sc) {
+function drawEdgeStalks() {
+  ctx.save(); ctx.filter = 'blur(10px)'; ctx.globalAlpha = 0.85;
+  for (const [x, wd] of [[-30, 110], [W + 10, 90]]) { ctx.fillStyle = '#081a10'; ctx.fillRect(x - wd / 2, 0, wd, H); }
+  ctx.restore();
+}
+function drawTitle(sc, w) {
   if (!sc.title && !sc.subtitle) return;
-  ctx.save(); ctx.textAlign = 'center';
+  const tf = sc.titleFor ?? (sc.pace === 'duel' ? 2.5 : null), k = tf != null && w ? clamp(1 - (w.videoT - tf) / 0.5, 0, 1) : 1;   // duel: tiêu đề chỉ 2.5s đầu rồi mờ đi
+  if (k <= 0) return;
+  ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center';
   if (sc.title) {
     ctx.font = '900 86px system-ui,"Segoe UI",sans-serif';
     ctx.shadowColor = 'rgba(0,210,255,.8)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff';
@@ -185,10 +192,14 @@ function render(w, alpha, debug, refl, cdebug) {
   ctx.restore();
 
   if (typeof drawWipe === 'function') drawWipe(w);           // quét chuyển cảnh (thân tre lớn lướt qua ống kính)
+  if (typeof drawOverdrive === 'function') drawOverdrive(w);   // viền tối + speed lines khi Overdrive
+  if (typeof drawImpactFrame === 'function') drawImpactFrame(w);   // impact frame (âm bản 1 frame) khi đòn nặng chạm
   if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  if (w.sc.pace === 'duel' && w.scene && w.scene.kind === 'bamboo') drawEdgeStalks();   // 2 thân tre mờ cố định sát mép khung (không quét qua mắt)
   if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
   ctx.drawImage(vignette, 0, 0);
-  drawTitle(w.sc);
+  drawTitle(w.sc, w);
+  if (typeof drawKO === 'function') drawKO(w);
 }
 
 /* ======================================================================
@@ -526,7 +537,7 @@ function drawSceneBack(w) {
 }
 function drawSceneFront(w) {
   if (!w.scene) return;
-  if (w.scene.kind === 'bamboo') { drawGrass(w, true); drawLeaves(w, true); drawMist(w); drawBambooLayer(w, 2); return; }
+  if (w.scene.kind === 'bamboo') { drawGrass(w, true); drawLeaves(w, true); drawMist(w); if (w.sc.pace === 'duel') return; drawBambooLayer(w, 2); return; }   // duel: KHÔNG tre tiền cảnh (hiệu ứng hàng rào gây mỏi mắt, che đòn)
   drawGrass(w, true);
   drawLeaves(w, true);
 }
@@ -596,6 +607,12 @@ function drawBambooLayer(w, layer) {
     const wd = S.windAt(b.x), sway = (wd * 40 + Math.sin(t * 1.3 + b.ph) * (10 + wd * 14)) * (layer === 2 ? 1.2 : 1);
     const top = G - 2300, bot = G + (layer === 2 ? 260 : 6);
     const col = layer === 2 ? '#0b1d16' : '#1f4a35', node = layer === 2 ? '#06120d' : '#143224', hi = layer === 2 ? null : 'rgba(170,230,190,.16)';
+    if (b.broken) {                                   // thân trúc GÃY: gốc đứng, thân trên đổ quay quanh chỗ gãy
+      const by = b.broken.y, age = t - b.broken.t0, ang = b.broken.dir * Math.min(1.45, age * age * 2.2), al = clamp(1.6 - age * 0.5, 0, 1);
+      bambooStalk(b.x + b.lean * 300, by, bot, b.w, b.seg, 0, col, node, hi);
+      if (al > 0) { const bx = b.x + b.lean * 300; ctx.save(); ctx.globalAlpha = al; ctx.translate(bx, by); ctx.rotate(ang); ctx.translate(-bx, -by); bambooStalk(bx, top, by, b.w, b.seg, 0, col, node, hi); ctx.restore(); }
+      continue;
+    }
     const xAt = bambooStalk(b.x + b.lean * 300, top, bot, b.w, b.seg, sway, col, node, hi);
     const R = mulberry32((b.ph * 1e6) | 0);
     for (let k = 0; k < 4; k++) {                    // chùm lá ở các đốt trên

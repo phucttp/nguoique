@@ -86,7 +86,7 @@ function parseScript(text) {
   const combat = s.combat === 'v2' ? 'v2' : null;
   const physics = combat ? (PHYSICS_PROFILES.includes(s.physics) ? s.physics : 'cinematic') : null;
   return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics,
-           ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60,
+           ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60, titleFor: num(s.titleFor) ? +s.titleFor : null, music: s.music && typeof s.music === 'object' ? s.music : null,
            pace: s.pace === 'duel' ? 'duel' : null, open: !!s.open };   // open: KHÔNG tường mép sân — văng ra khỏi khu → chuyển cảnh qua cảnh trung gian (duel.js §9)   // pace 'duel': nhịp đấu tay đôi kiểu Supreme Duelist (combat v2) — xem DAODIEN §19   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
 }
 
@@ -357,8 +357,10 @@ class World extends WorldFX {
     if (h.blockFx) {                                            // đỡ bằng clip: tia lửa tại tay gần đối thủ nhất
       const J = T.J, p = h.point || (Math.abs(J.handF.x - A.x) < Math.abs(J.handB.x - A.x) ? J.handF : J.handB);
       this.burst(p.x, p.y, -Math.PI / 2, 2.6, 22, ['#ffd35a', '#ffffff'], 500, 1500, 0.4, 5);
-      this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); this.sfx('clash', T, 0.7);
-      if (typeof duelBlockFx === 'function') duelBlockFx(this, p, A, T);   // duel: mưa tia lửa + vòng chắn
+      if (this.sc.pace !== 'duel') { this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); }
+      else this.impact(p.x, p.y, { hitstop: strength === 'heavy' ? 2 : 1, shake: strength === 'heavy' ? 8 : 4 }, '#ffd35a', 40);   // duel: không cục nổ / vòng khiên
+      this.sfx('clash', T, 0.7);
+      if (typeof duelBlockFx === 'function') duelBlockFx(this, p, A, T, strength);   // duel: tia hất về sau + trượt lùi + khuỵu + vỡ thủ
       if (h.result !== 'clash') this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: h.result || 'block', region, part: h.part, x: Math.round(p.x), y: Math.round(p.y) });
       return;
     }
@@ -397,7 +399,7 @@ class World extends WorldFX {
     let react = h.react || (REACTIONS[region] || REACTIONS.chest)[strength];
     if (T.yOff < -40 && !h.react) react = 'airKnockback';                     // trúng khi đang bay
     if (this.sc.combat === 'v2' && (LAUNCH_REACTS.has(react) || (T.phys && T.phys.air))) {   // v2: văng theo VẬT LÝ (lực, hướng, chỗ trúng)
-      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, weapon: h.weapon, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, down: h.down, big: h.big, exit: h.exit, recover: h.recover, by: A.id });
+      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, weapon: h.weapon, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, down: h.down, big: h.big, exit: h.exit, special: h.special, recover: h.recover, by: A.id });
       if (ph) return;
       react = (REACTIONS[region] || REACTIONS.chest).medium;               // cú đánh không đủ lực để hất bay → chỉ giật lùi tại chỗ
     }
@@ -508,6 +510,7 @@ function frame(now) {
       }
     }
   }
+  if (world) AudioFX.bgmSync(world.sc.music, world.videoT, playing && optSound.checked);   // nhạc nền (kịch bản có music)
   if (world && world.cues.length) {              // phát SFX trực tiếp
     if (playing && optSound.checked) for (const c of world.cues) AudioFX.play(c);
     world.cues.length = 0;

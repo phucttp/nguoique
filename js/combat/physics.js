@@ -87,7 +87,8 @@ function launchPhys(w, T, opt) {
   if (opt.exit && typeof duelStartTravel === 'function') duelStartTravel(w, T, opt.exit);   // đòn 'exit': mở chuyến đi sang khu khác
   if (w.sc.pace === 'duel') {                                       // duel: không nằm lâu — bị đánh bay thì lộn lại đáp bằng chân; bị quật/`down` thì nằm 0.22s rồi tự lăn dậy
     T.phys.P = { ...P, down: Math.min(P.down, 0.22) }; T.phys.recover = true;
-    if (opt.point && !opt.down && !opt.big && ['airKnockback', 'launch', 'launchUp'].includes(opt.react)) T.phys.airRec = w.t;
+    if (opt.special && opt.big && opt.down) T.koLoser = true;           // CÚ CHỐT (chiêu đặc biệt + big + down): người trúng nằm luôn (K.O.)
+    if (opt.point && !opt.down && !opt.big && (opt.strength !== 'heavy' || opt.react === 'launchUp') && ['airKnockback', 'launch', 'launchUp'].includes(opt.react)) T.phys.airRec = w.t;   // đòn NẶNG: ngã thật, trượt, nước bắn rồi mới lăn dậy
   }
   if (typeof duelOnLaunch === 'function') duelOnLaunch(w, T, Math.hypot(vx, vy));   // duel: camera theo người bị văng + sức nặng
   physLog(w, T, 'launch', { vx: Math.round(vx), vy: Math.round(vy), w: +om.toFixed(2), angle: Math.round(Math.atan2(-vy, Math.abs(vx)) * 180 / Math.PI), S: Math.round(Math.hypot(vx, vy)), recover: !!opt.recover, vs: opt.vel ? Math.round(Math.hypot(opt.vel.x, opt.vel.y)) : null, av: opt.av != null ? Math.round(opt.av) : null });
@@ -130,7 +131,7 @@ function physStep(w) {
       if (ph.vx === 0) {
         ph.rest += DT;
         if (ph.rest === DT) physLog(w, a, 'rest');
-        if (ph.recover && ph.rest >= P.down && Math.abs(a.yOff || 0) < 1) {                          // lăn lộn đứng dậy (ra xa người đánh)
+        if (ph.recover && !a.koLoser && ph.rest >= P.down && Math.abs(a.yOff || 0) < 1) {                          // lăn lộn đứng dậy (ra xa người đánh)
           a.phys = null;
           const d = a.stance === 'lieFront' && MOVES.getUpFront ? MOVES.getUpFront : MOVES.recoverRoll, f = Math.sign(a.fx) || 1;   // nằm sấp → chống tay đứng dậy
           a.motion = { type: 'move', def: d, start: w.t, dur: d.dur, fx: a.x, tx: a.x + d.root.dx * f, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'recoverRoll' } };
@@ -179,6 +180,7 @@ function physGround(w) {
       ph.air = false; ph.vy = 0; ph.vx *= 0.85;
       w.dust(a, clamp(sp / 700, 0.6, 1.6)); w.impact(a.x, a.ground - 30, { hitstop: 0, shake: clamp(sp / 50, 6, 28) }, '#ffffff', 110); w.sfx('land', a, 1);
       physLog(w, a, 'land', { vy: Math.round(sp), face: front ? 'front' : 'back' }); if (typeof duelOnLand === 'function') duelOnLand(w, a);
+      if (w.sc.pace === 'duel' && sp > 700 && typeof splashAt === 'function') splashAt(w, a.x, clamp(sp / 1200, 0.6, 1.4));   // ngã nặng: cột nước bắn
     }
   }
 }

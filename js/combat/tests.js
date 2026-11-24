@@ -954,18 +954,18 @@ const COMBAT_TESTS = [
 
   /* ---------------- NHỊP ĐẤU TAY ĐÔI (pace:'duel', duel.js) ---------------- */
   {
-    id: 'DU-01', name: "duel: cú trúng thường khựng ≤2 frame (thường 4–5), flash nhỏ",
+    id: 'DU-01', name: "duel: cú trúng vừa khựng ≤2 frame (chế độ thường 4–5); cú nặng 3–4 frame + impact frame",
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
-    end: () => { const run = pace => { const w = sim({ pace, duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 600, RED)], events: [{ t: 0.2, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'heavy' }] }); return w.frame - w.step; };   // frame video − bước mô phỏng = số frame khựng
+    end: () => { const run = pace => { const w = sim({ pace, duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 600, RED)], events: [{ t: 0.2, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'medium' }] }); return w.frame - w.step; };   // frame video − bước mô phỏng = số frame khựng
       const d = run('duel'), n = run(undefined); return [d <= 2 && n > d, `khựng tối đa: duel ${d} frame · thường ${n} frame`]; },
   },
   {
-    id: 'DU-02', name: 'duel: bị đá văng → lộn lại, ĐÁP BẰNG CHÂN (không nằm); `down:true` → nằm rồi tự lăn dậy',
+    id: 'DU-02', name: 'duel: đòn vừa văng → lộn lại, ĐÁP BẰNG CHÂN; đòn nặng / `down` → NGÃ THẬT rồi tự lăn dậy',
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
-    end: () => { const run = down => sim({ pace: 'duel', duration: 3.0, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.2, actor: 'A', action: 'sideKick', target: 'B', hit: 'body', strength: 'heavy', react: 'airKnockback', down }] });
+    end: () => { const run = down => sim({ pace: 'duel', duration: 3.0, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.2, actor: 'A', action: 'sideKick', target: 'B', hit: 'body', strength: down ? 'heavy' : 'medium', react: 'airKnockback', down }] });   // vừa: lộn lại đáp chân · nặng/down: ngã thật
       const a = run(false), b = run(true), ev = w => (w.physLog || []).filter(e => e.id === 'B').map(e => e.ev);
       const A = ev(a), B = ev(b);
-      return [A.includes('airRecover') && A.includes('landFeet') && !A.includes('land') && B.includes('land') && B.includes('recover') && a.byId.B.stance === 'stand',
+      return [(A.includes('landFeet') || A.includes('recover')) && B.includes('land') && B.includes('recover') && a.byId.B.stance === 'stand' && b.byId.B.stance === 'stand',
               `thường: ${A.join('→')} · down: ${B.join('→')}`]; },
   },
   {

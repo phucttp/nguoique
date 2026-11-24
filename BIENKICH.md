@@ -124,3 +124,33 @@ Số đo (tools/vidbeat.py — xem §6):
 - Sau đó cập nhật §1–§3 sổ tay này.
 - Muốn học **động tác** (tư thế từng frame) thì dùng pipeline mocap từ video (HUONGDAN_MOCAP.md, `tools/roto`): chọn đoạn sạch, nhân vật tô màu đặc, góc ngang.
 - Ưu tiên kéo thêm: tay không / võ thuật, có vật lộn, có nhiều bối cảnh.
+
+## 7. Bài học từ góp ý khách (bản 60 s "nhức đầu")
+
+**Camera & dựng**
+- Khoá trung / rộng cho các pha trao đổi chiêu thường; mỗi cảnh 3–4 s, không zoom ra vào liên tục.
+- Zoom mạnh, tối nền, rung chỉ dành cho **2–3 cú chốt** (`special`).
+- **Không tre tiền cảnh** (hiệu ứng hàng rào gây mỏi mắt, che đòn): duel chỉ để 2 thân mờ sát mép.
+- Tiêu đề chỉ hiện 2.5 s đầu (`titleFor`).
+- **3 giây đầu là hook**: va chạm mạnh ngay giữa khung. Không mở bằng cảnh chạy ra khỏi khung.
+- **Nhạc nền** `music: { bpm, acts: [{t, lvl}] }`: taiko + bass + hi-hat, lead ở cao trào. Đòn nặng có bass đập (`boom`).
+
+**Biên kịch**
+- **3 hồi**:
+  - thăm dò;
+  - một bên ÁP ĐẢO, bên kia gần thua (loạng choạng: `cmu_hit_stagger` / `cmu_hit_stumble`);
+  - lật kèo `overdrive` (tối viền + speed lines + ra đòn nhanh), rồi cú chốt `special+big+down`, rồi `chase` tới, rồi `ko` (chữ K.O., người thua nằm luôn, người thắng tạo dáng).
+- **1–2 khoảng lặng** (`standoff`): lùi ra gồng thế dưới cảnh rộng ~1.5 s rồi mới bùng nổ.
+- **Cá tính riêng**:
+  - Đỏ `brawler`: tấn rộng, tay buông lỏng khiêu khích, đòn nặng, húc, quăng.
+  - Xanh `kungfu`: trọng tâm thấp, đổ người tới, né, lộn, lướt, đá.
+- **TRÁNH chuỗi túm – giật – ôm cổ – gối** trong phim duel: tách thân đẩy ra, engine áp sát lại liên tục, nên 2 người đứng nhích tới lui, giật. Dùng đòn nặng rõ ràng rồi quăng (quăng tự nắm).
+
+**Thế đánh & va chạm** (engine tự làm khi `pace:'duel'`)
+- **Lấy đà**: vặn hông, kéo tay/chân về sau trước khi bung. **Dư lực** sau va chạm.
+- **Đỡ đòn**: tia sáng hất về sau theo hướng đòn (không vòng khiên, không cục nổ to); trượt lùi, gối khuỵu, nước bắn sau gót. **Vỡ thủ** sau 3 lần đỡ liên tiếp.
+- **Đòn nặng**: khựng 3–4 frame + **impact frame** (âm bản 1 frame). Đòn nặng thì **ngã thật**; đòn vừa thì lộn lại đáp chân.
+- **Môi trường**:
+  - văng mạnh lao qua thân trúc thì **gãy** (thân trên đổ, lá tung);
+  - ngã nặng thì **cột nước**;
+  - `stalkJump`: đạp thân trúc bật lại đánh trên không.
