@@ -138,7 +138,7 @@ function applyCam(c, w) {
   c.translate(W / 2 + w.cam.x, g + w.cam.y); c.scale(w.cam.zoom, w.cam.zoom); c.translate(-w.cam.fx, -g);
 }
 
-function render(w, alpha, debug, refl) {
+function render(w, alpha, debug, refl, cdebug) {
   ctx = mainCtx;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -176,6 +176,7 @@ function render(w, alpha, debug, refl) {
   drawParticles(w);
   drawSceneFront(w);                                         // cỏ + lá phía trước nhân vật
   if (debug) w.actors.forEach((a, i) => drawDebug(a, Js[i], w));
+  if (cdebug && typeof drawCombatDebug === 'function') drawCombatDebug(w, Js);
   ctx.restore();
 
   if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3})`; ctx.fillRect(0, 0, W, H); }

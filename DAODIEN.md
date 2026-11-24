@@ -261,3 +261,21 @@ Thêm vào event tấn công: `"target": "<id>"`, `"hit": <vùng | phòng thủ>
 - **Không bám vào người chưa đứng vững**: `carried`/`follow` chỉ khi người kia đứng (không trong kipUp/struggleUp). Cả 2 đứng dậy → túm → nhấc → quăng.
 - **Sau quăng/ngã**: người còn đứng phải bước ra (không đứng đè người nằm). Cẩn thận hướng mặt: `backstep` lùi theo hướng đang nhìn — nếu đối thủ ở sau lưng thì dùng `step` với `to:[x, 1400]`.
 - **Audit (`#audit`) giờ bắt thêm**: rời đất quá gần (<140 px), đòn không tới, thiếu tầm, chồng người, bám vào người chưa đứng vững, giật vị trí (>60 px/frame). `#trace=t0,t1&every=N` in bảng toạ độ 2 nhân vật để soi.
+
+## 17. Hệ combat v2 (đang xây theo phase) — bật theo từng kịch bản
+
+Thêm vào đầu kịch bản: `combat: 'v2'` (mặc định `physics: 'cinematic'`; khác: `'realistic' | 'anime' | 'superhuman'`). Kịch bản không có cờ này chạy y như cũ.
+
+**Phase 1 — Không gian (js/combat/spatial.js)**, chỉ đọc khung xương, không đổi hành vi:
+- Thân = capsule: đầu (r50), thân (neck→pelvis r14), cánh tay ×2 khúc (r11), chân ×2 khúc (r12).
+- `getDistance(a,b,'root'|'body'|'parts')` → body/parts trả `{d, p, q, a, b}` (d < 0 = XUYÊN).
+- `getRelativePosition(a,b)` → `{dx, dy, side, inFront, facingEachOther, heightDiff}`.
+- `getFacingDirection(a)` → `{facing, moving, vx, vy}` · `getAirHeight(a)` · `getSupportFoot(a)` → 'both'|'footF'|'footB'|null · `getCenterOfMass(a)`.
+- `getBodyPartPosition(a, part)` — khớp trong J hoặc face/chest/body/legs/com/root.
+- `getReachDistance(a, limb)` (tay 180, chân 256 từ vai/hông) · `getAttackSpec(action)` (chi tấn công suy từ tư thế lúc ra đòn / meta clip CMU).
+- `isWithinAttackRange(a, b, action, region)` → `{ok, gap, reach, limb}` (tính cả quãng tiến của đòn) · `isWithinGrabRange(a, b, 'wrist'|'shoulder'|'neck'|'waist'|'leg'|'ankle')`.
+- Số đo quan trọng: 2 người đối mặt cách gốc 190px thì 2 đầu chỉ còn cách 40px; dưới ~150px là 2 đầu lồng nhau.
+
+**Debug**: ô "va chạm" (Công cụ nâng cao) hoặc `#cdebug` → capsule, vòng tầm với, trọng tâm, chân trụ, khoảng cách gốc + thân (đỏ "XUYÊN" khi lồng nhau), hướng mặt, trạng thái.
+
+**Test**: `index.html#test=all` (hoặc `#test=P1`, `#test=P1-03`); headless: `python -I -X utf8 tools/test_combat.py [P1] [--no-audit]` → chạy test + audit hồi quy 8 kịch bản.

@@ -11,6 +11,7 @@ function impactOf(ev) {
 }
 const hasImpact = ev => ev.hitstop != null || ev.shake != null;
 
+const PHYSICS_PROFILES = ['realistic', 'cinematic', 'anime', 'superhuman'];
 function parseScript(text) {
   let s;
   try { s = JSON.parse(text); } catch (e) { throw new Error('JSON lỗi cú pháp: ' + e.message); }
@@ -78,7 +79,9 @@ function parseScript(text) {
   const lastEnd = events.reduce((m, e) => Math.max(m, e.t + e.duration), 0);
   const duration = +s.duration > 0 ? +s.duration / tempo : Math.ceil(lastEnd + 1);
   for (const e of events) if (e.target && !ids.has(e.target)) throw new Error(`events: target "${e.target}" không tồn tại.`);
-  return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop',
+  const combat = s.combat === 'v2' ? 'v2' : null;
+  const physics = combat ? (PHYSICS_PROFILES.includes(s.physics) ? s.physics : 'cinematic') : null;
+  return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics,
            ground: num(s.ground) ? +s.ground : actors[0].y };
 }
 
@@ -95,7 +98,7 @@ class World extends WorldFX {
     this.cues = [];                                   // cue âm thanh (xem audio.js)
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
-    this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
+    this.hitLog = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
     this.cam = { x: 0, y: 0, zoom: 1, fx: W / 2, fz: 1, fxv: 0, fzv: 0 };   // fx/fz: camera bám theo nhân vật
     this.actors = this.sc.actors.map((d, i) => new Actor(d, i));
     this.byId = {};
@@ -327,9 +330,10 @@ class World extends WorldFX {
       const J = T.J, p = Math.abs(J.handF.x - A.x) < Math.abs(J.handB.x - A.x) ? J.handF : J.handB;
       this.burst(p.x, p.y, -Math.PI / 2, 2.6, 22, ['#ffd35a', '#ffffff'], 500, 1500, 0.4, 5);
       this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); this.sfx('clash', T, 0.7);
+      this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'block', region });
       return;
     }
-    if (T.stance !== 'stand' && /lie|down/i.test(T.stance)) return;          // đang nằm: không phản ứng lại
+    if (T.stance !== 'stand' && /lie|down/i.test(T.stance)) { this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'ignored', region }); return; }   // đang nằm: không phản ứng lại
     const dir = Math.sign((T.x + (T.sepX || 0)) - (A.x + (A.sepX || 0))) || -Math.sign(T.fx) || 1;
     let p = this.regionPoint(T, region);
     {                                                           // chi gần mục tiêu nhất (tay/chân/mũi kiếm)
@@ -338,8 +342,9 @@ class World extends WorldFX {
       if (A.weapon === 'chakram') c.push(J.c1, J.c2);
       let best = null, bd = Infinity;
       for (const q of c) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; } }
-      if (bd > 200) { if (this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${A.id}→${T.id} đòn không tới (${Math.round(bd)}px)`); this.sfx('slash', A, 0.4); return; }          // hụt thật sự: không nổ, không phản ứng
+      if (bd > 200) { this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'whiff', region, dist: Math.round(bd) }); if (this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${A.id}→${T.id} đòn không tới (${Math.round(bd)}px)`); this.sfx('slash', A, 0.4); return; }          // hụt thật sự: không nổ, không phản ứng
       p = { x: lerp(p.x, best.x, 0.5), y: lerp(p.y, best.y, 0.5) }; // nổ tại điểm tiếp xúc
+      this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'hit', region, dist: Math.round(bd), x: Math.round(p.x), y: Math.round(p.y) });
     }
     const ang = dir > 0 ? 0 : Math.PI;
     const k = strength === 'heavy' ? 1.3 : strength === 'light' ? 0.6 : 1;
@@ -383,7 +388,7 @@ class World extends WorldFX {
    ============================================================ */
 const $ = id => document.getElementById(id);
 const ta = $('script'), scrub = $('scrub'), tCur = $('tCur'), tTot = $('tTot'), statusEl = $('status');
-const btnPause = $('btnPause'), optLoop = $('optLoop'), optDebug = $('optDebug'), optSpeed = $('optSpeed'), optRefl = $('optRefl');
+const btnPause = $('btnPause'), optLoop = $('optLoop'), optDebug = $('optDebug'), optSpeed = $('optSpeed'), optRefl = $('optRefl'), optCDebug = $('optCDebug');
 const optSound = $('optSound'), optVol = $('optVol'), btnExport = $('btnExport'), optBitrate = $('optBitrate'),
       optMonitor = $('optMonitor'), expBar = $('expBar'), expInfo = $('expInfo');
 
@@ -462,7 +467,7 @@ function frame(now) {
     if (playing && optSound.checked) for (const c of world.cues) AudioFX.play(c);
     world.cues.length = 0;
   }
-  render(world, world && world.subAlpha != null ? world.subAlpha : (playing ? acc / DT : 1), optDebug.checked, optRefl.checked);
+  render(world, world && world.subAlpha != null ? world.subAlpha : (playing ? acc / DT : 1), optDebug.checked, optRefl.checked, optCDebug.checked);
   updateTimeUI();
   requestAnimationFrame(frame);
 }
@@ -682,6 +687,14 @@ if (mT && world) { world.seek(+mT[1]); playing = false; updatePauseBtn(); if (/d
 // #st=12.3 → mở tại thời điểm KỊCH BẢN 12.3s (bỏ qua chênh lệch do hitstop) — dùng khi kiểm tra
 const mSt = /[#&]st=([\d.]+)/.exec(location.hash);
 if (mSt && world) { world.reset(); while (world.t < +mSt[1] - 1e-9 && !world.done) world.tick(); for (const a of world.actors) a.prevJ = a.J; world.cues.length = 0; playing = false; updatePauseBtn(); }
+if (/cdebug/.test(location.hash)) optCDebug.checked = true;
+// #test=all | #test=P1 | #test=P1-03 → chạy bộ test combat, kết quả ở dòng trạng thái + tiêu đề trang
+const mTest = /[#&]test=([\w-]+)/.exec(location.hash);
+if (mTest && typeof runCombatTests === 'function') {
+  const R = runCombatTests(mTest[1]);
+  document.title = `TEST ${R.pass}/${R.total}`;
+  setStatus(`TEST ${R.pass}/${R.total} đạt` + String.fromCharCode(10) + R.lines.join(String.fromCharCode(10)), R.pass === R.total ? 'ok' : 'err');
+}
 // #audit → chạy hết kịch bản, ghi các lỗi HƯỚNG (ra đòn không quay về mục tiêu / đứng quay lưng đối thủ)
 if (/audit/.test(location.hash) && world) {
   const W2 = new World(world.sc), bad = []; let guard = 0; W2.auditLog = bad;
