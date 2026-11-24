@@ -1041,6 +1041,8 @@ function faceAt(f, p) {
 
 /* chạy 1 frame của chiêu: cập nhật root motion, trả về pose đích + cờ hiệu ứng */
 function runMove(a, w, m, p, I, upperOnly) {
+  if (m.rev) p = 1 - p;                                           // phát ngược (trình duyệt kỹ thuật)
+  const EV = m.ev || {};
   const d = m.def, out = { face: faceAt(d.face, p) };
   if (d.mocap) return runMocap(a, w, m, p, I, out);
   if (d.hang && m.hangTop != null) {                             // nhảy lên → bám mép (đu nhẹ) → buông rơi xuống
@@ -1052,13 +1054,14 @@ function runMove(a, w, m, p, I, upperOnly) {
     const R = d.root || { dx: 0 }, q = seg(p, R.t0 ?? 0, R.t1 ?? 1);
     const e = (Ease[R.ease] || Ease.easeInOutCubic)(q);
     a.x = lerp(m.fx, m.tx, e) + liveSnap(a, m, p) * Ease.easeInOutCubic(seg(p, 0, m.snapP || 0.5)); a.ground = lerp(m.fg, m.tg, e);
-    if (R.h) { const qa = seg(p, R.a0 ?? R.t0 ?? 0, R.a1 ?? R.t1 ?? 1); a.yOff = -R.h * 4 * qa * (1 - qa); }
+    if (R.h) { const qa = seg(p, R.a0 ?? R.t0 ?? 0, R.a1 ?? R.t1 ?? 1); a.yOff = -R.h * (EV.hScale || 1) * 4 * qa * (1 - qa); }   // hScale: chỉnh độ cao
     else a.yOff = 0;
     if (m.y0) a.yOff += m.y0 * (1 - Ease.easeInQuad(seg(p, 0, 0.45)));      // đang bay thì rơi dần, không giật
   } else if (m.y0 && !upperOnly && !(a.phys && a.phys.air)) {
     a.yOff = m.y0 * (1 - Ease.easeInQuad(seg(p, 0, 0.4)));
   }
   const P = sampleKeys(d.keys, p, I);
+  if (EV.rotScale != null && P.rot) P.rot *= EV.rotScale;                  // rotScale: chỉnh vòng lộn
   if (d.tremble && inWin(p, d.tremble)) {                        // gồng sức: rung nhẹ, deterministic theo frame
     const k = d.tremble[2], f = w.frame;
     P.hFx += Math.sin(f * 2.1) * k; P.hFy += Math.sin(f * 2.9 + 1) * k;
@@ -1067,7 +1070,7 @@ function runMove(a, w, m, p, I, upperOnly) {
   out.pose = P;
   if (inWin(p, d.jets)) a.jetting = true;
   if (inWin(p, d.slashing)) out.slashing = true;
-  if (inWin(p, d.yaw)) out.yaw = Math.cos(TAU * (d.yawTurns || 1) * Ease.easeInOutCubic(seg(p, d.yaw[0], d.yaw[1])));   // yawTurns: 1.5 = đá 540
+  if (inWin(p, d.yaw)) out.yaw = Math.cos(TAU * (EV.yawTurns || d.yawTurns || 1) * Ease.easeInOutCubic(seg(p, d.yaw[0], d.yaw[1])));   // yawTurns: 1.5 = đá 540
   if (inWin(p, d.ghost) && w.step % 2 === 0) a.snapGhost();
   if (inWin(p, d.lockFx)) a.lockTick = true;
   if (d.lockFacing) out.lockFacing = true;

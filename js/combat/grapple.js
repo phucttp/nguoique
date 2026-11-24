@@ -147,7 +147,7 @@ function fireThrow(w, A, B, name, ev) {
   A.upper = null; B.upper = null; A.stance = 'stand'; B.stance = 'stand';
   A.fTarget = A.fx = dir; B.fTarget = B.fx = -dir;
   A.motion = { type: 'move', def: MOVES[name + 'A'], start: t, dur: D, fx: A.x, tx: A.x, fg: A.ground, tg: A.ground, ci: 0, imp: S.impact, ev, throwPartner: B, spec: S, name, dir };
-  B.motion = { type: 'move', def: MOVES[name + 'V'], start: t, dur: D, fx: B.x, tx: B.x, fg: B.ground, tg: B.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: ev.t, actor: B.id, action: name + 'V', physics: ev.physics }, throwPartner: A, victim: true, spec: S, name, dir,
+  B.motion = { type: 'move', def: MOVES[name + 'V'], start: t, dur: D, fx: B.x, tx: B.x, fg: B.ground, tg: B.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: ev.t, actor: B.id, action: name + 'V', physics: ev.physics, force: ev.force }, throwPartner: A, victim: true, spec: S, name, dir,
                path: [[0, (B.x - A.x) * dir, -(B.yOff || 0)], ...S.path.map(([pt, dx, h]) => [pt, dx, h])] };
   w.contactLog.push({ t, kind: 'throw', src: A.id, tgt: B.id, part: name, state: 'active' });
   return true;
@@ -165,7 +165,7 @@ function updateThrows(w) {
     if (am && am.throwPartner === B && S.turn != null && p >= S.turn) { A.fTarget = A.fx = -m.dir; }   // xoay lưng vào đối thủ (quăng qua hông/vai)
     if (S.launch && !m.launched && p >= S.launch.at && typeof launchPhys === 'function') {   // thả ra bằng VẬT LÝ (bay theo quỹ đạo thật)
       m.launched = true;
-      const L = S.launch, P = profOf(w, m.ev && m.ev.physics), an = L.angle * Math.PI / 180, sp = L.speed * P.launch;
+      const L = S.launch, P = profOf(w, m.ev && m.ev.physics), an = L.angle * Math.PI / 180, sp = L.speed * P.launch * ((m.ev && m.ev.force) || 1);
       launchPhys(w, B, { vx: m.dir * sp * Math.cos(an), vy: -Math.abs(sp) * Math.sin(an),   // speed âm = ném ngược ra sau, vẫn hất LÊN
                          w: L.w * m.dir * P.spin, physics: m.ev && m.ev.physics, by: A.id });
       continue;

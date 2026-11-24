@@ -28,6 +28,22 @@ flt = args[0] if args else "all"
 title, out = dump(f"test={flt}")
 print(out or "KHÔNG CHẠY ĐƯỢC TEST")
 ok = bool(title) and (lambda m: m and m.group(1) == m.group(2))(re.match(r"TEST (\d+)/(\d+)", title))
+# kiểm tra giao diện: trình duyệt kỹ thuật mở + xem trước nạp được vào trình phát
+def ui_check():
+    for _ in range(3):
+        try:
+            r = subprocess.run([EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={PROF}", "--virtual-time-budget=4000", "--dump-dom", URL + "tech=kick540"],
+                               capture_output=True, text=True, encoding="utf8", timeout=90)
+        except subprocess.TimeoutExpired:
+            continue
+        d = r.stdout
+        if 'id="status"' not in d: continue
+        st = re.search(r'id="status"[^>]*>(.*?)</', d, re.S)
+        return 'id="techPanel"' in d and 'id="tbTech"' in d and st and "Đã nạp" in html.unescape(st.group(1)), html.unescape(st.group(1)) if st else "-"
+    return False, "không chạy được"
+uok, umsg = ui_check()
+print(f"\n== UI trình duyệt kỹ thuật: {'PASS' if uok else 'FAIL'} · {umsg}")
+ok = ok and uok
 if "--no-audit" not in sys.argv:
     print("\n== AUDIT hồi quy ==")
     for name in SCRIPTS:

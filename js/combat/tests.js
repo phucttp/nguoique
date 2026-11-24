@@ -672,6 +672,90 @@ const COMBAT_TESTS = [
     end: (w, acc) => { const ks = [...(acc.keys || [])], B = w.byId.B;
       return [ks.includes('getUpFront') && !ks.includes('kipUp') && B.stance === 'stand' && acc.sink <= 15, `động tác: ${ks.join('→')} · cuối ${B.stance} · chân/gối lún dưới đất nhiều nhất ${r0(acc.sink ?? 0)}px (≤15) @${acc.sw}`]; },
   },
+
+  /* ---------------- PHASE 8: trình duyệt kỹ thuật ---------------- */
+  {
+    id: 'P8-01', name: 'Toàn bộ danh mục kỹ thuật: dựng được kịch bản xem trước và ra đúng kết quả',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const bad = [], okList = [];
+      for (const [, ks] of TECH_GROUPS) for (const k of ks) {
+        let w; try { w = sim(buildTechScript({ tech: k })); } catch (e) { bad.push(k + ': LỖI ' + e.message); continue; }
+        const kind = techKind(k), X = w.exchanges[0], done = X && X.i === X.beats.length;
+        const A = outcomes(w, 'blue'), Bo = outcomes(w, 'red');
+        let ok;
+        if (kind === 'strike') ok = A.some(e => e.result === 'hit');
+        else if (kind === 'throw') ok = w.contactLog.some(e => e.kind === 'throw' && e.state === 'active');
+        else if (kind === 'grab') ok = w.contactLog.some(e => e.state === 'engaged');
+        else if (kind === 'defense') { const want = /block|Block/.test(k) ? 'block' : k === 'parry' ? 'parry' : 'dodged'; ok = Bo.some(e => e.result === want); }
+        else if (kind === 'combo') ok = done && (A.some(e => e.result === 'hit') || Bo.some(e => e.result === 'hit') || w.contactLog.some(e => e.part === 'airThrow' && e.state === 'active'));
+        else ok = done && w.byId.blue.stance === 'stand';
+        (ok && done ? okList : bad).push(k + (ok && done ? '' : `: ${kind} xong=${done} A=${fmt(A)} B=${fmt(Bo)}`));
+      }
+      return [bad.length === 0, `đạt ${okList.length} kỹ thuật${bad.length ? ' · LỖI: ' + bad.join(' | ') : ''}`];
+    },
+  },
+  {
+    id: 'P8-02', name: 'Tham số ĐỘ CAO: tornado ×1.5 bay cao hơn rõ rệt',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const h = s => sim(buildTechScript({ tech: 'tornadoKick', height: s }), (w, acc) => mx(acc, 'h', -(w.byId.blue.yOff || 0))).acc.h;
+      const a = h(1), b = h(1.5); return [b >= a * 1.35, `×1: ${r0(a)}px · ×1.5: ${r0(b)}px`]; },
+  },
+  {
+    id: 'P8-03', name: 'Tham số THỜI LƯỢNG: ×1.5 → động tác dài 1.5 lần, chạm muộn hơn',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const r = s => { const w = sim(buildTechScript({ tech: 'sideKick', dur: s }), (w, acc) => { const m = w.byId.blue.motion; if (m && m.ev && m.ev.action && m.ev.action !== 'exchange' && acc.d == null && m.type === 'move') acc.d = m.dur; });
+        const h = w.hitLog.find(e => e.a === 'blue'); return { d: w.acc.d, t: h ? h.t : null }; };
+      const a = r(1), b = r(1.5); return [Math.abs(b.d / a.d - 1.5) < 0.02 && b.t > a.t, `thời lượng ${a.d.toFixed(2)}s → ${b.d.toFixed(2)}s · chạm @${a.t && a.t.toFixed(2)} → @${b.t && b.t.toFixed(2)}`]; },
+  },
+  {
+    id: 'P8-04', name: 'Tham số KHOẢNG CÁCH được tôn trọng: quá xa → hụt; đúng tầm → trúng',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const r = g => fmt(outcomes(sim(buildTechScript({ tech: 'pushKick', gap: g })), 'blue'));
+      const near = r(225), far = r(700); return [/hit/.test(near) && !/hit/.test(far), `225px: ${near} · 700px: ${far}`]; },
+  },
+  {
+    id: 'P8-05', name: 'Tham số VÒNG LỘN: lộn trước ×0.5 chỉ xoay nửa vòng',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const r = s => sim(buildTechScript({ tech: 'frontFlip', rot: s }), (w, acc) => mx(acc, 'r', Math.abs(w.byId.blue.sp.rot.x))).acc.r;
+      const a = r(1), b = r(0.5); return [Math.abs(b / a - 0.5) < 0.12, `×1: ${a.toFixed(2)}rad · ×0.5: ${b.toFixed(2)}rad`]; },
+  },
+  {
+    id: 'P8-06', name: 'Tham số XOAY NGANG: tornado 2 vòng → đổi hướng mặt gấp đôi',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const r = n => sim(buildTechScript({ tech: 'tornadoKick', turns: n }), (w, acc) => { const s = Math.sign(w.byId.blue.fx); if (acc.s != null && s !== acc.s) acc.n = (acc.n || 0) + 1; acc.s = s; }).acc.n || 0;
+      const a = r(1), b = r(2); return [b >= a * 2 && a >= 2, `1 vòng: ${a} lần đổi hướng · 2 vòng: ${b} lần`]; },
+  },
+  {
+    id: 'P8-07', name: 'Tham số LỰC: ×2 → văng nhanh gấp đôi',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const r = f => ((sim(buildTechScript({ tech: 'sideKick', force: f })).physLog || []).find(e => e.ev === 'launch' && e.id === 'red') || {}).S;
+      const a = r(1), b = r(2); return [a && b && Math.abs(b / a - 2) < 0.15, `×1: ${a}px/s · ×2: ${b}px/s`]; },
+  },
+  {
+    id: 'P8-08', name: 'Hồ sơ vật lý từng kỹ thuật + LẬT trái↔phải đổi chiều văng',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const L = o => (sim(buildTechScript({ tech: 'sideKick', ...o })).physLog || []).find(e => e.ev === 'launch' && e.id === 'red') || {};
+      const re = L({ physics: 'realistic' }), an = L({ physics: 'anime' }), mi = L({ mirror: true });
+      return [an.S > re.S * 1.5 && re.vx > 0 && mi.vx < 0, `realistic ${re.S} · anime ${an.S} · thường vx ${re.vx} · lật vx ${mi.vx}`]; },
+  },
+  {
+    id: 'P8-09', name: 'PHÁT NGƯỢC: bật lùi phát ngược → tiến tới, bắt đầu tại chỗ (không dịch tức thời)',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const w = sim(buildTechScript({ tech: 'backLeap', reverse: true }), (w, acc) => { if (acc.x0 == null && w.t >= 0.4) acc.x0 = w.byId.blue.x; jumpTrack(w, acc); });
+      const dx = w.byId.blue.x - w.acc.x0; return [dx > 150 && w.acc.jump < 40, `dời ${r0(dx)}px (ngược của −240) · giật ${r0(w.acc.jump)}px/frame`]; },
+  },
+  {
+    id: 'P8-10', name: 'CHUỖI 2 người dựng từ trình duyệt: 6 kỹ thuật xen kẽ chạy hết',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const items = [{ tech: 'jab', by: 'a', defense: 'block', strength: 'light' }, { tech: 'hook', by: 'b', defense: 'duck' }, { tech: 'spinBackfist', by: 'a', strength: 'medium' },
+                     { tech: 'hipThrow', by: 'b' }, { tech: 'tornadoKick', by: 'a', defense: 'crossBlock' }, { tech: 'sideKick', by: 'b', physics: 'anime' }];
+      const w = sim(buildSeqScript(items)), X = w.exchanges[0];
+      const res = [...outcomes(w, 'blue'), ...outcomes(w, 'red')].sort((p, q) => p.t - q.t).map(e => e.a + ':' + e.result);
+      return [X.i === X.beats.length, `nhịp ${X.i}/${X.beats.length} · ${res.join(' → ')} · quăng ${w.contactLog.filter(e => e.kind === 'throw').map(e => e.state).join(',')}`];
+    },
+  },
 ];
 
 /* chạy test: filter 'all' | 'P1' | 'P1-03' → { pass, total, lines } */

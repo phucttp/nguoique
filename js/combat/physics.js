@@ -58,7 +58,7 @@ function launchPhys(w, T, opt) {
     } else S = LAUNCH_SPEED * k;
     const old0 = T.phys && T.phys.air;
     if (S < 260 && !old0) { physLog(w, T, 'tooWeak', { S: Math.round(S), vs: Math.round(opt.vs || 0) }); return null; }   // không đủ lực → không bay
-    S *= P.launch;
+    S *= P.launch * (opt.force || 1);                                     // force: hệ số lực (trình duyệt kỹ thuật)
     let ang = BASE_ANGLE[opt.region] ?? 18;
     if (opt.vel) {                                                         // bề mặt đánh đi lên → hất dốc hơn
       const L = Math.hypot(opt.vel.x, opt.vel.y) || 1, up = clamp(-opt.vel.y / L, -1, 1);
