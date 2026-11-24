@@ -661,7 +661,7 @@ function ko(w, me, other) {
   w.sfx && w.sfx('slam', me, 1.3);
   (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'ko', a: me.id });
 }
-function koTick(w) { const K = w.koAt; if (K && !K.posed && w.t - K.t > 0.6 && !(K.winner.phys && K.winner.phys.air)) { K.winner.motion = null; K.winner.stance = 'stand'; K.winner.koPant = true; K.posed = true; } }
+function koTick(w) { const K = w.koAt; if (K && !K.posed && w.t - K.t > 0.25 && !(K.winner.phys && K.winner.phys.air)) { K.winner.motion = null; K.winner.stance = 'stand'; K.winner.koPant = true; K.posed = true; } }
 function drawKO(w) {
   const K = w.koAt; if (!K) return;
   const k = (w.frame - K.f) / 18; if (k < 0) return;
@@ -686,14 +686,14 @@ function drawImpactFrame(w) {
 }
 /* MẶT NƯỚC: cột nước bắn khi ngã nặng / gót trượt khi đỡ đòn nặng */
 function finaleSplash(w, a) {                                             // CÚ KẾT: nện xuống mặt nước → cột nước kín màn hình + impact frame giữ lâu
-  splashAt(w, a.x, 4.5); splashAt(w, a.x, 3); splashAt(w, a.x - 70, 2.2, -1); splashAt(w, a.x + 70, 2.2, 1);
+  splashAt(w, a.x, 3); splashAt(w, a.x - 70, 1.4, -1); splashAt(w, a.x + 70, 1.4, 1);
   const R = w.rng, G = w.sc.ground;
-  for (let i = 0; i < 160; i++) {                                         // CỘT NƯỚC dựng đứng, treo lâu (~1.3s) cao quá khung hình
+  for (let i = 0; i < 60; i++) {                                         // CỘT NƯỚC dựng đứng, treo lâu (~1.3s) cao quá khung hình
     const v = 1800 + R() * 2600, an = -Math.PI / 2 + (R() - 0.5) * 0.35;
-    w.particles.push({ type: 'spark', x: a.x + (R() - 0.5) * 120, y: G - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 1.3, max: 1.3, color: R() < 0.6 ? '#f2faff' : '#9fd6ff', w: 6 + R() * 8, g: 1900, drag: 0.985 });
+    w.particles.push({ type: 'spark', x: a.x + (R() - 0.5) * 120, y: G - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 1.3, max: 1.3, color: R() < 0.6 ? '#f2faff' : '#9fd6ff', w: 10 + R() * 10, g: 1900, drag: 0.985 });
   }
   setShot(w, { mode: 'follow', a, until: w.t + 0.9, rot: 0, z: 0.55, cutIn: true });   // khung rộng ngay chỗ nện: thấy trọn cột nước
-  impactFrame(w, true, 6); w.freeze = Math.max(w.freeze, 6); w.shake = Math.max(w.shake, 40); w.flash = Math.max(w.flash, 2);
+  impactFrame(w, true, 4); w.freeze = Math.max(w.freeze, 4); w.shake = Math.max(w.shake, 40); w.flash = Math.max(w.flash, 2);
   w.sfx && w.sfx('boom', a, 1.6); (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'finale', a: a.id });
 }
 function splashAt(w, x, k = 1, dir = 0) {

@@ -85,7 +85,9 @@ F1 = [   # LEO THANG: hồi 1 đất → hồi 2 lên trời → hồi 3 lặng 
    knock_rush(a, 'spinHeelKick', 'flyingKnee'),
  )),
  ('HỒI 3 – LẶNG RỒI NỔI GIẬN', flat(
-   standoff('KHOẢNG LẶNG CĂNG: tấn thấp, gườm nhau, lá rơi (cảnh rộng)', hold=1.2),
+   [B(b, 'idle', 'Xanh lồm cồm dậy', after='up', maxWait=4),
+    B(a, 'idle', 'KHOẢNG LẶNG CĂNG: tấn thấp, gườm nhau, lá rơi (cảnh rộng)', after='free', cam='wide', camFor=0.7),
+    B(a, 'slowmo', '', duration=0.02, scale=0.5, after=0.6)],
    [B(a, 'chargedPunch', 'Đỏ NỔI GIẬN: gồng, lao tới đấm TRÚNG NGỰC → Xanh văng gãy trúc, nước nổ', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='free', special=True)],
    [B(b, 'airDash', 'Xanh lộn dậy, lao vào', after='up', maxWait=4), B(a, 'airDash', '↔', **W_),
     B(b, 'flyingKnee', 'đụng nhau giữa đường → đỡ', hit='crossBlock', strength='heavy', after='near', near=280)],

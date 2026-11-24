@@ -10,7 +10,7 @@ const SCRIPTS = {};
    Xương sống = các pha VĂNG XA → lộn lại → 2 người PHỤT LAO VỀ NHAU (knock_rush / launch_rush); camera tự theo người bị văng.
    Mỗi hồi = 1 khu khác của rừng tre (sceneCut ngay sau cú văng). Sinh bởi tools/filmgen.py — xem BIENKICH.md. */
 SCRIPTS['Cuồng chiến – Rừng tre'] = {
-  title: 'CUỒNG CHIẾN', subtitle: 'Rừng tre · 60s', duration: 57, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, open: true,
+  title: 'CUỒNG CHIẾN', subtitle: 'Rừng tre · 60s', duration: 57.0, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, open: true,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 220, y: 1400, weapon: 'none' },
     { id: 'blue', color: '#00d2ff', x: 860, y: 1400, weapon: 'none', boots: true },
@@ -60,29 +60,28 @@ SCRIPTS['Cuồng chiến – Rừng tre'] = {
       { by: 'a', do: 'airDash', with: true },                                                                               // ↔ cùng lao vào nhau
       { by: 'b', do: 'flyingKnee', hit: 'crossBlock', strength: 'heavy', after: 'near', near: 280 },                        // gặp nhau giữa đường → đỡ chéo
       /* ---------- HỒI 3 – LẶNG RỒI NỔI GIẬN ---------- */
-      { by: 'a', do: 'backLeap', after: 'free' },                                                                           // bác sĩ phim: chèn
-      { by: 'a', do: 'backLeap', after: 'free' },                                                                           // KHOẢNG LẶNG CĂNG: tấn thấp, gườm nhau, lá rơi (cảnh rộng) [bác sĩ phim: chèn bật lùi (tách người)]
-      { by: 'b', do: 'backLeap', with: true },
-      { by: 'a', do: 'idle', after: 'land', cam: 'wide', camFor: 1.2, maxWait: 3.5 },
-      { by: 'b', do: 'idle', with: true },
-      { by: 'a', do: 'slowmo', duration: 0.02, scale: 0.5, after: 1.2 },
+      { by: 'b', do: 'backLeap', after: 'free' },                                                                           // bác sĩ phim: chèn
+      { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lồm cồm dậy [bác sĩ phim: chèn bật lùi (tách người)]
+      { by: 'a', do: 'idle', after: 'free', cam: 'wide', camFor: 0.7 },                                                     // KHOẢNG LẶNG CĂNG: tấn thấp, gườm nhau, lá rơi (cảnh rộng)
+      { by: 'a', do: 'slowmo', duration: 0.02, scale: 0.5, after: 0.6 },
       { by: 'a', do: 'chargedPunch', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'free', special: true },// Đỏ NỔI GIẬN: gồng, lao tới đấm TRÚNG NGỰC → Xanh văng gãy trúc, nước nổ
       { by: 'b', do: 'airDash', after: 'up', maxWait: 4 },                                                                  // Xanh lộn dậy, lao vào
       { by: 'a', do: 'airDash', with: true },                                                                               // ↔
       { by: 'b', do: 'flyingKnee', hit: 'crossBlock', strength: 'heavy', after: 'near', near: 280 },                        // đụng nhau giữa đường → đỡ
-      { by: 'b', do: 'suplex', after: 'free' },                                                                             // luồn ra sau, khoá thân, SUPLEX
+      { by: 'b', do: 'backLeap', after: 'free' },                                                                           // bác sĩ phim: chèn
+      { by: 'b', do: 'suplex', after: 'free' },                                                                             // luồn ra sau, khoá thân, SUPLEX [bác sĩ phim: chèn bật lùi (tách người)]
       { by: 'b', do: 'slowmo', duration: 0.12, scale: 0.3, after: 0.45 },
       { by: 'a', do: 'hipThrow', after: 'up', maxWait: 4 },                                                                 // Đỏ ôm eo, QUẬT QUA HÔNG
       { by: 'a', do: 'slowmo', duration: 0.12, scale: 0.35, after: 0.55 },
       { by: 'a', do: 'slideIn', after: 'free' },                                                                            // bác sĩ phim: chèn
-      { by: 'a', do: 'uppercutPunch', hit: 'slip', strength: 'heavy', after: 'end' },                                       // HẤT TUNG lên cao [bác sĩ phim: chèn lướt vào trước; chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip); đổi thành pha NÉ (slip)]
+      { by: 'a', do: 'uppercutPunch', hit: 'slip', strength: 'heavy', after: 'end' },                                       // HẤT TUNG lên cao [bác sĩ phim: chèn lướt vào trước; chờ động tác trước xong; đổi thành pha NÉ (slip); chèn lướt vào trước]
       { by: 'a', do: 'airJump', chase: true, after: 0.12 },                                                                 // bật lên đuổi theo
-      { by: 'a', do: 'roundKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'near' },                  // đá trên không ↔
+      { by: 'a', do: 'roundKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'end' },                   // đá trên không ↔ [bác sĩ phim: chờ động tác trước xong]
       { by: 'b', do: 'airDash', after: 'up', maxWait: 4 },                                                                  // văng ra, dậy, phụt lao ngược về
-      { by: 'b', do: 'flyingKick', hit: 'crossBlock', strength: 'heavy', after: 'land', near: 280, snap: false },           // đá bay chặn đầu → đỡ [bác sĩ phim: bỏ canh tầm; chờ tiếp đất]
-      { by: 'a', do: 'slideIn', after: 'free' },                                                                            // bác sĩ phim: chèn
-      { by: 'a', do: 'tornadoKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'free' },                // tornado ↔ [bác sĩ phim: chèn lướt vào trước]
-      { by: 'b', do: 'flyingKnee', hit: 'chest', strength: 'heavy', react: 'airKnockback', with: true },                    // ↔ gối bay: VA NHAU giữa không trung, văng 2 phía
+      { by: 'b', do: 'flyingKick', hit: 'crossBlock', strength: 'heavy', after: 'near', near: 280, snap: false },           // đá bay chặn đầu → đỡ [bác sĩ phim: bỏ canh tầm]
+      { by: 'a', do: 'tornadoKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'free' },                // tornado ↔
+      { by: 'b', do: 'slideIn', after: 'free' },                                                                            // bác sĩ phim: chèn
+      { by: 'b', do: 'flyingKnee', hit: 'backstep', strength: 'heavy', with: true, after: 'end' },                          // ↔ gối bay: VA NHAU giữa không trung, văng 2 phía [bác sĩ phim: chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (backstep)]
       /* ---------- HỒI 4 – TĂNG TỐC VÀ K.O. ---------- */
       { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lảo đảo đứng dậy
       { by: 'a', do: 'overdrive', after: 'free', speed: 1.5, for: 12 },                                                     // Đỏ BÙNG SỨC: mọi đòn nhanh gấp rưỡi

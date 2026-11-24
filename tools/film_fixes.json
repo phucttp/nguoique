@@ -619,9 +619,9 @@
    },
    "unset": [
     "special",
+    "down",
     "big",
-    "react",
-    "down"
+    "react"
    ]
   },
   "26": {
@@ -648,7 +648,22 @@
     "whiff": 1
    }
   },
-  "50": {
+  "44": {
+   "do": "suplex",
+   "set": {},
+   "pre": [
+    {
+     "by": "b",
+     "do": "backLeap",
+     "after": "free"
+    }
+   ],
+   "why": "chèn bật lùi (tách người)",
+   "lv": {
+    "overlap": 1
+   }
+  },
+  "48": {
    "do": "uppercutPunch",
    "set": {
     "after": "end",
@@ -661,15 +676,15 @@
      "after": "free"
     }
    ],
-   "why": "chèn lướt vào trước; chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (slip); đổi thành pha NÉ (slip)",
+   "why": "chèn lướt vào trước; chờ động tác trước xong; đổi thành pha NÉ (slip); chèn lướt vào trước",
    "lv": {
     "range": 2,
-    "whiff": 3
+    "whiff": 2
    },
    "unset": [
+    "special",
     "down",
     "big",
-    "special",
     "react"
    ]
   },
@@ -693,17 +708,63 @@
    },
    "unset": [
     "special",
+    "down",
     "big",
-    "react",
-    "down"
+    "react"
+   ]
+  },
+  "50": {
+   "do": "roundKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "52": {
+   "do": "flyingKick",
+   "set": {
+    "snap": false
+   },
+   "pre": [],
+   "why": "bỏ canh tầm",
+   "lv": {
+    "facing": 1
+   }
+  },
+  "54": {
+   "do": "flyingKnee",
+   "set": {
+    "after": "end",
+    "hit": "backstep"
+   },
+   "pre": [
+    {
+     "by": "b",
+     "do": "slideIn",
+     "after": "free"
+    }
+   ],
+   "why": "chờ động tác trước xong; chèn lướt vào trước; đổi thành pha NÉ (backstep)",
+   "lv": {
+    "whiff": 3
+   },
+   "unset": [
+    "special",
+    "down",
+    "big",
+    "react"
    ]
   },
   "37": {
-   "do": "backLeap",
+   "do": "idle",
    "set": {},
    "pre": [
     {
-     "by": "a",
+     "by": "b",
      "do": "backLeap",
      "after": "free"
     }
@@ -711,33 +772,6 @@
    "why": "chèn bật lùi (tách người)",
    "lv": {
     "overlap": 1
-   }
-  },
-  "55": {
-   "do": "tornadoKick",
-   "set": {},
-   "pre": [
-    {
-     "by": "a",
-     "do": "slideIn",
-     "after": "free"
-    }
-   ],
-   "why": "chèn lướt vào trước",
-   "lv": {
-    "range": 1
-   }
-  },
-  "54": {
-   "do": "flyingKick",
-   "set": {
-    "snap": false,
-    "after": "land"
-   },
-   "pre": [],
-   "why": "bỏ canh tầm; chờ tiếp đất",
-   "lv": {
-    "facing": 2
    }
   }
  }

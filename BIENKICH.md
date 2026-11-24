@@ -176,6 +176,8 @@ Biên độ như người thật lên hình sẽ cứng và nhẹ hều, nên ph
   Cách chắc trúng: để ĐỐI THỦ lao vào rồi mình gồng đấm trả (`B(b,'airDash')` → `B(a,'chargedPunch', after='near', near=300)`).
 - **Leo thang theo hồi**: hồi 1 dưới đất (combo, đỡ, gạt) → hồi 2 lên trời (hất tung, đạp trúc, va nhau giữa không) → hồi 3 khoảng lặng rồi nổi giận → hồi 4 tăng tốc + cú kết. Đòn giây 50 phải KHÁC đòn giây 10.
 - **Khoảng lặng: tối đa 1 lần**, phải căng (tấn thấp, gườm nhau — `standoff`), không đứng thủ quyền anh chờ lượt. Bỏ hẳn `cut()` giữa các hồi.
+  Khoảng lặng NGẮN (~0.6 s gườm nhau tại chỗ, không bật lùi + chạy lại — tốn ~3 s chết). Dành thời gian đó cho người thắng THỞ DỐC ≥ 2.5 s sau K.O. (kết không chóng vánh).
+- Cú kết đừng nhồi hiệu ứng: ~150 hạt + đóng băng 4 khung là đủ; nhiều hơn → khựng/lag khi xem.
 - **Công thức 10 s cuối** (khối HỒI 4 của F1):
   1. `knock_rush` → `B(b,'idle', after='up')` (chờ người kia ĐỨNG DẬY hẳn — đánh người đang nằm = hụt)
   2. `overdrive` `speed=1.5, for=12` (chiêu `special` không bị tăng tốc → không giật)
