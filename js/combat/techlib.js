@@ -11,12 +11,12 @@ const TECH_GROUPS = [
   ['Nhào lộn', ['frontFlip', 'backflip', 'aerialFlip', 'backLeap', 'roll']],
   ['Vật thực tế (hông / chân)', ['grab:wrist', 'grab:neck', 'osotoGari', 'ouchiGari', 'deashiBarai', 'haraiGoshi', 'doubleLeg', 'hipThrow', 'shoulderThrow']],
   ['Quăng cách điệu (anime)', ['liftSlam', 'suplex', 'spinThrow', 'overheadThrow', 'toss', 'armDrag']],
-  ['Vũ khí: katana', ['kSlashDown', 'kSlashDiag', 'kSlashSide', 'kThrust', 'kRising', 'kGuard']],
+  ['Vũ khí: katana', ['kSlashDown', 'kSlashDiag', 'kSlashDiagR', 'kSlashSide', 'kSlashLow', 'kThrust', 'kGuard']],
   ['Vũ khí: gậy', ['sStrikeOver', 'sSwing', 'sThrust', 'sSweepLow', 'sGuard']],
-  ['Vũ khí: dao găm', ['nSlash', 'nStab', 'nIcepick', 'nGuard']],
+  ['Vũ khí: dao găm', ['nSlash', 'nBackSlash', 'nRising', 'nStab', 'nGuard']],
   ['Không chiến (tổ hợp)', ['@airChase', '@airCounter', '@airThrow', '@wallKick']],
 ];
-const TECH_REGION = { nIcepick: 'chest', nStab: 'body', nSlash: 'chest', sSweepLow: 'legs', sThrust: 'chest', sSwing: 'body', sStrikeOver: 'face', kRising: 'chest', kThrust: 'chest', kSlashSide: 'body', kSlashDiag: 'chest', kSlashDown: 'face', jab: 'face', cross: 'face', hook: 'face', uppercutPunch: 'face', spinBackfist: 'face', supermanPunch: 'face', hammerFist: 'face', chargedPunch: 'chest',
+const TECH_REGION = { nStab: 'body', sThrust: 'chest', kThrust: 'chest', jab: 'face', cross: 'face', hook: 'face', uppercutPunch: 'face', spinBackfist: 'face', supermanPunch: 'face', hammerFist: 'face', chargedPunch: 'chest',
   frontKick: 'chest', sideKick: 'body', roundKick: 'face', lowKick: 'legs', pushKick: 'body', axeKick: 'face', spinHeelKick: 'face', tornadoKick: 'face', kick540: 'face',
   flyingKick: 'chest', dropkick: 'chest', meteorKick: 'chest', knee: 'body', flyingKnee: 'body' };
 const TECH_COMBO = {
@@ -55,6 +55,12 @@ function techName(k) {
   if (k === 'jump') return 'Nhảy né';
   return (MOVES[k] && MOVES[k].name) || k;
 }
+/* vùng trúng tự nhiên của đòn dùng clip mocap (meta.region do annotate / weapon_clips tính) */
+function techClipRegion(k) {
+  const K = typeof REAL_KICKS !== 'undefined' && REAL_KICKS[k];
+  const M = K && typeof hasMocap === 'function' && hasMocap() && MOCAP.tracks[K.src] && MOCAP.tracks[K.src].meta;
+  return M && M.region || null;
+}
 /* thời lượng gốc của kỹ thuật (để nhân hệ số) */
 function techBaseDur(k) {
   if (THROWS[k]) return THROWS[k].dur;
@@ -72,6 +78,8 @@ function techDefaultGap(k) {
   if (THROWS[k]) return Math.max(150, THROWS[k].maxGap - 70);
   if (DEFENSE.has(k)) return 200;
   if (MOVES[k] && MOVES[k].guard) return 210;
+  if (MOVES[k] && MOVES[k].mocapSrc && typeof hasMocap === 'function' && hasMocap() && MOCAP.tracks[MOVES[k].mocapSrc])   // vũ khí mocap: đứng ngoài tầm mũi
+    return Math.round(Math.max(200, MOCAP.tracks[MOVES[k].mocapSrc].meta.reach + 90));
   if (ACRO.has(k)) return 420;
   return MOVE_GAP[k] || 220;
 }
@@ -99,9 +107,9 @@ function techBeats(o) {
       return [{ by: you, do: atk, hit: k === 'duckV2' ? 'duck' : k, strength: 'medium', approach: o.approach }];   // v2 tự đổi duck → duckV2
     }
     default: {
-      const hit = o.defense && o.defense !== 'none' ? o.defense : (TECH_REGION[k] || 'chest');
+      const hit = o.defense && o.defense !== 'none' ? o.defense : (TECH_REGION[k] || techClipRegion(k) || 'chest');
       const wMe = MOVES[k] && MOVES[k].weapon; void wMe;
-      return [{ by: me, do: k, hit, strength, react: hit === TECH_REGION[k] || !DEFENSE.has(hit) ? (o.react || 'airKnockback') : undefined, recover: true, ...extra }];
+      return [{ by: me, do: k, hit, strength, react: hit === (TECH_REGION[k] || techClipRegion(k)) || !DEFENSE.has(hit) ? (o.react || 'airKnockback') : undefined, recover: true, ...extra }];
     }
   }
 }

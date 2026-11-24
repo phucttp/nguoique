@@ -134,41 +134,55 @@ Như trên nhưng `path` cao (người bị quăng bay qua vai/đầu), `flip:tr
 
 ---
 
-## 8. Thêm VŨ KHÍ mới
+## 8. VŨ KHÍ v2 (`js/combat/weapons.js`)
 
 ### 8.1 Hiện trạng
-Engine có 3 loại, **viết cứng** theo tên: `'none'` (tay không), `'sword'` (kiếm năng lượng, `SWORD_LEN = 185`), `'chakram'` (song luân lửa, `CHAKRAM_R = 46`). Hướng vũ khí = trường tư thế `wAng` → `J.wDir` (tay trước).
-Hệ combat v2 mới xử lý đầy đủ **tay không** và **lưỡi kiếm** (bề mặt đánh). Song luân trong v2 hiện mới tính như **nắm đấm** (chưa có bề mặt đánh riêng) — xem 8.3.
+- Bảng `WEAPON_DEFS`: `katana` (2 tay), `staff` (gậy, 2 tay), `knife` (dao, 1 tay). Mỗi mục: `seg` (đoạn đánh/chắn dọc lưỡi, tính từ tay chính), `reach`, `mass`, `spacing` (tay phụ ghim vào cán bằng IK), `handle`, `idle` (thế thủ).
+- Kích thước **cường điệu 2D**: lưỡi katana 203 > cánh tay 180; gậy 410 ≈ chiều cao người; dao 92.
+- Vũ khí = vật cứng ở `J.handF`, hướng `J.wDir` (trường tư thế `wAng`: 0 trước, −1.57 lên, +1.57 xuống, ±3.14 sau).
+- Va chạm v2: bề mặt đánh = thân vũ khí + quỹ đạo mũi; đang thủ → vũ khí là vật chắn (`block`); 2 vũ khí chạm nhau = `clash`.
+- Hiệu ứng: vệt chém lưỡi liềm màu nhân vật + mép trắng; lưỡi phát sáng khi vung nhanh; lúc trúng có **vết cắt** sáng xuyên người (particle `cut`, `vfx.js`).
+- Kiếm năng lượng / song luân cũ (`sword` / `chakram`) chỉ còn cho kịch bản cũ.
 
-### 8.2 Các chỗ phải sửa khi thêm vũ khí (ví dụ: `staff` — gậy dài)
-
-| # | File · chỗ | Việc |
+### 8.2 Đòn chém = MOCAP THẬT (không keyframe)
+| Đòn | Clip | Nguồn |
 |---|---|---|
-| 1 | `js/main.js` · `const WEAPONS` | thêm `'staff'` (kịch bản mới dùng được `weapon:'staff'`) |
-| 2 | `js/stickman.js` · `idlePose(t, ph, weapon)` | thế thủ khi cầm vũ khí (2 tay nắm gậy, `wAng`) |
-| 3 | `js/stickman.js` · `drawActor` (gần `drawEnergySword`) + hàm vẽ mới trong `js/vfx.js` (như `drawEnergySword`) | vẽ vũ khí theo `J.handF` + `J.wDir` (gậy: nối 2 tay, kéo dài 2 đầu) |
-| 4 | `js/stickman.js` · `weaponSample()` + `js/vfx.js` · `drawTrail` | vệt chuyển động khi vung |
-| 5 | `js/vfx.js` · `strike`, `slam`, điểm nổ (các chỗ `SWORD_LEN`) | điểm nổ hiệu ứng ở đầu vũ khí |
-| 6 | `js/combat/hit.js` · `strikeShapes(a, limb, rec)` | **bề mặt đánh** = capsule thân vũ khí (gậy: từ tay sau tới đầu gậy, bán kính ~10) + quỹ đạo đầu vũ khí từ frame trước → đòn nhanh không lọt |
-| 7 | `js/combat/hit.js` · đỡ (`gC` trong `resolveAttacks`) | vũ khí **chắn đòn**: khi đang thủ, cộng capsule vũ khí vào danh sách vật chắn (đỡ bằng gậy / gạt bằng kiếm) |
-| 8 | `js/combat/spatial.js` · `getReachDistance` / `LIMB_REACH` | tầm với = tầm tay + chiều dài vũ khí (để `isWithinAttackRange` và tự áp sát đúng) |
-| 9 | `js/combat/physics.js` · `launchPhys` (khối lượng `m` theo chi) | khối lượng hiệu dụng vũ khí (gậy ~0.3, kiếm ~0.18) → lực văng tự đúng |
-| 10 | `js/main.js` · `applyHit` (danh sách điểm `c`, dòng có `SWORD_LEN`) | chỉ cho kịch bản CŨ (không v2) |
-| 11 | `js/combat/spatial.js` · `drawCombatDebug` | vẽ capsule vũ khí trong lớp debug |
-| 12 | Đòn riêng của vũ khí (chém, đâm, quét, xoay gậy): `LIB_MOVES` + `MOVE_GAP` (nhớ cộng chiều dài vũ khí) + `TECH_GROUPS` nhóm "Vũ khí" | |
-| 13 | Ném vũ khí (phi tiêu, ném luân): `vfx.js` · `throwChakram` / `shuriken` + `drawProjectiles` | projectile bay riêng; muốn va chạm v2 thì kiểm capsule thân đối thủ mỗi frame như `resolveAttacks` |
+| `kSlashDown` `kSlashDiag` `kSlashDiagR` `kSlashSide` `kSlashLow` | `cmu_katana_*` | CMU 02_07 (kiếm 2 tay) |
+| `sStrikeOver` `sSwing` `sSweepLow` | `cmu_staff_*` | CMU 02_07 |
+| `nSlash` `nBackSlash` `nRising` | `cmu_knife_*` | CMU 02_08 / 02_09 (kiếm 1 tay phải) |
 
-### 8.3 Đề xuất trước khi thêm nhiều vũ khí
-Vì 13 chỗ trên đang viết cứng theo tên, nên **gom thành bảng `WEAPON_DEFS`** (1 file `js/combat/weapons.js`):
-```js
-WEAPON_DEFS.staff = {
-  len: 260, mass: 0.3, radius: 10, twoHanded: true,
-  idle: (t, ph) => ({ …tư thế thủ }),
-  shape: (J) => [{ A: J.handB, B: tip(J, 130), r: 10 }],     // bề mặt đánh + vật chắn
-  draw: (a, J) => { … },  tip: (J) => …,                     // vẽ + điểm nổ + vệt
-};
-```
-rồi 13 chỗ trên chỉ việc tra `WEAPON_DEFS[a.weapon]`. Sau đó thêm vũ khí mới = 1 mục bảng + đòn riêng. Song luân (`chakram`) chuyển sang bảng này sẽ có luôn bề mặt đánh v2 đúng. *(Chưa làm — cần anh/chị đồng ý vì đụng vẽ + va chạm của kiếm/luân đang chạy.)*
+Đâm (`kThrust`, `sThrust`, `nStab`) và thủ (`kGuard`, `sGuard`, `nGuard`) vẫn là keyframe vì CMU không có clip đâm.
+
+- **Pipeline** `python -I tools/bvh/weapon_clips.py`:
+  1. `bvh2stick.convert(..., blade='two'|'R'|'L')` → `wAng` mỗi frame = trục khuỷu → tay. Với 2 tay thì lấy trung điểm. Thành phần ngang hông tính như "ra sau", nên nhát chém ngang hiện thành cung sau → trước → sau.
+  2. `stylize()` **cường điệu kiểu game 2D** (`STYLE` trong file):
+     - nghiêng người ×1.4, tấn rộng ×1.25, hạ thấp 16;
+     - vung lưỡi quá đà ×1.2;
+     - lướt tới 70 px khi chém: chân trước bước, chân sau neo rồi kéo theo;
+     - nhịp: lấy đà rồi khựng ở đỉnh → chém nhanh hơn 4 frame → theo đà rồi dừng mềm. Frame chạm giữ nguyên.
+  3. `annotate()`: `meta.hit` (mũi đủ nhanh và vươn xa nhất), `reach`/`hitY`/`region` tính theo điểm 80 % lưỡi.
+     - `techDefaultGap` = reach + 90.
+     - Engine tự canh tầm theo `meta.reach`.
+- **Engine**: bảng `REAL_WEAPON` (giống `REAL_KICKS`). Event `"kSlashDown"` tự đổi sang clip; `"real": false` → bỏ clip.
+- **Thêm đòn vũ khí mới**:
+  1. tìm clip (bảng phân tích độ cao / phương vị lưỡi theo thời gian — xem cách làm trong `weapon_clips.py`);
+  2. thêm 1 dòng `CLIPS`;
+  3. chạy script;
+  4. thêm 1 dòng `REAL_WEAPON`;
+  5. đưa vào `TECH_GROUPS`;
+  6. chạy test `WP`.
+
+### 8.3 Thêm VŨ KHÍ mới
+1. Thêm 1 mục `WEAPON_DEFS` (`seg`, `reach`, `mass`, `spacing`, `handle`, `idle`).
+2. Thêm nhánh vẽ trong `drawWeaponV2`.
+3. Thêm tên vào `WEAPONS` (`main.js`).
+4. Thêm `BLADE[tên]` trong `weapon_clips.py` (= `reach`), cắt clip, rồi thêm `REAL_WEAPON`.
+5. Va chạm, chắn, khối lượng, tầm, vệt, vết cắt: tự có theo bảng.
 
 ### 8.4 Kiểm tra vũ khí
-Test tối thiểu: (1) chém/đâm trúng đúng vùng ở tầm `MOVE_GAP`, (2) ngoài tầm (tính cả chiều dài vũ khí) → hụt, (3) đỡ bằng vũ khí → `block`, (4) lực văng so với tay không (gậy > nắm đấm), (5) kịch bản cũ có kiếm/luân (Tháp nước, Rừng tre…) audit không đổi.
+`python -I -X utf8 tools/test_combat.py WP`:
+- WP-01..11: mỗi đòn chạy đúng clip, trúng bằng thân vũ khí, không giật.
+- WP-12: chém vào thế thủ → `block` bằng lưỡi.
+- WP-13: kích thước 2D.
+
+Sau đó chạy `all` để audit 12 kịch bản cũ không đổi.

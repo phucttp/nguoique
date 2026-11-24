@@ -547,5 +547,115 @@
   "from": 0.3,
   "to": 2.1,
   "duration": 1.8
+ },
+ {
+  "name": "cmu_katana_down",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "bổ dọc qua đầu (shomen)",
+  "from": 0.15,
+  "to": 2.0,
+  "duration": 1.867,
+  "key": 1.233
+ },
+ {
+  "name": "cmu_katana_diag",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "chém xéo vai → hông (kesa)",
+  "from": 4.3,
+  "to": 5.9,
+  "duration": 1.6,
+  "key": 0.9
+ },
+ {
+  "name": "cmu_katana_diag2",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "chém xéo chiều ngược, theo đà ra sau",
+  "from": 6.3,
+  "to": 8.0,
+  "duration": 1.7,
+  "key": 1.033
+ },
+ {
+  "name": "cmu_katana_side",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "chém ngang ngực",
+  "from": 12.6,
+  "to": 14.0,
+  "duration": 1.4,
+  "key": 0.8
+ },
+ {
+  "name": "cmu_katana_low",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "chém ngang thấp (chân)",
+  "from": 14.8,
+  "to": 16.1,
+  "duration": 1.3,
+  "key": 0.767
+ },
+ {
+  "name": "cmu_staff_over",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "gậy bổ qua đầu",
+  "from": 0.15,
+  "to": 2.0,
+  "duration": 1.867,
+  "key": 1.233
+ },
+ {
+  "name": "cmu_staff_swing",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "gậy quét ngang",
+  "from": 12.6,
+  "to": 14.0,
+  "duration": 1.4,
+  "key": 0.8
+ },
+ {
+  "name": "cmu_staff_low",
+  "group": "weapon",
+  "cmu": "02_07",
+  "desc": "gậy quét thấp",
+  "from": 14.8,
+  "to": 16.1,
+  "duration": 1.3,
+  "key": 0.767
+ },
+ {
+  "name": "cmu_knife_slash",
+  "group": "weapon",
+  "cmu": "02_08",
+  "desc": "dao chém ngang thuận tay",
+  "from": 1.1,
+  "to": 2.5,
+  "duration": 1.4,
+  "key": 0.567
+ },
+ {
+  "name": "cmu_knife_back",
+  "group": "weapon",
+  "cmu": "02_08",
+  "desc": "dao chém trái tay (quay về)",
+  "from": 2.4,
+  "to": 3.8,
+  "duration": 1.4,
+  "key": 0.667
+ },
+ {
+  "name": "cmu_knife_rise",
+  "group": "weapon",
+  "cmu": "02_09",
+  "desc": "dao chém hất từ dưới lên",
+  "from": 3.6,
+  "to": 4.8,
+  "duration": 1.2,
+  "key": 0.6
  }
 ]

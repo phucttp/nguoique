@@ -112,7 +112,7 @@ def bend(a, m, e):
     cr = (m[0] - a[0]) * (e[1] - a[1]) - (m[1] - a[1]) * (e[0] - a[0])
     return -1 if cr > 0 else 1
 
-def convert(path, name, fps=30, t0=0, t1=1e9, mirror=False, yaw='auto', front='left', src='', lic=''):
+def convert(path, name, fps=30, t0=0, t1=1e9, mirror=False, yaw='auto', front='left', src='', lic='', blade=None):
     joints, data, ft = parse_bvh(path)
     pos = forward_kinematics(joints, data)
     pos, n = resample(pos, ft, fps, t0, t1)
@@ -136,6 +136,15 @@ def convert(path, name, fps=30, t0=0, t1=1e9, mirror=False, yaw='auto', front='l
     if mirror: fwd = -fwd
     proj = lambda P: np.stack([P @ fwd, -(P @ up)], -1)  # 2D: x = hướng mặt (+ tới trước), y xuống
     P2 = {k: proj(v) for k, v in J.items()}; pel2 = proj(pel)
+    # VŨ KHÍ (--blade two|L|R): hướng lưỡi 3D = trục khuỷu → tay (2 tay: trung điểm 2 khuỷu → trung điểm 2 tay).
+    # Chiếu 2D: thành phần NGANG HÔNG (quét ngang trước ngực) tính như "ra sau" → nhát chém ngang đọc thành cung sau → trước → sau.
+    bang = None
+    if blade:
+        if blade == 'two': dv = (J['haL'] + J['haR'] - J['elL'] - J['elR']) / 2
+        else: dv = J['ha' + blade] - J['el' + blade]
+        dv = dv / (np.linalg.norm(dv, axis=1, keepdims=True) + 1e-9)
+        lat = np.cross(up, fwd)
+        bang = np.arctan2(-(dv @ up), dv @ fwd - 0.6 * np.abs(dv @ lat))
     # scale: chiều dài chân 3D trung bình → 256 đơn vị engine
     leg3 = np.mean([np.linalg.norm(J['hipL'] - J['kneeL'], axis=1).mean() + np.linalg.norm(J['kneeL'] - J['footL'], axis=1).mean(),
                     np.linalg.norm(J['hipR'] - J['kneeR'], axis=1).mean() + np.linalg.norm(J['kneeR'] - J['footR'], axis=1).mean()])
@@ -171,7 +180,7 @@ def convert(path, name, fps=30, t0=0, t1=1e9, mirror=False, yaw='auto', front='l
         hF = unfold(sh, hF, s3, J['ha' + Fk][i]); hB = unfold(sh, hB, s3, J['ha' + Bk][i])
         rows.append([rootY - pv[1], lean, headA, (hF[0] - sh[0]) * armK, (hF[1] - sh[1]) * armK, (hB[0] - sh[0]) * armK, (hB[1] - sh[1]) * armK,
                      fF[0] - pv[0], fF[1] - rootY, fB[0] - pv[0], fB[1] - rootY,
-                     math.atan2(hF[1] - eF[1], hF[0] - eF[0]), pv[0], yOff])
+                     math.atan2(hF[1] - eF[1], hF[0] - eF[0]) if bang is None else float(bang[i]), pv[0], yOff])
         bb = [bend(sh, eF, hF), bend(sh, g('el' + Bk), hB), bend(pv, g('knee' + Fk), fF), bend(pv, g('knee' + Bk), fB)]
         bends.append(sum((1 if v > 0 else 0) << k for k, v in enumerate(bb)))
     # ---- giữ contact: chân chạm đất = cổ chân thấp + gần đứng yên → ghim vị trí thế giới (foot lock) ----
@@ -205,7 +214,7 @@ def convert(path, name, fps=30, t0=0, t1=1e9, mirror=False, yaw='auto', front='l
     tr = {'f': rows, 'facing': [1] * n, 'bends': bends, 'shot': [0] * n, 'valid': '1' * n, 'contact': contact,
           'fps': fps, 't0': 0, 'meta': {'name': name, 'source': src, 'license': lic, 'file': os.path.basename(path),
           'fps': fps, 'frames': n, 'duration': round(n / fps, 3), 'scale': round(s, 4), 'armScale': round(float(armK), 3), 'mirror': mirror,
-          'front': front, 'mapping': {k: v[0] for k, v in MAP.items()}}}
+          'front': front, 'blade': blade, 'mapping': {k: v[0] for k, v in MAP.items()}}}
     os.makedirs(OUT_DIR, exist_ok=True)
     json.dump(tr, open(os.path.join(OUT_DIR, name + '.json'), 'w', encoding='utf8'), separators=(',', ':'))
     # dữ liệu xem trước khung xương gốc (đã chiếu 2D) để so méo khớp

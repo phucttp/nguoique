@@ -781,6 +781,39 @@ const COMBAT_TESTS = [
     end: () => { const run = k => sim({ duration: 3.4, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 610, RED)], events: [{ t: 0.2, actor: 'A', action: k, target: 'B' }] }, (w, acc) => mx(acc, 'h', -(w.byId.B.yOff || 0))).acc.h;
       const r = run('osotoGari'), s = run('liftSlam'); return [r < s * 0.5, `osoto gari cao nhất ${r0(r)}px · liftSlam ${r0(s)}px`]; },
   },
+
+  /* ---------------- VŨ KHÍ v2: đòn chém = mocap CMU thật (đã cường điệu 2D) ---------------- */
+  ...Object.keys(REAL_WEAPON).map((k, i) => ({
+    id: 'WP-' + String(i + 1).padStart(2, '0'), name: `${REAL_WEAPON[k][0]}: chạy clip thật, lưỡi vũ khí trúng đích, không giật`,
+    script: { duration: 3.0, actors: [T_ACT('A', 300, BLUE, { weapon: REAL_WEAPON[k][1] }), T_ACT('B', 300 + techDefaultGap(k), RED)],
+              events: [{ t: 0.2, actor: 'A', action: k, target: 'B', hit: techClipRegion(k) || 'chest', strength: 'medium' }] },
+    each: (w, A, B, acc) => { jumpTrack(w, acc); if (A.motion && A.motion.def && A.motion.def.mocap) acc.src = A.motion.def.mocap.tr.meta.name; },
+    end: (w, acc) => { const h = w.hitLog.find(e => e.a === 'A' && e.result !== 'ignored');
+            const ok = acc.src === REAL_WEAPON[k][2] && !!h && h.result === 'hit' && /^weapon/.test(h.strike || '') && acc.jump < 60;   // bề mặt đánh = thân / quỹ đạo vũ khí (không phải nắm tay)
+      return [ok, `clip ${acc.src || 'KHÔNG'} · ${h ? h.result + ' vào ' + h.part + '/' + h.region + ' bằng ' + h.strike : 'không va chạm'} · giật ${r0(acc.jump)}px/frame`]; },
+  })),
+  {
+    id: 'WP-12', name: 'Katana chém xéo vào thế thủ katana → bị chặn bằng lưỡi (không trúng người)',
+    script: { duration: 3.0, actors: [T_ACT('A', 300, BLUE, { weapon: 'katana' }), T_ACT('B', 300 + techDefaultGap('kSlashDiag'), RED, { weapon: 'katana' })],
+              events: [{ t: 0.2, actor: 'A', action: 'kSlashDiag', target: 'B', hit: 'body', strength: 'medium' },
+                       { t: 0.2 + MOCAP.tracks.cmu_katana_diag.meta.hit - 0.3, actor: 'B', action: 'kGuard' }] },
+    end: w => { const h = w.hitLog.find(e => e.a === 'A' && e.result !== 'ignored');
+      return [!!h && h.result !== 'hit' && h.result !== 'whiff', `kết quả: ${h ? h.result + (h.part ? ' (' + h.part + ')' : '') : 'không có'}`]; },
+  },
+  {
+    id: 'WP-13', name: 'Kích thước 2D: lưỡi katana dài hơn cánh tay, gậy ≈ chiều cao người, dao ≥ ½ cẳng tay + bàn tay',
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE, { weapon: 'katana' }), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const K = WEAPON_DEFS.katana.seg, S = WEAPON_DEFS.staff.seg, N = WEAPON_DEFS.knife.seg, arm = DIM.upper + DIM.fore;
+      return [K.to - K.from > arm && S.to - S.from > 380 && N.to - N.from >= 80, `katana ${K.to - K.from} (tay ${arm}) · gậy ${S.to - S.from} · dao ${N.to - N.from}`]; },
+  },
+  ...['Cuồng chiến kiếm (v2)'].map((nm, i) => ({
+    id: 'WP-' + (14 + i), name: `Kịch bản "${nm}": chạy hết mọi nhịp, đòn vũ khí ra kết quả, không giật`,
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const S = SCRIPTS[nm], w = sim(S, (w, acc) => jumpTrack(w, acc)), X = (w.exchanges || [])[0];
+      const res = w.hitLog.filter(e => e.result !== 'ignored').map(e => e.a[0] + ':' + e.result);
+      const ok = !!X && X.i === X.beats.length && res.length >= 8 && w.acc.jump < 60;
+      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · ${res.join(' ')} · giật ${r0(w.acc.jump)}px/frame`]; },
+  })),
 ];
 
 /* chạy test: filter 'all' | 'P1' | 'P1-03' → { pass, total, lines } */

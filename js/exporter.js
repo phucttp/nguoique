@@ -43,7 +43,7 @@ const Exporter = {
     }
 
     // 3. stream + recorder
-    const vStream = cv.captureStream(60);
+    const vStream = cv.captureStream(sc.fps || 60);           // kịch bản có thể xin 30 FPS (mô phỏng vẫn 60 Hz, ghi 1/2 số frame)
     const tracks = [...vStream.getVideoTracks()];
     let src = null;
     if (buf) {

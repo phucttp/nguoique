@@ -86,7 +86,7 @@ function parseScript(text) {
   const combat = s.combat === 'v2' ? 'v2' : null;
   const physics = combat ? (PHYSICS_PROFILES.includes(s.physics) ? s.physics : 'cinematic') : null;
   return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics,
-           ground: num(s.ground) ? +s.ground : actors[0].y };
+           ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60 };   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
 }
 
 /* ---------------- World (deterministic sim) ----------------
@@ -379,6 +379,11 @@ class World extends WorldFX {
     this.ring(p.x, p.y, '#ffffff', 1500 * k, 0.28, 12 * k);
     if (strength === 'heavy') { this.ring(p.x, p.y, A.color, 1000, 0.4, 8); this.particles.push({ type: 'shock', x: T.x, y: T.ground, r: 20, vr: 1400, life: 0.35, max: 0.35, color: '#ffffff' }); }
     this.impact(p.x, p.y, P, strength === 'heavy' ? '#ffffff' : '#ffe27a', P.size);
+    if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[h.weapon]) {          // vũ khí v2: VẾT CẮT sáng xuyên qua người theo hướng lưỡi quét
+      const ca = h.vel && Math.hypot(h.vel.x, h.vel.y) > 50 ? Math.atan2(h.vel.y, h.vel.x) : ang;
+      this.particles.push({ type: 'cut', x: p.x, y: p.y, ang: ca, L: 260 + 160 * k, life: 0.32, max: 0.32, color: A.color });
+      this.shake = Math.max(this.shake, 18 * k);
+    }
     this.sfx(region === 'legs' || strength === 'light' ? 'punch' : 'hit', A, 0.5 + k * 0.4);
     if (this.scene) this.scene.bump(p.x, p.y, k);
     if (h.noReact) return;

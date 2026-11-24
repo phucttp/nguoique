@@ -495,6 +495,14 @@ function drawParticles(w) {
         ctx.lineWidth = 10 * k + 2;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(an) * L, p.y + Math.sin(an) * L); ctx.stroke();
       }
+    } else if (p.type === 'cut') {             // vết chém vũ khí: dải sáng mảnh vụt dài ra rồi mỏng dần (kiểu anime / game 2D)
+      const g = 1 - k, L = p.L * Math.min(1, g * 5 + 0.25), wd = 22 * k * Math.min(1, g * 6 + 0.3);
+      const cx = Math.cos(p.ang), cy = Math.sin(p.ang), nx = -cy, ny = cx;
+      for (const [sc, col, al] of [[1, p.color, 0.8], [0.45, '#ffffff', 1]]) {
+        ctx.globalAlpha = Math.min(1, k * 1.8) * al; ctx.fillStyle = col; ctx.beginPath();
+        ctx.moveTo(p.x - cx * L, p.y - cy * L); ctx.lineTo(p.x + nx * wd * sc, p.y + ny * wd * sc);
+        ctx.lineTo(p.x + cx * L, p.y + cy * L); ctx.lineTo(p.x - nx * wd * sc, p.y - ny * wd * sc); ctx.closePath(); ctx.fill();
+      }
     } else if (p.type === 'shock') {           // sóng xung kích dẹt trên sàn
       ctx.strokeStyle = p.color; ctx.globalAlpha = k; ctx.lineWidth = 10 * k + 2;
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.16, 0, 0, TAU); ctx.stroke();

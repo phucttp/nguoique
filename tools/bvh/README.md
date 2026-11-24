@@ -37,6 +37,11 @@ Trong kịch bản: `{ "t": 0.3, "actor": "blue", "action": "mocap", "src": "cmu
 | AMASS | Cần đăng ký, giấy phép phi thương mại → không hợp kênh kiếm tiền |
 
 
+## Clip vũ khí (tools/bvh/weapon_clips.py)
+CMU 02_07 (kiếm 2 tay) / 02_08, 02_09 (kiếm 1 tay) → `cmu_katana_*`, `cmu_staff_*`, `cmu_knife_*`.
+`--blade two|L|R`: `wAng` = trục khuỷu → tay (hướng lưỡi thật). Script còn cường điệu kiểu game 2D (`STYLE`) và tính `meta.hit/reach/region` theo lưỡi.
+Engine dùng qua bảng `REAL_WEAPON` (js/combat/weapons.js). Chi tiết: HUONGDAN_DONGTAC_VUKHI.md mục 8.
+
 ## Thư viện thử nghiệm 40 clip (tools/bvh/collect.py)
 
 | nhóm | track (`src`) | dài (s) | nguồn CMU |

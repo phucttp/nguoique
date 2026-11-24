@@ -756,3 +756,68 @@ SCRIPTS['Demo thư viện (v2)'] = {
 };
 
 
+
+SCRIPTS['Demo kiếm (v2)'] = {
+  title: 'KIẾM vs GẬY', subtitle: 'combat v2 · đòn chém mocap CMU (cường điệu 2D)', duration: 16, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 260, y: 1400, weapon: 'katana', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 820, y: 1400, weapon: 'staff' },
+  ],
+  events: [
+    { t: 0.3, actor: 'blue', action: 'exchange', with: 'red', beats: [
+      { by: 'a', do: 'kSlashDiag', hit: 'sGuard', strength: 'medium' },                       // chém xéo → gậy chặn
+      { by: 'b', do: 'sSwing', hit: 'kGuard', strength: 'medium', after: 'free', wait: 0.2 },    // gậy quét → kiếm chặn
+      { by: 'a', do: 'kSlashSide', hit: 'face', strength: 'medium', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'sSweepLow', hit: 'legs', strength: 'heavy', after: 'free', wait: 0.3 },
+      { by: 'b', do: 'sStrikeOver', hit: 'kGuard', strength: 'heavy', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kSlashDown', hit: 'body', strength: 'heavy', react: 'airKnockback', recover: true, after: 'free', wait: 0.2 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'kSlashDiagR', hit: 'body', strength: 'heavy', react: 'airKnockback', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'slowmo', duration: 0.35, scale: 0.35, with: true },
+      { by: 'a', do: 'victory', after: 'land', wait: 0.6 },
+    ] },
+  ],
+};
+
+/* ---------------- CUỒNG CHIẾN KIẾM (combat v2 — vũ khí) ----------------
+   Cùng 6 hồi với "Cuồng chiến (v2)" nhưng Đỏ cầm KATANA, Xanh cầm GẬY. Đòn chém/quét = mocap CMU (cường điệu 2D). */
+SCRIPTS['Cuồng chiến kiếm (v2)'] = {
+  title: 'CUỒNG CHIẾN · KIẾM', subtitle: 'Katana vs Gậy · v2', duration: 26, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 250, y: 1400, weapon: 'staff', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 840, y: 1400, weapon: 'katana' },
+  ],
+  events: [
+    { t: 0.8, actor: 'red', action: 'exchange', with: 'blue', beats: [
+      // 1. THĂM DÒ: chém – chặn – quét – chặn
+      { by: 'a', do: 'kSlashDiag', hit: 'sGuard', strength: 'medium' },
+      { by: 'b', do: 'sSwing', hit: 'kGuard', strength: 'medium', after: 'free', wait: 0.15 },
+      { by: 'a', do: 'kSlashSide', hit: 'face', strength: 'medium', after: 'free', wait: 0.2 },
+      // 2. ĐÒN NẶNG: gậy quét chân → kiếm bổ đầu hất bay
+      { by: 'b', do: 'sSweepLow', hit: 'legs', strength: 'heavy', after: 'free', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.3 },
+      { by: 'b', do: 'sStrikeOver', hit: 'kGuard', strength: 'heavy', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kSlashDown', hit: 'body', strength: 'heavy', react: 'airKnockback', recover: true, after: 'free', wait: 0.15 },
+      { by: 'a', do: 'slowmo', duration: 0.3, scale: 0.35, with: true },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.35 },
+      // 3. VẬT: áp sát quét bàn chân
+      { by: 'b', do: 'deashiBarai', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.6 },
+      // 4. HẤT TUNG: chém xéo ngược hất bổng (anime)
+      { by: 'a', do: 'kSlashDiagR', hit: 'body', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'slowmo', duration: 0.3, scale: 0.3, with: true },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 5. TỐC ĐỘ CAO: cùng ra đòn, gậy dài tới trước → kiếm trượt
+      { by: 'b', do: 'sSwing', hit: 'face', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kSlashSide', hit: 'miss', strength: 'medium', with: true },
+      { by: 'b', do: 'sStrikeOver', hit: 'body', strength: 'heavy', react: 'chestKnockback', after: 'free' },
+      { by: 'a', do: 'kSlashLow', hit: 'legs', strength: 'heavy', after: 'free', wait: 0.3 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 6. KẾT LIỄU
+      { by: 'a', do: 'kSlashDiag', hit: 'sGuard', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'b', do: 'sSwing', hit: 'body', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'free' },
+      { by: 'b', do: 'slowmo', duration: 0.4, scale: 0.3, with: true },
+      { by: 'b', do: 'victory', after: 'land', wait: 0.8, maxWait: 5 },
+    ] },
+  ],
+};
