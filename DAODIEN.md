@@ -305,3 +305,21 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - v2 cũng sửa: lăn giằng co vào quỹ đạo từ vị trí thật; bị bế kéo vào điểm nắm theo khoảng cách (~900px/s) → không giật.
 - `world.contactLog` (active/released/failed), `world.activeContacts` (kèm sai số `err`). Debug: vòng điểm tiếp xúc (xanh lơ nắm / vàng giữ / xanh lá giậm), vạch chân trụ đang khoá, "chạm (ghép đôi)" thay vì XUYÊN khi đang ghép đôi.
 - Còn lại cho Phase 4: động tác BẾ cũ đặt người bị bế đứng thẳng đè lên vai/đầu người bế → cần tư thế vác/nhấc đúng.
+
+**Phase 4 — Nắm, giằng co, quăng (js/combat/grapple.js)**, chỉ khi `combat:'v2'`. Xem kịch bản mẫu **"Demo vật lộn (v2)"**.
+- `{ actor:'A', action:'grab', target:'B', part:'wrist'|'forearm'|'elbow'|'shoulder'|'neck'|'chest'|'waist'|'leg'|'knee'|'ankle', hand:'handF'|'handB'|'both', duration }`
+  A làm chủ: tay vươn tới 0.12s rồi khoá (chỉ khi trong tầm, ngoài tầm → failed). Nắm CHI → chi của B đi theo ý đồ tay A (đích IK của tư thế A); tay B bị giật căng >85% → B bị kéo bước theo.
+  Nắm THÂN (cổ/vai/eo) → B chịu ràng buộc tại điểm nắm. Tối đa 3s rồi tự tuột. Nắm thường vẫn tách thân (ôm ghì sát, không xuyên đầu).
+- `{ actor:'A', action:'pull', target:'B' }` A giật lùi 120px; đang nắm B → B loạng choạng bước tới (stumbleForward) + bị kéo theo.
+- `{ actor:'B', action:'breakFree' }` B giật thoát MỌI cú nắm đang giữ mình, lùi 80px; người nắm bị sideStagger.
+- Đẩy: `push` + `hit:'chest'` (va chạm v2) → B văng.
+- Đòn ôm/khoá rồi đánh: grab neck both + `knee` / `elbow` → trúng, tay vẫn bám.
+- Quăng (cần B cách ≤240–260px, B đứng; xa quá → failed, không ai bay):
+  - `hipThrow` (1.15s): A xoay lưng ở 30%, B lộn qua hông, rơi phía bên kia ~240px, nằm.
+  - `shoulderThrow` (1.2s): cung cao hơn (qua vai), rơi bên kia ~250px.
+  - `liftSlam` (1.4s): nhấc bổng nằm ngang trên đầu rồi đập xuống TRƯỚC MẶT (~190px). Nên grab waist both trước.
+  Mỗi đòn khai báo trong `THROWS`: khoảng cách vào đòn, điểm nắm (tay→bộ phận,u), lúc xoay người, quỹ đạo người bị quăng (spline, so với người quăng), lúc buông, lúc chạm đất (đập + bụi + rung), tư thế 2 bên.
+  Tay người quăng là RÀNG BUỘC THẬT: quỹ đạo là ý đồ, người bị quăng bị tay giữ lại (độ kéo đổi ≤30px/frame); buông → độ lệch tắt dần.
+- `{ actor:'B', action:'counterThrow', target:'A', variant:'hipThrow'|'shoulderThrow'|'liftSlam' }` khi A đang VÀO thế quăng B (trước 45% đòn) → huỷ đòn của A, B quăng A. Trễ → counterFailed.
+- Người bị quăng xong nằm (stance down) → cần `kipUp`/`getup` mới đánh tiếp.
+- Trạng thái: GRABBING / GRABBED (chỉ khi đã khoá) / THROWING / AIRBORNE. `contactLog`: active, engaged, released, broken, timeout, failed, countered.

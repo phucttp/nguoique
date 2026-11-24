@@ -113,15 +113,16 @@ function derivedContacts(w) {
       }
     }
   }
+  if (typeof throwContacts === 'function') out.push(...throwContacts(w));
   return out.filter(c => c && c.src).map(c => (c.derived = true, c));
 }
 
 /* ---------- 2. tách thân theo capsule ---------- */
 const isDown = a => a.stance !== 'stand' && /lie|down/i.test(a.stance);
 function pairedWith(w, a, b) {
-  const tied = (x, y) => { const m = x.motion; return !!(m && (m.partner === y || (m.ev && (m.ev.follow === y.id || m.ev.partner === y.id)) || (m.def && m.def.pathFollow) || x.grabTarget === y)); };
+  const tied = (x, y) => { const m = x.motion; return !!(m && (m.partner === y || m.throwPartner === y || (m.ev && (m.ev.follow === y.id || m.ev.partner === y.id)) || (m.def && m.def.pathFollow) || x.grabTarget === y)); };
   if (tied(a, b) || tied(b, a)) return true;
-  return (w.contacts || []).some(c => c.state === 'active' && ((c.src === a && c.tgt === b) || (c.src === b && c.tgt === a)));
+  return false;                                                       // nắm/giữ thường KHÔNG miễn tách thân: ôm ghì sát nhưng không xuyên đầu
 }
 function separateV2(w) {
   const L = w.actors;
@@ -146,38 +147,64 @@ function separateV2(w) {
 }
 
 /* ---------- 3. ghim tiếp xúc ---------- */
+const LIMB_END = { foreArmF: 'handF', foreArmB: 'handB', shinF: 'footF', shinB: 'footB' };   // nắm chi này → điều khiển đầu chi
+const GRAB_MAX = 3.0;                                          // nắm tối đa 3s rồi tự tuột (không khoá vô hạn)
+function endContact(w, c, state) {
+  c.state = state; w.contactLog.push({ t: w.t, kind: c.kind, src: c.src.id, tgt: c.tgt.id, srcPart: c.srcPart, tgtPart: c.tgtPart, state });
+}
 function applyContacts(w) {
   const all = (w.contacts || []).filter(c => c.state === 'active').concat(derivedContacts(w));
   const pinned = new Set();
   for (const c of all) {
-    if (!c.derived && w.t > c.t1 + 1e-9) {                               // hết giờ nắm → nhả
-      c.state = 'released'; w.contactLog.push({ t: w.t, kind: c.kind, src: c.src.id, tgt: c.tgt.id, srcPart: c.srcPart, state: 'released' });
-      continue;
+    if (!c.derived) {
+      if (w.t > c.t1 + 1e-9) { endContact(w, c, 'released'); continue; }            // hết giờ nắm → nhả
+      if (w.t - c.t0 > GRAB_MAX) { endContact(w, c, 'timeout'); continue; }         // nắm quá lâu → tuột
     }
-    const pt = contactPoint(c); if (!pt) continue;
-    let r = reachTo(c.src, c.srcPart, pt);
+    const T0 = c.src.tgt && c.src.tgt[{ handF: 'tHF', handB: 'tHB', footF: 'tFF', footB: 'tFB' }[c.srcPart]];
+    const free = T0 ? { x: T0.x, y: T0.y } : { x: c.src.J[c.srcPart].x, y: c.src.J[c.srcPart].y };   // ý đồ của người nắm = ĐÍCH IK của tư thế (chưa qua lò xo, không dính điểm ghim cũ)
+    if (!c.h0) c.h0 = free;
+    // nắm CHI (cổ tay/cẳng tay/ống chân/cổ chân) đã khoá: người nắm điều khiển → đầu chi bị nắm đi theo tay người nắm
+    const lend = c.kind === 'grab' && c.eng && LIMB_END[c.tgtPart];
+    if (lend) {
+      const root = c.tgt.J[LIMB_CHAIN[lend][0]], L = LIMB_CHAIN[lend][2] + LIMB_CHAIN[lend][3];
+      const ext = Math.hypot(free.x - root.x, free.y - root.y) - L * 0.85;          // tay/chân bị giật căng quá 85% → thân bị kéo bước theo
+      if (ext > 0 && !isDown(c.tgt)) shiftActor(c.tgt, clamp(Math.sign(free.x - root.x) * ext, -40, 40));
+      const rb = reachTo(c.tgt, lend, free);
+      if (rb.short > 2) {                                                         // chi bị kéo thẳng mà vẫn thiếu → kéo cả người (≤30px/frame)
+        shiftActorXY(c.tgt, clamp(free.x - rb.at.x, -40, 40), clamp(free.y - rb.at.y, -40, 40) * (c.tgt.yOff < -10 || isDown(c.tgt) ? 1 : 0));
+        reachTo(c.tgt, lend, free);
+      }
+      pinned.add(c.tgt.id + ':' + lend);
+    }
+    let pt = contactPoint(c); if (!pt) continue;
+    // vươn tay: 0.12s đầu tay đi từ tư thế tới điểm nắm (không dịch tức thời)
+    const k = c.t0 != null && !c.derived ? Ease.easeInOutCubic(clamp01((w.t - c.t0) / 0.12)) : 1;
+    const aim = k < 1 ? { x: lerp(c.h0.x, pt.x, k), y: lerp(c.h0.y, pt.y, k) } : pt;
+    let r = reachTo(c.src, c.srcPart, aim);
+    c.reaching = k < 1;
+    if (k < 1) { c.err = Math.hypot(pt.x - r.at.x, pt.y - r.at.y); c.at = r.at; c.pt = pt; pinned.add(c.src.id + ':' + c.srcPart); continue; }
     if (r.short > 2 && c.kind === 'hold' && c.src.yOff > -20) {         // giữ: quá tầm tay → người nắm bị kéo theo (không tuột)
       shiftActor(c.src, clamp(pt.x - r.at.x, -40, 40)); r = reachTo(c.src, c.srcPart, pt);
     } else if (c.kind === 'grab' && !c.eng) {                           // chưa chạm: tay đang vươn tới, chưa kéo ai
-      if (r.short <= 4) c.eng = true;
-    } else if (r.short > 2 && c.kind === 'grab') {                      // đã khoá: người BỊ nắm chịu ràng buộc tại điểm bị nắm (≤30px/frame)
+      if (r.short <= 4) { c.eng = true; if (!c.derived) w.contactLog.push({ t: w.t, kind: c.kind, src: c.src.id, tgt: c.tgt.id, srcPart: c.srcPart, tgtPart: c.tgtPart, state: 'engaged' }); }
+    } else if (r.short > 2 && c.kind === 'grab' && !lend) {             // đã khoá thân: người BỊ nắm chịu ràng buộc tại điểm bị nắm (độ kéo đổi ≤30px/frame)
       const o = c.tgt._cOff || (c.tgt._cOff = { x: 0, y: 0, step: -1 });
-      const px = o.step === w.step - 1 ? o.x : 0, py = o.step === w.step - 1 ? o.y : 0;   // độ kéo frame trước
-      const dx = clamp(r.at.x - pt.x, px - 30, px + 30), dy = clamp(r.at.y - pt.y, py - 30, py + 30);   // độ kéo chỉ đổi ≤30px/frame
+      const px = o.step === w.step - 1 ? o.x : 0, py = o.step === w.step - 1 ? o.y : 0;
+      const dx = clamp(r.at.x - pt.x, px - 30, px + 30), dy = clamp(r.at.y - pt.y, py - 30, py + 30);
       shiftActorXY(c.tgt, dx, dy);
-      o.x = dx; o.y = dy; o.step = w.step;                               // nhớ độ lệch để nhả ra êm
-      const p2 = contactPoint(c); if (p2) r = reachTo(c.src, c.srcPart, p2), c.pt = p2;
+      o.x = dx; o.y = dy; o.step = w.step;
+      const p2 = contactPoint(c); if (p2) { r = reachTo(c.src, c.srcPart, p2); pt = p2; }
     } else if (r.short > 2 && c.kind === 'plant') {                     // giậm: người giậm áp sát vào điểm đặt chân
       shiftActorXY(c.src, pt.x - r.at.x, pt.y - r.at.y); r = reachTo(c.src, c.srcPart, pt);
     }
-    c.err = r.short; c.at = r.at; c.pt = c.pt || pt;
+    c.err = r.short; c.at = r.at; c.pt = pt;
     pinned.add(c.src.id + ':' + c.srcPart);
   }
   for (const a of w.actors) {                                          // vừa buông: độ lệch do ràng buộc tắt dần (không giật về quỹ đạo cũ)
     const o = a._cOff; if (!o || o.step === w.step) continue;
     o.x *= 0.85; o.y *= 0.85;
     if (Math.abs(o.x) + Math.abs(o.y) < 1) { a._cOff = null; continue; }
-    if (a.motion && a.motion.def && a.motion.def.pathFollow) shiftActorXY(a, o.x, o.y); else a._cOff = null;
+    if (a.motion && a.motion.def && (a.motion.def.pathFollow || a.motion.def.throwV)) shiftActorXY(a, o.x, o.y); else a._cOff = null;
   }
   w.activeContacts = all;
   return pinned;
@@ -191,7 +218,7 @@ function footLock(w, pinned) {
     const m = a.motion;
     const free = a.stance !== 'stand' || a.yOff < -6 || (m && (m.type === 'jump' || m.type === 'dash' ||
                  (m.def && (m.def.pathFollow || m.def.vault || m.def.key === 'thrown' || /Knockback|airKnock|kipUp|roll|backflip|flip/i.test(m.def.key))) ||
-                 (m.ev && m.ev.follow) || m.partner));
+                 (m.ev && m.ev.follow) || m.partner || m.throwPartner));
     for (const k of ['footF', 'footB']) {
       const F = fl[k], foot = a.J[k];
       if (pinned.has(a.id + ':' + k)) { F.pin = null; F.off = 0; continue; }
@@ -236,6 +263,7 @@ function combatPostUpdate(w) {
     const lo = -260, hi = W + 260;
     if (a.x < lo) shiftActor(a, (lo - a.x) * 0.12); else if (a.x > hi) shiftActor(a, -(a.x - hi) * 0.12);
   }
+  if (typeof updateThrows === 'function') updateThrows(w);          // Phase 4: đặt người bị quăng theo quỹ đạo
   separateV2(w);
   const pinned = applyContacts(w);
   footLock(w, pinned);
@@ -245,13 +273,13 @@ function combatPostUpdate(w) {
 
 /* sự kiện kịch bản 'hold': { actor:A, action:'hold', target:B, part:'wrist'|'forearm'|'shoulder'|'neck'|'chest'|'waist'|'leg'|'ankle'|'head', hand:'handF'|'handB'|'both', duration }
    Chỉ nắm khi TRONG TẦM (isWithinGrabRange); ngoài tầm → ghi 'failed'. */
-function startHold(w, ev) {
+function startHold(w, ev, kind = 'hold') {
   const A = w.byId[ev.actor], B = w.byId[ev.target]; if (!A || !B || !A.J || !B.J) return;
   const part = ev.part || 'wrist', hands = ev.hand === 'both' ? ['handF', 'handB'] : [ev.hand || 'handF'];
   const rng = isWithinGrabRange(A, B, part, { tol: 30 });
-  if (!rng.ok) { w.contactLog.push({ t: w.t, kind: 'hold', src: A.id, tgt: B.id, part, state: 'failed', gap: Math.round(rng.gap) }); return; }
+  if (!rng.ok) { w.contactLog.push({ t: w.t, kind, src: A.id, tgt: B.id, part, state: 'failed', gap: Math.round(rng.gap) }); return; }
   for (const h of hands) {
-    const c = makeContact(w, 'hold', A, h, B, part, w.t, w.t + (ev.duration || 1));
-    if (c) { w.contacts.push(c); w.contactLog.push({ t: w.t, kind: 'hold', src: A.id, tgt: B.id, srcPart: h, tgtPart: c.tgtPart, state: 'active' }); }
+    const c = makeContact(w, kind, A, h, B, part, w.t, w.t + (ev.duration || 1.5));
+    if (c) { w.contacts.push(c); w.contactLog.push({ t: w.t, kind, src: A.id, tgt: B.id, srcPart: h, tgtPart: c.tgtPart, state: 'active' }); }
   }
 }

@@ -143,6 +143,9 @@ function resolveAttacks(w) {
 function combatStateOf(a, w) {
   const m = a.motion, key = m && m.def ? m.def.key : m ? (m.ev && m.ev.src) || m.type : '';
   if (a.stance !== 'stand' && /lie|down/i.test(a.stance)) return 'GROUNDED';
+  if (m && m.throwPartner) return m.victim ? (a.yOff < -30 ? 'AIRBORNE' : 'GRABBED') : 'THROWING';
+  if (w && (w.contacts || []).some(c => c.state === 'active' && c.tgt === a && c.kind === 'grab' && c.eng)) return 'GRABBED';
+  if (w && (w.contacts || []).some(c => c.state === 'active' && c.src === a && (c.kind === 'grab' || c.kind === 'hold'))) return 'GRABBING';
   if (/kipUp|struggleUp|getUp|getup/.test(key)) return 'RECOVERING';
   if (m && (m.partner || (m.ev && m.ev.follow))) return m.def && m.def.pathFollow ? 'AIRBORNE' : (m.ev && m.ev.follow ? 'GRABBED' : 'GRAPPLING');
   if (/grapple|throwDown/.test(key)) return /throw/.test(key) ? 'THROWING' : 'GRABBING';

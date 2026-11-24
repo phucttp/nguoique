@@ -12,6 +12,9 @@ const coreGap = (a, b, pa = CORE_PARTS, pb = CORE_PARTS) => { let m = Infinity; 
 const tipPen = (a, b) => { let m = 0; for (const e of ['handF', 'handB', 'footF', 'footB']) for (const c of getCapsules(b, CORE_PARTS)) { const d = pointSegClosest(a.J[e], c.A, c.B).d - c.r - 14; m = Math.max(m, -d); } return m; };
 const mx = (acc, k, v) => { acc[k] = Math.max(acc[k] ?? -Infinity, v); };
 const mn = (acc, k, v) => { acc[k] = Math.min(acc[k] ?? Infinity, v); };
+const cErr = (w, f) => { let m = 0, n = 0; for (const c of (w.activeContacts || [])) if (f(c) && !c.reaching) { m = Math.max(m, c.err || 0); n++; } return [m, n]; };
+const jumpTrack = (w, acc) => { for (const X of w.actors) { const k = 'px' + X.id; if (acc[k] != null) mx(acc, 'jump', Math.max(Math.abs(X.x - acc[k]), Math.abs((X.yOff || 0) - acc['py' + X.id]))); acc[k] = X.x; acc['py' + X.id] = X.yOff || 0; } };
+const logOf = (w, st) => w.contactLog.filter(e => e.state === st);
 const fmt = o => o.length ? o.map(e => (e.strike ? `[${e.strike} tip ${JSON.stringify(e.tip)} đầu ${JSON.stringify(e.head)} chạm ${e.x},${e.y}] ` : '') + e.result + (e.region ? ' ' + e.region : '') + (e.part ? '/' + e.part : '') + (e.dodge ? ' (' + e.dodge + ')' : '')).join(', ') : 'không có';
 
 const COMBAT_TESTS = [
@@ -192,7 +195,7 @@ const COMBAT_TESTS = [
     script: { duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
               events: [{ t: 0.2, actor: 'A', action: 'hold', target: 'B', part: 'wrist', hand: 'handF', duration: 1.1 },
                        { t: 0.5, actor: 'B', action: 'backstep' }] },
-    each: (w, A, B, acc) => { const c = (w.activeContacts || []).find(c => c.kind === 'hold'); if (c) { mx(acc, 'err', c.err); acc.n = (acc.n || 0) + 1; } if (w.t < 0.25) acc.ax0 = A.x; acc.ax1 = A.x; },
+    each: (w, A, B, acc) => { const c = (w.activeContacts || []).find(c => c.kind === 'hold' && !c.reaching); if (c) { mx(acc, 'err', c.err); acc.n = (acc.n || 0) + 1; } if (w.t < 0.25) acc.ax0 = A.x; acc.ax1 = A.x; },
     end: (w, acc) => [acc.n > 50 && acc.err <= 2 && acc.ax1 - acc.ax0 > 20, `giữ ${acc.n} frame · sai số điểm nắm lớn nhất ${(acc.err ?? NaN).toFixed(1)}px (≤2) · A bị kéo ${r0(acc.ax1 - acc.ax0)}px`],
   },
   {
@@ -227,6 +230,103 @@ const COMBAT_TESTS = [
         P[k] = pl ? A.J[k].x : null; }
       acc.prev = P; },
     end: (w, acc) => [acc.slip <= 4, `chân đang chạm đất trượt lớn nhất ${(acc.slip ?? 0).toFixed(1)}px/frame (≤4) ${(acc.ev || []).slice(0, 12).join(' | ')}`],
+  },
+
+  /* ---------------- PHASE 4: nắm, giằng co, quăng ---------------- */
+  {
+    id: 'P4-01', name: 'A bắt cổ tay B → khoá đúng điểm, A GRABBING / B GRABBED',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'wrist', hand: 'handF', duration: 0.8 }] },
+    each: (w, A, B, acc) => { const [e, n] = cErr(w, c => c.kind === 'grab'); if (n) mx(acc, 'err', e); },
+    at: [{ t: 0.6, check: (w, A, B) => { const sa = combatStateOf(A, w), sb = combatStateOf(B, w), eng = logOf(w, 'engaged').length;
+                                          return [eng > 0 && sa === 'GRABBING' && sb === 'GRABBED', `khoá ${eng} tay · A ${sa} · B ${sb}`]; } }],
+    end: (w, acc) => [acc.err <= 2 && logOf(w, 'released').length === 1, `sai số điểm nắm lớn nhất ${(acc.err ?? NaN).toFixed(1)}px · nhả đúng giờ: ${logOf(w, 'released').length}`],
+  },
+  {
+    id: 'P4-02', name: 'A nắm cổ tay rồi KÉO → B bị kéo về phía A, loạng choạng, không giật',
+    script: { duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'wrist', hand: 'handF', duration: 1.1 },
+                       { t: 0.5, actor: 'A', action: 'pull', target: 'B' }] },
+    each: (w, A, B, acc) => { const [e, n] = cErr(w, c => c.kind === 'grab'); if (n) { mx(acc, 'err', e); } jumpTrack(w, acc);
+                              if (B.motion && B.motion.def && B.motion.def.key === 'stumbleForward') acc.st = true; if (w.t < 0.45) acc.bx0 = B.x; acc.bx1 = B.x; },
+    end: (w, acc) => [acc.bx0 - acc.bx1 >= 60 && acc.err <= 3 && acc.jump < 60 && acc.st, `B bị kéo ${r0(acc.bx0 - acc.bx1)}px (≥60) · loạng choạng=${!!acc.st} · sai số ${(acc.err ?? NaN).toFixed(1)}px · giật ${r0(acc.jump)}px/frame`],
+  },
+  {
+    id: 'P4-03', name: 'A ĐẨY B → B văng ra xa (≥100px), trúng ngực',
+    script: { duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'push', target: 'B', hit: 'chest', strength: 'heavy', react: 'chestKnockback' }] },
+    each: (w, A, B, acc) => { if (w.t < 0.15) acc.bx0 = B.x; acc.bx1 = B.x; },
+    end: (w, acc) => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit' && acc.bx1 - acc.bx0 >= 100, `kết quả: ${fmt(o)} · B lùi ${r0(acc.bx1 - acc.bx0)}px`]; },
+  },
+  {
+    id: 'P4-04', name: 'A túm eo, NHẤC BỔNG rồi ĐẬP B xuống đất',
+    script: { duration: 2.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 580, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'waist', hand: 'both', duration: 0.5 },
+                       { t: 0.55, actor: 'A', action: 'liftSlam', target: 'B' }] },
+    each: (w, A, B, acc) => { mx(acc, 'h', -(B.yOff || 0)); const [e, n] = cErr(w, c => c.throwGrip && c.src === A); if (n) { mx(acc, 'err', e); acc.n = (acc.n || 0) + 1; } jumpTrack(w, acc); },
+    end: (w, acc) => { const sl = w.hitLog.find(e => e.result === 'slam'), B = w.byId.B;
+      return [acc.h >= 150 && !!sl && isDown(B) && acc.err <= 4 && acc.jump < 60, `nhấc cao ${r0(acc.h)}px · đập đất ${sl ? '@' + sl.t.toFixed(2) + 's' : 'KHÔNG'} · B ${B.stance} · tay bám ${acc.n} frame sai số ${(acc.err ?? NaN).toFixed(1)}px · giật ${r0(acc.jump)}px/frame`]; },
+  },
+  {
+    id: 'P4-05', name: 'Quăng qua hông: B bay qua người A, rơi phía bên kia, nằm',
+    script: { duration: 2.2, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 610, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hipThrow', target: 'B' }] },
+    each: (w, A, B, acc) => { mx(acc, 'h', -(B.yOff || 0)); const [e, n] = cErr(w, c => c.throwGrip && c.src === A); if (n) mx(acc, 'err', e); jumpTrack(w, acc); },
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B, side = Math.sign(B.x - A.x);
+      return [side === -1 && isDown(B) && acc.err <= 4 && acc.jump < 60 && acc.h >= 80, `B rơi bên ${side < 0 ? 'KIA' : 'cũ'} cách ${r0(Math.abs(B.x - A.x))}px · cao nhất ${r0(acc.h)}px · B ${B.stance} · sai số tay ${(acc.err ?? NaN).toFixed(1)}px · giật ${r0(acc.jump)}px/frame`]; },
+  },
+  {
+    id: 'P4-06', name: 'Quăng qua vai: cung cao hơn quăng qua hông, rơi bên kia',
+    script: { duration: 2.2, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 610, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'shoulderThrow', target: 'B' }] },
+    each: (w, A, B, acc) => { mx(acc, 'h', -(B.yOff || 0)); const [e, n] = cErr(w, c => c.throwGrip && c.src === A); if (n) mx(acc, 'err', e); jumpTrack(w, acc); },
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B;
+      return [Math.sign(B.x - A.x) === -1 && isDown(B) && acc.h >= 150 && acc.err <= 4 && acc.jump < 60, `cao nhất ${r0(acc.h)}px (≥150) · B bên ${Math.sign(B.x - A.x) < 0 ? 'kia' : 'cũ'} · sai số tay ${(acc.err ?? NaN).toFixed(1)}px · giật ${r0(acc.jump)}px/frame`]; },
+  },
+  {
+    id: 'P4-07', name: 'B bị nắm cổ tay → GIẬT THOÁT, lùi ra, A mất đà',
+    script: { duration: 1.8, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'wrist', hand: 'handF', duration: 2.0 },
+                       { t: 0.7, actor: 'B', action: 'breakFree' }] },
+    each: (w, A, B, acc) => { if (w.t < 0.68) acc.g0 = Math.abs(B.x - A.x); if (w.t > 1.0) acc.sb = combatStateOf(B, w); if (A.motion && A.motion.def && A.motion.def.key === 'sideStagger') acc.stag = true; acc.g1 = Math.abs(B.x - A.x); },
+    end: (w, acc) => [logOf(w, 'broken').length === 1 && acc.sb !== 'GRABBED' && acc.g1 - acc.g0 >= 40 && acc.stag, `thoát: ${logOf(w, 'broken').length} · B sau đó ${acc.sb} · giãn ${r0(acc.g1 - acc.g0)}px · A mất đà=${!!acc.stag}`],
+  },
+  {
+    id: 'P4-08', name: 'Nắm quá lâu → tự tuột (không khoá vô hạn)',
+    script: { duration: 4.0, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'shoulder', hand: 'handF', duration: 10 }] },
+    end: w => { const e = logOf(w, 'timeout')[0]; return [!!e && e.t <= 3.3, `tuột lúc ${e ? e.t.toFixed(2) + 's' : 'KHÔNG'} (≤3.3s)`]; },
+  },
+  {
+    id: 'P4-09', name: 'A đấm → B BẮT cổ tay đang duỗi (phản nắm)',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'jab', target: 'B', hit: 'miss', snap: false },
+                       { t: 0.36, actor: 'B', action: 'grab', target: 'A', part: 'wrist', hand: 'handF', duration: 0.6 }] },
+    at: [{ t: 0.6, check: (w, A, B) => { const eng = logOf(w, 'engaged').find(e => e.src === 'B'); return [!!eng && combatStateOf(A, w) === 'GRABBED', `B khoá cổ tay A: ${eng ? eng.tgtPart + ' @' + eng.t.toFixed(2) : 'KHÔNG'} · A ${combatStateOf(A, w)}`]; } }],
+  },
+  {
+    id: 'P4-10', name: 'Ôm cổ (2 tay) rồi THÚC GỐI → trúng, tay vẫn bám',
+    script: { duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'grab', target: 'B', part: 'neck', hand: 'both', duration: 1.0 },
+                       { t: 0.55, actor: 'A', action: 'knee', target: 'B', hit: 'body', strength: 'medium', snap: false }] },
+    each: (w, A, B, acc) => { const [e, n] = cErr(w, c => c.kind === 'grab' && c.src === A); if (n) { mx(acc, 'err', e); acc.n = (acc.n || 0) + 1; } },
+    end: (w, acc) => { const o = outcomes(w, 'A'); return [o.some(e => e.result === 'hit') && acc.err <= 3 && acc.n > 40, `gối: ${fmt(o)} · tay bám ${acc.n} frame sai số ${(acc.err ?? NaN).toFixed(1)}px`]; },
+  },
+  {
+    id: 'P4-11', name: 'A vào thế quăng qua hông → B PHẢN ĐÒN đổi thế, A bị quăng',
+    script: { duration: 2.6, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 610, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hipThrow', target: 'B' },
+                       { t: 0.42, actor: 'B', action: 'counterThrow', target: 'A', variant: 'hipThrow' }] },
+    each: (w, A, B, acc) => jumpTrack(w, acc),
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B, c = logOf(w, 'countered').length;
+      return [c === 1 && isDown(A) && !isDown(B) && acc.jump < 60, `phản đòn: ${c} · A ${A.stance} · B ${B.stance} · giật ${r0(acc.jump)}px/frame`]; },
+  },
+  {
+    id: 'P4-12', name: 'Quăng khi đứng quá xa → thất bại, không ai bay',
+    script: { duration: 1.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 800, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'shoulderThrow', target: 'B' }] },
+    each: (w, A, B, acc) => mx(acc, 'h', -(B.yOff || 0)),
+    end: (w, acc) => { const f = w.contactLog.find(e => e.kind === 'throw'); return [!!f && f.state === 'failed' && acc.h < 5, `throw: ${f ? f.state + ' (cách ' + f.gap + 'px)' : 'không log'} · B cao nhất ${r0(acc.h)}px`]; },
   },
 ];
 

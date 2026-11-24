@@ -595,3 +595,39 @@ SCRIPTS['Cuồng chiến'] = {
     { t: 31.3, actor: 'red', action: 'slowmo', duration: 0.3, scale: 0.3 },
   ],
 };
+
+/* ---------------- DEMO VẬT LỘN (combat v2 — Phase 4) ----------------
+   Nắm cổ tay → kéo → ôm cổ thúc gối → giật thoát → quăng qua hông → quăng qua vai → nhấc bổng đập → phản đòn đổi thế. */
+SCRIPTS['Demo vật lộn (v2)'] = {
+  title: 'VẬT LỘN', subtitle: 'combat v2 · Phase 4', duration: 17.5, scene: 'bamboo', combat: 'v2',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.3, actor: 'blue', action: 'run', target: 'red', gap: 170 },
+    { t: 1.0, actor: 'blue', action: 'grab', target: 'red', part: 'wrist', hand: 'handF', duration: 1.2 },
+    { t: 1.35, actor: 'blue', action: 'pull', target: 'red' },
+    { t: 2.25, actor: 'blue', action: 'grab', target: 'red', part: 'neck', hand: 'both', duration: 1.1 },
+    { t: 2.6, actor: 'blue', action: 'knee', target: 'red', hit: 'body', strength: 'medium', snap: false },
+    { t: 3.2, actor: 'red', action: 'breakFree' },
+    { t: 4.0, actor: 'red', action: 'run', target: 'blue', gap: 170 },
+    { t: 4.6, actor: 'red', action: 'hipThrow', target: 'blue' },
+    { t: 5.2, actor: 'red', action: 'slowmo', duration: 0.3, scale: 0.35 },
+    { t: 6.2, actor: 'blue', action: 'kipUp' },
+    { t: 7.0, actor: 'blue', action: 'run', target: 'red', gap: 170 },
+    { t: 7.6, actor: 'blue', action: 'shoulderThrow', target: 'red' },
+    { t: 8.25, actor: 'blue', action: 'slowmo', duration: 0.3, scale: 0.35 },
+    { t: 9.3, actor: 'red', action: 'kipUp' },
+    { t: 10.1, actor: 'red', action: 'run', target: 'blue', gap: 170 },
+    { t: 10.7, actor: 'red', action: 'grab', target: 'blue', part: 'waist', hand: 'both', duration: 0.5 },
+    { t: 11.05, actor: 'red', action: 'liftSlam', target: 'blue' },
+    { t: 12.1, actor: 'red', action: 'slowmo', duration: 0.3, scale: 0.3 },
+    { t: 13.2, actor: 'blue', action: 'kipUp' },
+    { t: 14.0, actor: 'red', action: 'run', target: 'blue', gap: 170 },
+    { t: 14.6, actor: 'red', action: 'hipThrow', target: 'blue' },
+    { t: 14.82, actor: 'blue', action: 'counterThrow', target: 'red', variant: 'shoulderThrow' },
+    { t: 15.5, actor: 'blue', action: 'slowmo', duration: 0.3, scale: 0.35 },
+    { t: 16.6, actor: 'blue', action: 'victory' },
+  ],
+};

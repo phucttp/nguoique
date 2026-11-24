@@ -3,6 +3,7 @@
 
 /* ---------------- Script parsing ---------------- */
 const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15, hold: 1.0 };
+if (typeof GRAPPLE_ACTIONS !== 'undefined') Object.assign(ACTIONS, GRAPPLE_ACTIONS);   // Phase 4: nắm / kéo / thoát / quăng (chỉ chạy khi combat:'v2')
 const WEAPONS = ['sword', 'chakram', 'none'];
 const IMPACT_DEFAULT = { knockback: { hitstop: 5, shake: 26 }, block: { hitstop: 3, shake: 14 }, mocap: { hitstop: 3, shake: 14 } };
 function impactOf(ev) {
@@ -61,7 +62,7 @@ function parseScript(text) {
       if (!Array.isArray(e.to) || !num(e.to[0])) throw new Error(`events[${i}]: "to" phải là [x, y] hoặc tên chướng ngại (tank | ac | crates).`);
       to = [+e.to[0], num(e.to[1]) ? +e.to[1] : null];
     }
-    const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action]);
+    const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action] ?? (typeof GRAPPLE_ACTIONS !== 'undefined' ? GRAPPLE_ACTIONS[e.action] : undefined));
     if (e.action === 'step' && !num(e.duration)) e._autoDur = true;
     return { t: +e.t, actor: String(e.actor), action: e.action, duration, to, height: +e.height || null, push: num(e.push) ? +e.push : null, prop: typeof e.prop === 'string' ? e.prop : null,
              dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
@@ -166,6 +167,7 @@ class World extends WorldFX {
     }
     const a = this.byId[ev.actor], d = ev.duration, st = ev.t;
     if (ev.action === 'hold') { startHold(this, ev); return; }
+    if (this.sc.combat === 'v2' && GRAPPLE_ACTIONS[ev.action] != null && grappleEvent(this, ev)) return;
     if ((ev.action === 'groundRoll' || ev.action === 'legCatch' || ev.action === 'stepVault') && this.byId[ev.partner]) { this.firePair(this.byId[ev.actor], this.byId[ev.partner], ev); return; }
     if (ev.action === 'slowmo') { this.slowLeft = Math.round(d / DT); this.slowScale = ev.scale || 0.35; this.slowAcc = 0; return; }
     if (ev.target && ev.hit && ev.action !== 'slowmo') this.scheduleHit(a, ev);
@@ -714,7 +716,7 @@ if (/audit/.test(location.hash) && world) {
     if (W2.freeze > 0) continue;
     for (const a of W2.actors) {
       const mv = a.motion, f = Math.sign(a.fx);
-      if (mv && mv.ev && mv.ev.target && W2.byId[mv.ev.target]) {
+      if (mv && mv.ev && mv.ev.target && W2.byId[mv.ev.target] && !mv.throwPartner) {   // đòn quăng: quay lưng là chủ ý
         const T = W2.byId[mv.ev.target], p = (W2.t - mv.start) / mv.dur, want = Math.sign(T.x - a.x);
         if (p > 0.15 && p < 0.7 && Math.abs(T.x - a.x) > 40 && f !== want) bad.push(`${W2.t.toFixed(2)} ${a.id} ${mv.def ? mv.def.key : mv.type}→${T.id} quay sai`);
       } else if (!mv && a.stance === 'stand' && Math.abs(a.fx) > 0.9) {
