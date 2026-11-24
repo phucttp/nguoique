@@ -793,6 +793,13 @@ if (/audit/.test(location.hash) && world) {
     pre.textContent = JSON.stringify({ bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result })) }); document.body.appendChild(pre); }
   setStatus('AUDIT ' + uniq.length + ' lỗi' + String.fromCharCode(10) + uniq.slice(0, 60).join(String.fromCharCode(10)), uniq.length ? 'err' : 'ok');
 }
+// #audiotest → đo thời gian tổng hợp âm thanh xuất video (kiểm tra treo 'Đang tổng hợp âm thanh…')
+if (/audiotest/.test(location.hash) && world) {
+  (async () => { const P = new World(world.sc); while (!P.done) P.tick(); const t0 = performance.now();
+    const pre = document.createElement('pre'); pre.id = 'audiotest'; document.body.appendChild(pre);
+    try { const b = await AudioFX.renderOffline(P.cues.slice(), P.frame * DT + 0.8, 48000, world.sc.music); pre.textContent = `OK cues=${P.cues.length} dur=${b.duration.toFixed(1)}s render=${((performance.now() - t0) / 1000).toFixed(1)}s`; }
+    catch (e) { pre.textContent = 'ERR ' + e; } })();
+}
 // #trace=t0,t1 → bảng vị trí 2 nhân vật mỗi 0.05s (kiểm tra khoảng cách)
 const mTr = /trace=([\d.]+),([\d.]+)/.exec(location.hash);
 if (mTr && world) {

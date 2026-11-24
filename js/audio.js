@@ -198,10 +198,10 @@ function playCue(ac, out, t, c) {
    lvl 1: trống + bass nhẹ · lvl 2: + hi-hat dày, bass dồn · lvl 3 (cao trào): + lead arpeggio, trống dồn. */
 const BGM_BASS = [45, 45, 48, 43];                                          // A2 A2 C3 G2 (midi)
 const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
-function scheduleBgm(ac, out, music, from, until, at0) {
+function scheduleBgm(ac, out, music, from, until, at0, g0 = null) {   // lên lịch nốt trong [from, until) — GỌI THEO CỬA SỔ NGẮN (vài giây): hàng nghìn node cùng lúc làm audio thread nghẹt
   const bpm = music.bpm || 150, beat = 60 / bpm, end = Math.min(until, music.end || until);
   const lvlAt = t => { let l = 1; for (const A of (music.acts || [])) if (t >= A.t) l = A.lvl; return l; };
-  const g = ac.createGain(); g.gain.value = music.vol ?? 0.55; g.connect(out);
+  const g = g0 || ac.createGain(); if (!g0) { g.gain.value = music.vol ?? 0.55; g.connect(out); }
   const first = Math.ceil(from / (beat / 4));
   for (let i = first; i * beat / 4 < end; i++) {
     const t = i * beat / 4, T = at0 + (t - from), lv = lvlAt(t), step = i % 16, bar = Math.floor(i / 16);
@@ -242,10 +242,13 @@ const AudioFX = {
   bgmSync(music, videoT, playing) {
     if (!music || !this.ready || !playing) { if (this.bgm) { try { this.bgm.disconnect(); } catch (_) {} this.bgm = null; } return; }
     const now = this.ac.currentTime;
-    if (this.bgm && Math.abs((now - this.bgmT0) - videoT) < 0.2) return;
+    if (this.bgm && Math.abs((now - this.bgmT0) - videoT) < 0.2) {                      // đang khớp: nạp thêm cửa sổ kế tiếp khi sắp hết
+      if (videoT + 1.5 > this.bgmUpTo) { scheduleBgm(this.ac, this.chain.input, music, this.bgmUpTo, this.bgmUpTo + 3, this.bgmT0 + this.bgmUpTo, this.bgm); this.bgmUpTo += 3; }
+      return;
+    }
     if (this.bgm) { try { this.bgm.disconnect(); } catch (_) {} }
     this.bgmT0 = now - videoT;
-    this.bgm = scheduleBgm(this.ac, this.chain.input, music, videoT, videoT + 70, now + 0.02);
+    this.bgm = scheduleBgm(this.ac, this.chain.input, music, videoT, videoT + 3, now + 0.02); this.bgmUpTo = videoT + 3;
   },
   play(cue) {
     if (!this.enabled || !this.ready) return;
@@ -255,8 +258,16 @@ const AudioFX = {
   async renderOffline(cues, seconds, sampleRate = 48000, music = null) {
     const oac = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
     const ch = buildChain(oac, oac.destination, this.volume);
-    if (music) scheduleBgm(oac, ch.input, music, 0, seconds, 0);                 // nhạc nền vào video xuất
-    for (const c of cues) playCue(oac, ch.input, c.frame * DT, c);
+    const WIN = 2, sorted = cues.slice().sort((p, q) => p.frame - q.frame); let ci = 0, g = null;
+    const fill = (t0, t1) => {                                                    // nạp 1 cửa sổ [t0, t1): nhạc nền + tiếng đòn
+      if (music) g = scheduleBgm(oac, ch.input, music, t0, Math.min(t1, seconds), t0, g);
+      while (ci < sorted.length && sorted[ci].frame * DT < t1) { playCue(oac, ch.input, sorted[ci].frame * DT, sorted[ci]); ci++; }
+    };
+    fill(0, WIN);
+    for (let t = WIN; t < seconds; t += WIN) {                                    // tạm dừng trước mỗi cửa sổ → nạp tiếp (không dựng cả bài 1 lần)
+      const T = t;
+      oac.suspend(Math.max(0, T - 0.5)).then(() => { fill(T, T + WIN); oac.resume(); });
+    }
     return oac.startRendering();
   },
 };
