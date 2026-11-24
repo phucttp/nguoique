@@ -84,6 +84,12 @@ function launchPhys(w, T, opt) {
   const ang0 = (T.sp && T.sp.rot ? T.sp.rot.x : 0) * (Math.sign(T.fx) || 1);
   T.motion = { type: 'move', def: MOVES.physAir, start: w.t, dur: 10, fx: T.x, tx: T.x, fg: T.ground, tg: T.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: T.id, action: 'physAir' } };
   T.phys = { air: true, vx, vy, w: om, ang: old ? old.ang : ang0, bounces: 0, P, recover: !!opt.recover, rest: 0, by: opt.by };
+  if (opt.exit && typeof duelStartTravel === 'function') duelStartTravel(w, T, opt.exit);   // đòn 'exit': mở chuyến đi sang khu khác
+  if (w.sc.pace === 'duel') {                                       // duel: không nằm lâu — bị đánh bay thì lộn lại đáp bằng chân; bị quật/`down` thì nằm 0.22s rồi tự lăn dậy
+    T.phys.P = { ...P, down: Math.min(P.down, 0.22) }; T.phys.recover = true;
+    if (opt.point && !opt.down && !opt.big && ['airKnockback', 'launch', 'launchUp'].includes(opt.react)) T.phys.airRec = w.t;
+  }
+  if (typeof duelOnLaunch === 'function') duelOnLaunch(w, T, Math.hypot(vx, vy));   // duel: camera theo người bị văng + sức nặng
   physLog(w, T, 'launch', { vx: Math.round(vx), vy: Math.round(vy), w: +om.toFixed(2), angle: Math.round(Math.atan2(-vy, Math.abs(vx)) * 180 / Math.PI), S: Math.round(Math.hypot(vx, vy)), recover: !!opt.recover, vs: opt.vel ? Math.round(Math.hypot(opt.vel.x, opt.vel.y)) : null, av: opt.av != null ? Math.round(opt.av) : null });
   return T.phys;
 }
@@ -101,10 +107,15 @@ function physStep(w) {
     if (ph.air) {
       ph.vy += P.g * DT; a.x += ph.vx * DT; a.yOff = (a.yOff || 0) + ph.vy * DT; ph.ang += ph.w * DT;
       if (ph.ctrl && ph.wallJump && ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) && typeof wallKickOff === 'function') { wallKickOff(w, a); }   // tự chủ chạm tường → bám, đạp bật
-      else if ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) {   // đập tường (mép sân)
+      else if (!w.sc.open && ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0))) {   // đập tường (mép sân) — open: không có tường (rừng vô tận)
         ph.vx = -ph.vx * P.wall; ph.w *= -0.5;
         w.impact(a.x, a.ground + a.yOff - 150, { hitstop: 3, shake: 22 }, '#ffffff', 160); w.sfx('hit', a, 1);
         physLog(w, a, 'wall', { vx: Math.round(ph.vx) });
+      }
+      if (ph.airRec != null && !ph.ctrl && ph.vy > -150 && w.t - ph.airRec > 0.22) {   // duel: qua đỉnh quỹ đạo → lộn người lấy lại thăng bằng, đáp bằng chân
+        const s = a.sp.rot; s.x = ((s.x % TAU) + TAU + Math.PI) % TAU - Math.PI; s.v = 0; ph.ctrl = true; ph.w = 0; ph.vx *= 0.8;
+        a.motion = { type: 'move', def: MOVES.airJump, start: w.t, dur: 10, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airJump' } };
+        physLog(w, a, 'airRecover');
       }
       if (a.motion && a.motion.def === MOVES.physAir) a.motion.fx = a.motion.tx = a.x;
       if (ph.ctrl && (!a.motion || (w.t - a.motion.start) >= a.motion.dur) && MOVES.airJump)   // ra đòn xong mà còn bay → co người chờ tiếp đất
@@ -151,7 +162,7 @@ function physGround(w) {
     if (ph.ctrl) {                                                          // tự chủ → tiếp đất bằng chân
       a.phys = null; a.stance = 'stand';
       a.motion = { type: 'move', def: MOVES.airLand, start: w.t, dur: MOVES.airLand.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airLand' }, y0: a.yOff || 0 };   // gốc hoà dần về đất cùng lúc tư thế duỗi ra (không giật)
-      w.dust(a, clamp(sp / 900, 0.4, 1)); physLog(w, a, 'landFeet', { vy: Math.round(sp) });
+      w.dust(a, clamp(sp / 900, 0.4, 1)); physLog(w, a, 'landFeet', { vy: Math.round(sp) }); if (typeof duelOnLand === 'function') duelOnLand(w, a);
       continue;
     }
     if (ph.bounces < P.maxB && sp * P.bounce > 220) {                        // nảy
@@ -167,7 +178,7 @@ function physGround(w) {
       a.motion = { type: 'move', def: d, start: w.t, dur: d.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: d.key } };
       ph.air = false; ph.vy = 0; ph.vx *= 0.85;
       w.dust(a, clamp(sp / 700, 0.6, 1.6)); w.impact(a.x, a.ground - 30, { hitstop: 0, shake: clamp(sp / 50, 6, 28) }, '#ffffff', 110); w.sfx('land', a, 1);
-      physLog(w, a, 'land', { vy: Math.round(sp), face: front ? 'front' : 'back' });
+      physLog(w, a, 'land', { vy: Math.round(sp), face: front ? 'front' : 'back' }); if (typeof duelOnLand === 'function') duelOnLand(w, a);
     }
   }
 }

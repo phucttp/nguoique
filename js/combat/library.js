@@ -206,6 +206,27 @@ const LIB_MOVES = {
     face: 'grit', ghost: [0.12, 0.85],
     cues: [{ t: 0.1, do: 'sfx', sfx: 'jump' }, { t: 0.86, do: 'land', k: 0.7 }],
   },
+  flipOver: {                                                  // lộn người qua đầu đối thủ (gốc do vật lý — nhịp crossOver)
+    handsBusy: false, name: 'Lộn qua đầu', dur: 0.8, lockFacing: true,
+    keys: [
+      { t: 0, pose: { base: 'crouch' } },
+      { t: 0.18, ease: 'easeOutCubic', pose: { base: 'tuck', rot: -1.2, hFx: 70, hFy: 40, hBx: 40, hBy: 60 } },
+      { t: 0.75, ease: 'linear', pose: { base: 'tuck', rot: -5.6, hFx: 70, hFy: 40, hBx: 40, hBy: 60 } },
+      { t: 1, ease: 'easeOutCubic', pose: { base: 'crouch', rot: -6.283 } },
+    ],
+    face: 'grit', ghost: [0.1, 0.8], cues: [{ t: 0.02, do: 'sfx', sfx: 'dash', k: 0.6 }],
+  },
+  slideIn: {                                                   // lướt sát sàn vào tầm (đổi nhịp, chui dưới đòn)
+    handsBusy: false, name: 'Lướt sát sàn', dur: 0.38, lockFacing: true,
+    root: { dx: 250, t0: 0.04, t1: 0.75, ease: 'easeOutCubic' },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.12, ease: 'easeOutCubic', pose: { pelvisH: 120, lean: 0.75, headTilt: -0.4, hFx: 90, hFy: 40, hBx: -60, hBy: 60, fFx: 170, fFy: 0, fBx: -150, fBy: 0 } },
+      { t: 0.7, pose: { pelvisH: 125, lean: 0.7, headTilt: -0.4, hFx: 95, hFy: 30, hBx: -60, hBy: 60, fFx: 165, fFy: 0, fBx: -140, fBy: 0 } },
+      { t: 1, ease: 'easeOutCubic', pose: 'idle' },
+    ],
+    face: 'grit', ghost: [0.05, 0.75], cues: [{ t: 0.04, do: 'sfx', sfx: 'dash', k: 0.7 }, { t: 0.1, do: 'dust' }, { t: 0.4, do: 'dust' }],
+  },
   backLeap: {                                                  // bật nhảy lùi xa (né / giãn khoảng cách)
     handsBusy: false, name: 'Bật nhảy lùi', dur: 0.6, lockFacing: true,
     root: { dx: -240, t0: 0.12, t1: 0.82, ease: 'easeOutCubic', h: 120, a0: 0.12, a1: 0.85 },

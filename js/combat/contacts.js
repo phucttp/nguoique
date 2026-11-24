@@ -262,6 +262,7 @@ function limbPenetration(w, pinned) {
 function combatPostUpdate(w) {
   for (const a of w.actors) {                                          // sân (giống bản cũ)
     const lo = -260, hi = W + 260;
+    if (w.sc.open) continue;                                          // open: không giới hạn sân (rừng vô tận — duel.js floatingOrigin)
     if (a.x < lo) shiftActor(a, (lo - a.x) * 0.12); else if (a.x > hi) shiftActor(a, -(a.x - hi) * 0.12);
   }
   if (typeof updateThrows === 'function') updateThrows(w);          // Phase 4: đặt người bị quăng theo quỹ đạo

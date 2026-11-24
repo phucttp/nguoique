@@ -31,11 +31,12 @@ Object.assign(MOVES, {
 });
 for (const k of ['airJump', 'airLand', 'resist']) MOVES[k].key = k;
 
-const NO_TARGET = new Set(['wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
+const NO_TARGET = new Set(['sceneCut', 'airDash', 'chase', 'crossOver', 'slideIn', 'wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
 const isAir = a => !!(a.phys && a.phys.air);
 const beingThrown = a => !!(a.motion && a.motion.victim && a.motion.throwPartner && (a.motion.start + a.motion.dur) > (a.motion.def ? 0 : 0));
-const settled = a => !isAir(a) && !beingThrown(a) && ((!a.phys && !isDown(a)) || Math.abs(a.yOff || 0) < 4);   // đang bị quăng (theo quỹ đạo) = chưa tiếp đất   // đứng: chỉ cần không bay · nằm / còn trượt: gốc đã về sát đất
+const settled = a => !isAir(a) && !beingThrown(a) && ((!a.phys && !isDown(a) && Math.abs(a.yOff || 0) < 20) || Math.abs(a.yOff || 0) < 4);   // vừa đáp chân (gốc còn cao) = chưa yên   // đang bị quăng (theo quỹ đạo) = chưa tiếp đất   // đứng: chỉ cần không bay · nằm / còn trượt: gốc đã về sát đất
 
+const DUEL_SPEED = 1.2;
 /* chuẩn hoá 1 sự kiện qua parseScript (REAL_KICKS → clip CMU thật, thời lượng, mặc định) */
 function normEvent(w, e) {
   const sc = parseScript(JSON.stringify({ actors: w.sc.actors.map(a => ({ id: a.id, x: a.x, y: a.y })), events: [e], duration: 999, realKicks: !e.air }));
@@ -65,7 +66,7 @@ function beatReady(w, X, beat) {
   else if (after === 'free') { const mm = me.motion; ok = !isAir(me) && (!mm || (t - mm.start) >= mm.dur - 1e-6) && !isDown(me); }   // quỳ đau vẫn ra lệnh được (lệnh mới tự đứng dậy); nằm/bay thì chờ
   else if (after === 'end') ok = !P.actor.motion || (t - P.actor.motion.start) >= P.actor.motion.dur - 1e-6;
   else if (after === 'land') ok = base != null && t >= base + 0.1 && settled(me) && settled(other) && !isAir(me) && !isAir(other) && !(P.target && isAir(P.target));
-  else if (after === 'up') ok = !me.phys && me.stance === 'stand' && !(me.motion && me.motion.def && /kipUp|getup|struggleUp|recoverRoll|getUpFront|physLand/.test(me.motion.def.key));
+  else if (after === 'up') ok = !me.phys && me.stance === 'stand' && !beingThrown(me) && Math.abs(me.yOff || 0) < 20 && !(me.motion && me.motion.def && /kipUp|getup|struggleUp|recoverRoll|getUpFront|physLand|airLand/.test(me.motion.def.key));
   else if (after === 'near') {
     // người đang bay: so vị trí DỰ ĐOÁN lúc đòn sắp ra chạm (vận tốc + trọng lực), không phải vị trí hiện tại
     const tImp = (typeof impactFrac === 'function' ? impactFrac(beat.do) : 0.4) * ((MOVES[beat.do] && MOVES[beat.do].dur) || 0.4);
@@ -79,10 +80,11 @@ function beatReady(w, X, beat) {
   } else {                                                          // 'contact'
     const m = P.actor.motion, prog = m ? (t - m.start) / m.dur : 1;
     const mine = me.motion, busyJump = mine && mine.type === 'jump' && (t - mine.start) < mine.dur;   // đang nhảy né (không phải vật lý) → chờ đáp xong
-    ok = P.actor === me ? (!att && (prog >= 0.75 || !m || m.ev !== P.ev)) || prog >= 0.95   // cùng người: đòn trước đã chạm/hụt và gần xong
+    const cancel = w.sc.pace === 'duel' ? 0.45 : 0.75;              // duel: huỷ đòn nối combo khi đòn trước đạt 45%
+    ok = P.actor === me ? (!att && (prog >= cancel || !m || m.ev !== P.ev)) || prog >= 0.95   // cùng người: đòn trước đã chạm/hụt và gần xong
                         : !att && t >= P.t + 0.08 && !busyJump;                             // người kia đáp trả: sau khi đòn trước chạm/hụt
   }
-  const upright = X2 => !X2.phys && X2.stance === 'stand' && !isDown(X2) && !(X2.motion && X2.motion.def && /kipUp|getup|getUpFront|struggleUp|recoverRoll|physLand/.test(X2.motion.def.key));
+  const upright = X2 => !X2.phys && X2.stance === 'stand' && !isDown(X2) && Math.abs(X2.yOff || 0) < 20 && !(X2.motion && X2.motion.def && /kipUp|getup|getUpFront|struggleUp|recoverRoll|physLand|airLand/.test(X2.motion.def.key));
   if (ok && (THROWS[beat.do] || beat.do === 'grab') && !upright(other)) ok = false;   // quăng / nắm: chờ đối thủ ĐỨNG VỮNG (không quăng người đang nằm / đang dậy)
   if (ok && waitOK) return true;
   if (t - P.t > (beat.maxWait ?? 2.5)) {
@@ -128,9 +130,16 @@ function fireBeat(w, X, beat) {
       return false;                                                 // chưa xong nhịp: chờ chạy tới
     }
   }
+  if (typeof DUEL_BEATS !== 'undefined' && DUEL_BEATS[beat.do]) {   // nhịp duel: cắt cảnh / phóng luân / lướt phản lực
+    DUEL_BEATS[beat.do](w, me, other, beat, X); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: beat.do });
+    if (beat.do !== 'sceneCut') X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, hadAtt: false };
+    X.approached = false; return true;
+  }
+  if (beat.do === 'crossOver') { crossOver(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'crossOver' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, hadAtt: false }; X.approached = false; return true; }
   if (beat.do === 'wallJump') { const ok = typeof wallJump === 'function' && wallJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: ok ? 'wallJump' : 'wallJump(failed)' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   if (beat.chase && beat.do === 'airJump') { airJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'airJump' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   const ev = normEvent(w, e);
+  if (w.sc.pace === 'duel' && !THROWS[beat.do] && !GRAPPLE_ACTIONS[beat.do] && beat.do !== 'slowmo' && ev.duration > 0 && beat.duration == null) ev.duration /= DUEL_SPEED;   // duel: ra đòn nhanh hơn
   ev._beat = `${X.id}:${X.i}`;
   if (isAir(me)) ev.air = true;
   w.fire(ev);
@@ -142,6 +151,19 @@ function fireBeat(w, X, beat) {
   X.reApp = 0;
   X.approached = false;
   return true;
+}
+
+/* ĐỔI BÊN: bật lộn qua đầu đối thủ, đáp phía sau (quỹ đạo vật lý tự chủ → tiếp đất bằng chân, tự quay lại).
+   beat: { do:'crossOver', height (đỉnh, mặc định 360), gap (đáp cách đối thủ, 170), time (tổng thời gian bay, tự tính) } */
+function crossOver(w, me, other, beat) {
+  const P0 = profOf(w, beat.physics), P = { ...P0, g: P0.g * 1.6 }, g = P.g, H = beat.height ?? 360;   // trọng lực riêng ×1.6: cú lộn gắt ~0.9s (không bồng bềnh)
+  const dir = Math.sign(other.x - me.x) || Math.sign(me.fx) || 1;
+  const tx = clamp(other.x + dir * (beat.gap ?? 170), -ARENA_WALL + 60, W + ARENA_WALL - 60);
+  const vy0 = Math.sqrt(2 * g * H), T = 2 * vy0 / g;
+  me.upper = null; me.stance = 'stand'; me.fTarget = me.fx = dir;
+  me.motion = { type: 'move', def: MOVES.flipOver, start: w.t, dur: T, fx: me.x, tx: me.x, fg: me.ground, tg: me.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: me.id, action: 'flipOver' } };
+  me.phys = { air: true, ctrl: true, vx: (tx - me.x) / T, vy: -vy0, w: 0, ang: 0, bounces: 0, P, recover: false, rest: 0 };
+  physLog(w, me, 'crossOver', { tx: Math.round(tx), T: +T.toFixed(2) });
 }
 
 /* nhảy đuổi theo: nhắm vị trí ĐOÁN TRƯỚC của đối thủ sau T giây (đối thủ đang bay theo vật lý → tính theo trọng lực của nó) */

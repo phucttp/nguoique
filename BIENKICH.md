@@ -1,0 +1,126 @@
+# BIENKICH.md — Sổ tay BIÊN KỊCH phim đối kháng stickman
+
+Vai trò: người dùng đưa ý tưởng / kịch bản thô hoặc video tham khảo. Claude là **biên kịch + đạo diễn**:
+- dựng trận đấu thành chuỗi **pha có ý đồ**;
+- chỉ định **góc quay**, **chiêu đặc biệt**, **nghỉ giữa hiệp**;
+- sinh nhịp bằng `tools/filmgen.py`;
+- đo bằng test `FILM`;
+- tự chụp ảnh kiểm tra trước khi giao.
+
+Kỹ thuật engine chi tiết xem DAODIEN.md (§17 combat v2, §18 phim 60s, §19 nhịp duel).
+
+---
+
+## 1. Học từ video mẫu (đã phân tích)
+
+| Video | Thể loại | Bài học chính |
+|---|---|---|
+| `Video/mau1.mp4` | kiếm + song luân, sân thượng | hiệu ứng vũ khí, vòm năng lượng khi khoá kiếm |
+| `Video/videoplayback.mp4` (Sniper vs Boots) | súng làm gậy + giày | đánh sát người liên tục, đổi bên, gần như không khựng hình |
+| `Video/mau3.mp4` (Boots vs Blades) | giày phản lực + luân ném | **chuẩn tham chiếu**: camera đổi điểm nhìn liên tục, văng xa → lao về, nhiều bối cảnh, hiệu ứng sắc gọn, **toàn thân ra chiêu** |
+
+Số đo (tools/vidbeat.py — xem §6):
+- khựng hình (hitstop) gần như 0: 97–98% frame có chuyển động;
+- 0.6–1.1 pha/giây;
+- mau3 có ~37 lần chuyển khung trong 56 s.
+
+## 2. Năm nguyên tắc biên kịch
+
+1. **Hành động thay lời thoại.** Xung đột lên cao trào ngay từ giây đầu. Mỗi cú đấm, mỗi cú né đều có mục đích (thăm dò → bị phản → phá thế → đảo chiều → kết liễu).
+2. **Va chạm & hệ quả.**
+   - Cú quyết định thì *cận cảnh lúc chạm*, có hiệu ứng nét cào + lõi chớp.
+   - Ngay sau đó là *phản ứng vật lý rõ*: văng xa, đập tường / thân tre, nảy, trượt.
+   - Không có cú nặng nào mà người bị đánh chỉ "giật nhẹ".
+3. **Góc quay là đạo diễn.**
+   - Không giữ một khung quá ~1.5 s.
+   - Rộng: thấy không gian + khoảng cách khép lại.
+   - Cận: chiêu đặc biệt, cú kết liễu.
+   - Động: lia theo người bị văng, nghiêng theo hướng lực.
+   - Cao: mở khu mới / nghỉ giữa hiệp.
+4. **Nhịp căng – nhả.**
+   - Chuỗi hành động dồn dập, rồi tới **nghỉ giữa hiệp** ngắn (~1 s gườm nhau, góc cao), rồi cao trào tiếp.
+   - Không đánh đều đều 60 s, cũng không lấp thời gian bằng đứng chờ.
+5. **Âm thanh cho mọi đòn**: gió vung, va chạm, đập đất, nổ chiêu. Engine tự phát theo đòn, biên kịch ghi chú chỗ cần nhấn (chiêu đặc biệt, cú cuối).
+
+## 3. Động tác: kiểu KIẾM HIỆP, không phải karate
+
+- **Toàn thân ra chiêu**:
+  - thân đổ hẳn theo đòn, hông hạ;
+  - chân sau duỗi thành đường chéo dài, tay kia vung ngược;
+  - chạm xong người còn **trôi theo quán tính**.
+  - Engine tự áp cho mọi đòn khi `pace:'duel'` (duel.js §7 `duelCommit`).
+- **Dứt khoát**: ra đòn nhanh, hiệu ứng tắt sau 2–4 frame. Không có quầng sáng to bồng bềnh.
+- **Bị đánh**: lộn trên không rồi đáp bằng chân (đòn thường); ngã, trượt rồi tự lăn dậy (đòn có `down`).
+- **Di chuyển liên tục**:
+  - lộn qua đầu đổi bên (`crossOver`);
+  - lướt sát sàn (`slideIn`);
+  - phụt lướt trên không (`airDash`);
+  - đạp thân tre / tường (`wallJump`).
+
+## 4. Bộ khối pha (tools/filmgen.py)
+
+| Khối | Ý đồ | Khi nào dùng |
+|---|---|---|
+| `knock_rush(x, kick, meet, special)` | **văng xa → lộn lại → 2 người phụt lao vào nhau → đụng giữa đường** | xương sống của trận; 2–3 lần mỗi hồi |
+| `launch_rush(x, special)` | hất tung → đuổi lên đá → người bị đá lộn lại, lao ngược về | tung hứng trên không |
+| `air_clash(x, special)` | 2 đòn va nhau giữa không trung, văng 2 phía | cao trào giữa hồi |
+| `dash_in(x, move)` | phụt lướt rồi đánh | mở pha từ xa |
+| `combo3(x, end)` / `counter(y)` | jab–cross–hook (đỡ/đỡ/né) rồi phản đòn | nối mạch ngắn giữa các pha văng |
+| `lowhigh(x)` / `slide(x)` / `swap(y)` | thấp-cao, lướt sát sàn, lộn qua đầu đổi bên | đổi nhịp, đổi phía camera |
+| `cut(variant)` | **nghỉ giữa hiệp** ~0.9 s gườm nhau dưới góc cao (KHÔNG đổi bối cảnh) | giữa các hồi |
+
+**Trường biên kịch trên từng nhịp:**
+
+| Trường | Tác dụng |
+|---|---|
+| `special: true` | **chiêu đặc biệt**: dừng tập trung (chậm 0.3×, cận + nghiêng, nền tối, tia tập trung, hào quang hút vào), bung ra nổ + sóng xung kích. 1–2 lần mỗi hồi, dành cho cú quan trọng |
+| `cam: 'wide' \| 'high' \| 'close' \| 'follow'`, `camFor` | chỉ định góc quay |
+| `big: true` | khựng mạnh + sóng xung kích |
+| `down: true` | ngã thật (không lộn lại) |
+| `physics: 'anime'` | văng xa hơn (dùng cho cú văng, đừng dùng cả phim) |
+
+## 4b. Camera và chuyển cảnh (bài học sau khi xem lại)
+
+- **Cái cuốn là camera LUÂN PHIÊN góc quay**, không phải chuyển cảnh.
+- Engine tự xoay 7 cảnh (duel.js `SHOTS`), mỗi cảnh ~1 s:
+  - cận người ra đòn;
+  - trung cảnh 2 người;
+  - cận người chịu đòn;
+  - góc thấp nhìn lên;
+  - camera hạ dần;
+  - góc cao nhìn xuống;
+  - camera nâng dần.
+- Có vật bay thì camera bám theo nó. Cú văng / chiêu đặc biệt được ưu tiên.
+- **Chuyển cảnh** (`sceneCut`, hoặc `exit` + `chase` qua bụi tre trung gian + đẩy khung):
+  - chỉ dùng khi **câu chuyện có lý do** (rượt đuổi xuyên rừng, rơi khỏi vách, đổi ngày → đêm có ý nghĩa);
+  - tối đa 1–2 lần mỗi phim.
+  - Gắn máy móc vào mỗi hồi thì "lãng", phân tâm, chuyển lung tung (người dùng đã góp ý).
+- `open: true` = không tường, rừng vô tận (dời gốc thế giới, tre quấn vòng). Văng xa thì dùng vật lý cinematic; anime chỉ cho chiêu đặc biệt (anime + không tường → bay quá xa, mất nhịp).
+
+## 5. Quy trình viết 1 phim
+
+1. Đọc kịch bản người dùng, chia **6 hồi × ~10 s**. Mỗi hồi chốt 1 khu bối cảnh (ngày / hoàng hôn / sương / đêm) và 1–2 chiêu đặc biệt.
+2. Mỗi hồi: mở bằng `cut` (trừ hồi 1), rồi 2–3 khối văng (`knock_rush` / `launch_rush` / `air_clash`) xen 1–2 khối áp sát ngắn. Các pha vật/quăng theo kịch bản đặt giữa.
+3. Hồi cuối: lùi lấy khoảng → khựng 1 nhịp → **cùng lao vào nhau** (`special`, `big`, `down`) → slow-mo → đóng băng.
+4. `python -I -X utf8 tools/filmgen.py 56 56` rồi `python -I -X utf8 tools/test_combat.py FILM`. Đạt khi:
+   - đủ mọi nhịp;
+   - VIDEO ≈ 60 ± 3 s;
+   - giật < 60 px/frame;
+   - khoảng lặng dài nhất < ~4 s;
+   - đòn ra đúng ý đồ (né / đỡ / trúng).
+5. Chụp lưới ảnh các cú chính (`shots_script.py`) để tự xem camera + hiệu ứng trước khi báo.
+
+**Bẫy đã gặp:**
+- `slowmo.duration` là thời gian MÔ PHỎNG (video = duration / scale).
+- Đòn sau `crossOver` phải chờ `land`.
+- Quăng / nắm chỉ khi đối thủ chạm đất.
+- Người đang bị quăng không tính là đã "đứng dậy".
+- Hồ sơ anime cho cả phim làm người văng mãi, mất nhịp.
+
+## 6. Thêm video tham khảo
+
+- Bỏ vào `Video/` rồi nhắn "phân tích video …".
+- Claude chạy `tools/vidbeat.py`: ra lưới khung hình (tổng quan + dày 4 khung/s) và số đo nhịp (khựng, pha/giây, chuyển khung).
+- Sau đó cập nhật §1–§3 sổ tay này.
+- Muốn học **động tác** (tư thế từng frame) thì dùng pipeline mocap từ video (HUONGDAN_MOCAP.md, `tools/roto`): chọn đoạn sạch, nhân vật tô màu đặc, góc ngang.
+- Ưu tiên kéo thêm: tay không / võ thuật, có vật lộn, có nhiều bối cảnh.

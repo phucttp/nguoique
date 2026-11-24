@@ -25,10 +25,10 @@ def dump(hash_, budget=20000):
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flt = args[0] if args else "all"
 # 'all' → chạy theo từng nhóm (1 trang quá nhiều test sẽ vượt giờ của Edge headless), cộng kết quả
-groups = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "TD", "WP", "FILM", "ACC"] if flt == "all" else [flt]
+groups = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "TD", "WP", "DU", "FILM", "ACC"] if flt == "all" else [flt]
 tp = tt = 0; ok = True; lines = []
 for g in groups:
-    title, out = dump(f"test={g}", budget=60000)
+    title, out = dump(f"test={g}", budget=240000 if g == "FILM" else 60000)   # 2 phim 60s nhiều hiệu ứng: cần nhiều thời gian ảo hơn
     m = title and re.match(r"TEST (\d+)/(\d+)", title)
     if not m:
         ok = False; lines.append(f"NHÓM {g}: KHÔNG CHẠY ĐƯỢC TEST"); continue

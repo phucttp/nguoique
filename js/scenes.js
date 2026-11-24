@@ -135,7 +135,8 @@ function drawTitle(sc) {
 
 function applyCam(c, w) {
   const g = w.sc.ground;                                     // neo ở mặt sàn → zoom không làm nhân vật lơ lửng
-  c.translate(W / 2 + w.cam.x, g + w.cam.y); c.scale(w.cam.zoom, w.cam.zoom); c.translate(-w.cam.fx, -g);
+  c.translate(W / 2 + w.cam.x, g + w.cam.y); if (w.cam.rot) c.rotate(w.cam.rot);   // rot: nghiêng khung (quay phim duel)
+  c.scale(w.cam.zoom, w.cam.zoom * (w.cam.sy || 1)); c.translate(-w.cam.fx, -g - (w.cam.fy || 0));   // sy < 1: GÓC CAO (nhìn xuống)     // fy: tâm dọc (bám người đang bay cao)
 }
 
 function render(w, alpha, debug, refl, cdebug) {
@@ -166,20 +167,26 @@ function render(w, alpha, debug, refl, cdebug) {
   ctx.save();
   applyCam(ctx, w);
   drawSceneBack(w);                                          // cây, cỏ, đèn dây, cờ, chướng ngại, vũng nước, lá
+  if (typeof drawSceneTint === 'function') drawSceneTint(w);   // tông màu khu (hoàng hôn / đêm / sương)
+  if (typeof drawFocus === 'function') drawFocus(w);           // dừng tập trung khi tung chiêu đặc biệt (duel.js)
   w.actors.forEach((a, i) => drawShadow(a, Js[i]));
   w.actors.forEach(a => drawGhosts(a));
   w.actors.forEach((a, i) => drawSpeedLines(a, Js[i]));
   w.actors.forEach(a => drawTrail(a));
   w.actors.forEach(a => drawLimbTrails(a));
+  if (typeof drawSmears === 'function') drawSmears(w);       // duel: dải lưỡi liềm dày khi vung tay/chân
   w.actors.forEach((a, i) => drawActor(a, Js[i]));
   drawProjectiles(w);
+  if (typeof drawBlades === 'function') drawBlades(w);       // luân / phi tiêu bay vòng (duel.js)
   drawParticles(w);
   drawSceneFront(w);                                         // cỏ + lá phía trước nhân vật
   if (debug) w.actors.forEach((a, i) => drawDebug(a, Js[i], w));
   if (cdebug && typeof drawCombatDebug === 'function') drawCombatDebug(w, Js);
   ctx.restore();
 
+  if (typeof drawWipe === 'function') drawWipe(w);           // quét chuyển cảnh (thân tre lớn lướt qua ống kính)
   if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
   ctx.drawImage(vignette, 0, 0);
   drawTitle(w.sc);
 }
@@ -189,9 +196,21 @@ function render(w, alpha, debug, refl, cdebug) {
    vũng nước gợn sóng, chướng ngại vật đứng/bám được (tank | ac | crates).
    Mọi thứ cập nhật theo đồng hồ kịch bản (đứng yên khi hitstop) → xuất video ra giống hệt.
    ====================================================================== */
+const SCENE_X0 = -1500, SCENE_X1 = 2600;          // dải bối cảnh rừng tre (rộng hơn khung nhìn xa nhất); open: dời vòng → vô tận
 class Scene {
+  /* dời toàn bộ bối cảnh theo dx (dời gốc thế giới) — tre / cỏ ra ngoài dải thì quấn sang đầu kia → rừng liền mạch vô tận */
+  shift(dx) {
+    const L = SCENE_X1 - SCENE_X0, wrap = x => { x += dx; while (x < SCENE_X0) x += L; while (x >= SCENE_X1) x -= L; return x; };
+    for (const b of (this.bamboo || [])) b.x = wrap(b.x);
+    for (const g of this.grass) g.x = wrap(g.x);
+    for (const l of this.leaves) l.x += dx;
+    for (const p of (this.puddles || [])) p.x = wrap(p.x);
+    for (const r of this.ripples) r.x += dx;
+    for (const p of this.puffs) p.x += dx;
+  }
   constructor(sc) {
-    const G = this.G = sc.ground, R = this.R = mulberry32(4242);
+    this.seed = sc.sceneSeed || 4242;                 // seed khác → bố cục khác (cắt cảnh sang khu khác: duel.js sceneCut)
+    const G = this.G = sc.ground, R = this.R = mulberry32(this.seed);
     this.kind = sc.scene === 'bamboo' ? 'bamboo' : 'rooftop';
     this.t = 0; this.wind = 0.4; this.puffs = []; this.leaves = []; this.ripples = []; this.prevX = {};
     // chướng ngại: x0..x1, base = chân, top = mặt đứng được
@@ -216,13 +235,13 @@ class Scene {
       this.props = {}; this.planters = []; this.trees = []; this.puddles = [{ x: 620, y: G + 70, rx: 120, ry: 14 }];
       this.leafSrc = [];
       this.bamboo = [];
-      for (let x = -520; x < 1620; x += lerp(70, 150, R())) {
+      for (let x = SCENE_X0; x < SCENE_X1; x += sc.dense ? lerp(34, 62, R()) : lerp(70, 150, R())) {   // dense: bụi tre dày (cảnh trung gian)
         const layer = R() < 0.55 ? 1 : 2;               // 1 = giữa (sau nhân vật), 2 = gần (to, tối, mờ khi che)
         if (layer === 2 && x > 120 && x < 960 && R() < 0.75) continue;   // gần: chủ yếu ở 2 mép khung
         this.bamboo.push({ x, layer, w: layer === 2 ? lerp(34, 48, R()) : lerp(16, 26, R()), ph: R() * TAU, seg: lerp(150, 230, R()), lean: (R() - 0.5) * 0.06 });
       }
       this.grass = this.grass.filter(g => g.front);
-      for (let x = -520; x < 1600; x += 7 + R() * 9) this.grass.push({ x, y: G - 2 + R() * 6, h: lerp(14, 36, R()), n: 2 + ((R() * 3) | 0), ph: R() * TAU });
+      for (let x = SCENE_X0; x < SCENE_X1; x += 7 + R() * 9) this.grass.push({ x, y: G - 2 + R() * 6, h: lerp(14, 36, R()), n: 2 + ((R() * 3) | 0), ph: R() * TAU });
       this.bend = this.grass.map(() => ({ x: 0, v: 0 }));
       this.mist = [0, 1, 2, 3].map(i => ({ y: G - 60 - i * 140, sp: 12 + i * 6, a: 0.10 - i * 0.015, ph: R() * 2000 }));
     }

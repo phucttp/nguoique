@@ -13,7 +13,7 @@ const tipPen = (a, b) => { let m = 0; for (const e of ['handF', 'handB', 'footF'
 const mx = (acc, k, v) => { acc[k] = Math.max(acc[k] ?? -Infinity, v); };
 const mn = (acc, k, v) => { acc[k] = Math.min(acc[k] ?? Infinity, v); };
 const cErr = (w, f) => { let m = 0, n = 0; for (const c of (w.activeContacts || [])) if (f(c) && !c.reaching) { m = Math.max(m, c.err || 0); n++; } return [m, n]; };
-const jumpTrack = (w, acc) => { for (const X of w.actors) { const k = 'px' + X.id; if (acc[k] != null) mx(acc, 'jump', Math.max(Math.abs(X.x - acc[k]), Math.abs((X.yOff || 0) - acc['py' + X.id]))); acc[k] = X.x; acc['py' + X.id] = X.yOff || 0; } };
+const jumpTrack = (w, acc) => { for (const X of w.actors) { const k = 'px' + X.id; if (acc[k] != null && !(w._cutFrame > (acc.lastF ?? -1))) { const dx = Math.abs(X.x - acc[k]), dy = Math.abs((X.yOff || 0) - acc['py' + X.id]); if (Math.max(dx, dy) > (acc.jump || 0)) acc.jwho = X.id + (dx > dy ? ' x' : ' y') + Math.round(Math.max(dx, dy)); mx(acc, 'jump', Math.max(dx, dy)); } acc[k] = X.x; acc['py' + X.id] = X.yOff || 0; } acc.lastF = w.frame; };
 const logOf = (w, st) => w.contactLog.filter(e => e.state === st);
 /* chạy 1 kịch bản phụ (combat v2) tới hết; each(w, acc) mỗi frame → w.acc */
 function sim(script, each) {
@@ -910,6 +910,31 @@ const COMBAT_TESTS = [
       const ok = !!X && X.i === X.beats.length && res.length >= 8 && w.acc.jump < 60;
       return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · ${res.join(' ')} · giật ${r0(w.acc.jump)}px/frame`]; },
   })),
+  {
+    id: 'DU-09', name: 'duel: thế đứng theo phong cách (kungfu: chân dang rộng, khuỵu sâu, tay sau giơ cao) + tự đổi thế sau mỗi pha',
+    script: { pace: 'duel', duration: 4.0, actors: [T_ACT('A', 300, BLUE, { style: 'kungfu' }), T_ACT('B', 700, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'jab', hit: 'block', strength: 'light' }, { by: 'a', do: 'cross', hit: 'block', after: 'free' }] }] },
+    at: [{ t: 0.1, check: (w, A) => { const P = A.basePose(w.t); w._p0 = P; return [P.pelvisH < 200 && P.fFx - P.fBx > 250 && P.hBy < -60, `kungfu: pelvisH ${r0(P.pelvisH)} · rộng chân ${r0(P.fFx - P.fBx)} · tay sau y ${r0(P.hBy)}`]; } }],
+    each: (w, A, B, acc) => { mx(acc, 'si', A.stanceI || 0); },
+    end: (w, acc) => [acc.si >= 1, `số lần đổi thế: ${acc.si}`],
+  },
+  {
+    id: 'DU-10', name: 'duel: trúng đòn → phản ứng PHÓNG ĐẠI theo vùng (bụng gập / ngực ưỡn / mặt ngửa) + trượt lùi có bụi',
+    script: { pace: 'duel', duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 600, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hook', target: 'B', hit: 'body', strength: 'medium' }] },
+    each: (w, A, B, acc) => { const k = B.motion && B.motion.def && B.motion.def.key; if (k && REACT_STYLE[k]) { acc.k = k; mx(acc, 'dl', Math.abs(B.pose.lean - 0.3)); mx(acc, 'dh', Math.abs((B.pose.headTilt || 0))); } mx(acc, 'bx', B.x); },
+    end: (w, acc) => [!!acc.k && (acc.dl > 0.45 || acc.dh > 0.5) && acc.bx > 640, `phản ứng ${acc.k || 'KHÔNG'} (${acc.k ? REACT_STYLE[acc.k] : '-'}) · lệch thân ${(acc.dl ?? 0).toFixed(2)} · đầu ${(acc.dh ?? 0).toFixed(2)} · trượt tới x${r0(acc.bx)}`],
+  },
+  {
+    id: 'DU-11', name: 'open: đòn exit văng khỏi khu → BỤI TRE trung gian → chase đuổi theo → cả 2 tới → KHU ĐÍCH (không giật)',
+    script: { pace: 'duel', open: true, duration: 5.0, actors: [T_ACT('A', 420, BLUE), T_ACT('B', 640, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [
+                { by: 'a', do: 'sideKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', exit: 'dusk' },
+                { by: 'a', do: 'chase', after: 'land' }] }] },
+    each: (w, A, B, acc) => { jumpTrack(w, acc); if (w.scene.seed !== acc.seed) { acc.seeds = (acc.seeds || 0) + (acc.seed != null ? 1 : 0); acc.seed = w.scene.seed; } },
+    end: (w, acc) => { const L = (w.shotLog || []).map(e => e.mode), arr = L.includes('travel-arrive'), mid = L.includes('travel-mid');
+      return [mid && arr && acc.seeds >= 2 && acc.jump < 60 && !!w.scene.tint && Math.abs(w.byId.A.x - w.byId.B.x) < 600, `trung gian ${mid} · tới ${arr} · đổi cảnh ${acc.seeds} · cách ${r0(Math.abs(w.byId.A.x - w.byId.B.x))} · giật ${r0(acc.jump)}`]; },
+  },
   ...[['FILM-01', 'Cuồng chiến – Rừng tre'], ['FILM-02', 'Combo Overdrive']].map(([id, nm]) => ({
     id, name: `Phim "${nm}": đủ mọi nhịp, video ~60s, không giật, không dịch chuyển`,
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
@@ -924,8 +949,71 @@ const COMBAT_TESTS = [
       const ts = H.map(e => e.t), gaps = ts.slice(1).map((t, i) => [t - ts[i], ts[i]]), gmax = gaps.reduce((m, g) => g[0] > m[0] ? g : m, [0, 0]);
       const per = [0, 10, 20, 30, 40, 50].map(a0 => H.filter(e => e.t >= a0 && e.t < a0 + 10).length).join('/');
       const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - 60) < 3;
-      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
+      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl + ' [' + w.acc.jwho + ']' : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
   })),
+
+  /* ---------------- NHỊP ĐẤU TAY ĐÔI (pace:'duel', duel.js) ---------------- */
+  {
+    id: 'DU-01', name: "duel: cú trúng thường khựng ≤2 frame (thường 4–5), flash nhỏ",
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const run = pace => { const w = sim({ pace, duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 600, RED)], events: [{ t: 0.2, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'heavy' }] }); return w.frame - w.step; };   // frame video − bước mô phỏng = số frame khựng
+      const d = run('duel'), n = run(undefined); return [d <= 2 && n > d, `khựng tối đa: duel ${d} frame · thường ${n} frame`]; },
+  },
+  {
+    id: 'DU-02', name: 'duel: bị đá văng → lộn lại, ĐÁP BẰNG CHÂN (không nằm); `down:true` → nằm rồi tự lăn dậy',
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const run = down => sim({ pace: 'duel', duration: 3.0, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)], events: [{ t: 0.2, actor: 'A', action: 'sideKick', target: 'B', hit: 'body', strength: 'heavy', react: 'airKnockback', down }] });
+      const a = run(false), b = run(true), ev = w => (w.physLog || []).filter(e => e.id === 'B').map(e => e.ev);
+      const A = ev(a), B = ev(b);
+      return [A.includes('airRecover') && A.includes('landFeet') && !A.includes('land') && B.includes('land') && B.includes('recover') && a.byId.B.stance === 'stand',
+              `thường: ${A.join('→')} · down: ${B.join('→')}`]; },
+  },
+  {
+    id: 'DU-03', name: 'crossOver: lộn qua đầu đối thủ, đáp phía sau bằng chân, không giật',
+    script: { duration: 2.0, actors: [T_ACT('A', 380, BLUE), T_ACT('B', 620, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'crossOver' }] }] },
+    each: (w, A, B, acc) => { jumpTrack(w, acc); mx(acc, 'h', -(A.yOff || 0)); },
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B, L = (w.physLog || []).some(e => e.id === 'A' && e.ev === 'landFeet');
+      return [A.x > B.x + 100 && L && acc.h > 300 && acc.jump < 60 && A.stance === 'stand', `A x${r0(A.x)} (B x${r0(B.x)}) · cao ${r0(acc.h)} · đáp chân ${L} · giật ${r0(acc.jump)}`]; },
+  },
+  {
+    id: 'DU-04', name: 'throwBlade: luân bay trúng thân (va chạm v2), rồi bay vòng về tay',
+    script: { duration: 3.0, actors: [T_ACT('A', 250, BLUE), T_ACT('B', 800, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'throwBlade', hit: 'chest', strength: 'medium' }] }] },
+    each: (w, A, B, acc) => { mx(acc, 'n', (w.blades || []).length); },
+    end: (w, acc) => { const h = w.hitLog.find(e => e.a === 'A' && e.result === 'hit');
+      return [!!h && h.strike === 'blade' && acc.n >= 1 && (w.blades || []).length === 0, `${h ? 'trúng ' + h.part + '/' + h.region : 'không trúng'} · luân trên sân tối đa ${acc.n} · cuối còn ${(w.blades || []).length}`]; },
+  },
+  {
+    id: 'DU-05', name: 'throwBlade vào người đang thủ → ĐỠ (luân văng ngược)',
+    script: { duration: 3.0, actors: [T_ACT('A', 250, BLUE), T_ACT('B', 800, RED)],
+              events: [{ t: 0.1, actor: 'B', action: 'block', duration: 1.2 }, { t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'throwBlade', hit: 'chest' }] }] },
+    end: w => { const h = w.hitLog.find(e => e.a === 'A'); return [!!h && h.result === 'block', `kết quả: ${h ? h.result : 'không có'}`]; },
+  },
+  {
+    id: 'DU-06', name: 'sceneCut: sang khu khác (seed mới + tông), 2 người về giữa khung, giữ khoảng cách',
+    script: { duration: 1.0, actors: [T_ACT('A', 900, BLUE), T_ACT('B', 1200, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'sceneCut', variant: 'dusk' }] }] },
+    at: [{ t: 0.1, check: w => { w.acc0 = w.scene.seed; return [true, 'seed ' + w.scene.seed]; } }],
+    end: w => { const A = w.byId.A, B = w.byId.B, mid = (A.x + B.x) / 2;
+      return [w.scene.seed !== w.acc0 && !!w.scene.tint && Math.abs(mid - W / 2) < 30 && Math.abs((B.x - A.x) - 300) < 40, `seed ${w.acc0}→${w.scene.seed} · tint ${!!w.scene.tint} · giữa ${r0(mid)} · cách ${r0(B.x - A.x)}`]; },
+  },
+  {
+    id: 'DU-07', name: 'airDash: phụt phản lực lướt tới đối thủ rồi đáp chân',
+    script: { duration: 2.0, actors: [T_ACT('A', 200, BLUE), T_ACT('B', 900, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'airDash' }] }] },
+    each: (w, A, B, acc) => jumpTrack(w, acc),
+    end: (w, acc) => { const A = w.byId.A, L = (w.physLog || []).filter(e => e.id === 'A').map(e => e.ev);
+      return [L.includes('airDash') && L.includes('landFeet') && A.x > 450 && acc.jump < 60, `A x${r0(A.x)} · ${L.join('→')} · giật ${r0(acc.jump)}`]; },
+  },
+  {
+    id: 'DU-08', name: 'duel: combo jab → cross → hook nối nhanh hơn hẳn chế độ thường',
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const run = pace => { const w = sim({ pace, duration: 3, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 610, RED)], events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [
+        { by: 'a', do: 'jab', hit: 'block', strength: 'light' }, { by: 'a', do: 'cross', hit: 'block' }, { by: 'a', do: 'hook', hit: 'block' }] }] });
+        const B = (w.beatLog || []).filter(b => /jab|cross|hook/.test(b.do)); return B.length === 3 ? B[2].t - B[0].t : 99; };
+      const d = run('duel'), n = run(undefined); return [d < n * 0.75, `jab→hook: duel ${d.toFixed(2)}s · thường ${n.toFixed(2)}s`]; },
+  },
 ];
 
 /* chạy test: filter 'all' | 'P1' | 'P1-03' → { pass, total, lines } */

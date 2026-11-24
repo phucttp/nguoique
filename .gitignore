@@ -6,3 +6,4 @@ tools/roto/out/
 __pycache__/
 *.pyc
 _s_*.png
+out/

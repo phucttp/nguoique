@@ -8,10 +8,13 @@ const TRAIL_FRAMES = 6, TRAIL_SUB = 5;          // vệt chém: 6 frame gần nh
 class WorldFX {
   /* ---- FX core ---- */
   impact(x, y, imp, color, size) {
-    this.freeze = Math.max(this.freeze, imp.hitstop | 0);
-    this.shake = Math.max(this.shake, imp.shake);
-    this.punch = Math.max(this.punch, imp.shake * 0.0019);
-    this.flash = Math.max(this.flash, Math.min(0.3, imp.shake * 0.008));
+    const duel = this.sc && this.sc.pace === 'duel' && !imp.big;          // duel: khựng ≤2 frame, flash nhỏ, rung nhẹ (trừ cú lớn `big`)
+    const hs = duel ? Math.min(imp.hitstop | 0, 2) : imp.hitstop | 0, sh = duel ? imp.shake * 0.6 : imp.shake;
+    if (duel) size *= 0.6;
+    this.freeze = Math.max(this.freeze, hs);
+    this.shake = Math.max(this.shake, sh);
+    this.punch = Math.max(this.punch, sh * 0.0019);
+    this.flash = Math.max(this.flash, Math.min(duel ? 0.12 : 0.3, sh * 0.008));
     if (imp.hitstop > 0 || imp.shake > 0)
       this.particles.push({ type: 'flash', x, y, r: size, life: 0.16, max: 0.16, color, rot: this.rng() * Math.PI });
   }
@@ -321,6 +324,8 @@ class WorldFX {
       else if (p.type === 'ember') { p.vx *= 0.92; p.vy = p.vy * 0.95 + p.g * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r *= 0.97; }
       else if (p.type === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx * DT; p.y += p.vy * DT; p.r += 50 * DT; }
       else if (p.type === 'ring') { p.r += p.vr * DT; p.vr *= 0.87; }
+      else if (p.type === 'smoke') { p.vx *= 0.9; p.vy = p.vy * 0.9 - 40 * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r += p.gr * DT; }
+      else if (p.type === 'boom') { p.r += (p.R - p.r) * 0.35; }
     }
     this.particles = this.particles.filter(p => p.life > 0);
     if (this.particles.length > 900) this.particles.splice(0, this.particles.length - 900);
@@ -333,9 +338,11 @@ class WorldFX {
       const p = a.J[k]; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y - (k === 'head' ? DIM.headR : 0));
     }
     for (const pr of this.projectiles) { x0 = Math.min(x0, pr.x); x1 = Math.max(x1, pr.x); }
-    const g = this.sc.ground, span = x1 - x0 + 300;
-    const z = clamp(Math.min(W / span, g / Math.max(g - y0 + 160, 1)), 0.55, 1);
+    const duel = this.sc.pace === 'duel';                     // duel: khung RỘNG (thấy cả 2 người + khoảng trống để lướt / bay qua)
+    const g = this.sc.ground, span = x1 - x0 + (duel ? 640 : 300);
+    const z = clamp(Math.min(W / span, g / Math.max(g - y0 + (duel ? 320 : 160), 1)), duel ? 0.45 : 0.55, duel ? 0.78 : 1);
     const half = W / 2 / z, mid = (x0 + x1) / 2;
+    if (duel && typeof duelShot === 'function') return duelShot(this, { x: mid, z, y: 0, rot: 0 });   // quay phim tự động: theo người văng / cận lấy đà / đổi bố cục
     return { x: mid, z };                                     // bám tự do (sân có giới hạn riêng)
   }
   updateCam(frozen) {
@@ -344,9 +351,14 @@ class WorldFX {
     this.cam.y = (this.rng() * 2 - 1) * this.shake;
     if (!frozen) {
       this.punch *= 0.86; this.flash *= 0.8;
-      const t = this.camTarget(), K = 7, c = this.cam;            // lò xo tới hạn, ~0.4s bắt kịp
+      const t = this.camTarget(), K = this.sc.pace === 'duel' ? 5 : 7, c = this.cam;   // lò xo tới hạn, ~0.4s bắt kịp (duel: lia mượt hơn)
       c.fxv += (K * K * (t.x - c.fx) - 2 * K * c.fxv) * DT; c.fx += c.fxv * DT;
       c.fzv += (K * K * (t.z - c.fz) - 2 * K * c.fzv) * DT; c.fz += c.fzv * DT;
+      if (t.cut) { c.fx = t.x; c.fz = t.z; c.fy = t.y || 0; c.rot = t.rot || 0; c.fxv = c.fzv = c.fyv = c.rotv = 0; }   // cắt khung (hard cut)
+      const Ky = K * 0.9;
+      c.fyv += (Ky * Ky * ((t.y || 0) - c.fy) - 2 * Ky * c.fyv) * DT; c.fy += c.fyv * DT;
+      c.rotv += (K * K * ((t.rot || 0) - c.rot) - 2 * K * c.rotv) * DT; c.rot += c.rotv * DT;
+      c.sy = (c.sy || 1) + ((t.sy || 1) - (c.sy || 1)) * 0.12;
     }
     this.cam.zoom = this.cam.fz * (1 + this.punch);
   }
@@ -503,6 +515,16 @@ function drawParticles(w) {
         ctx.moveTo(p.x - cx * L, p.y - cy * L); ctx.lineTo(p.x + nx * wd * sc, p.y + ny * wd * sc);
         ctx.lineTo(p.x + cx * L, p.y + cy * L); ctx.lineTo(p.x - nx * wd * sc, p.y - ny * wd * sc); ctx.closePath(); ctx.fill();
       }
+    } else if (p.type === 'scratch') {         // nét cào mảnh toả ra từ điểm chạm (học mau3) — sắc, ngắn
+      const g = 1 - k, d0 = p.L * (0.12 + 0.75 * g), d1 = p.L * (0.45 + 0.75 * g);
+      const cx = Math.cos(p.ang), cy = Math.sin(p.ang);
+      ctx.globalAlpha = Math.min(1, k * 2.2); ctx.strokeStyle = p.color; ctx.lineWidth = p.w * (0.35 + 0.65 * k);
+      ctx.beginPath(); ctx.moveTo(p.x + cx * d0, p.y + cy * d0); ctx.lineTo(p.x + cx * d1, p.y + cy * d1); ctx.stroke();
+    } else if (p.type === 'boom') {            // quả cầu nổ năng lượng (duel)
+      const g2 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      g2.addColorStop(0, 'rgba(255,255,255,1)'); g2.addColorStop(0.3, 'rgba(255,240,180,.95)'); g2.addColorStop(0.6, p.color); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'shock') {           // sóng xung kích dẹt trên sàn
       ctx.strokeStyle = p.color; ctx.globalAlpha = k; ctx.lineWidth = 10 * k + 2;
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.16, 0, 0, TAU); ctx.stroke();
@@ -537,6 +559,9 @@ function drawParticles(w) {
     const k = p.life / p.max;
     if (p.type === 'dust') {
       ctx.globalAlpha = k * 0.28; ctx.fillStyle = '#b8c2e0';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+    } else if (p.type === 'smoke') {           // khói bùng sau va chạm nặng (duel)
+      ctx.globalAlpha = k * p.a; ctx.fillStyle = p.color || '#9aa3b8';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'debris') {
       ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = '#3a3f55';

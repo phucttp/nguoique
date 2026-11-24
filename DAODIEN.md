@@ -426,3 +426,49 @@ Xem trước: trình duyệt kỹ thuật → "Nghiệm thu (2 spec)" (dùng h�
 - Né chắc ăn: đòn tay nhanh → `slip`/`parry`/`block`; đá vòng vào đầu → `highBlock`; đòn lao người / bay (gối bay, dropkick, meteor) → `backstep`. `duck` hay trễ với cross / đá CMU.
 - Đòn sau `kipUp` dùng `after:'end'` (chờ dậy xong) — `'up'` có thể bắn cùng frame với kipUp → giật.
 - Kiểm tra: `python -I -X utf8 tools/test_combat.py FILM` → số nhịp, VIDEO giây, giật, đòn/hồi, khoảng lặng dài nhất, kết quả từng đòn.
+
+## 19. Nhịp DUEL (`pace: 'duel'`) — kỹ thuật (biên kịch xem BIENKICH.md)
+Bật ở đầu kịch bản (combat v2). Kịch bản không có cờ này chạy như cũ.
+
+**Nhịp & cảm giác**
+- Khựng ≤ 2 frame, flash nhỏ (đòn `big` / chiêu `special` vẫn khựng mạnh).
+- Nối combo khi đòn trước đạt 45%; ra đòn ×1.2; chạy ×1.35.
+- Bị đánh bay (airKnockback / launch) → qua đỉnh quỹ đạo tự lộn lại, đáp bằng chân (`airRecover` → `landFeet`). Đòn có `down: true` → ngã, nằm 0.22 s rồi tự lăn dậy. Không cần `kipUp` sau mỗi cú văng.
+
+**Nhịp mới** (`js/combat/duel.js`, timeline):
+
+| Nhịp | Tác dụng |
+|---|---|
+| `crossOver` | lộn qua đầu, đổi bên |
+| `slideIn` | lướt sát sàn |
+| `airDash` | phụt phản lực, tia điện bám giày |
+| `throwBlade` | luân bay vòng, va chạm v2 |
+| `sceneCut` (`variant`: day / dusk / mist / night) | sang khu khác + tông màu |
+
+**Camera tự động** (duel.js §4, `w.shot` / `w.shotLog`):
+- **follow**: cú văng ≥ 650 px/s → cận điểm chạm 0.25 s rồi lia theo người bị văng.
+- **close**: đòn lớn → cận người ra đòn.
+- **compose**: ~1.4 s đổi bố cục (lệch, nghiêng, độ rộng).
+- Biên kịch chỉ định bằng `cam: 'wide' | 'high' | 'close' | 'follow'` + `camFor`.
+
+**Chiêu đặc biệt** (`special: true`)
+- Dừng tập trung: chậm 0.3×, cận + nghiêng, nền tối, tia tập trung, vòng năng lượng hút vào.
+- Bung: `big` → nổ + sóng xung kích.
+
+**Hiệu ứng đòn** (học mau3): nét cào mảnh theo hướng lực + lõi chớp, tắt sau 2–4 frame.
+- Nặng: thêm vệt cắt, mảnh vỡ, ít khói.
+- Đặc biệt: thêm cầu nổ + tia điện.
+- Vệt vung: dải lưỡi liềm dày từ khuỷu/gối tới mũi.
+
+**Toàn thân ra chiêu** (`duelCommit`, áp cả keyframe lẫn mocap):
+- Đòn tay: đổ thân, hạ hông, duỗi chân sau, tay kia vung ngược, vượt đà.
+- Đòn chân: thân đối trọng, tay quăng mở.
+
+**Bẫy đã gặp:**
+- `up` / `land` phải chờ gốc < 20 px và không đang bị quăng — vừa đáp chân / đang bị nhấc mà ra lệnh thì gốc rơi tức thì (giật).
+- Quăng / nắm chỉ khi đối thủ chạm đất.
+- Đòn sau `crossOver` chờ `land`.
+
+**Test:**
+- `DU-01..08` (duel).
+- `FILM-01/02`: số nhịp, VIDEO thật, giật (bỏ qua frame cắt cảnh), đòn/hồi, khoảng lặng.

@@ -28,7 +28,7 @@ function parseScript(text) {
     const color = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(a.color || '') ? a.color : '#ffffff';
     const weapon = WEAPONS.includes(a.weapon) ? a.weapon : (a.weapon == null ? 'none' : 'sword');
     return { id, color, weapon, x: Number.isFinite(+a.x) ? +a.x : 540, y: Number.isFinite(+a.y) && a.y != null ? +a.y : 1400,
-             facing: a.facing ? Math.sign(a.facing) : 0, boots: !!a.boots };
+             facing: a.facing ? Math.sign(a.facing) : 0, boots: !!a.boots, style: typeof a.style === 'string' ? a.style : null };
   });
   const num = v => v != null && Number.isFinite(+v);
   const events = (s.events || []).map((e, i) => {
@@ -54,7 +54,7 @@ function parseScript(text) {
                loop: !!e.loop, snap: e.snap !== false,
                target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
                strength: ['light', 'medium', 'heavy'].includes(e.strength) ? e.strength : 'medium', react: typeof e.react === 'string' ? e.react : null,
-               physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, hScale: num(e.hScale) ? +e.hScale : null, rotScale: num(e.rotScale) ? +e.rotScale : null, yawTurns: num(e.yawTurns) ? +e.yawTurns : null, force: num(e.force) ? +e.force : null, reverse: !!e.reverse, };
+               physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, big: !!e.big, down: !!e.down, special: !!e.special, exit: typeof e.exit === 'string' ? e.exit : null, cam: typeof e.cam === 'string' ? e.cam : null, camFor: num(e.camFor) ? +e.camFor : null, hScale: num(e.hScale) ? +e.hScale : null, rotScale: num(e.rotScale) ? +e.rotScale : null, yawTurns: num(e.yawTurns) ? +e.yawTurns : null, force: num(e.force) ? +e.force : null, reverse: !!e.reverse, };
     }
     if (!(e.action in ACTIONS) && !(e.action in MOVES))
       throw new Error(`events[${i}]: action "${e.action}" chưa hỗ trợ.\nCơ bản: ${Object.keys(ACTIONS).join(', ')}\nThư viện: ${Object.keys(MOVES).join(', ')}`);
@@ -67,8 +67,8 @@ function parseScript(text) {
     const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action] ?? (typeof GRAPPLE_ACTIONS !== 'undefined' ? GRAPPLE_ACTIONS[e.action] : undefined));
     if (e.action === 'step' && !num(e.duration)) e._autoDur = true;
     return { t: +e.t, actor: String(e.actor), action: e.action, duration, to, height: +e.height || null, push: num(e.push) ? +e.push : null, prop: typeof e.prop === 'string' ? e.prop : null,
-             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, beats: Array.isArray(e.beats) ? e.beats : null, with: e.with != null ? String(e.with) : null, physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, hScale: num(e.hScale) ? +e.hScale : null, rotScale: num(e.rotScale) ? +e.rotScale : null, yawTurns: num(e.yawTurns) ? +e.yawTurns : null, force: num(e.force) ? +e.force : null, reverse: !!e.reverse, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
-             hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null,
+             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, beats: Array.isArray(e.beats) ? e.beats : null, with: e.with != null ? String(e.with) : null, physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, big: !!e.big, down: !!e.down, special: !!e.special, exit: typeof e.exit === 'string' ? e.exit : null, cam: typeof e.cam === 'string' ? e.cam : null, camFor: num(e.camFor) ? +e.camFor : null, hScale: num(e.hScale) ? +e.hScale : null, rotScale: num(e.rotScale) ? +e.rotScale : null, yawTurns: num(e.yawTurns) ? +e.yawTurns : null, force: num(e.force) ? +e.force : null, reverse: !!e.reverse, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
+             hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null, big: !!e.big, down: !!e.down, special: !!e.special, exit: typeof e.exit === 'string' ? e.exit : null, cam: typeof e.cam === 'string' ? e.cam : null, camFor: num(e.camFor) ? +e.camFor : null,
              shake: num(e.shake) ? Math.max(0, +e.shake) : null, _i: i,
              target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
              strength: ['light', 'medium', 'heavy'].includes(e.strength) ? e.strength : 'medium', react: typeof e.react === 'string' ? e.react : null,
@@ -86,7 +86,8 @@ function parseScript(text) {
   const combat = s.combat === 'v2' ? 'v2' : null;
   const physics = combat ? (PHYSICS_PROFILES.includes(s.physics) ? s.physics : 'cinematic') : null;
   return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics,
-           ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60 };   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
+           ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60,
+           pace: s.pace === 'duel' ? 'duel' : null, open: !!s.open };   // open: KHÔNG tường mép sân — văng ra khỏi khu → chuyển cảnh qua cảnh trung gian (duel.js §9)   // pace 'duel': nhịp đấu tay đôi kiểu Supreme Duelist (combat v2) — xem DAODIEN §19   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
 }
 
 /* ---------------- World (deterministic sim) ----------------
@@ -103,10 +104,11 @@ class World extends WorldFX {
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
     this.hitLog = []; this.attacks = []; this.contacts = []; this.contactLog = []; this.activeContacts = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
-    this.cam = { x: 0, y: 0, zoom: 1, fx: W / 2, fz: 1, fxv: 0, fzv: 0 };   // fx/fz: camera bám theo nhân vật
+    this.cam = { x: 0, y: 0, zoom: 1, fx: W / 2, fz: 1, fxv: 0, fzv: 0, fy: 0, fyv: 0, rot: 0, rotv: 0, sy: 1 };   // fy / rot: quay phim duel (duel.js)   // fx/fz: camera bám theo nhân vật
     this.actors = this.sc.actors.map((d, i) => new Actor(d, i));
     this.byId = {};
     for (const a of this.actors) this.byId[a.id] = a;
+    if (this.sc.pace === 'duel') this.sc.actors.forEach((d, i) => { const a = this.actors[i]; if (a) { a.duelStyle = d.style || (i === 0 ? 'brawler' : 'kungfu'); a.stanceI = 0; } });   // duel: phong cách thế đứng
     for (const a of this.actors) {
       if (!a.explicitFacing) a.fx = a.fTarget = a.towardOpp(this);
       a.solve(); a.prevJ = a.J;
@@ -141,7 +143,7 @@ class World extends WorldFX {
     }
     if (this.sc.combat === 'v2') physStep(this);                // v2: vật lý văng (gốc + góc xoay) theo đồng hồ kịch bản
     for (const a of this.actors) a.update(this);
-    if (this.sc.combat === 'v2') { combatPostUpdate(this); runExchanges(this); }   // v2: sân → tách thân → tiếp xúc → chân trụ → va chạm → chống xuyên → nhịp phối hợp
+    if (this.sc.combat === 'v2') { combatPostUpdate(this); runExchanges(this); if (typeof duelPostUpdate === 'function') duelPostUpdate(this); }   // v2: sân → tách thân → tiếp xúc → chân trụ → va chạm → chống xuyên → nhịp phối hợp
     if (this.sc.combat !== 'v2') for (const a of this.actors) {   // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
       const lo = -260, hi = W + 260;
       if (a.x < lo) a.x += (lo - a.x) * 0.12; else if (a.x > hi) a.x -= (a.x - hi) * 0.12;   // kéo về êm, không giật
@@ -170,6 +172,7 @@ class World extends WorldFX {
     }
     const a = this.byId[ev.actor], d = ev.duration, st = ev.t;
     if (this.sc.combat === 'v2' && ev.action === 'exchange') { startExchange(this, ev); return; }
+    if (typeof duelOnFire === 'function') duelOnFire(this, ev, a);         // duel: cận cảnh người ra đòn lớn
     if (this.sc.combat === 'v2' && a && a.phys && a.phys.air && ev.air && ev.action !== 'slowmo') {   // ra đòn GIỮA KHÔNG TRUNG: lấy lại thăng bằng, vẫn bay theo quán tính
       if (!a.phys.ctrl) { const s = a.sp.rot; s.x = ((s.x % TAU) + TAU + Math.PI) % TAU - Math.PI; s.v = 0; a.phys.ctrl = true; physLog(this, a, 'airControl'); }
     } else if (this.sc.combat === 'v2' && a && a.phys && ev.action !== 'slowmo' && !ev._auto) {   // v2: lệnh mới của kịch bản → tắt vật lý văng
@@ -247,7 +250,7 @@ class World extends WorldFX {
         const TT = !ev.to && ev.target && this.byId[ev.target];          // tiếp cận: dừng cách mục tiêu 'gap' px
         const tx = ev.to ? ev.to[0] : TT ? TT.x - (Math.sign(TT.x - a.x) || 1) * (ev.gap ?? 190) : a.x + a.towardOpp(this) * 120, dist = Math.abs(tx - a.x);
         const relaxed = ev.action === 'walk', gait = ev.action === 'run' ? 'run' : ev.action === 'sneak' ? 'sneak' : null;
-        const spd = (gait === 'run' ? 720 : gait === 'sneak' ? 180 : relaxed ? 260 : 420) * (this.sc.tempo || 1);
+        const spd = (gait === 'run' ? 720 : gait === 'sneak' ? 180 : relaxed ? 260 : 420) * (this.sc.tempo || 1) * (this.sc.pace === 'duel' ? 1.35 : 1);   // duel: chạy áp sát nhanh hơn
         a.motion = { type: 'step', relaxed, gait, start: st, dur: ev.duration > 0.05 ? ev.duration : Math.max(0.25, dist / spd), fx: a.x, tx, fg: a.ground, tg,
                      cycles: Math.max(1, Math.round(dist / (gait === 'run' ? 330 : gait === 'sneak' ? 120 : relaxed ? 180 : 220))) };
         a.yOff = 0; break;
@@ -355,6 +358,7 @@ class World extends WorldFX {
       const J = T.J, p = h.point || (Math.abs(J.handF.x - A.x) < Math.abs(J.handB.x - A.x) ? J.handF : J.handB);
       this.burst(p.x, p.y, -Math.PI / 2, 2.6, 22, ['#ffd35a', '#ffffff'], 500, 1500, 0.4, 5);
       this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); this.sfx('clash', T, 0.7);
+      if (typeof duelBlockFx === 'function') duelBlockFx(this, p, A, T);   // duel: mưa tia lửa + vòng chắn
       if (h.result !== 'clash') this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: h.result || 'block', region, part: h.part, x: Math.round(p.x), y: Math.round(p.y) });
       return;
     }
@@ -378,7 +382,10 @@ class World extends WorldFX {
     this.burst(p.x, p.y, ang, TAU, Math.round(P.sparks / 3), ['#ffffff'], 250, 800, 0.25, 3);
     this.ring(p.x, p.y, '#ffffff', 1500 * k, 0.28, 12 * k);
     if (strength === 'heavy') { this.ring(p.x, p.y, A.color, 1000, 0.4, 8); this.particles.push({ type: 'shock', x: T.x, y: T.ground, r: 20, vr: 1400, life: 0.35, max: 0.35, color: '#ffffff' }); }
-    this.impact(p.x, p.y, P, strength === 'heavy' ? '#ffffff' : '#ffe27a', P.size);
+    this.impact(p.x, p.y, h.big ? { ...P, big: true } : P, strength === 'heavy' ? '#ffffff' : '#ffe27a', P.size);
+    if (h.big && typeof duelBigImpact === 'function') duelBigImpact(this, p.x, p.y, A.color);   // chiêu đặc biệt: sóng xung kích + vòng sáng lớn
+    if (typeof duelHitFx === 'function' && !h.blockFx) duelHitFx(this, h, p, A, T, strength, dir);   // duel: hiệu ứng va chạm phân cấp
+    if (typeof duelHitPush === 'function') duelHitPush(this, T, A, strength);   // duel: trượt lùi (phản ứng văng sẽ ghi đè bằng vật lý)
     if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[h.weapon]) {          // vũ khí v2: VẾT CẮT sáng xuyên qua người theo hướng lưỡi quét
       const ca = h.vel && Math.hypot(h.vel.x, h.vel.y) > 50 ? Math.atan2(h.vel.y, h.vel.x) : ang;
       this.particles.push({ type: 'cut', x: p.x, y: p.y, ang: ca, L: 260 + 160 * k, life: 0.32, max: 0.32, color: A.color });
@@ -390,7 +397,7 @@ class World extends WorldFX {
     let react = h.react || (REACTIONS[region] || REACTIONS.chest)[strength];
     if (T.yOff < -40 && !h.react) react = 'airKnockback';                     // trúng khi đang bay
     if (this.sc.combat === 'v2' && (LAUNCH_REACTS.has(react) || (T.phys && T.phys.air))) {   // v2: văng theo VẬT LÝ (lực, hướng, chỗ trúng)
-      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, weapon: h.weapon, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, recover: h.recover, by: A.id });
+      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, weapon: h.weapon, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, down: h.down, big: h.big, exit: h.exit, recover: h.recover, by: A.id });
       if (ph) return;
       react = (REACTIONS[region] || REACTIONS.chest).medium;               // cú đánh không đủ lực để hất bay → chỉ giật lùi tại chỗ
     }
@@ -480,8 +487,10 @@ function updateTimeUI() {
   if (!scrubbing) scrub.value = world.videoT;
 }
 
+const HEADLESS_TEST = /[#&](test=|audit)/.test(location.hash);   // chế độ test / audit: không chạy vòng vẽ (vẽ hiệu ứng duel bằng CPU rất nặng → test quá giờ)
 function frame(now) {
   const el = Math.min((now - last) / 1000, 0.1); last = now;
+  if (HEADLESS_TEST) return;
   if (Exporter.active) {                         // đang xuất: exporter lái đồng hồ theo audio
     Exporter.step();
     render(world, world.subAlpha != null ? world.subAlpha : 1, false, optRefl.checked);
@@ -759,7 +768,8 @@ if (/audit/.test(location.hash) && world) {
         if (/^(kipUp|struggleUp|getUp)$/.test(lk) || /lie|down/i.test(L.stance)) bad.push(`${W2.t.toFixed(2)} ${a.id} bám vào ${L.id} khi ${L.id} chưa đứng vững (${lk || L.stance})`);
       }
       // GIẬT VỊ TRÍ: dịch > 60px trong 1 frame
-      if (a._ax != null && Math.abs(a.x - a._ax) > 60) bad.push(`${W2.t.toFixed(2)} ${a.id} giật vị trí ${Math.round(a._ax)}→${Math.round(a.x)}`);
+      if (a._ax != null && Math.abs(a.x - a._ax) > 60 && !(W2._cutFrame > (a._auF ?? -1))) bad.push(`${W2.t.toFixed(2)} ${a.id} giật vị trí ${Math.round(a._ax)}→${Math.round(a.x)}`);
+      a._auF = W2.frame;
       a._ax = a.x;
     }
     // CHỒNG NGƯỜI: 2 người cùng đứng, không ghép đôi, cách nhau < 80px quá 0.15s

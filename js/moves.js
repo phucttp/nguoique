@@ -1067,6 +1067,8 @@ function runMove(a, w, m, p, I, upperOnly) {
     P.hFx += Math.sin(f * 2.1) * k; P.hFy += Math.sin(f * 2.9 + 1) * k;
     P.hBx += Math.sin(f * 2.5 + 2) * k; P.lean += Math.sin(f * 1.7) * k * 0.004;
   }
+  if (typeof duelCommit === 'function') duelCommit(a, w, m, p, P);   // duel: toàn thân ra chiêu
+  if (typeof duelReact === 'function') duelReact(a, w, m, p, P);     // duel: phản ứng trúng đòn phóng đại
   out.pose = P;
   if (inWin(p, d.jets)) a.jetting = true;
   if (inWin(p, d.slashing)) out.slashing = true;
@@ -1146,6 +1148,7 @@ function runMocap(a, w, m, p, I, out) {
   P.fFx = r[7] * fv; P.fFy = r[8]; P.fBx = r[9] * fv; P.fBy = r[10];
   P.wAng = fv > 0 ? r[11] : Math.PI - r[11];
   P.rot = 0; P.piv = 70; P.aura = 0;
+  if (typeof duelCommit === 'function') duelCommit(a, w, m, p, P);   // duel: toàn thân ra chiêu (cả clip mocap)
   out.pose = P; out.lockFacing = true;
   const tt = p * m.dur;
   out.raw = tt > 0.12 && tt < m.dur - 0.1;                      // đầu/cuối clip: lò xo thường → chuyển mềm sang/từ tư thế khác
