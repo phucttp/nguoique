@@ -11,6 +11,7 @@ function impactOf(ev) {
 }
 const hasImpact = ev => ev.hitstop != null || ev.shake != null;
 
+const V2_DEFENSE = { duck: 'duckV2' };
 const PHYSICS_PROFILES = ['realistic', 'cinematic', 'anime', 'superhuman'];
 function parseScript(text) {
   let s;
@@ -98,7 +99,7 @@ class World extends WorldFX {
     this.cues = [];                                   // cue âm thanh (xem audio.js)
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
-    this.hitLog = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
+    this.hitLog = []; this.attacks = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
     this.cam = { x: 0, y: 0, zoom: 1, fx: W / 2, fz: 1, fxv: 0, fzv: 0 };   // fx/fz: camera bám theo nhân vật
     this.actors = this.sc.actors.map((d, i) => new Actor(d, i));
     this.byId = {};
@@ -136,6 +137,7 @@ class World extends WorldFX {
       if (this.pendingHits[i].time <= this.t + 1e-9) this.applyHit(this.pendingHits.splice(i, 1)[0]); else i++;
     }
     for (const a of this.actors) a.update(this);
+    if (this.sc.combat === 'v2') resolveAttacks(this);          // v2: va chạm hình học trên khung xương vừa giải
     for (const a of this.actors) {                             // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
       const lo = -260, hi = W + 260;
       if (a.x < lo) a.x += (lo - a.x) * 0.12; else if (a.x > hi) a.x -= (a.x - hi) * 0.12;   // kéo về êm, không giật
@@ -268,24 +270,30 @@ class World extends WorldFX {
                : ev.action === 'slash' ? SLASH_IMPACT : (typeof impactFrac === 'function' ? impactFrac(ev.action) : 0.5);
     const time = ev.t + frac * ev.duration;
     const P = IMPACT_PRESET[ev.strength] || IMPACT_PRESET.medium;
+    const v2 = this.sc.combat === 'v2';
     const dTr = hasMocap() && MOCAP.tracks[ev.hit];
     if (dTr && dTr.meta) {                                      // phòng thủ bằng clip CMU (vd "cmu_block_left_1"): canh frame đỡ trùng frame đòn
       const dm = dTr.meta, lead = dm.hit ?? dm.duration / 2;
       this.injected.push({ t: Math.max(ev.t, time - lead), actor: T.id, action: 'mocap', src: ev.hit, from: 0, to: dm.duration, duration: dm.duration, travel: 0.4, _auto: true });
+      if (v2) { registerAttack(this, a, T, ev, time, P); return; }
       this.pendingHits.push({ time, attacker: a, target: T, region: 'chest', strength: 'light', blockFx: true, P: IMPACT_PRESET.light });
       return;
     }
     if (DEFENSE_LEAD[ev.hit] != null) {                       // phòng thủ: tự cho mục tiêu đỡ/né đúng lúc
-      const lead = DEFENSE_LEAD[ev.hit], act = ev.hit;
+      const act = v2 && V2_DEFENSE[ev.hit] ? V2_DEFENSE[ev.hit] : ev.hit;   // v2 dùng biến thể né/đỡ đúng hình học
+      // v2: né/đỡ phải XONG tư thế khi khung tiếp xúc mở (sớm hơn lúc ra đòn ~0.12·dur) + trễ lò xo tư thế ~0.05s
+      const lead = DEFENSE_LEAD[ev.hit] + (v2 && act !== 'jump' ? Math.max(0.05, 0.12 * (ev.duration || 0.4)) + 0.05 : 0);
       const dEv = { t: Math.max(ev.t, time - lead), actor: T.id, action: act, _auto: true,
         duration: act === 'block' ? 0.3 : act === 'jump' ? 0.7 : (MOVES[act] ? MOVES[act].dur : 0.35), to: null,
         height: act === 'jump' ? 300 : null, hitstop: act === 'block' || /Block|parry/.test(act) ? P.hitstop - 1 : 0, shake: P.shake * 0.7,
         push: act === 'block' ? (ev.strength === 'heavy' ? 70 : ev.strength === 'light' ? 20 : 40) : null };
       if (act === 'jump') { const dir = Math.sign(T.x - a.x) || 1; dEv.to = [T.x + dir * 90, T.ground]; }
       this.injected.push(dEv);
+      if (v2) registerAttack(this, a, T, ev, time, P);
       return;
     }
-    if (ev.hit === 'miss') return;
+    if (ev.hit === 'miss') return;                              // v2: 'miss' = cố ý đánh hụt (nhử) → không tính va chạm
+    if (v2) { registerAttack(this, a, T, ev, time, P); return; }
     this.pendingHits.push({ time, attacker: a, target: T, region: ev.hit, strength: ev.strength, react: ev.react, P });
   }
   /* động tác ghép đôi: cả 2 nhân vật cùng chạy 1 bộ điều khiển chung */
@@ -327,16 +335,17 @@ class World extends WorldFX {
   applyHit(h) {
     const { attacker: A, target: T, region, strength, P } = h;
     if (h.blockFx) {                                            // đỡ bằng clip: tia lửa tại tay gần đối thủ nhất
-      const J = T.J, p = Math.abs(J.handF.x - A.x) < Math.abs(J.handB.x - A.x) ? J.handF : J.handB;
+      const J = T.J, p = h.point || (Math.abs(J.handF.x - A.x) < Math.abs(J.handB.x - A.x) ? J.handF : J.handB);
       this.burst(p.x, p.y, -Math.PI / 2, 2.6, 22, ['#ffd35a', '#ffffff'], 500, 1500, 0.4, 5);
       this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); this.sfx('clash', T, 0.7);
-      this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'block', region });
+      if (h.result !== 'clash') this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: h.result || 'block', region, part: h.part, x: Math.round(p.x), y: Math.round(p.y) });
       return;
     }
     if (T.stance !== 'stand' && /lie|down/i.test(T.stance)) { this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'ignored', region }); return; }   // đang nằm: không phản ứng lại
     const dir = Math.sign((T.x + (T.sepX || 0)) - (A.x + (A.sepX || 0))) || -Math.sign(T.fx) || 1;
-    let p = this.regionPoint(T, region);
-    {                                                           // chi gần mục tiêu nhất (tay/chân/mũi kiếm)
+    let p = h.geo ? h.point : this.regionPoint(T, region);
+    if (h.geo) this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: 'hit', region, part: h.part, limb: h.limb, strike: h.strike, tip: A.J[h.limb] && { x: Math.round(A.J[h.limb].x), y: Math.round(A.J[h.limb].y) }, head: { x: Math.round(T.J.head.x), y: Math.round(T.J.head.y) }, x: Math.round(p.x), y: Math.round(p.y), bx: Math.round(T.x) });
+    else {                                                           // chi gần mục tiêu nhất (tay/chân/mũi kiếm)
       const J = A.J, c = [J.handF, J.handB, J.footF, J.footB, J.kneeF, J.kneeB];
       if (A.weapon === 'sword') c.push({ x: J.handF.x + J.wDir.x * SWORD_LEN, y: J.handF.y + J.wDir.y * SWORD_LEN });
       if (A.weapon === 'chakram') c.push(J.c1, J.c2);

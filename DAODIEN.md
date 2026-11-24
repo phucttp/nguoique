@@ -279,3 +279,16 @@ Thêm vào đầu kịch bản: `combat: 'v2'` (mặc định `physics: 'cinemat
 **Debug**: ô "va chạm" (Công cụ nâng cao) hoặc `#cdebug` → capsule, vòng tầm với, trọng tâm, chân trụ, khoảng cách gốc + thân (đỏ "XUYÊN" khi lồng nhau), hướng mặt, trạng thái.
 
 **Test**: `index.html#test=all` (hoặc `#test=P1`, `#test=P1-03`); headless: `python -I -X utf8 tools/test_combat.py [P1] [--no-audit]` → chạy test + audit hồi quy 8 kịch bản.
+
+**Phase 2 — Va chạm hình học + đỡ/né (js/combat/hit.js)**, chỉ khi `combat:'v2'`:
+- Đòn có `target` → khung tiếp xúc quanh lúc ra đòn (trước 12%·dur, sau 18%·dur). Mỗi frame quét BỀ MẶT ĐÁNH với capsule đối thủ:
+  tay = nắm đấm + 35% cẳng tay phía cổ tay; chân = bàn chân + cả ống chân; gối; lưỡi kiếm. Quỹ đạo đầu chi từ frame trước được quét → đòn nhanh không lọt.
+- Đối thủ đang THỦ (block/parry/highBlock/lowBlock/clip đỡ CMU): 2 cánh tay là vật chắn → chạm tay trước = ĐỠ; `parry` → người đánh bị `sideStagger`.
+- Chạm đầu/thân/chân = TRÚNG; vùng lấy theo chỗ chạm thật (đầu→face, nửa trên thân→chest, nửa dưới→body, chân→legs). `react` trong kịch bản chỉ dùng khi trúng đúng vùng đã ghi.
+- 2 đòn ngược chiều cùng khung chạm nhau = ĐỤNG ĐÒN (cả 2 chestRecoil). Hết khung không chạm = HỤT (ghi "dodged" nếu đối thủ đang né) → không nổ, không phản ứng.
+- `hit:'slip'|'duck'|'block'|'parry'|'jump'|'backstep'…` = RA LỆNH cho đối thủ né/đỡ đúng lúc (v2 cho bắt đầu sớm hơn để tư thế xong khi khung mở; `duck` → `duckV2` cúi sâu + lùi nửa bước). Kết quả vẫn do hình học: né trễ / đỡ sớm → vẫn trúng.
+- `hit:'miss'` = cố ý đánh hụt (nhử) → không tính va chạm.
+- Né/đỡ KHÔNG thể bắt đầu trước sự kiện đòn → muốn né đòn nhanh, đối thủ phải tự ra lệnh né sớm (sự kiện riêng) hoặc đòn phải có lấy đà.
+- `world.hitLog`: {t, a, b, result: hit|block|parry|dodged|whiff|clash, region, part, limb, x, y}. Audit v2 báo `đòn không chạm (v2, chi)`.
+- Debug: bề mặt đánh (cam) trong khung, nhãn TRÚNG/ĐỠ/GẠT/NÉ/HỤT/ĐỤNG tại điểm chạm, trạng thái suy ra (IDLE/APPROACH/ATTACKING/BLOCKING/DODGING/HIT_REACTION/AIRBORNE/GRABBED/GRAPPLING/THROWING/GROUNDED/RECOVERING).
+- Thử Cuồng chiến ở v2: 3 đòn trước đây "trúng theo giờ" thật ra không chạm (1.53 móc, 5.52 đá ngang, 31.45 đá bay) → sửa khi chuyển kịch bản sang v2 (Phase 6).

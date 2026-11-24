@@ -420,6 +420,17 @@ const MOVES = {
     ],
     face: 'grit', cues: [{ t: 0.3, do: 'clash', main: true }],
   },
+  duckV2: {                                                   // v2: cúi SÂU, đầu hạ dưới quỹ đạo tay, không đổ người vào nắm đấm
+    name: 'Cúi né sâu', dur: 0.45, lockFacing: true,
+    root: { dx: -45, t0: 0, t1: 0.35, ease: 'easeOutCubic' },              // hạ thấp + lùi nửa bước khỏi quỹ đạo tay
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.2, ease: 'easeOutExpo', pose: { pelvisH: 108, lean: 0.12, headTilt: 0.5, hFx: 50, hFy: 20, hBx: 30, hBy: 40, fFx: 110, fBx: -115 } },
+      { t: 0.65, ease: 'linear', pose: { pelvisH: 112, lean: 0.12, headTilt: 0.45, hFx: 52, hFy: 22, hBx: 32, hBy: 42, fFx: 110, fBx: -115 } },
+      { t: 1, ease: 'easeInOutCubic', pose: 'idle' },
+    ],
+    face: 'angry', cues: [{ t: 0.05, do: 'sfx', sfx: 'jump', k: 0.5 }],
+  },
   slip: {
     name: 'Ngả người né', dur: 0.36,
     keys: [

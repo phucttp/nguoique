@@ -7,6 +7,8 @@ const T_ACT = (id, x, color, extra = {}) => ({ id, x, y: 1400, color, weapon: 'n
 const BLUE = '#00d2ff', RED = '#ff3b3b';
 const near = (v, want, tol) => Math.abs(v - want) <= tol;
 const r0 = v => Math.round(v);
+const outcomes = (w, id) => w.hitLog.filter(e => e.a === id && e.result !== 'ignored');
+const fmt = o => o.length ? o.map(e => (e.strike ? `[${e.strike} tip ${JSON.stringify(e.tip)} đầu ${JSON.stringify(e.head)} chạm ${e.x},${e.y}] ` : '') + e.result + (e.region ? ' ' + e.region : '') + (e.part ? '/' + e.part : '') + (e.dodge ? ' (' + e.dodge + ')' : '')).join(', ') : 'không có';
 
 const COMBAT_TESTS = [
   /* ---------------- PHASE 1: không gian + tầm ---------------- */
@@ -17,7 +19,7 @@ const COMBAT_TESTS = [
     at: [{ t: 0.2, check: (w, A, B) => { const r = isWithinAttackRange(A, B, 'jab', 'face');
                                           return [r.ok, `trước đòn: trong tầm=${r.ok} (thiếu ${r0(r.gap)}px, chi ${r.limb}, tầm ${r.reach})`]; } }],
     end: w => { const h = w.hitLog.find(e => e.a === 'A');
-                return [!!h && h.result === 'hit', `kết quả: ${h ? h.result + ' cách ' + h.dist + 'px' : 'không có va chạm'}`]; },
+                return [!!h && h.result === 'hit', `kết quả: ${h ? h.result + ' vào ' + (h.part || h.region) + ' (' + h.region + ')' : 'không có va chạm'}`]; },
   },
   {
     id: 'P1-02', name: 'A đấm hụt khi B đứng ngoài tầm → hụt, không phản ứng',
@@ -72,6 +74,91 @@ const COMBAT_TESTS = [
     script: { duration: 1.0, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [{ t: 0.1, actor: 'A', action: 'run', target: 'B', gap: 200 }] },
     at: [{ t: 0.35, check: (w, A) => { const f = getFacingDirection(A); return [f.facing === 1 && f.moving === 1 && f.vx > 150, `mặt ${f.facing} · di chuyển ${f.moving} · vx ${r0(f.vx)}px/s`]; } }],
     end: w => { const d = getDistance(w.byId.A, w.byId.B); return [near(d, 200, 25), `tiếp cận xong: cách ${r0(d)}px (muốn 200)`]; },
+  },
+
+  /* ---------------- PHASE 2: va chạm hình học + đỡ / né ---------------- */
+  {
+    id: 'P2-01', name: 'B né (slip) cú đấm ĐÚNG lúc → hụt',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'jab', target: 'B', hit: 'slip', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'dodged', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-02', name: 'B cúi (duck) né cú móc → hụt',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'hook', target: 'B', hit: 'duck', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'dodged', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-03', name: 'B né TRỄ (bắt đầu slip đúng lúc đòn tới) → vẫn trúng',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'jab', target: 'B', hit: 'face', strength: 'light', snap: false },
+                       { t: 0.37, actor: 'B', action: 'slip' }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-04', name: 'B đỡ cú đấm thẳng → đỡ (tay chạm tay), không phản ứng trúng đòn',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'cross', target: 'B', hit: 'block', strength: 'medium', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'), B = w.byId.B;
+                const reacted = !!(B.motion && B.motion.def && REACT_KEYS.test(B.motion.def.key));
+                return [o.length === 1 && o[0].result === 'block' && /Arm/.test(o[0].part || ''), `kết quả: ${fmt(o)} · B phản ứng trúng=${reacted}`]; },
+  },
+  {
+    id: 'P2-05', name: 'B đỡ quá SỚM (hạ tay trước khi đòn tới) → trúng',
+    script: { duration: 1.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.05, actor: 'B', action: 'block', duration: 0.2 },
+                       { t: 0.5, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'medium', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-06', name: 'B gạt (parry) → người đánh mất thăng bằng',
+    script: { duration: 1.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'jab', target: 'B', hit: 'parry', snap: false }] },
+    at: [{ t: 0.75, check: (w, A) => { const k = A.motion && A.motion.def ? A.motion.def.key : '-'; return [k === 'sideStagger', `A sau khi bị gạt: ${k}`]; } }],
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'parry', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-07', name: 'A đá thấp, B nhảy tránh → hụt',
+    script: { duration: 1.8, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'lowKick', target: 'B', hit: 'jump' }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'dodged' && o[0].dodge === 'jump', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-08', name: 'A đá thấp, B đứng yên → trúng CHÂN (vùng lấy theo chỗ chạm)',
+    script: { duration: 1.8, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 640, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'lowKick', target: 'B', hit: 'legs', strength: 'medium' }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit' && o[0].region === 'legs', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-09', name: 'Đá thẳng (dữ liệu CMU) vào ngực → trúng thân, điểm nổ đúng chỗ chạm',
+    script: { duration: 2.0, actors: [T_ACT('A', 380, BLUE), T_ACT('B', 650, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'frontKick', target: 'B', hit: 'chest', strength: 'heavy' }] },
+    end: w => { const o = outcomes(w, 'A'), h = o[0], B = w.byId.B;
+                const onBody = h && h.x != null && Math.abs(h.x - h.bx) < 120;   // điểm nổ nằm trên thân B (vị trí B LÚC TRÚNG)
+                return [o.length === 1 && h.result === 'hit' && /chest|body|face/.test(h.region) && onBody, `kết quả: ${fmt(o)} · điểm nổ x=${h && h.x}, B lúc trúng x=${h && h.bx}`]; },
+  },
+  {
+    id: 'P2-10', name: '2 người CÙNG ra đòn → mỗi đòn có kết quả rõ (trúng / đụng đòn), không treo',
+    script: { duration: 1.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 600, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'medium', snap: false },
+                       { t: 0.3, actor: 'B', action: 'cross', target: 'A', hit: 'face', strength: 'medium', snap: false }] },
+    end: w => { const oa = outcomes(w, 'A'), ob = outcomes(w, 'B'), all = [...oa, ...ob];
+                const clash = all.some(e => e.result === 'clash'), hits = all.filter(e => e.result === 'hit').length;
+                return [(clash || hits === 2) && w.attacks.length === 0, `A: ${fmt(oa)} · B: ${fmt(ob)} · đòn treo: ${w.attacks.length}`]; },
+  },
+  {
+    id: 'P2-11', name: 'Kiểm chứng ngược: cú móc vào người đứng yên → trúng',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'hook', target: 'B', hit: 'face', strength: 'medium', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit', `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P2-12', name: 'Kiểm chứng ngược: cúi TRỄ (cúi lúc nắm đấm đã tới) → vẫn trúng',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'hook', target: 'B', hit: 'face', strength: 'medium', snap: false },
+                       { t: 0.44, actor: 'B', action: 'duckV2' }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit', `kết quả: ${fmt(o)}`]; },
   },
 ];
 

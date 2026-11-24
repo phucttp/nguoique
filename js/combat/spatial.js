@@ -231,6 +231,22 @@ function drawCombatDebug(w, Js) {
     const st = typeof combatStateOf === 'function' ? combatStateOf(a, w) : (a.motion ? (a.motion.def ? a.motion.def.key : a.motion.type) : a.stance);
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText(`${a.id} · ${st}${air.airborne ? ` · bay ${Math.round(air.root)}` : ''}`, J.head.x, J.head.y - 112);
   });
+  // Phase 2: bề mặt đánh trong khung tiếp xúc (cam) + nhãn kết quả va chạm gần đây tại điểm chạm
+  for (const r of (w.attacks || [])) {
+    if (w.t < r.t0 || w.t > r.t1 || typeof strikeShapes !== 'function') continue;
+    for (const c of strikeShapes(r.a, r.limb, null)) {
+      ctx.strokeStyle = 'rgba(255,145,0,.95)'; ctx.lineWidth = 2 * c.r; ctx.globalAlpha = 0.45;
+      ctx.beginPath(); ctx.moveTo(c.A.x, c.A.y); ctx.lineTo(c.B.x + 0.01, c.B.y); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+  const LBL = { hit: ['TRÚNG', '#ff1744'], block: ['ĐỠ', '#40c4ff'], parry: ['GẠT', '#40c4ff'], dodged: ['NÉ', '#00e676'], whiff: ['HỤT', '#bdbdbd'], clash: ['ĐỤNG', '#ffd600'] };
+  for (const e of (w.hitLog || [])) {
+    if (w.t - e.t > 0.6 || !LBL[e.result]) continue;
+    const [txt, col] = LBL[e.result], at = e.x != null ? { x: e.x, y: e.y } : (w.byId[e.b] && w.byId[e.b].J ? w.byId[e.b].J.head : null);
+    if (!at) continue;
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(at.x, at.y, 22, 0, TAU); ctx.stroke();
+    ctx.fillStyle = col; ctx.fillText(`${txt}${e.region ? ' ' + e.region : ''}`, at.x, at.y - 34);
+  }
   // khoảng cách 2 người: gốc + bề mặt thân gần nhất
   if (A.length >= 2 && Js[0] && Js[1]) {
     const a = A[0], b = A[1];
