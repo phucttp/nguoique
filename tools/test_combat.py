@@ -7,8 +7,7 @@ EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "file:///" + ROOT.replace("\\", "/") + "/index.html#"
 PROF = os.path.join(tempfile.gettempdir(), "stickman_edge_prof")   # profile riêng: không đụng Edge đang mở
-SCRIPTS = ["Tháp nước", "Phản đòn", "Thư viện tư thế", "Xanh vs Đỏ (storyboard)", "Rừng tre đại chiến",
-           "CMU đối kháng", "Đối đầu sân thượng (CMU)", "Cuồng chiến", "Demo vật lộn (v2)", "Demo vật lý (v2)", "Cuồng chiến (v2)", "Demo thư viện (v2)", "Demo kiếm (v2)", "Cuồng chiến kiếm (v2)"]
+SCRIPTS = ["Cuồng chiến – Rừng tre", "Combo Overdrive", "Cuồng chiến kiếm (v2)"]
 
 def dump(hash_, budget=20000):
     for _ in range(3):                                         # Edge headless thỉnh thoảng treo → thử lại
@@ -26,7 +25,7 @@ def dump(hash_, budget=20000):
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flt = args[0] if args else "all"
 # 'all' → chạy theo từng nhóm (1 trang quá nhiều test sẽ vượt giờ của Edge headless), cộng kết quả
-groups = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "TD", "WP", "ACC"] if flt == "all" else [flt]
+groups = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "TD", "WP", "FILM", "ACC"] if flt == "all" else [flt]
 tp = tt = 0; ok = True; lines = []
 for g in groups:
     title, out = dump(f"test={g}", budget=60000)

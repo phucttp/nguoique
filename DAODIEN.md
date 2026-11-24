@@ -416,3 +416,13 @@ Vật thật = 3 pha: **KUZUSHI** (nắm tay áo + cổ áo, kéo/đẩy cho đ�
 
 **Phase 9 — Nghiệm thu (js/combat/acceptance.js)**: 28 bài (spec 1: 14 test bắt buộc · spec 2: 14 acceptance preview) × 2 hồ sơ (realistic + anime) = 56 test `ACC-…`.
 Xem trước: trình duyệt kỹ thuật → "Nghiệm thu (2 spec)" (dùng hồ sơ vật lý đang chọn), hoặc `index.html#acc=S2-06&prof=anime`. Chạy: `python -I -X utf8 tools/test_combat.py ACC`.
+
+## 18. Phim dài (60s) — bài học nhịp độ (BẮT BUỘC)
+- Kịch bản trên giao diện: **"Cuồng chiến – Rừng tre"**, **"Combo Overdrive"** (phim 60s, xuất 30 FPS), **"Cuồng chiến kiếm (v2)"**. Kịch bản v1 + demo/test đã xoá; mẫu cho test nằm trong `TEST_SCRIPTS` (js/combat/tests.js).
+- **Độ dài VIDEO = thời gian mô phỏng + hitstop + slow-mo.** `slowmo.duration` là thời gian MÔ PHỎNG: video thật = duration / scale (0.3s ở scale 0.3 = 1s video; "đóng băng" 2s ở 0.02 = 100s!). Phim 60s: `duration` kịch bản ~52–57s.
+- `fps: 30` ở đầu kịch bản = khung hình video xuất (mô phỏng luôn 60 Hz).
+- Đừng lấp thời lượng bằng `wait` / đứng gườm: phim thành chậm, đơ. Lấp bằng CHUỖI ĐÒN (đòn sau mặc định `after:'contact'`, phản đòn ra ngay khi né/đỡ xong). Chỉ 1–2 khoảnh khắc lặng (mở màn, trước cú cuối).
+- Vật lý nền `cinematic`; `physics:'anime'` chỉ cho vài cú lớn (anime cho cả phim → văng xa, đập tường, nằm lâu → mất nhịp).
+- Né chắc ăn: đòn tay nhanh → `slip`/`parry`/`block`; đá vòng vào đầu → `highBlock`; đòn lao người / bay (gối bay, dropkick, meteor) → `backstep`. `duck` hay trễ với cross / đá CMU.
+- Đòn sau `kipUp` dùng `after:'end'` (chờ dậy xong) — `'up'` có thể bắn cùng frame với kipUp → giật.
+- Kiểm tra: `python -I -X utf8 tools/test_combat.py FILM` → số nhịp, VIDEO giây, giật, đòn/hồi, khoảng lặng dài nhất, kết quả từng đòn.

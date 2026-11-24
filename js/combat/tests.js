@@ -24,6 +24,102 @@ function sim(script, each) {
 }
 const fmt = o => o.length ? o.map(e => (e.strike ? `[${e.strike} tip ${JSON.stringify(e.tip)} đầu ${JSON.stringify(e.head)} chạm ${e.x},${e.y}] ` : '') + e.result + (e.region ? ' ' + e.region : '') + (e.part ? '/' + e.part : '') + (e.dodge ? ' (' + e.dodge + ')' : '')).join(', ') : 'không có';
 
+/* kịch bản mẫu chỉ dùng cho test (không hiện trên giao diện) */
+const TEST_SCRIPTS = {};
+/* ---------------- CUỒNG CHIẾN (v2) — combat v2, timeline phối hợp (Phase 6) ----------------
+   Cả trận là CHUỖI NHỊP: mỗi nhịp chạy khi điều kiện thật thoả (đòn trước chạm/hụt, đối thủ tiếp đất, đã đứng dậy…),
+   ngoài tầm tự áp sát; va chạm hình học, đỡ/né thật, nắm/quăng có ràng buộc, văng theo vật lý (cinematic, cú kết anime). */
+TEST_SCRIPTS['Cuồng chiến (v2)'] = {
+  title: 'CUỒNG CHIẾN', subtitle: 'Không khoan nhượng · v2', duration: 25, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.0, actor: 'blue', action: 'cmu_guard_boxing2', loop: true, duration: 0.8 },
+    { t: 0.0, actor: 'red', action: 'cmu_guard_boxing', loop: true, duration: 0.8 },
+    { t: 0.8, actor: 'red', action: 'exchange', with: 'blue', beats: [
+      // 1. THĂM DÒ
+      { by: 'a', do: 'jab', hit: 'block', strength: 'light' },
+      { by: 'a', do: 'cross', hit: 'parry' },
+      { by: 'b', do: 'hook', hit: 'duck', after: 'free' },
+      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'medium' },
+      // 2. ĐÁ
+      { by: 'a', do: 'roundKick', hit: 'highBlock', strength: 'heavy', after: 'free', wait: 0.25 },
+      { by: 'a', do: 'sideKick', hit: 'body', strength: 'heavy', react: 'airKnockback' },
+      { by: 'a', do: 'slowmo', duration: 0.25, scale: 0.35, with: true },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.35 },
+      // 3. VẬT
+      { by: 'b', do: 'grab', target: 'red', part: 'wrist', hand: 'handF', duration: 1.6, after: 'up', approach: true, hit: undefined },
+      { by: 'b', do: 'pull', after: 0.3 },
+      { by: 'b', do: 'grab', part: 'neck', hand: 'both', duration: 1.0, after: 0.35 },     // kéo về → ôm cổ → thúc gối
+      { by: 'b', do: 'knee', hit: 'body', strength: 'medium', snap: false, after: 0.25 },
+      { by: 'a', do: 'breakFree', after: 0.15 },
+      { by: 'a', do: 'hipThrow', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'counterThrow', variant: 'haraiGoshi', after: 0.12 },      // phản đòn bằng quét hông (vật thực tế)
+      { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.35, after: 0.5 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.9 },
+      // 4. KHÔNG CHIẾN
+      { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'airJump', chase: true, after: 0.02 },
+      { by: 'b', do: 'roundKick', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'near', maxWait: 1.2 },
+      { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.3, with: true },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 5. TỐC ĐỘ CAO
+      { by: 'b', do: 'cross', hit: 'face', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'cross', hit: 'miss', strength: 'medium', with: true },   // cùng ra đòn nhưng chậm nửa nhịp → trượt (Xanh trúng trước)
+      { by: 'a', do: 'push', hit: 'chest', strength: 'heavy', react: 'chestKnockback', after: 'free' },
+      { by: 'b', do: 'deashiBarai', after: 'free', wait: 0.3 },          // quét bàn chân (vật thực tế) thay cho nhấc ném
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 6. KẾT LIỄU
+      { by: 'a', do: 'hook', hit: 'block', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'b', do: 'sideKick', hit: 'body', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'free' },
+      { by: 'b', do: 'slowmo', duration: 0.4, scale: 0.3, with: true },
+      { by: 'b', do: 'victory', after: 'land', wait: 0.8, maxWait: 5 },     // cú kết anime: đối thủ bay + đập tường > 2s
+    ] },
+  ],
+};
+
+/* ---------------- DEMO THƯ VIỆN (combat v2 — Phase 7) ----------------
+   Đòn mới: đấm xoay, superman punch, đá bổ, đá xoay gót, tornado, 540, đỡ chéo tay, suplex, kéo tay quăng, xoay vòng quăng,
+   nhảy đuổi + quăng trên không, đạp tường bật lại, nhào lộn. Cả demo là 1 chuỗi nhịp (tự áp sát, chờ tiếp đất). */
+TEST_SCRIPTS['Demo thư viện (v2)'] = {
+  title: 'THƯ VIỆN ĐÒN', subtitle: 'combat v2 · Phase 7', duration: 25, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.3, actor: 'blue', action: 'exchange', with: 'red', beats: [
+      { by: 'a', do: 'frontFlip' },                                   // lộn trước áp sát
+      { by: 'a', do: 'spinBackfist', hit: 'crossBlock', strength: 'medium' },
+      { by: 'a', do: 'supermanPunch', hit: 'face', strength: 'medium', after: 'free', wait: 0.3 },
+      { by: 'b', do: 'axeKick', hit: 'face', strength: 'heavy', react: 'knockdown', recover: true, after: 'free', wait: 0.3 },
+      { by: 'a', do: 'backLeap', after: 'up', wait: 0.2 },
+      { by: 'a', do: 'tornadoKick', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.3 },
+      { by: 'b', do: 'spinHeelKick', hit: 'crossBlock', strength: 'heavy', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'suplex', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'b', do: 'armDrag', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'airJump', chase: true, after: 0.02 },
+      { by: 'a', do: 'airThrow', after: 'near', physics: 'anime' },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'spinThrow', after: 'up', wait: 0.3 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'b', do: 'kick540', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'free', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'wallJump', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'near', near: 260 },
+      { by: 'a', do: 'slowmo', duration: 0.3, scale: 0.35, with: true },
+      { by: 'a', do: 'victory', after: 'land', wait: 0.6 },
+    ] },
+  ],
+};
+
+
 const COMBAT_TESTS = [
   /* ---------------- PHASE 1: không gian + tầm ---------------- */
   {
@@ -532,7 +628,7 @@ const COMBAT_TESTS = [
     id: 'P6-09', name: 'Cuồng chiến (v2): cả trận chạy hết các nhịp, không treo, không xuyên thân lâu, không giật',
     script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
     end: () => {
-      const S = SCRIPTS['Cuồng chiến (v2)'];
+      const S = TEST_SCRIPTS['Cuồng chiến (v2)'];
       const w = sim(S, (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) (acc.jl || (acc.jl = [])).push(w.t.toFixed(2) + ' ' + w.actors.map(x => x.id + ' x' + r0(x.x) + ' y' + r0(x.yOff || 0) + ' ' + (x.motion ? (x.motion.def ? x.motion.def.key : x.motion.type) : '-')).join(' / ')); const [a, b] = w.actors;
         const pen = !pairedWith(w, a, b) && coreGap(a, b) < -10; acc.run = pen ? (acc.run || 0) + 1 : 0; mx(acc, 'pen', acc.run);
         if (w.t > 3.5 && w.t < 6.5 && w.step % 15 === 0) (acc.tr || (acc.tr = [])).push(w.t.toFixed(2) + ':' + combatStateOf(w.byId.blue, w) + '/' + w.byId.blue.stance + '/' + (w.byId.blue.motion && w.byId.blue.motion.def ? w.byId.blue.motion.def.key : '-')); });
@@ -656,7 +752,7 @@ const COMBAT_TESTS = [
     id: 'P7-13', name: 'Demo thư viện (v2): chạy hết các nhịp, mọi đòn chính đều có kết quả, không giật',
     script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
     end: () => {
-      const w = sim(SCRIPTS['Demo thư viện (v2)'], (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) (acc.jl || (acc.jl = [])).push(w.t.toFixed(2) + ' ' + w.actors.map(x => x.id + ' x' + r0(x.x) + ' y' + r0(x.yOff || 0) + ' ' + (x.motion ? (x.motion.def ? x.motion.def.key : x.motion.type) : '-')).join(' / ')); });
+      const w = sim(TEST_SCRIPTS['Demo thư viện (v2)'], (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) (acc.jl || (acc.jl = [])).push(w.t.toFixed(2) + ' ' + w.actors.map(x => x.id + ' x' + r0(x.x) + ' y' + r0(x.yOff || 0) + ' ' + (x.motion ? (x.motion.def ? x.motion.def.key : x.motion.type) : '-')).join(' / ')); });
       const X = w.exchanges[0], th = w.contactLog.filter(e => e.kind === 'throw').map(e => e.part + ':' + e.state + (e.gap ? '(' + e.gap + ')' : '') + '@' + e.t.toFixed(2));
       const wall = (w.physLog || []).some(e => e.ev === 'wallKick');
       return [X.i === X.beats.length && w.acc.jump < 60 && wall && !th.some(x => /failed/.test(x)),
@@ -813,6 +909,22 @@ const COMBAT_TESTS = [
       const res = w.hitLog.filter(e => e.result !== 'ignored').map(e => e.a[0] + ':' + e.result);
       const ok = !!X && X.i === X.beats.length && res.length >= 8 && w.acc.jump < 60;
       return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · ${res.join(' ')} · giật ${r0(w.acc.jump)}px/frame`]; },
+  })),
+  ...[['FILM-01', 'Cuồng chiến – Rừng tre'], ['FILM-02', 'Combo Overdrive']].map(([id, nm]) => ({
+    id, name: `Phim "${nm}": đủ mọi nhịp, video ~60s, không giật, không dịch chuyển`,
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => { const S = SCRIPTS[nm];
+      const w = sim(S, (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) acc.jl = w.t.toFixed(2) + ' ' + w.actors.map(X => X.id[0] + ':' + (X.motion && X.motion.def ? X.motion.def.key : X.motion ? X.motion.type : '-') + (X.phys ? '(phys)' : '') + ' x' + r0(X.x) + ' y' + r0(X.yOff || 0)).join(' ');
+        for (const X of w.actors) { mn(acc, 'xmin', X.x); mx(acc, 'xmax', X.x); } });
+      const X = (w.exchanges || [])[0], H = w.hitLog.filter(e => e.result !== 'ignored');
+      const bl = (w.beatLog || []).map(b => `${b.by}:${b.do}@${b.t.toFixed(1)}`).join(' ');
+      const hl = H.map(e => `${e.a[0]}:${e.result}${e.region ? '/' + e.region : ''}@${e.t.toFixed(1)}`).join(' ');
+      const wl = (w.physLog || []).filter(e => e.ev === 'wall').map(e => e.id[0] + '@' + e.t.toFixed(1)).join(' ');
+      const last = (w.beatLog || []).slice(-1)[0];
+      const ts = H.map(e => e.t), gaps = ts.slice(1).map((t, i) => [t - ts[i], ts[i]]), gmax = gaps.reduce((m, g) => g[0] > m[0] ? g : m, [0, 0]);
+      const per = [0, 10, 20, 30, 40, 50].map(a0 => H.filter(e => e.t >= a0 && e.t < a0 + 10).length).join('/');
+      const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - 60) < 3;
+      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
   })),
 ];
 

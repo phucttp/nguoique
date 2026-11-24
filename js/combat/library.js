@@ -49,7 +49,7 @@ const LIB_MOVES = {
   },
   chargedPunch: {                                              // gồng tụ lực (rung, hào quang) → bùng nổ lao tới đấm
     handsBusy: true, name: 'Đấm tụ lực', dur: 0.95, impact: { hitstop: 7, shake: 30 }, tremble: [0.1, 0.6, 5],
-    root: { dx: 200, t0: 0.62, t1: 0.76, ease: 'easeOutExpo' },
+    root: { dx: 200, t0: 0.6, t1: 0.79, ease: 'easeOutCubic' },   // bùng nổ nhưng liền mạch (expo: frame đầu nhảy ~87px = như dịch chuyển)
     keys: [
       { t: 0, pose: 'idle' },
       { t: 0.15, ease: 'easeOutCubic', pose: { pelvisH: 180, lean: -0.15, headTilt: 0.1, hFx: 60, hFy: 0, hBx: -70, hBy: 40, fFx: 110, fBx: -130, aura: 1 } },
