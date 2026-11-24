@@ -129,7 +129,7 @@ function separateV2(w) {
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     const a = L[i], b = L[j]; a.sepX = b.sepX = 0;
     if (!a.J || !b.J || pairedWith(w, a, b)) continue;
-    if (a.yOff < -70 || b.yOff < -70) continue;                         // bay qua đầu: không chặn ngang
+    if ((a.yOff < -70) !== (b.yOff < -70)) continue;                   // 1 người bay qua đầu người kia: không chặn ngang (cả 2 cùng bay: vẫn tách)
     const dA = isDown(a), dB = isDown(b);
     const pa = dB && !dA ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;   // đứng cạnh người nằm: chân cũng không được giẫm lên thân
     const pb = dA && !dB ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;

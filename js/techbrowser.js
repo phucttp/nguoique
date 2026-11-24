@@ -37,6 +37,8 @@
         <button id="tbPlay" class="primary">▶ Xem</button>
         <button id="tbReset" title="Đưa mọi tham số về mặc định">↺ Mặc định</button>
       </div>
+      <span class="lbl">Nghiệm thu (2 spec)</span>
+      <div class="row"><select id="tbAcc" class="move-sel"></select><button id="tbAccPlay">▶</button></div>
       <span class="lbl">Chuỗi 2 người</span>
       <div class="row">
         <label class="mini">Ai làm <select id="tbWho"><option value="a">Xanh</option><option value="b">Đỏ</option></select></label>
@@ -128,6 +130,22 @@
   };
   $$('tbSeqClear').onclick = () => { seq = []; save(); drawSeq(); };
   drawSeq(); applyDefaults();
+
+  /* ---- nghiệm thu: 28 bài, xem trước với hồ sơ vật lý đang chọn ---- */
+  if (typeof ACCEPTANCE !== 'undefined') {
+    $$('tbAcc').innerHTML = [1, 2].map(sp => `<optgroup label="Spec ${sp}">${ACCEPTANCE.filter(c => c.spec === sp).map(c => `<option value="${c.id}">${c.id} · ${c.name}</option>`).join('')}</optgroup>`).join('');
+    const playAcc = id => { const C = ACCEPTANCE.find(c => c.id === id); if (C) run(C.build($$('tbPhys').value)); };
+    $$('tbAccPlay').onclick = () => playAcc($$('tbAcc').value);
+    $$('tbAcc').onchange = () => playAcc($$('tbAcc').value);
+    const ma = /[#&]acc=([\w-]+)/.exec(location.hash);
+    if (ma) {
+      box.open = true; $$('tbAcc').value = ma[1];
+      const mp = /[#&]prof=(\w+)/.exec(location.hash); if (mp) $$('tbPhys').value = mp[1];
+      playAcc(ma[1]);
+      const ms = /[#&]tst=([\d.]+)/.exec(location.hash);
+      if (ms && world) { world.reset(); while (world.t < +ms[1] - 1e-9 && !world.done) world.tick(); for (const a of world.actors) a.prevJ = a.J; world.cues.length = 0; playing = false; updatePauseBtn(); }
+    }
+  }
 
   /* #tech=key → mở bảng + xem trước */
   const mt = /[#&]tech=([\w@:]+)/.exec(location.hash);

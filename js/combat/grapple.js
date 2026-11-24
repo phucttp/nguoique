@@ -165,6 +165,7 @@ function updateThrows(w) {
     if (am && am.throwPartner === B && S.turn != null && p >= S.turn) { A.fTarget = A.fx = -m.dir; }   // xoay lưng vào đối thủ (quăng qua hông/vai)
     if (S.launch && !m.launched && p >= S.launch.at && typeof launchPhys === 'function') {   // thả ra bằng VẬT LÝ (bay theo quỹ đạo thật)
       m.launched = true;
+      const o = B._cOff; if (o && o.step === w.step - 1) { shiftActorXY(B, o.x, o.y); B._cOff = null; }   // giữ độ lệch do tay nắm tại chỗ buông → không bật về quỹ đạo cũ
       const L = S.launch, P = profOf(w, m.ev && m.ev.physics), an = L.angle * Math.PI / 180, sp = L.speed * P.launch * ((m.ev && m.ev.force) || 1);
       launchPhys(w, B, { vx: m.dir * sp * Math.cos(an), vy: -Math.abs(sp) * Math.sin(an),   // speed âm = ném ngược ra sau, vẫn hất LÊN
                          w: L.w * m.dir * P.spin, physics: m.ev && m.ev.physics, by: A.id });

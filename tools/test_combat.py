@@ -15,7 +15,7 @@ def dump(hash_, budget=20000):
         try:
             r = subprocess.run([EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={PROF}",
                                 f"--virtual-time-budget={budget}", "--dump-dom", URL + hash_],
-                               capture_output=True, text=True, encoding="utf8", timeout=90)
+                               capture_output=True, text=True, encoding="utf8", timeout=240)
         except subprocess.TimeoutExpired:
             continue
         t = re.search(r"<title>(.*?)</title>", r.stdout)
@@ -25,9 +25,18 @@ def dump(hash_, budget=20000):
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flt = args[0] if args else "all"
-title, out = dump(f"test={flt}")
-print(out or "KHÔNG CHẠY ĐƯỢC TEST")
-ok = bool(title) and (lambda m: m and m.group(1) == m.group(2))(re.match(r"TEST (\d+)/(\d+)", title))
+# 'all' → chạy theo từng nhóm (1 trang quá nhiều test sẽ vượt giờ của Edge headless), cộng kết quả
+groups = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "ACC"] if flt == "all" else [flt]
+tp = tt = 0; ok = True; lines = []
+for g in groups:
+    title, out = dump(f"test={g}", budget=60000)
+    m = title and re.match(r"TEST (\d+)/(\d+)", title)
+    if not m:
+        ok = False; lines.append(f"NHÓM {g}: KHÔNG CHẠY ĐƯỢC TEST"); continue
+    tp += int(m.group(1)); tt += int(m.group(2)); ok = ok and m.group(1) == m.group(2)
+    lines.append(out.split("\n", 1)[1] if "\n" in out else "")
+print(f"TEST {tp}/{tt} đạt")
+print("\n".join(l for l in lines if l))
 # kiểm tra giao diện: trình duyệt kỹ thuật mở + xem trước nạp được vào trình phát
 def ui_check():
     for _ in range(3):

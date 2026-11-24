@@ -94,7 +94,7 @@ function beatReady(w, X, beat) {
 function fireBeat(w, X, beat) {
   const me = beat.by === 'b' ? X.b : X.a, other = me === X.a ? X.b : X.a;
   const e = { ...beat, t: w.t, actor: me.id };
-  delete e.by; delete e.do; delete e.after; delete e.with; delete e.wait; delete e.approach; delete e.maxWait; delete e.chase; delete e.near;
+  delete e.by; delete e.do; delete e.after; delete e.with; delete e.wait; delete e.approach; delete e.maxWait; delete e.chase; delete e.near; delete e.height;
   e.action = beat.do;
   if (!NO_TARGET.has(beat.do) && e.target == null && e.partner == null) e.target = other.id;
   e.air = isAir(me) || undefined;
@@ -148,6 +148,7 @@ function airJump(w, me, other, beat) {
     const o = other.phys, g = o.P.g;
     px = other.x + o.vx * T; ph = Math.max(0, -(other.yOff || 0) - (o.vy * T + 0.5 * g * T * T));
   }
+  ph = Math.max(ph, beat.height || 0);                              // height: độ cao tối thiểu muốn gặp nhau (2 người cùng nhảy)
   const dir = Math.sign(px - me.x) || Math.sign(me.fx) || 1;
   const tx = px - dir * (beat.gap ?? 150);                         // dừng trước mặt đối thủ (tầm tay/chân)
   const vx = clamp((tx - me.x) / T, -1400, 1400), vy = -((ph + 0.5 * P.g * T * T) / T);
