@@ -661,3 +661,58 @@ SCRIPTS['Demo vật lý (v2)'] = {
     { t: 15.6, actor: 'blue', action: 'victory' },
   ],
 };
+
+/* ---------------- CUỒNG CHIẾN (v2) — combat v2, timeline phối hợp (Phase 6) ----------------
+   Cả trận là CHUỖI NHỊP: mỗi nhịp chạy khi điều kiện thật thoả (đòn trước chạm/hụt, đối thủ tiếp đất, đã đứng dậy…),
+   ngoài tầm tự áp sát; va chạm hình học, đỡ/né thật, nắm/quăng có ràng buộc, văng theo vật lý (cinematic, cú kết anime). */
+SCRIPTS['Cuồng chiến (v2)'] = {
+  title: 'CUỒNG CHIẾN', subtitle: 'Không khoan nhượng · v2', duration: 23, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.0, actor: 'blue', action: 'cmu_guard_boxing2', loop: true, duration: 0.8 },
+    { t: 0.0, actor: 'red', action: 'cmu_guard_boxing', loop: true, duration: 0.8 },
+    { t: 0.8, actor: 'red', action: 'exchange', with: 'blue', beats: [
+      // 1. THĂM DÒ
+      { by: 'a', do: 'jab', hit: 'block', strength: 'light' },
+      { by: 'a', do: 'cross', hit: 'parry' },
+      { by: 'b', do: 'hook', hit: 'duck', after: 'free' },
+      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'medium' },
+      // 2. ĐÁ
+      { by: 'a', do: 'roundKick', hit: 'highBlock', strength: 'heavy', after: 'free', wait: 0.25 },
+      { by: 'a', do: 'sideKick', hit: 'body', strength: 'heavy', react: 'airKnockback' },
+      { by: 'a', do: 'slowmo', duration: 0.25, scale: 0.35, with: true },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.35 },
+      // 3. VẬT
+      { by: 'b', do: 'grab', target: 'red', part: 'wrist', hand: 'handF', duration: 1.6, after: 'up', approach: true, hit: undefined },
+      { by: 'b', do: 'pull', after: 0.3 },
+      { by: 'b', do: 'grab', part: 'neck', hand: 'both', duration: 1.0, after: 0.35 },     // kéo về → ôm cổ → thúc gối
+      { by: 'b', do: 'knee', hit: 'body', strength: 'medium', snap: false, after: 0.25 },
+      { by: 'a', do: 'breakFree', after: 0.15 },
+      { by: 'a', do: 'hipThrow', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'counterThrow', variant: 'shoulderThrow', after: 0.12 },
+      { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.35, after: 0.5 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.9 },
+      // 4. KHÔNG CHIẾN
+      { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'airJump', chase: true, after: 0.02 },
+      { by: 'a', do: 'cross', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'near' },
+      { by: 'b', do: 'roundKick', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'near', maxWait: 1.2 },
+      { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.3, with: true },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 5. TỐC ĐỘ CAO
+      { by: 'b', do: 'cross', hit: 'face', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'cross', hit: 'face', strength: 'medium', with: true },
+      { by: 'a', do: 'push', hit: 'chest', strength: 'heavy', react: 'chestKnockback', after: 'free' },
+      { by: 'b', do: 'toss', after: 'free', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
+      // 6. KẾT LIỄU
+      { by: 'a', do: 'hook', hit: 'block', strength: 'medium', after: 'up', wait: 0.3 },
+      { by: 'b', do: 'sideKick', hit: 'body', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'free' },
+      { by: 'b', do: 'slowmo', duration: 0.4, scale: 0.3, with: true },
+      { by: 'b', do: 'victory', after: 'land', wait: 0.8 },
+    ] },
+  ],
+};

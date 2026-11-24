@@ -344,3 +344,23 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - `uppercutPunch` (0.38s, tầm 175px): đấm móc ngược tay không (thư viện cũ chỉ có `uppercut` = chém kiếm).
 - Vật lý theo đồng hồ kịch bản: slow-mo/hitstop KHÔNG làm lệch quỹ đạo. Ra lệnh động tác mới cho người đang bay → vật lý tắt + audit báo `ra lệnh … khi còn đang BAY`.
 - `world.physLog`: launch (S, góc, ω, vs = tốc độ chi, av = đà thân) · tooWeak · bounce · wall · land (ngửa/sấp) · rest · recover. Trạng thái: AIRBORNE · FALLING · GROUNDED · RECOVERING.
+
+**Phase 6 — Timeline phối hợp 2 người (js/combat/timeline.js)**, chỉ khi `combat:'v2'`. Xem **"Cuồng chiến (v2)"** (cả trận = 1 chuỗi nhịp).
+- `{ t, actor:'red', action:'exchange', with:'blue', beats:[ … ] }` — KHÔNG ghi mốc giây cho từng đòn; mỗi nhịp chạy khi điều kiện THẬT thoả.
+  Nhịp: `{ by:'a'|'b', do:'<hành động>', …mọi trường sự kiện (hit, strength, react, part, hand, variant, physics, recover…) }` (a = actor, b = with; tự nhắm người kia).
+- Mốc chờ (`after`) — tính từ lúc ĐÒN của nhịp trước có kết quả (chạm/hụt/đỡ); nhịp trước không có đòn → từ lúc nó chạy:
+  - `'contact'` (mặc định): cùng người → đòn trước có kết quả + động tác ≥75%; người kia đáp trả → ngay sau kết quả (không cắt ngang cú nhảy né).
+  - `'free'`: chính mình rảnh (hết động tác, đứng đất) — dùng cho phản công sau khi né/đỡ.
+  - `'end'`: động tác của nhịp trước xong · `'land'`: không ai còn bay VÀ đã nằm yên (dùng trước kipUp) · `'up'`: mình đã đứng dậy hẳn.
+  - `'near'`: trên không, cùng độ cao (±110px) và cách ngang ≤230px · số giây: chờ đúng chừng ấy.
+  - `wait`: thêm giây · `maxWait` (mặc định 2.5s, quá → vẫn chạy + audit báo) · `with:true`: CÙNG FRAME với nhịp trước (cùng ra đòn; nhịp sau chờ TẤT CẢ có kết quả).
+  - nhịp `slowmo` không thay 'nhịp trước' (chèn hiệu ứng thoải mái, vd `{ do:'slowmo', duration:0.3, scale:0.35, with:true }`).
+- Tự áp sát: đòn đánh / quăng / nắm mà ngoài tầm → tự chạy tới (đòn: tầm MOVE_GAP, quăng: tầm tối đa − 70, nắm: 165px) rồi mới ra đòn. `approach:false` để tắt.
+- Không chiến:
+  - `{ by:'a', do:'airJump', chase:true }`: nhảy đuổi tới vị trí ĐOÁN TRƯỚC của đối thủ đang bay (theo trọng lực của nó), dừng trước mặt 150px.
+  - Đòn ra khi mình đang bay (vd `{ do:'cross', after:'near' }`) → lấy lại thăng bằng, ra đòn, VẪN bay theo quán tính, tiếp đất bằng chân.
+  - Người đang bị hất bay cũng phản công được (tự lấy lại thăng bằng, log `airControl`).
+- `resist`: chống cự khi bị nắm (không thoát; muốn thoát dùng `breakFree`).
+- `world.beatLog` ghi từng nhịp đã chạy (kể cả 'run(áp sát)'); audit báo nhịp chờ quá lâu.
+- Hệ số nảy tường giảm (realistic 0.15 · cinematic 0.2 · anime 0.25 · superhuman 0.3): đập tường rồi rơi gần tường, không bật ngược về chỗ người đánh.
+- Mẹo biên đạo: kéo xong muốn thúc gối thì ÔM CỔ trước (grab neck both) — người bị kéo đang loạng choạng nên gối thẳng dễ hụt. Đá vòng vào đầu → đối phương đỡ bằng `highBlock` (block thường hở đầu).

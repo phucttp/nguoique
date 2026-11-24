@@ -3,7 +3,8 @@
 
 /* ---------------- Script parsing ---------------- */
 const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15, hold: 1.0 };
-if (typeof GRAPPLE_ACTIONS !== 'undefined') Object.assign(ACTIONS, GRAPPLE_ACTIONS);   // Phase 4: nắm / kéo / thoát / quăng (chỉ chạy khi combat:'v2')
+if (typeof GRAPPLE_ACTIONS !== 'undefined') Object.assign(ACTIONS, GRAPPLE_ACTIONS);
+Object.assign(ACTIONS, { exchange: 0.01 });          // Phase 6: timeline phối hợp (chỉ v2)   // Phase 4: nắm / kéo / thoát / quăng (chỉ chạy khi combat:'v2')
 const WEAPONS = ['sword', 'chakram', 'none'];
 const IMPACT_DEFAULT = { knockback: { hitstop: 5, shake: 26 }, block: { hitstop: 3, shake: 14 }, mocap: { hitstop: 3, shake: 14 } };
 function impactOf(ev) {
@@ -66,7 +67,7 @@ function parseScript(text) {
     const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action] ?? (typeof GRAPPLE_ACTIONS !== 'undefined' ? GRAPPLE_ACTIONS[e.action] : undefined));
     if (e.action === 'step' && !num(e.duration)) e._autoDur = true;
     return { t: +e.t, actor: String(e.actor), action: e.action, duration, to, height: +e.height || null, push: num(e.push) ? +e.push : null, prop: typeof e.prop === 'string' ? e.prop : null,
-             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
+             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, beats: Array.isArray(e.beats) ? e.beats : null, with: e.with != null ? String(e.with) : null, physics: typeof e.physics === 'string' ? e.physics : null, recover: !!e.recover, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
              hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null,
              shake: num(e.shake) ? Math.max(0, +e.shake) : null, _i: i,
              target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
@@ -140,7 +141,7 @@ class World extends WorldFX {
     }
     if (this.sc.combat === 'v2') physStep(this);                // v2: vật lý văng (gốc + góc xoay) theo đồng hồ kịch bản
     for (const a of this.actors) a.update(this);
-    if (this.sc.combat === 'v2') combatPostUpdate(this);        // v2: sân → tách thân capsule → ghim tiếp xúc → khoá chân trụ → va chạm → chống xuyên
+    if (this.sc.combat === 'v2') { combatPostUpdate(this); runExchanges(this); }   // v2: sân → tách thân → tiếp xúc → chân trụ → va chạm → chống xuyên → nhịp phối hợp
     if (this.sc.combat !== 'v2') for (const a of this.actors) {   // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
       const lo = -260, hi = W + 260;
       if (a.x < lo) a.x += (lo - a.x) * 0.12; else if (a.x > hi) a.x -= (a.x - hi) * 0.12;   // kéo về êm, không giật
@@ -168,7 +169,10 @@ class World extends WorldFX {
       ev = { ...ev, to: tgt || null, prop: ev.to };
     }
     const a = this.byId[ev.actor], d = ev.duration, st = ev.t;
-    if (this.sc.combat === 'v2' && a && a.phys && ev.action !== 'slowmo' && !ev._auto) {   // v2: lệnh mới của kịch bản → tắt vật lý văng
+    if (this.sc.combat === 'v2' && ev.action === 'exchange') { startExchange(this, ev); return; }
+    if (this.sc.combat === 'v2' && a && a.phys && a.phys.air && ev.air && ev.action !== 'slowmo') {   // ra đòn GIỮA KHÔNG TRUNG: lấy lại thăng bằng, vẫn bay theo quán tính
+      if (!a.phys.ctrl) { const s = a.sp.rot; s.x = ((s.x % TAU) + TAU + Math.PI) % TAU - Math.PI; s.v = 0; a.phys.ctrl = true; physLog(this, a, 'airControl'); }
+    } else if (this.sc.combat === 'v2' && a && a.phys && ev.action !== 'slowmo' && !ev._auto) {   // v2: lệnh mới của kịch bản → tắt vật lý văng
       if (a.phys.air && this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ra lệnh ${ev.action} khi còn đang BAY do lực (đợi tiếp đất)`);
       a.phys = null;
     }

@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "file:///" + ROOT.replace("\\", "/") + "/index.html#"
 PROF = os.path.join(tempfile.gettempdir(), "stickman_edge_prof")   # profile riêng: không đụng Edge đang mở
 SCRIPTS = ["Tháp nước", "Phản đòn", "Thư viện tư thế", "Xanh vs Đỏ (storyboard)", "Rừng tre đại chiến",
-           "CMU đối kháng", "Đối đầu sân thượng (CMU)", "Cuồng chiến", "Demo vật lộn (v2)", "Demo vật lý (v2)"]
+           "CMU đối kháng", "Đối đầu sân thượng (CMU)", "Cuồng chiến", "Demo vật lộn (v2)", "Demo vật lý (v2)", "Cuồng chiến (v2)"]
 
 def dump(hash_, budget=20000):
     for _ in range(3):                                         # Edge headless thỉnh thoảng treo → thử lại

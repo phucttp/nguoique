@@ -1048,14 +1048,14 @@ function runMove(a, w, m, p, I, upperOnly) {
     const up = Ease.easeOutCubic(seg(p, 0.08, 0.28)), dn = Ease.easeInQuad(seg(p, 0.85, 1));
     a.x = lerp(m.fx, m.tx, Ease.easeOutCubic(seg(p, 0.05, 0.28))) + Math.sin(seg(p, 0.28, 0.85) * TAU * 1.5) * 10 * (1 - dn);
     a.yOff = lerp(lerp(0, yH, up) + Math.sin(seg(p, 0.28, 0.85) * TAU * 1.5 + 1.2) * 6, 0, dn);
-  } else if (!upperOnly && (d.root || m.snapOff)) {
+  } else if (!upperOnly && (d.root || m.snapOff) && !(a.phys && a.phys.air)) {   // đang bay do vật lý: gốc do vật lý lo
     const R = d.root || { dx: 0 }, q = seg(p, R.t0 ?? 0, R.t1 ?? 1);
     const e = (Ease[R.ease] || Ease.easeInOutCubic)(q);
     a.x = lerp(m.fx, m.tx, e) + liveSnap(a, m, p) * Ease.easeInOutCubic(seg(p, 0, m.snapP || 0.5)); a.ground = lerp(m.fg, m.tg, e);
     if (R.h) { const qa = seg(p, R.a0 ?? R.t0 ?? 0, R.a1 ?? R.t1 ?? 1); a.yOff = -R.h * 4 * qa * (1 - qa); }
     else a.yOff = 0;
     if (m.y0) a.yOff += m.y0 * (1 - Ease.easeInQuad(seg(p, 0, 0.45)));      // đang bay thì rơi dần, không giật
-  } else if (m.y0 && !upperOnly) {
+  } else if (m.y0 && !upperOnly && !(a.phys && a.phys.air)) {
     a.yOff = m.y0 * (1 - Ease.easeInQuad(seg(p, 0, 0.4)));
   }
   const P = sampleKeys(d.keys, p, I);

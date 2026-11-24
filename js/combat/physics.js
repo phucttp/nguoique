@@ -8,10 +8,10 @@
    Hồ sơ: realistic | cinematic (mặc định v2) | anime | superhuman — theo kịch bản (`physics`) hoặc từng sự kiện (`physics` trên đòn). */
 
 const PHYS = {
-  realistic:  { g: 2800, launch: 0.75, spin: 0.6, bounce: 0.12, maxB: 1, friction: 2600, down: 0.8, wall: 0.25, hitstop: 1.0 },
-  cinematic:  { g: 2300, launch: 1.0,  spin: 1.0, bounce: 0.28, maxB: 2, friction: 1700, down: 0.6, wall: 0.35, hitstop: 1.0 },
-  anime:      { g: 1700, launch: 1.55, spin: 1.5, bounce: 0.42, maxB: 3, friction: 1000, down: 0.45, wall: 0.45, hitstop: 1.4 },
-  superhuman: { g: 1500, launch: 2.2,  spin: 2.0, bounce: 0.5,  maxB: 3, friction: 750,  down: 0.35, wall: 0.5,  hitstop: 1.6 },
+  realistic:  { g: 2800, launch: 0.75, spin: 0.6, bounce: 0.12, maxB: 1, friction: 2600, down: 0.8, wall: 0.15, hitstop: 1.0 },
+  cinematic:  { g: 2300, launch: 1.0,  spin: 1.0, bounce: 0.28, maxB: 2, friction: 1700, down: 0.6, wall: 0.2, hitstop: 1.0 },
+  anime:      { g: 1700, launch: 1.55, spin: 1.5, bounce: 0.42, maxB: 3, friction: 1000, down: 0.45, wall: 0.25, hitstop: 1.4 },
+  superhuman: { g: 1500, launch: 2.2,  spin: 2.0, bounce: 0.5,  maxB: 3, friction: 750,  down: 0.35, wall: 0.3,  hitstop: 1.6 },
 };
 const LAUNCH_REACTS = new Set(['airKnockback', 'launch', 'launchUp', 'knockdown', 'legSweep']);
 const BASE_ANGLE = { face: 22, chest: 18, body: 12, side: 15, legs: 10 };   // độ nâng (độ) theo vùng trúng
@@ -100,6 +100,8 @@ function physStep(w) {
         physLog(w, a, 'wall', { vx: Math.round(ph.vx) });
       }
       if (a.motion && a.motion.def === MOVES.physAir) a.motion.fx = a.motion.tx = a.x;
+      if (ph.ctrl && (!a.motion || (w.t - a.motion.start) >= a.motion.dur) && MOVES.airJump)   // ra đòn xong mà còn bay → co người chờ tiếp đất
+        a.motion = { type: 'move', def: MOVES.airJump, start: w.t, dur: 10, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airJump' } };
     } else {                                                              // trượt trên đất rồi nằm yên
       a.x += ph.vx * DT;
       const dv = P.friction * DT;
@@ -123,7 +125,7 @@ function physStep(w) {
 
 /* góc xoay toàn thân do vật lý (gọi trong Actor.update sau lò xo tư thế) */
 function physPose(a) {
-  const ph = a.phys; if (!ph || !ph.air) return;
+  const ph = a.phys; if (!ph || !ph.air || ph.ctrl) return;          // tự chủ: tư thế (lò xo) đưa người thẳng lại
   const s = Math.sign(a.fx) || 1, r = ph.ang * s;
   a.pose.rot = r; a.sp.rot.x = r; a.sp.rot.v = ph.w * s;
   a.pose.piv = 80; a.sp.piv.x = 80;
@@ -139,6 +141,12 @@ function physGround(w) {
     if (pen <= 0 || ph.vy < 0) continue;
     shiftActorXY(a, 0, -pen);
     const P = ph.P, sp = ph.vy;
+    if (ph.ctrl) {                                                          // tự chủ → tiếp đất bằng chân
+      a.phys = null; a.yOff = 0; a.stance = 'stand';
+      a.motion = { type: 'move', def: MOVES.airLand, start: w.t, dur: MOVES.airLand.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airLand' } };
+      w.dust(a, clamp(sp / 900, 0.4, 1)); physLog(w, a, 'landFeet', { vy: Math.round(sp) });
+      continue;
+    }
     if (ph.bounces < P.maxB && sp * P.bounce > 220) {                        // nảy
       ph.vy = -sp * P.bounce; ph.vx *= 0.8; ph.w *= 0.55; ph.bounces++;
       w.dust(a, clamp(sp / 900, 0.4, 1.4)); w.impact(a.x, a.ground - 30, { hitstop: 0, shake: clamp(sp / 60, 4, 22) }, '#ffffff', 90); w.sfx('land', a, 0.8);
