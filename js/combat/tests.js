@@ -538,8 +538,139 @@ const COMBAT_TESTS = [
         if (w.t > 3.5 && w.t < 6.5 && w.step % 15 === 0) (acc.tr || (acc.tr = [])).push(w.t.toFixed(2) + ':' + combatStateOf(w.byId.blue, w) + '/' + w.byId.blue.stance + '/' + (w.byId.blue.motion && w.byId.blue.motion.def ? w.byId.blue.motion.def.key : '-')); });
       const X = (w.exchanges || [])[0], done = X && X.i === X.beats.length;
       const hits = w.hitLog.filter(e => e.result === 'hit').length, kinds = [...new Set(w.hitLog.map(e => e.result))].join(',');
-      return [done && w.acc.pen < 6 && w.acc.jump < 60, `nhịp ${X ? X.i : 0}/${X ? X.beats.length : '?'} xong @${(w.beatLog || []).slice(-1).map(b => b.t.toFixed(1))} · trúng ${hits} · loại va chạm: ${kinds} · xuyên thân dài nhất ${w.acc.pen} frame · giật ${r0(w.acc.jump)}px/frame · nhịp: ${(w.beatLog || []).map(b => b.do + '@' + b.t.toFixed(2)).join(' ')} · GIẬT: ${(w.acc.jl || []).join(' | ')} · quăng: ${w.contactLog.filter(e => e.kind === 'throw').map(e => e.src + '>' + e.tgt + ' ' + e.part + ' ' + e.state + (e.gap ? '(' + e.gap + 'px)' : '') + '@' + e.t.toFixed(2)).join(' ')} · cuối: ${w.actors.map(x => x.id + ' x' + r0(x.x) + ' ' + x.stance).join(' / ')} · wall: ${(w.physLog || []).filter(e => e.ev === 'wall').map(e => e.id + '@' + e.t.toFixed(2)).join(' ')}`];
+      return [done && w.acc.pen < 6 && w.acc.jump < 60, `nhịp ${X ? X.i : 0}/${X ? X.beats.length : '?'} xong @${(w.beatLog || []).slice(-1).map(b => b.t.toFixed(1))} · trúng ${hits} · loại va chạm: ${kinds} · xuyên thân dài nhất ${w.acc.pen} frame · giật ${r0(w.acc.jump)}px/frame · nhịp: ${(w.beatLog || []).map(b => b.do + '@' + b.t.toFixed(2)).join(' ')} · GIẬT: ${(w.acc.jl || []).join(' | ')} · quăng: ${w.contactLog.filter(e => e.kind === 'throw').map(e => e.src + '>' + e.tgt + ' ' + e.part + ' ' + e.state + (e.gap ? '(' + e.gap + 'px)' : '') + '@' + e.t.toFixed(2)).join(' ')} · cuối: ${w.actors.map(x => x.id + ' x' + r0(x.x) + ' y' + (x.yOff || 0).toFixed(1) + ' ' + x.stance + ' phys=' + !!x.phys + ' m=' + (x.motion ? (x.motion.def ? x.motion.def.key : x.motion.type) : '-')).join(' / ')} · wall: ${(w.physLog || []).filter(e => e.ev === 'wall').map(e => e.id + '@' + e.t.toFixed(2)).join(' ')}`];
     },
+  },
+
+  /* ---------------- PHASE 7: thư viện đòn mở rộng ---------------- */
+  {
+    id: 'P7-01', name: '11 đòn đánh mới đều CHẠM thật (tự áp sát), lực văng theo độ mạnh thật của đòn',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const L = [['spinBackfist', 'face'], ['supermanPunch', 'face'], ['hammerFist', 'face'], ['chargedPunch', 'chest'], ['pushKick', 'body'], ['axeKick', 'face'],
+                 ['spinHeelKick', 'face'], ['tornadoKick', 'face'], ['kick540', 'face'], ['dropkick', 'chest'], ['meteorKick', 'chest']];
+      const R = {};
+      for (const [k, r] of L) {
+        const w = sim({ duration: 3.0, actors: [T_ACT('A', 200, BLUE), T_ACT('B', 800, RED)], events: [{ t: 0.1, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: k, hit: r, strength: 'heavy', react: 'airKnockback' }] }] });
+        const e = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B'), h = w.hitLog.find(e => e.a === 'A');
+        R[k] = { hit: h && h.result, S: e ? e.S : 0, region: h && h.region, down: isDown(w.byId.A) };
+      }
+      const allHit = L.every(([k]) => R[k].hit === 'hit');
+      const ok = allHit && R.tornadoKick.S > 900 && R.kick540.S >= R.tornadoKick.S && R.chargedPunch.S > R.spinBackfist.S && R.dropkick.down;
+      return [ok, L.map(([k]) => `${k}:${R[k].hit}/${R[k].region} ${R[k].S}`).join(' · ') + ` · dropkick người đá nằm=${R.dropkick.down}`];
+    },
+  },
+  {
+    id: 'P7-02', name: 'Đá 540: xoay 1.5 vòng, ĐÁ đúng lúc quay lại mặt đối thủ, đáp xong tự xoay lại',
+    script: { duration: 2.4, actors: [T_ACT('A', 200, BLUE), T_ACT('B', 800, RED)],
+              events: [{ t: 0.1, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'kick540', hit: 'face', strength: 'heavy', react: 'airKnockback' }] }] },
+    each: (w, A, B, acc) => { if (A.motion && A.motion.def && A.motion.def.key === 'kick540') { mn(acc, 'fx', A.fx); acc.end = w.t; }
+                              const h = w.hitLog.find(e => e.a === 'A'); if (h && acc.fxHit == null) { acc.fxHit = A.fx; acc.dir = Math.sign(B.x - A.x); } },
+    end: (w, acc) => { const A = w.byId.A, f = Math.sign(A.fx), want = Math.sign(w.byId.B.x - A.x);
+      return [acc.fx < -0.9 && Math.sign(acc.fxHit) === acc.dir && f === want, `hướng mặt nhỏ nhất khi xoay ${acc.fx.toFixed(2)} · lúc đá ${acc.fxHit != null ? acc.fxHit.toFixed(2) : '-'} (đúng hướng=${Math.sign(acc.fxHit) === acc.dir}) · cuối nhìn về B=${f === want}`]; },
+  },
+  {
+    id: 'P7-03', name: 'Đá bổ: chân vung thẳng lên sát thân, BỔ xuống trúng mặt (góc văng thấp/đi xuống)',
+    script: { duration: 2.4, actors: [T_ACT('A', 200, BLUE), T_ACT('B', 800, RED)],
+              events: [{ t: 0.1, actor: 'A', action: 'exchange', with: 'B', beats: [{ by: 'a', do: 'axeKick', hit: 'face', strength: 'heavy', react: 'airKnockback' }] }] },
+    end: w => { const h = w.hitLog.find(e => e.a === 'A'), L = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B');
+      return [!!h && h.result === 'hit' && h.region === 'face' && (!L || L.angle <= 20), `${fmt(outcomes(w, 'A'))} · góc văng ${L ? L.angle + '°' : 'không bay'}`]; },
+  },
+  {
+    id: 'P7-04', name: 'Đỡ CHÉO TAY chặn cú móc',
+    script: { duration: 1.4, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'hook', target: 'B', hit: 'crossBlock', strength: 'medium', snap: false }] },
+    end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'block' && /Arm/.test(o[0].part || ''), `kết quả: ${fmt(o)}`]; },
+  },
+  {
+    id: 'P7-05', name: 'SUPLEX: A ôm eo, ưỡn cầu, B lộn qua đầu A, đập xuống SAU LƯNG A',
+    script: { duration: 2.6, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 600, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'suplex', target: 'B' }] },
+    each: (w, A, B, acc) => { mn(acc, 'lean', A.pose.lean); mx(acc, 'h', -(B.yOff || 0)); const [e, n] = cErr(w, c => c.throwGrip && c.src === A); if (n) mx(acc, 'err', e); jumpTrack(w, acc); },
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B, sl = w.hitLog.find(e => e.result === 'slam');
+      return [Math.sign(B.x - A.x) === -1 && isDown(B) && acc.lean < -0.9 && !!sl && acc.err <= 4 && acc.jump < 60, `B rơi ${Math.sign(B.x - A.x) < 0 ? 'SAU LƯNG' : 'trước mặt'} A · cao ${r0(acc.h)}px · A ưỡn ${acc.lean.toFixed(2)} · đập ${sl ? '@' + sl.t.toFixed(2) : '-'} · sai số tay ${(acc.err ?? NaN).toFixed(1)}px · giật ${r0(acc.jump)}`]; },
+  },
+  {
+    id: 'P7-06', name: 'Kéo tay quăng (arm drag): B bị giật lộn qua trước mặt A, ngã phía bên kia',
+    script: { duration: 2.2, actors: [T_ACT('A', 450, BLUE), T_ACT('B', 600, RED)], events: [{ t: 0.2, actor: 'A', action: 'armDrag', target: 'B' }] },
+    each: (w, A, B, acc) => jumpTrack(w, acc),
+    end: (w, acc) => { const A = w.byId.A, B = w.byId.B; return [Math.sign(B.x - A.x) === -1 && isDown(B) && acc.jump < 60, `B bên ${Math.sign(B.x - A.x) < 0 ? 'kia' : 'cũ'} · ${B.stance} · giật ${r0(acc.jump)}`]; },
+  },
+  {
+    id: 'P7-07', name: 'Xoay vòng quăng: A xoay người ôm B rồi buông → B văng xa theo vật lý',
+    script: { duration: 2.8, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 550, RED)], events: [{ t: 0.2, actor: 'A', action: 'spinThrow', target: 'B' }] },
+    each: (w, A, B, acc) => { mn(acc, 'fx', A.fx); jumpTrack(w, acc); },
+    end: (w, acc) => { const L = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B'), d = w.byId.B.x - 550;
+      return [!!L && d >= 300 && acc.fx < -0.9 && acc.jump < 60, `A xoay (fx nhỏ nhất ${acc.fx.toFixed(2)}) · B phóng ${L ? L.S + 'px/s ' + L.angle + '°' : 'KHÔNG'} · B dời ${r0(d)}px · giật ${r0(acc.jump)}`]; },
+  },
+  {
+    id: 'P7-08', name: 'Quăng qua đầu: nhấc bổng rồi ném NGƯỢC ra sau lưng (vật lý)',
+    script: { duration: 3.4, actors: [T_ACT('A', 600, BLUE), T_ACT('B', 750, RED)], events: [{ t: 0.2, actor: 'A', action: 'overheadThrow', target: 'B' }] },
+    end: w => { const A = w.byId.A, B = w.byId.B, L = (w.physLog || []).find(e => e.ev === 'launch' && e.id === 'B');
+      return [!!L && L.vx < 0 && L.vy < 0 && B.x < A.x - 100 && isDown(B), `phóng ${L ? 'vx ' + L.vx + ' vy ' + L.vy : 'KHÔNG'} · B ${r0(B.x - A.x)}px so với A · ${B.stance} · ${(w.physLog || []).filter(e => e.id === 'B').map(e => e.ev + '@' + e.t.toFixed(2) + ' x' + e.x + ' h' + e.h).join(' | ')}`]; },
+  },
+  {
+    id: 'P7-09', name: 'QUĂNG TRÊN KHÔNG: hất lên → nhảy đuổi → túm giữa không trung quật chúc xuống đất',
+    script: { duration: 3.0, physics: 'anime', actors: [T_ACT('A', 400, BLUE), T_ACT('B', 580, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [
+                { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp' },
+                { by: 'a', do: 'airJump', chase: true, after: 0.02 },
+                { by: 'a', do: 'airThrow', after: 'near' } ] }] },
+    end: w => { const th = w.contactLog.find(e => e.part === 'airThrow'), L = (w.physLog || []).filter(e => e.ev === 'launch' && e.id === 'B'), down = L.find(e => e.vy > 0),
+                      hitG = (w.physLog || []).some(e => e.id === 'B' && (e.ev === 'bounce' || e.ev === 'land') && e.t > (th ? th.t : 99));
+      return [!!th && th.state === 'active' && !!down && hitG, `quăng trên không: ${th ? th.state + '@' + th.t.toFixed(2) : 'KHÔNG'} · B bị quật xuống vy ${down ? down.vy : '-'} · chạm đất=${hitG}`]; },
+  },
+  {
+    id: 'P7-10', name: 'ĐẠP TƯỜNG: nhảy tới mép sân, bám, đạp bật về phía đối thủ, đá trúng GIỮA KHÔNG TRUNG',
+    script: { duration: 3.0, actors: [T_ACT('A', -60, BLUE), T_ACT('B', 380, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [
+                { by: 'a', do: 'wallJump' },
+                { by: 'a', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'near', near: 260 } ] }] },
+    each: (w, A, B, acc) => { const h = w.hitLog.find(e => e.a === 'A' && e.result === 'hit'); if (h && acc.h == null) acc.h = -(A.yOff || 0); },
+    end: (w, acc) => { const P = (w.physLog || []).filter(e => e.id === 'A').map(e => e.ev), o = outcomes(w, 'A');
+      return [P.includes('wallCling') && P.includes('wallKick') && o.some(e => e.result === 'hit') && acc.h > 40, `A: ${P.join('→')} · ${fmt(o)} · A cao lúc đá ${acc.h != null ? r0(acc.h) : '-'}px · ${(w.physLog || []).filter(e => e.id === 'A').map(e => e.ev + '@' + e.t.toFixed(2) + ' x' + e.x + ' h' + e.h + (e.vx != null ? ' vx' + e.vx : '')).join(' | ')} · nhịp ${(w.beatLog || []).map(b => b.do + '@' + b.t.toFixed(2)).join(' ')} · B x${r0(w.byId.B.x)}`]; },
+  },
+  {
+    id: 'P7-11', name: 'Nhào lộn: lộn trước / nhào lộn / bật lùi — đủ vòng xoay, đúng hướng, đáp đứng',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const res = ['frontFlip', 'aerialFlip', 'backLeap'].map(k => {
+        const w = sim({ duration: 1.6, actors: [T_ACT('A', 500, BLUE), T_ACT('B', 1100, RED)], events: [{ t: 0.1, actor: 'A', action: k }] }, (w, acc) => { mx(acc, 'rot', Math.abs(w.byId.A.sp.rot.x)); mx(acc, 'h', -(w.byId.A.yOff || 0)); });
+        return { k, rot: w.acc.rot, h: w.acc.h, dx: w.byId.A.x - 500, st: w.byId.A.stance };
+      });
+      const ok = res[0].rot > 5.5 && res[0].dx > 100 && res[1].rot > 5.5 && res[1].dx > 100 && res[2].dx < -150 && res.every(r => r.st === 'stand' && r.h > 80);
+      return [ok, res.map(r => `${r.k}: xoay ${r.rot.toFixed(1)}rad cao ${r0(r.h)} dời ${r0(r.dx)} ${r.st}`).join(' · ')];
+    },
+  },
+  {
+    id: 'P7-12', name: 'Combo nhiều đòn: 6 nhịp liên hoàn (đỡ/né xen kẽ) kết bằng đá 540',
+    script: { duration: 5.0, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'exchange', with: 'B', beats: [
+                { by: 'a', do: 'jab', hit: 'block', strength: 'light' }, { by: 'a', do: 'cross', hit: 'block' }, { by: 'a', do: 'hook', hit: 'duck' },
+                { by: 'a', do: 'spinBackfist', hit: 'face', strength: 'medium' }, { by: 'a', do: 'lowKick', hit: 'legs', strength: 'medium' },
+                { by: 'a', do: 'kick540', hit: 'face', strength: 'heavy', react: 'airKnockback' } ] }] },
+    end: w => { const o = outcomes(w, 'A'), X = w.exchanges[0];
+      return [X.i === 6 && o.length === 6 && o.slice(-1)[0].result === 'hit', `nhịp ${X.i}/6 · ${o.map(e => e.result).join(' → ')} · nhịp: ${(w.beatLog || []).map(b => b.do + '@' + b.t.toFixed(2)).join(' ')}`]; },
+  },
+  {
+    id: 'P7-13', name: 'Demo thư viện (v2): chạy hết các nhịp, mọi đòn chính đều có kết quả, không giật',
+    script: { duration: 0.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const w = sim(SCRIPTS['Demo thư viện (v2)'], (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) (acc.jl || (acc.jl = [])).push(w.t.toFixed(2) + ' ' + w.actors.map(x => x.id + ' x' + r0(x.x) + ' y' + r0(x.yOff || 0) + ' ' + (x.motion ? (x.motion.def ? x.motion.def.key : x.motion.type) : '-')).join(' / ')); });
+      const X = w.exchanges[0], th = w.contactLog.filter(e => e.kind === 'throw').map(e => e.part + ':' + e.state + (e.gap ? '(' + e.gap + ')' : '') + '@' + e.t.toFixed(2));
+      const wall = (w.physLog || []).some(e => e.ev === 'wallKick');
+      return [X.i === X.beats.length && w.acc.jump < 60 && wall && !th.some(x => /failed/.test(x)),
+              `nhịp ${X.i}/${X.beats.length} · quăng ${th.join(' ')} · đạp tường=${wall} · giật ${r0(w.acc.jump)} [${(w.acc.jl || []).join(' | ')}] · tường: ${(w.physLog || []).filter(e => e.t > 16.9 && e.t < 18.9).map(e => e.id + ':' + e.ev + '@' + e.t.toFixed(2) + ' x' + e.x + ' h' + e.h + (e.vx != null ? ' vx' + e.vx : '')).join(' | ')} · nhịp: ${(w.beatLog || []).map(b => b.do + '@' + b.t.toFixed(2)).join(' ')}`];
+    },
+  },
+  {
+    id: 'P7-14', name: 'Nằm SẤP rồi được lệnh kipUp → tự đổi sang chống tay đứng dậy (không xoay ngược, chân không lún đất)',
+    script: { duration: 3.0, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.1, actor: 'B', action: 'fallForward' }, { t: 1.4, actor: 'B', action: 'kipUp' }] },
+    each: (w, A, B, acc) => { const k = B.motion && B.motion.def ? B.motion.def.key : ''; if (k) acc.keys = (acc.keys || new Set()).add(k);
+                              if (k === 'getUpFront' && B.J) { const v = { footF: B.J.footF.y, footB: B.J.footB.y, kneeF: B.J.kneeF.y, kneeB: B.J.kneeB.y }; for (const j in v) if (v[j] - B.ground > (acc.sink ?? -99)) acc.sw = j + ' p' + ((w.t - B.motion.start) / B.motion.dur).toFixed(2) + ' rot' + B.pose.rot.toFixed(2) + ' yOff' + (B.yOff||0).toFixed(0); mx(acc, 'sink', Math.max(...Object.values(v)) - B.ground); } },
+    end: (w, acc) => { const ks = [...(acc.keys || [])], B = w.byId.B;
+      return [ks.includes('getUpFront') && !ks.includes('kipUp') && B.stance === 'stand' && acc.sink <= 15, `động tác: ${ks.join('→')} · cuối ${B.stance} · chân/gối lún dưới đất nhiều nhất ${r0(acc.sink ?? 0)}px (≤15) @${acc.sw}`]; },
   },
 ];
 

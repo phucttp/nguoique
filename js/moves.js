@@ -1067,7 +1067,7 @@ function runMove(a, w, m, p, I, upperOnly) {
   out.pose = P;
   if (inWin(p, d.jets)) a.jetting = true;
   if (inWin(p, d.slashing)) out.slashing = true;
-  if (inWin(p, d.yaw)) out.yaw = Math.cos(TAU * Ease.easeInOutCubic(seg(p, d.yaw[0], d.yaw[1])));
+  if (inWin(p, d.yaw)) out.yaw = Math.cos(TAU * (d.yawTurns || 1) * Ease.easeInOutCubic(seg(p, d.yaw[0], d.yaw[1])));   // yawTurns: 1.5 = đá 540
   if (inWin(p, d.ghost) && w.step % 2 === 0) a.snapGhost();
   if (inWin(p, d.lockFx)) a.lockTick = true;
   if (d.lockFacing) out.lockFacing = true;

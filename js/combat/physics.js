@@ -54,7 +54,7 @@ function launchPhys(w, T, opt) {
     let S;
     if (opt.vs != null && opt.limb) {                                     // XUNG LỰC từ cú đánh: khối lượng chi × tốc độ chi + đà thân người đánh
       const m = /^hand/.test(opt.limb) ? 0.2 : /^knee/.test(opt.limb) ? 0.35 : 0.22;
-      S = (m * opt.vs + 0.5 * Math.max(0, opt.av || 0)) * k;
+      S = (m * Math.min(opt.vs, 4000) + 0.5 * Math.max(0, opt.av || 0)) * k;   // tốc độ chi tối đa 4000px/s (đòn xoay ngang đo vọt phi thực tế)
     } else S = LAUNCH_SPEED * k;
     const old0 = T.phys && T.phys.air;
     if (S < 260 && !old0) { physLog(w, T, 'tooWeak', { S: Math.round(S), vs: Math.round(opt.vs || 0) }); return null; }   // không đủ lực → không bay
@@ -92,9 +92,11 @@ function physStep(w) {
   for (const a of w.actors) {
     const ph = a.phys; if (!ph) continue;
     const P = ph.P;
+    if (ph.air && ph.wallJump && ph.wallJump.cling && typeof wallKickOff === 'function') { wallKickOff(w, a); continue; }   // đang bám tường
     if (ph.air) {
       ph.vy += P.g * DT; a.x += ph.vx * DT; a.yOff = (a.yOff || 0) + ph.vy * DT; ph.ang += ph.w * DT;
-      if ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) {   // đập tường (mép sân)
+      if (ph.ctrl && ph.wallJump && ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) && typeof wallKickOff === 'function') { wallKickOff(w, a); }   // tự chủ chạm tường → bám, đạp bật
+      else if ((a.x < -ARENA_WALL && ph.vx < 0) || (a.x > W + ARENA_WALL && ph.vx > 0)) {   // đập tường (mép sân)
         ph.vx = -ph.vx * P.wall; ph.w *= -0.5;
         w.impact(a.x, a.ground + a.yOff - 150, { hitstop: 3, shake: 22 }, '#ffffff', 160); w.sfx('hit', a, 1);
         physLog(w, a, 'wall', { vx: Math.round(ph.vx) });
@@ -106,18 +108,18 @@ function physStep(w) {
       a.x += ph.vx * DT;
       const dv = P.friction * DT;
       ph.vx = Math.abs(ph.vx) <= dv ? 0 : ph.vx - Math.sign(ph.vx) * dv;
-      a.yOff = (a.yOff || 0) * 0.6;
+      a.yOff = (a.yOff || 0) * 0.82;                                     // gốc thân nằm hoà dần về đất (mượt, không giật)
       if (a.motion && a.motion.def && /physLand/.test(a.motion.def.key)) a.motion.fx = a.motion.tx = a.x;
       if (Math.abs(ph.vx) > 150 && w.step % 4 === 0) w.dust(a, 0.4);
       if (ph.vx === 0) {
         ph.rest += DT;
         if (ph.rest === DT) physLog(w, a, 'rest');
-        if (ph.recover && ph.rest >= P.down) {                          // lăn lộn đứng dậy (ra xa người đánh)
+        if (ph.recover && ph.rest >= P.down && Math.abs(a.yOff || 0) < 1) {                          // lăn lộn đứng dậy (ra xa người đánh)
           a.phys = null;
-          const d = MOVES.recoverRoll, f = Math.sign(a.fx) || 1;
+          const d = a.stance === 'lieFront' && MOVES.getUpFront ? MOVES.getUpFront : MOVES.recoverRoll, f = Math.sign(a.fx) || 1;   // nằm sấp → chống tay đứng dậy
           a.motion = { type: 'move', def: d, start: w.t, dur: d.dur, fx: a.x, tx: a.x + d.root.dx * f, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'recoverRoll' } };
           a.stance = 'stand'; physLog(w, a, 'recover');
-        } else if (!ph.recover && ph.rest >= 0.05) a.phys = null;
+        } else if (!ph.recover && ph.rest >= 0.05 && Math.abs(a.yOff || 0) < 1) { a.yOff = 0; a.phys = null; }   // chỉ tắt khi gốc đã về sát đất
       }
     }
   }
@@ -142,8 +144,8 @@ function physGround(w) {
     shiftActorXY(a, 0, -pen);
     const P = ph.P, sp = ph.vy;
     if (ph.ctrl) {                                                          // tự chủ → tiếp đất bằng chân
-      a.phys = null; a.yOff = 0; a.stance = 'stand';
-      a.motion = { type: 'move', def: MOVES.airLand, start: w.t, dur: MOVES.airLand.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airLand' } };
+      a.phys = null; a.stance = 'stand';
+      a.motion = { type: 'move', def: MOVES.airLand, start: w.t, dur: MOVES.airLand.dur, fx: a.x, tx: a.x, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'airLand' }, y0: a.yOff || 0 };   // gốc hoà dần về đất cùng lúc tư thế duỗi ra (không giật)
       w.dust(a, clamp(sp / 900, 0.4, 1)); physLog(w, a, 'landFeet', { vy: Math.round(sp) });
       continue;
     }

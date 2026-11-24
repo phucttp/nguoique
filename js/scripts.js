@@ -666,7 +666,7 @@ SCRIPTS['Demo vật lý (v2)'] = {
    Cả trận là CHUỖI NHỊP: mỗi nhịp chạy khi điều kiện thật thoả (đòn trước chạm/hụt, đối thủ tiếp đất, đã đứng dậy…),
    ngoài tầm tự áp sát; va chạm hình học, đỡ/né thật, nắm/quăng có ràng buộc, văng theo vật lý (cinematic, cú kết anime). */
 SCRIPTS['Cuồng chiến (v2)'] = {
-  title: 'CUỒNG CHIẾN', subtitle: 'Không khoan nhượng · v2', duration: 23, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  title: 'CUỒNG CHIẾN', subtitle: 'Không khoan nhượng · v2', duration: 25, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
   actors: [
     { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
     { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
@@ -698,7 +698,6 @@ SCRIPTS['Cuồng chiến (v2)'] = {
       // 4. KHÔNG CHIẾN
       { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
       { by: 'a', do: 'airJump', chase: true, after: 0.02 },
-      { by: 'a', do: 'cross', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'near' },
       { by: 'b', do: 'roundKick', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'near', maxWait: 1.2 },
       { by: 'b', do: 'slowmo', duration: 0.3, scale: 0.3, with: true },
       { by: 'a', do: 'kipUp', after: 'land', wait: 0.5 },
@@ -712,7 +711,47 @@ SCRIPTS['Cuồng chiến (v2)'] = {
       { by: 'a', do: 'hook', hit: 'block', strength: 'medium', after: 'up', wait: 0.3 },
       { by: 'b', do: 'sideKick', hit: 'body', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'free' },
       { by: 'b', do: 'slowmo', duration: 0.4, scale: 0.3, with: true },
-      { by: 'b', do: 'victory', after: 'land', wait: 0.8 },
+      { by: 'b', do: 'victory', after: 'land', wait: 0.8, maxWait: 5 },     // cú kết anime: đối thủ bay + đập tường > 2s
     ] },
   ],
 };
+
+/* ---------------- DEMO THƯ VIỆN (combat v2 — Phase 7) ----------------
+   Đòn mới: đấm xoay, superman punch, đá bổ, đá xoay gót, tornado, 540, đỡ chéo tay, suplex, kéo tay quăng, xoay vòng quăng,
+   nhảy đuổi + quăng trên không, đạp tường bật lại, nhào lộn. Cả demo là 1 chuỗi nhịp (tự áp sát, chờ tiếp đất). */
+SCRIPTS['Demo thư viện (v2)'] = {
+  title: 'THƯ VIỆN ĐÒN', subtitle: 'combat v2 · Phase 7', duration: 25, scene: 'bamboo', combat: 'v2', physics: 'cinematic',
+  actors: [
+    { id: 'blue', color: '#00d2ff', x: 330, y: 1400, weapon: 'none', boots: true },
+    { id: 'red', color: '#ff3b3b', x: 760, y: 1400, weapon: 'none' },
+  ],
+  events: [
+    { t: 0.3, actor: 'blue', action: 'exchange', with: 'red', beats: [
+      { by: 'a', do: 'frontFlip' },                                   // lộn trước áp sát
+      { by: 'a', do: 'spinBackfist', hit: 'crossBlock', strength: 'medium' },
+      { by: 'a', do: 'supermanPunch', hit: 'face', strength: 'medium', after: 'free', wait: 0.3 },
+      { by: 'b', do: 'axeKick', hit: 'face', strength: 'heavy', react: 'knockdown', recover: true, after: 'free', wait: 0.3 },
+      { by: 'a', do: 'backLeap', after: 'up', wait: 0.2 },
+      { by: 'a', do: 'tornadoKick', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.3 },
+      { by: 'b', do: 'spinHeelKick', hit: 'crossBlock', strength: 'heavy', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'suplex', after: 'free', wait: 0.2 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'b', do: 'armDrag', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'uppercutPunch', hit: 'face', strength: 'heavy', react: 'launchUp', physics: 'anime', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'airJump', chase: true, after: 0.02 },
+      { by: 'a', do: 'airThrow', after: 'near', physics: 'anime' },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'spinThrow', after: 'up', wait: 0.3 },
+      { by: 'b', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'b', do: 'kick540', hit: 'face', strength: 'heavy', react: 'airKnockback', after: 'free', wait: 0.3 },
+      { by: 'a', do: 'kipUp', after: 'land', wait: 0.4 },
+      { by: 'a', do: 'wallJump', after: 'up', wait: 0.3 },
+      { by: 'a', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', after: 'near', near: 260 },
+      { by: 'a', do: 'slowmo', duration: 0.3, scale: 0.35, with: true },
+      { by: 'a', do: 'victory', after: 'land', wait: 0.6 },
+    ] },
+  ],
+};
+

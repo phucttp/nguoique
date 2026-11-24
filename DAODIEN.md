@@ -364,3 +364,29 @@ sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đ
 - `world.beatLog` ghi từng nhịp đã chạy (kể cả 'run(áp sát)'); audit báo nhịp chờ quá lâu.
 - Hệ số nảy tường giảm (realistic 0.15 · cinematic 0.2 · anime 0.25 · superhuman 0.3): đập tường rồi rơi gần tường, không bật ngược về chỗ người đánh.
 - Mẹo biên đạo: kéo xong muốn thúc gối thì ÔM CỔ trước (grab neck both) — người bị kéo đang loạng choạng nên gối thẳng dễ hụt. Đá vòng vào đầu → đối phương đỡ bằng `highBlock` (block thường hở đầu).
+
+**Phase 7 — Thư viện đòn mở rộng (js/combat/library.js)**. Xem **"Demo thư viện (v2)"**. Mọi đòn: lấy đà → tăng tốc → chạm → theo đà → thu thế; lực văng tự ra từ tốc độ chi + đà thân.
+| đòn | tầm vào (px) | ghi chú |
+|---|---|---|
+| `spinBackfist` | 190 | xoay 1 vòng, mu tay quất |
+| `supermanPunch` | 330 | co chân sau, bật lao đấm (lao người: quá gần tự lùi lấy đà) |
+| `hammerFist` | 175 | nện từ trên xuống (văng thấp) |
+| `chargedPunch` | 360 | gồng tụ lực 0.6s (rung + hào quang) → bùng nổ lao tới |
+| `uppercutPunch` | 175 | móc ngược tay không (Phase 5) |
+| `pushKick` | 225 | teep, đạp bụng |
+| `axeKick` | 215 | vung thẳng lên sát thân, bổ xuống mặt (văng đi xuống) |
+| `spinHeelKick` | 240 | xoay 1 vòng, gót quét |
+| `tornadoKick` | 340 | bật nhảy xoay 1 vòng, đá ở đỉnh (văng ~1000) |
+| `kick540` | 360 | xoay 1.5 vòng, đá đúng lúc quay lại mặt đối thủ, đáp xong tự xoay lại (văng ~1300) |
+| `dropkick` | 380 | 2 chân, người đá rơi NẰM (cần kipUp) |
+| `meteorKick` | 360 | bật cao bổ chúc xuống; trên không: chỉ tư thế |
+- Đỡ: `crossBlock` (chéo tay, che mặt + ngực; `hit:'crossBlock'`). highBlock chỉ che đầu — đá xoay vào thân thì dùng crossBlock.
+- Nhào lộn: `frontFlip` (lộn trước, tiến 210), `aerialFlip` (nhào lộn duỗi người), `backLeap` (bật lùi 240). (`backflip` có sẵn.)
+- Quăng mới (bảng THROWS, dùng như hipThrow): `suplex` (ưỡn cầu, B rơi SAU LƯNG A), `armDrag` (giật tay, B lộn qua trước mặt), `spinThrow` (xoay vòng rồi buông — vật lý), `overheadThrow` (nhấc qua đầu ném NGƯỢC ra sau — vật lý).
+- `airThrow`: cả 2 đang bay, cách ≤240px → túm quật CHÚC xuống đất (thường sau uppercutPunch launchUp + airJump chase, `after:'near'`).
+- Đạp tường: nhịp `{ do:'wallJump' }` → nhảy tới mép sân gần nhất (≤650px), bám 0.12s, đạp bật về phía đối thủ (thời gian bay theo khoảng cách) → nhịp sau `{ do:'flyingKick', after:'near', near:260 }`.
+- `yawTurns` trên MOVES: số vòng xoay ngang (1.5 = 540). Audit miễn kiểm tra hướng mặt cho đòn có yaw.
+- Timeline: đòn LAO NGƯỜI (root tiến >100px) mà đứng quá gần → tự `step(lùi lấy đà)`; quăng tự áp sát tới (tầm tối đa − 90); `after:'free'` cho phép ra lệnh khi đang quỳ đau (chỉ chờ khi nằm/bay); `after:'land'` coi người đang bị quăng là CHƯA tiếp đất; `near` dùng vị trí DỰ ĐOÁN lúc đòn chạm.
+- Nằm SẤP (`lieFront`) + lệnh `kipUp`/`getup`/`struggleUp` → tự đổi sang `getUpFront` (chống tay → quỳ → đứng); kipUp chỉ hợp khi nằm ngửa. Tự lăn dậy (`recover`) từ nằm sấp cũng dùng getUpFront.
+- Tiếp xúc mặt đất (v2): bàn chân/bàn tay không bao giờ xuống dưới đất; gối/khuỷu lọt đất → chọn hướng gập cao hơn.
+- Audit v2: "chồng người" = capsule thân lồng nhau (không còn theo khoảng cách gốc).

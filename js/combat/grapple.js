@@ -166,7 +166,8 @@ function updateThrows(w) {
     if (S.launch && !m.launched && p >= S.launch.at && typeof launchPhys === 'function') {   // thả ra bằng VẬT LÝ (bay theo quỹ đạo thật)
       m.launched = true;
       const L = S.launch, P = profOf(w, m.ev && m.ev.physics), an = L.angle * Math.PI / 180, sp = L.speed * P.launch;
-      launchPhys(w, B, { vx: m.dir * sp * Math.cos(an), vy: -sp * Math.sin(an), w: L.w * m.dir * P.spin, physics: m.ev && m.ev.physics, by: A.id });
+      launchPhys(w, B, { vx: m.dir * sp * Math.cos(an), vy: -Math.abs(sp) * Math.sin(an),   // speed âm = ném ngược ra sau, vẫn hất LÊN
+                         w: L.w * m.dir * P.spin, physics: m.ev && m.ev.physics, by: A.id });
       continue;
     }
     if (!m.landed && p >= S.land) {
@@ -198,6 +199,7 @@ function grappleEvent(w, ev) {
   const A = w.byId[ev.actor], B = ev.target ? w.byId[ev.target] : null;
   switch (ev.action) {
     case 'grab': startHold(w, ev, 'grab'); return true;
+    case 'airThrow': if (typeof airThrow === 'function') airThrow(w, A, B, ev); return true;
     case 'pull': {
       if (!B) return true;
       startMove(w, A, 'pullBack', ev, ev.duration);

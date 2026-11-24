@@ -153,7 +153,7 @@ function combatStateOf(a, w) {
   const m = a.motion, key = m && m.def ? m.def.key : m ? (m.ev && m.ev.src) || m.type : '';
   if (a.phys) return a.phys.air ? 'AIRBORNE' : 'FALLING';
   if (a.stance !== 'stand' && /lie|down/i.test(a.stance)) return 'GROUNDED';
-  if (m && m.def && m.def.key === 'recoverRoll') return 'RECOVERING';
+  if (m && m.def && /^(recoverRoll|getUpFront)$/.test(m.def.key)) return 'RECOVERING';
   if (m && m.throwPartner) return m.victim ? (a.yOff < -30 ? 'AIRBORNE' : 'GRABBED') : 'THROWING';
   if (w && (w.contacts || []).some(c => c.state === 'active' && c.tgt === a && c.kind === 'grab' && c.eng)) return 'GRABBED';
   if (w && (w.contacts || []).some(c => c.state === 'active' && c.src === a && (c.kind === 'grab' || c.kind === 'hold'))) return 'GRABBING';

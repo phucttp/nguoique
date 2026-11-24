@@ -270,6 +270,25 @@ function combatPostUpdate(w) {
   footLock(w, pinned);
   resolveAttacks(w);
   limbPenetration(w, pinned);
+  groundClamp(w, pinned);
+}
+
+/* ---------- 7. tiếp xúc mặt đất: bàn chân / bàn tay không bao giờ xuống dưới đất (mọi tư thế, kể cả khi đang xoay) ---------- */
+function groundClamp(w, pinned) {
+  for (const a of w.actors) {
+    if (!a.J) continue;
+    for (const end of ['footF', 'footB', 'handF', 'handB']) {
+      if (pinned.has(a.id + ':' + end)) continue;
+      const p = a.J[end], lim = a.ground - 2;
+      if (p.y > lim) reachTo(a, end, { x: p.x, y: lim });
+      const mid = a.J[LIMB_CHAIN[end][1]];                            // gối / khuỷu lọt đất → nâng cả chi
+      if (mid.y > a.ground + 4) {                                     // chọn hướng gập cho khớp giữa CAO hơn (không cắm đất)
+        const [root, m, l1, l2] = LIMB_CHAIN[end], R = a.J[root], E = a.J[end];
+        const s1 = ik2(R.x, R.y, E.x, E.y, l1, l2, 1), s2 = ik2(R.x, R.y, E.x, E.y, l1, l2, -1), k = s1.j.y <= s2.j.y ? s1 : s2;
+        a.J[m] = k.j; a.J[end] = k.e;
+      }
+    }
+  }
 }
 
 /* sự kiện kịch bản 'hold': { actor:A, action:'hold', target:B, part:'wrist'|'forearm'|'shoulder'|'neck'|'chest'|'waist'|'leg'|'ankle'|'head', hand:'handF'|'handB'|'both', duration }

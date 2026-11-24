@@ -31,8 +31,10 @@ Object.assign(MOVES, {
 });
 for (const k of ['airJump', 'airLand', 'resist']) MOVES[k].key = k;
 
-const NO_TARGET = new Set(['kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
+const NO_TARGET = new Set(['wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
 const isAir = a => !!(a.phys && a.phys.air);
+const beingThrown = a => !!(a.motion && a.motion.victim && a.motion.throwPartner && (a.motion.start + a.motion.dur) > (a.motion.def ? 0 : 0));
+const settled = a => !isAir(a) && !beingThrown(a) && ((!a.phys && !isDown(a)) || Math.abs(a.yOff || 0) < 4);   // đang bị quăng (theo quỹ đạo) = chưa tiếp đất   // đứng: chỉ cần không bay · nằm / còn trượt: gốc đã về sát đất
 
 /* chuẩn hoá 1 sự kiện qua parseScript (REAL_KICKS → clip CMU thật, thời lượng, mặc định) */
 function normEvent(w, e) {
@@ -60,14 +62,19 @@ function beatReady(w, X, beat) {
   let ok;
   const after = beat.after ?? 'contact';
   if (typeof after === 'number') ok = base != null && t >= base + after;
-  else if (after === 'free') { const mm = me.motion; ok = !isAir(me) && (!mm || (t - mm.start) >= mm.dur - 1e-6) && me.stance === 'stand'; }
+  else if (after === 'free') { const mm = me.motion; ok = !isAir(me) && (!mm || (t - mm.start) >= mm.dur - 1e-6) && !isDown(me); }   // quỳ đau vẫn ra lệnh được (lệnh mới tự đứng dậy); nằm/bay thì chờ
   else if (after === 'end') ok = !P.actor.motion || (t - P.actor.motion.start) >= P.actor.motion.dur - 1e-6;
-  else if (after === 'land') ok = base != null && t >= base + 0.1 && Math.abs(me.yOff || 0) < 4 && Math.abs(other.yOff || 0) < 4 && !isAir(me) && !isAir(other) && !(P.target && isAir(P.target));
-  else if (after === 'up') ok = !me.phys && me.stance === 'stand' && !(me.motion && me.motion.def && /kipUp|getup|struggleUp|recoverRoll|physLand/.test(me.motion.def.key));
+  else if (after === 'land') ok = base != null && t >= base + 0.1 && settled(me) && settled(other) && !isAir(me) && !isAir(other) && !(P.target && isAir(P.target));
+  else if (after === 'up') ok = !me.phys && me.stance === 'stand' && !(me.motion && me.motion.def && /kipUp|getup|struggleUp|recoverRoll|getUpFront|physLand/.test(me.motion.def.key));
   else if (after === 'near') {
-    const dx = Math.abs(other.x - me.x), dh = Math.abs((other.yOff || 0) - (me.yOff || 0));
+    // người đang bay: so vị trí DỰ ĐOÁN lúc đòn sắp ra chạm (vận tốc + trọng lực), không phải vị trí hiện tại
+    const tImp = (typeof impactFrac === 'function' ? impactFrac(beat.do) : 0.4) * ((MOVES[beat.do] && MOVES[beat.do].dur) || 0.4);
+    const pr = X2 => { const ph = X2.phys; return ph && ph.air ? { x: X2.x + ph.vx * tImp, y: (X2.yOff || 0) + ph.vy * tImp + 0.5 * ph.P.g * tImp * tImp } : { x: X2.x, y: X2.yOff || 0 }; };
+    const pm = pr(me), po = pr(other);
+    const dx = Math.abs(po.x - pm.x), dh = Math.abs(po.y - pm.y);
     const air2 = isAir(me) || isAir(other);
-    ok = air2 && dx <= (beat.near ?? 230) && dh <= 110 && (isAir(me) ? -(me.yOff || 0) > 50 : true);   // cùng độ cao trên không, đủ gần
+    ok = air2 && dx <= (beat.near ?? 230) && dh <= (isAir(other) ? 110 : 220) &&   // đánh xuống người đang đứng: lệch cao tới 220px
+         (isAir(me) ? -(me.yOff || 0) > 50 : true);   // cùng độ cao trên không, đủ gần
     if (!ok && isAir(me) && me.phys.vy > 250 && -(me.yOff || 0) < 80) ok = true;                       // sắp chạm đất mà chưa gặp → ra đòn luôn
   } else {                                                          // 'contact'
     const m = P.actor.motion, prog = m ? (t - m.start) / m.dur : 1;
@@ -94,10 +101,23 @@ function fireBeat(w, X, beat) {
   // đòn đánh trên mặt đất mà ngoài tầm → tự áp sát trước (nhịp tách 2 pha)
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
-    const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 70 : beat.do === 'grab' ? 165 : null) ?? 220;
+    const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 90 : beat.do === 'grab' ? 160 : null) ?? 220;
     const gap = Math.abs(other.x - me.x);
-    const snapMax = e.snap === false || grappling ? 0 : 120;      // tự canh tầm trong đòn lo được ~120px (quăng/nắm: không tự canh)
-    if (gap > need + snapMax + 30) {
+    let snapMax = 0;                                              // quãng 'tự canh tầm' engine cho phép (giống fire: theo tốc độ người thật)
+    if (e.snap !== false && !grappling && MOVES[beat.do]) {
+      const d = MOVES[beat.do], hp = typeof impactFrac === 'function' ? clamp(impactFrac(beat.do), 0.15, 1) : 0.5, sp = AIR_TAKEOFF[beat.do] ?? hp * 0.85;
+      snapMax = (AIR_TAKEOFF[beat.do] != null ? 1000 : 700) * sp * (e.duration || d.dur) + 20;
+    }
+    const lunge = MOVES[beat.do] && MOVES[beat.do].root && (MOVES[beat.do].root.dx || 0) > 100;
+    if (lunge && gap < need - snapMax - 30) {                      // đòn LAO NGƯỜI mà đứng quá gần → lùi lấy đà về đúng tầm
+      X.approached = true;
+      const dir = Math.sign(other.x - me.x) || Math.sign(me.fx) || 1, tx = clamp(other.x - dir * need, -ARENA_WALL + 30, W + ARENA_WALL - 30);
+      (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'step(lùi lấy đà)' });
+      w.fire(normEvent(w, { t: w.t, actor: me.id, action: 'step', to: [tx, me.ground] }));
+      X.waitRun = me;
+      return false;
+    }
+    if (gap > need + snapMax - 10) {
       X.approached = true;
       (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'run(áp sát)' });
       const run = normEvent(w, { t: w.t, actor: me.id, action: 'run', target: other.id, gap: need });
@@ -105,6 +125,7 @@ function fireBeat(w, X, beat) {
       return false;                                                 // chưa xong nhịp: chờ chạy tới
     }
   }
+  if (beat.do === 'wallJump') { const ok = typeof wallJump === 'function' && wallJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: ok ? 'wallJump' : 'wallJump(failed)' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   if (beat.chase && beat.do === 'airJump') { airJump(w, me, other, beat); (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'airJump' }); X.prev = { t: w.t, ev: { _beat: X.id + ':' + X.i }, actor: me, target: other }; X.approached = false; return true; }
   const ev = normEvent(w, e);
   ev._beat = `${X.id}:${X.i}`;

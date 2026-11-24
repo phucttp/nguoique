@@ -176,6 +176,9 @@ class World extends WorldFX {
       if (a.phys.air && this.auditLog) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ra lệnh ${ev.action} khi còn đang BAY do lực (đợi tiếp đất)`);
       a.phys = null;
     }
+    if (this.sc.combat === 'v2' && a && a.stance === 'lieFront' && /^(kipUp|getup|struggleUp)$/.test(ev.action) && MOVES.getUpFront) {   // nằm SẤP → đứng dậy bằng chống tay (kipUp là bật lưng, chỉ khi nằm ngửa)
+      ev = { ...ev, action: 'getUpFront', duration: MOVES.getUpFront.dur };
+    }
     if (ev.action === 'hold') { startHold(this, ev); return; }
     if (this.sc.combat === 'v2' && GRAPPLE_ACTIONS[ev.action] != null && grappleEvent(this, ev)) return;
     if ((ev.action === 'groundRoll' || ev.action === 'legCatch' || ev.action === 'stepVault') && this.byId[ev.partner]) { this.firePair(this.byId[ev.actor], this.byId[ev.partner], ev); return; }
@@ -206,10 +209,10 @@ class World extends WorldFX {
         const d0 = Math.sign(this.byId[ev.target].x - a.x) || Math.sign(a.fx) || 1;
         a.fTarget = d0; a.fx = d0; a.fv = 0; if (ev.action === 'mocap') mv.dir = d0;
       }
-      if (ev.action !== 'mocap' && ev.target && ev.snap !== false && MOVE_GAP[ev.action] && this.byId[ev.target]) {   // tự canh tầm chiêu engine
+      if (ev.action !== 'mocap' && ev.target && ev.snap !== false && MOVE_GAP[ev.action] && this.byId[ev.target] && !(a.phys && a.phys.air)) {   // đang bay: không canh tầm mặt đất   // tự canh tầm chiêu engine
         const T = this.byId[ev.target], dir = Math.sign(T.x - a.x) || Math.sign(a.fx) || 1;
         const hitP = clamp(typeof impactFrac === 'function' ? impactFrac(ev.action) : 0.5, 0.15, 1);
-        mv.snapOff = clamp((T.x - dir * MOVE_GAP[ev.action]) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? 1400 : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có chạy lấy đà ~1400px/s
+        mv.snapOff = clamp((T.x - dir * MOVE_GAP[ev.action]) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? (this.sc.combat === 'v2' ? 1000 : 1400) : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có lấy đà ~1000px/s
         if (this.auditLog && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);
         mv.snapOff = clamp(mv.snapOff, -mv.snapMax, mv.snapMax);
         mv.snapT = T; mv.snapKind = 'gap'; mv.snapGap = MOVE_GAP[ev.action]; mv.snapDir = dir;
@@ -731,7 +734,7 @@ if (/audit/.test(location.hash) && world) {
     if (W2.freeze > 0) continue;
     for (const a of W2.actors) {
       const mv = a.motion, f = Math.sign(a.fx);
-      if (mv && mv.ev && mv.ev.target && W2.byId[mv.ev.target] && !mv.throwPartner) {   // đòn quăng: quay lưng là chủ ý
+      if (mv && mv.ev && mv.ev.target && W2.byId[mv.ev.target] && !mv.throwPartner && !(mv.def && mv.def.yaw)) {   // đòn xoay (yaw): quay lưng giữa chừng là chủ ý   // đòn quăng: quay lưng là chủ ý
         const T = W2.byId[mv.ev.target], p = (W2.t - mv.start) / mv.dur, want = Math.sign(T.x - a.x);
         if (p > 0.15 && p < 0.7 && Math.abs(T.x - a.x) > 40 && f !== want) bad.push(`${W2.t.toFixed(2)} ${a.id} ${mv.def ? mv.def.key : mv.type}→${T.id} quay sai`);
       } else if (!mv && a.stance === 'stand' && Math.abs(a.fx) > 0.9) {
@@ -755,8 +758,9 @@ if (/audit/.test(location.hash) && world) {
     }
     // CHỒNG NGƯỜI: 2 người cùng đứng, không ghép đôi, cách nhau < 80px quá 0.15s
     const [p1, p2] = W2.actors;
-    const paired = q => q.motion && (q.motion.partner || q.motion.follow || (q.motion.ev && (q.motion.ev.follow || q.motion.ev.partner)) || /thrown|carried|grapple|throwDown/.test(q.motion.def ? q.motion.def.key : ''));
-    if (p1 && p2 && Math.abs(p1.x - p2.x) < 80 && p1.yOff > -25 && p2.yOff > -25 && !paired(p1) && !paired(p2) && p1.stance === 'stand' && p2.stance === 'stand') {
+    const paired = q => q.motion && (q.motion.partner || q.motion.throwPartner || q.motion.follow || (q.motion.ev && (q.motion.ev.follow || q.motion.ev.partner)) || /thrown|carried|grapple|throwDown/.test(q.motion.def ? q.motion.def.key : ''));
+    const close = W2.sc.combat === 'v2' ? (p1 && p2 && p1.J && p2.J && getDistance(p1, p2, 'body').d < -6) : (p1 && p2 && Math.abs(p1.x - p2.x) < 80);   // v2: chồng = capsule thân lồng nhau
+    if (p1 && p2 && close && p1.yOff > -25 && p2.yOff > -25 && !paired(p1) && !paired(p2) && p1.stance === 'stand' && p2.stance === 'stand') {
       if (++ov.n === 9) bad.push(`${W2.t.toFixed(2)} chồng người (${Math.round(Math.abs(p1.x - p2.x))}px)`);
     } else ov.n = 0;
   }
