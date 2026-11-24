@@ -239,6 +239,17 @@ function drawCombatDebug(w, Js) {
       ctx.beginPath(); ctx.moveTo(c.A.x, c.A.y); ctx.lineTo(c.B.x + 0.01, c.B.y); ctx.stroke(); ctx.globalAlpha = 1;
     }
   }
+  // Phase 3: điểm tiếp xúc (nắm = xanh lơ, giữ = vàng, giậm = xanh lá) + sai số
+  for (const c of (w.activeContacts || [])) {
+    if (!c.pt || !c.at) continue;
+    const col = c.kind === 'plant' ? '#00e676' : c.kind === 'hold' ? '#ffd600' : '#18ffff';
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.pt.x, c.pt.y, 12, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.at.x, c.at.y); ctx.lineTo(c.pt.x, c.pt.y); ctx.stroke();
+    if (c.err > 3) { ctx.fillStyle = '#ff1744'; ctx.fillText(`hụt ${Math.round(c.err)}px`, c.pt.x, c.pt.y + 34); }
+  }
+  for (const a of A) if (a._fl) for (const k of ['footF', 'footB']) if (a._fl[k].pin != null) {   // chân trụ đang khoá
+    ctx.strokeStyle = '#00e676'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a._fl[k].pin - 16, a.ground + 10); ctx.lineTo(a._fl[k].pin + 16, a.ground + 10); ctx.stroke();
+  }
   const LBL = { hit: ['TRÚNG', '#ff1744'], block: ['ĐỠ', '#40c4ff'], parry: ['GẠT', '#40c4ff'], dodged: ['NÉ', '#00e676'], whiff: ['HỤT', '#bdbdbd'], clash: ['ĐỤNG', '#ffd600'] };
   for (const e of (w.hitLog || [])) {
     if (w.t - e.t > 0.6 || !LBL[e.result]) continue;
@@ -256,11 +267,11 @@ function drawCombatDebug(w, Js) {
     ctx.beginPath(); ctx.moveTo(a.x, gy); ctx.lineTo(b.x, gy); ctx.moveTo(a.x, gy - 10); ctx.lineTo(a.x, gy + 10); ctx.moveTo(b.x, gy - 10); ctx.lineTo(b.x, gy + 10); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.fillText(`gốc ${Math.round(Math.abs(b.x - a.x))}px`, (a.x + b.x) / 2, gy + 34);
     if (body) {
-      const pen = body.d < 0;
-      ctx.strokeStyle = pen ? '#ff1744' : '#ffeb3b'; ctx.lineWidth = 3;
+      const tied = typeof pairedWith === 'function' && pairedWith(w, a, b), pen = body.d < 0 && !tied;
+      ctx.strokeStyle = pen ? '#ff1744' : tied && body.d < 0 ? '#18ffff' : '#ffeb3b'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(body.p.x, body.p.y); ctx.lineTo(body.q.x, body.q.y); ctx.stroke();
-      ctx.fillStyle = pen ? '#ff1744' : '#ffeb3b';
-      ctx.fillText(pen ? `XUYÊN ${Math.round(-body.d)}px` : `thân ${Math.round(body.d)}px`, (body.p.x + body.q.x) / 2, (body.p.y + body.q.y) / 2 - 14);
+      ctx.fillStyle = pen ? '#ff1744' : tied && body.d < 0 ? '#18ffff' : '#ffeb3b';
+      ctx.fillText(pen ? `XUYÊN ${Math.round(-body.d)}px` : tied && body.d < 0 ? 'chạm (ghép đôi)' : `thân ${Math.round(body.d)}px`, (body.p.x + body.q.x) / 2, (body.p.y + body.q.y) / 2 - 14);
     }
   }
   ctx.restore();

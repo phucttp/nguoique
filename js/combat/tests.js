@@ -8,6 +8,10 @@ const BLUE = '#00d2ff', RED = '#ff3b3b';
 const near = (v, want, tol) => Math.abs(v - want) <= tol;
 const r0 = v => Math.round(v);
 const outcomes = (w, id) => w.hitLog.filter(e => e.a === id && e.result !== 'ignored');
+const coreGap = (a, b, pa = CORE_PARTS, pb = CORE_PARTS) => { let m = Infinity; for (const c1 of getCapsules(a, pa)) for (const c2 of getCapsules(b, pb)) m = Math.min(m, capsuleDistance(c1, c2).d); return m; };
+const tipPen = (a, b) => { let m = 0; for (const e of ['handF', 'handB', 'footF', 'footB']) for (const c of getCapsules(b, CORE_PARTS)) { const d = pointSegClosest(a.J[e], c.A, c.B).d - c.r - 14; m = Math.max(m, -d); } return m; };
+const mx = (acc, k, v) => { acc[k] = Math.max(acc[k] ?? -Infinity, v); };
+const mn = (acc, k, v) => { acc[k] = Math.min(acc[k] ?? Infinity, v); };
 const fmt = o => o.length ? o.map(e => (e.strike ? `[${e.strike} tip ${JSON.stringify(e.tip)} đầu ${JSON.stringify(e.head)} chạm ${e.x},${e.y}] ` : '') + e.result + (e.region ? ' ' + e.region : '') + (e.part ? '/' + e.part : '') + (e.dodge ? ' (' + e.dodge + ')' : '')).join(', ') : 'không có';
 
 const COMBAT_TESTS = [
@@ -160,6 +164,70 @@ const COMBAT_TESTS = [
                        { t: 0.44, actor: 'B', action: 'duckV2' }] },
     end: w => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit', `kết quả: ${fmt(o)}`]; },
   },
+
+  /* ---------------- PHASE 3: tiếp xúc + chống xuyên ---------------- */
+  {
+    id: 'P3-01', name: 'Đấm trúng: nắm đấm DỪNG ở bề mặt, không xuyên đầu/thân',
+    script: { duration: 1.2, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.3, actor: 'A', action: 'cross', target: 'B', hit: 'face', strength: 'medium', snap: false }] },
+    each: (w, A, B, acc) => mx(acc, 'pen', tipPen(A, B)),
+    end: (w, acc) => { const o = outcomes(w, 'A'); return [o.length === 1 && o[0].result === 'hit' && acc.pen <= 3, `kết quả: ${fmt(o)} · chi xuyên sâu nhất ${r0(acc.pen)}px (≤3)`]; },
+  },
+  {
+    id: 'P3-02', name: 'A cố chạy xuyên qua B → thân không lồng nhau',
+    script: { duration: 1.4, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 650, RED)],
+              events: [{ t: 0.1, actor: 'A', action: 'run', target: 'B', gap: 10 }] },
+    each: (w, A, B, acc) => { if (w.t > 0.05) mn(acc, 'gap', coreGap(A, B)); },
+    end: (w, acc) => [acc.gap >= -4, `khoảng cách thân nhỏ nhất ${r0(acc.gap)}px (≥ -4) · gốc cuối ${r0(Math.abs(w.byId.B.x - w.byId.A.x))}px`],
+  },
+  {
+    id: 'P3-03', name: 'Người đứng không giẫm lên người đang nằm',
+    script: { duration: 2.4, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 620, RED)],
+              events: [{ t: 0.1, actor: 'B', action: 'fallForward' }, { t: 1.0, actor: 'A', action: 'run', target: 'B', gap: 0 }] },
+    each: (w, A, B, acc) => { if (w.t > 1.0) mn(acc, 'gap', coreGap(A, B, ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'], CORE_PARTS)); acc.st = B.stance; },
+    end: (w, acc) => [acc.gap >= -6, `B: ${acc.st} · chân/thân A cách thân B nhỏ nhất ${r0(acc.gap)}px (≥ -6)`],
+  },
+  {
+    id: 'P3-04', name: 'A nắm cổ tay B, B lùi ra → tay A bám đúng điểm, A bị kéo theo',
+    script: { duration: 1.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 590, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hold', target: 'B', part: 'wrist', hand: 'handF', duration: 1.1 },
+                       { t: 0.5, actor: 'B', action: 'backstep' }] },
+    each: (w, A, B, acc) => { const c = (w.activeContacts || []).find(c => c.kind === 'hold'); if (c) { mx(acc, 'err', c.err); acc.n = (acc.n || 0) + 1; } if (w.t < 0.25) acc.ax0 = A.x; acc.ax1 = A.x; },
+    end: (w, acc) => [acc.n > 50 && acc.err <= 2 && acc.ax1 - acc.ax0 > 20, `giữ ${acc.n} frame · sai số điểm nắm lớn nhất ${(acc.err ?? NaN).toFixed(1)}px (≤2) · A bị kéo ${r0(acc.ax1 - acc.ax0)}px`],
+  },
+  {
+    id: 'P3-05', name: 'Nắm khi ngoài tầm → thất bại (không bay tay ra nắm)',
+    script: { duration: 0.6, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 750, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hold', target: 'B', part: 'shoulder', hand: 'handF', duration: 0.3 }] },
+    end: w => { const e = w.contactLog[0]; return [!!e && e.state === 'failed' && !w.contacts.length, `contactLog: ${e ? e.state + ' thiếu ' + e.gap + 'px' : 'trống'}`]; },
+  },
+  {
+    id: 'P3-06', name: 'Quăng qua vai: 2 tay người quăng bám chân người bị quăng (sai số ≤2px)',
+    script: { duration: 2.0, actors: [T_ACT('A', 420, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'throwDown' }, { t: 0.22, actor: 'B', action: 'thrown', follow: 'A', duration: 0.75 }] },
+    each: (w, A, B, acc) => { for (const c of (w.activeContacts || [])) if (c.kind === 'grab' && c.src === A) { mx(acc, 'err', c.err); acc.n = (acc.n || 0) + 1; }
+                              if (acc.px != null) { const j = Math.max(Math.abs(A.x - acc.px), Math.abs(B.x - acc.pbx)); if (j > 30) (acc.ev || (acc.ev = [])).push(`${w.t.toFixed(2)} A ${r0(acc.px)}→${r0(A.x)} B ${r0(acc.pbx)}→${r0(B.x)} y${r0(B.yOff)} ${B.motion && B.motion.def ? B.motion.def.key : '-'} grab=${!!(A.grabTarget && w.t < A.grabUntil)}`); mx(acc, 'jump', j); }
+                              acc.px = A.x; acc.pbx = B.x; },
+    end: (w, acc) => [acc.n > 20 && acc.err <= 2 && acc.jump < 60, `${acc.n} lượt bám · sai số lớn nhất ${(acc.err ?? NaN).toFixed(1)}px · giật lớn nhất ${r0(acc.jump)}px/frame (<60) ${(acc.ev || []).join(' | ')}`],
+  },
+  {
+    id: 'P3-07', name: 'Giậm người: bàn chân đặt đúng ngực đối thủ suốt lúc giậm',
+    script: { duration: 2.0, actors: [T_ACT('A', 200, BLUE), T_ACT('B', 560, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'stepVault', partner: 'B', variant: 'flip' }] },
+    each: (w, A, B, acc) => { for (const c of (w.activeContacts || [])) if (c.kind === 'plant') { mx(acc, 'err', c.err); acc.n = (acc.n || 0) + 1; } },
+    end: (w, acc) => [acc.n > 5 && acc.err <= 3, `${acc.n} frame giậm · sai số lớn nhất ${(acc.err ?? NaN).toFixed(1)}px (≤3)`],
+  },
+  {
+    id: 'P3-08', name: 'Chân trụ không trượt khi xoay người ra đòn (đá vòng + móc + thẳng)',
+    script: { duration: 2.2, realKicks: false, actors: [T_ACT('A', 400, BLUE), T_ACT('B', 900, RED)],
+              events: [{ t: 0.2, actor: 'A', action: 'hook' }, { t: 0.6, actor: 'A', action: 'cross' }, { t: 1.0, actor: 'A', action: 'roundKick' }] },
+    each: (w, A, B, acc) => { const P = acc.prev || {};
+      for (const k of ['footF', 'footB']) { const pl = A.J[k].y >= A.ground - 5 && A.yOff > -6;
+        if (pl && P[k] != null) { const d = Math.abs(A.J[k].x - P[k]); if (d > 4) (acc.ev || (acc.ev = [])).push(`${w.t.toFixed(2)} ${k} ${d.toFixed(0)}px ${A.motion ? (A.motion.def ? A.motion.def.key : A.motion.type) : '-'}/${A.upper ? (A.upper.def ? A.upper.def.key : A.upper.type) : '-'} pin=${A._fl && A._fl[k].pin != null}`); mx(acc, 'slip', d); }
+        P[k] = pl ? A.J[k].x : null; }
+      acc.prev = P; },
+    end: (w, acc) => [acc.slip <= 4, `chân đang chạm đất trượt lớn nhất ${(acc.slip ?? 0).toFixed(1)}px/frame (≤4) ${(acc.ev || []).slice(0, 12).join(' | ')}`],
+  },
 ];
 
 /* chạy test: filter 'all' | 'P1' | 'P1-03' → { pass, total, lines } */
@@ -171,14 +239,14 @@ function runCombatTests(filter = 'all') {
     try {
       const sc = parseScript(JSON.stringify({ title: T.id, combat: 'v2', ...T.script }));
       const w = new World(sc), [A, B] = w.actors;
-      const pend = (T.at || []).slice().sort((x, y) => x.t - y.t);
+      const pend = (T.at || []).slice().sort((x, y) => x.t - y.t), acc = {};
       let g = 0;
       const due = () => { while (pend.length && w.t >= pend[0].t - 1e-9) { const c = pend.shift(); const [k, m] = c.check(w, A, B); ok = ok && !!k; msgs.push(`${k ? '✓' : '✗'} t=${c.t}: ${m}`); } };
       due();
-      while (!w.done && g++ < 100000) { w.tick(); if (w.freeze > 0) continue; due(); }
+      while (!w.done && g++ < 100000) { w.tick(); if (w.freeze > 0) continue; if (T.each) T.each(w, A, B, acc); due(); }
       due();
       if (pend.length) { ok = false; msgs.push(`✗ ${pend.length} mốc kiểm tra không tới được`); }
-      if (T.end) { const [k, m] = T.end(w); ok = ok && !!k; msgs.push(`${k ? '✓' : '✗'} cuối: ${m}`); }
+      if (T.end) { const [k, m] = T.end(w, acc); ok = ok && !!k; msgs.push(`${k ? '✓' : '✗'} cuối: ${m}`); }
     } catch (e) { ok = false; msgs.push('✗ LỖI: ' + e.message); }
     if (ok) pass++;
     lines.push(`${ok ? 'PASS' : 'FAIL'} ${T.id} ${T.name}`, ...msgs.map(s => '    ' + s));

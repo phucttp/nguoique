@@ -2,7 +2,7 @@
 /* Stickman Shorts Engine — main.js: đọc timeline JSON, World (fixed-step 60 FPS), vòng lặp + UI */
 
 /* ---------------- Script parsing ---------------- */
-const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15 };
+const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15, hold: 1.0 };
 const WEAPONS = ['sword', 'chakram', 'none'];
 const IMPACT_DEFAULT = { knockback: { hitstop: 5, shake: 26 }, block: { hitstop: 3, shake: 14 }, mocap: { hitstop: 3, shake: 14 } };
 function impactOf(ev) {
@@ -64,7 +64,7 @@ function parseScript(text) {
     const duration = num(e.duration) ? Math.max(0.05, +e.duration) : (MOVES[e.action] ? MOVES[e.action].dur : ACTIONS[e.action]);
     if (e.action === 'step' && !num(e.duration)) e._autoDur = true;
     return { t: +e.t, actor: String(e.actor), action: e.action, duration, to, height: +e.height || null, push: num(e.push) ? +e.push : null, prop: typeof e.prop === 'string' ? e.prop : null,
-             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
+             dist: num(e.dist) ? +e.dist : null, gap: num(e.gap) ? +e.gap : null, variant: typeof e.variant === 'string' ? e.variant : null, part: typeof e.part === 'string' ? e.part : null, hand: typeof e.hand === 'string' ? e.hand : null, partner: e.partner != null ? String(e.partner) : null, turns: num(e.turns) ? +e.turns : 1, follow: e.follow != null ? String(e.follow) : null, followAt: typeof e.followAt === 'string' ? e.followAt : 'shoulderF', fdx: num(e.fdx) ? +e.fdx : 40, fdy: num(e.fdy) ? +e.fdy : -30, pose: typeof e.pose === 'string' ? e.pose : null, hold: !!e.hold, face: typeof e.face === 'string' ? e.face : null,
              hitstop: num(e.hitstop) ? clamp(Math.round(+e.hitstop), 0, 60) : null,
              shake: num(e.shake) ? Math.max(0, +e.shake) : null, _i: i,
              target: e.target != null ? String(e.target) : null, hit: typeof e.hit === 'string' ? e.hit : null,
@@ -99,7 +99,7 @@ class World extends WorldFX {
     this.cues = [];                                   // cue âm thanh (xem audio.js)
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
-    this.hitLog = []; this.attacks = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
+    this.hitLog = []; this.attacks = []; this.contacts = []; this.contactLog = []; this.activeContacts = []; this.pendingHits = []; this.injected = []; this.slowLeft = 0; this.slowAcc = 0; this.subAlpha = null;                  // bối cảnh sống (gió, cây, chướng ngại...)
     this.cam = { x: 0, y: 0, zoom: 1, fx: W / 2, fz: 1, fxv: 0, fzv: 0 };   // fx/fz: camera bám theo nhân vật
     this.actors = this.sc.actors.map((d, i) => new Actor(d, i));
     this.byId = {};
@@ -137,12 +137,12 @@ class World extends WorldFX {
       if (this.pendingHits[i].time <= this.t + 1e-9) this.applyHit(this.pendingHits.splice(i, 1)[0]); else i++;
     }
     for (const a of this.actors) a.update(this);
-    if (this.sc.combat === 'v2') resolveAttacks(this);          // v2: va chạm hình học trên khung xương vừa giải
-    for (const a of this.actors) {                             // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
+    if (this.sc.combat === 'v2') combatPostUpdate(this);        // v2: sân → tách thân capsule → ghim tiếp xúc → khoá chân trụ → va chạm → chống xuyên
+    if (this.sc.combat !== 'v2') for (const a of this.actors) {   // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
       const lo = -260, hi = W + 260;
       if (a.x < lo) a.x += (lo - a.x) * 0.12; else if (a.x > hi) a.x -= (a.x - hi) * 0.12;   // kéo về êm, không giật
     }
-    this.separate();
+    if (this.sc.combat !== 'v2') this.separate();
     this.updateProjectiles();
     this.updateParticles();
     this.scene.update(this);
@@ -165,6 +165,7 @@ class World extends WorldFX {
       ev = { ...ev, to: tgt || null, prop: ev.to };
     }
     const a = this.byId[ev.actor], d = ev.duration, st = ev.t;
+    if (ev.action === 'hold') { startHold(this, ev); return; }
     if ((ev.action === 'groundRoll' || ev.action === 'legCatch' || ev.action === 'stepVault') && this.byId[ev.partner]) { this.firePair(this.byId[ev.actor], this.byId[ev.partner], ev); return; }
     if (ev.action === 'slowmo') { this.slowLeft = Math.round(d / DT); this.slowScale = ev.scale || 0.35; this.slowAcc = 0; return; }
     if (ev.target && ev.hit && ev.action !== 'slowmo') this.scheduleHit(a, ev);

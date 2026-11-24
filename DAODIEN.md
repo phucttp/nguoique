@@ -292,3 +292,16 @@ Thêm vào đầu kịch bản: `combat: 'v2'` (mặc định `physics: 'cinemat
 - `world.hitLog`: {t, a, b, result: hit|block|parry|dodged|whiff|clash, region, part, limb, x, y}. Audit v2 báo `đòn không chạm (v2, chi)`.
 - Debug: bề mặt đánh (cam) trong khung, nhãn TRÚNG/ĐỠ/GẠT/NÉ/HỤT/ĐỤNG tại điểm chạm, trạng thái suy ra (IDLE/APPROACH/ATTACKING/BLOCKING/DODGING/HIT_REACTION/AIRBORNE/GRABBED/GRAPPLING/THROWING/GROUNDED/RECOVERING).
 - Thử Cuồng chiến ở v2: 3 đòn trước đây "trúng theo giờ" thật ra không chạm (1.53 móc, 5.52 đá ngang, 31.45 đá bay) → sửa khi chuyển kịch bản sang v2 (Phase 6).
+
+**Phase 3 — Tiếp xúc + chống xuyên (js/combat/contacts.js)**, chỉ khi `combat:'v2'`. Mỗi frame, sau khi giải khung xương:
+sân → tách thân → ghim tiếp xúc → khoá chân trụ → va chạm đòn → chống chi xuyên thân.
+- **Tách thân theo capsule** (thay luật "gốc ≥150px"): đầu/thân 2 người không lồng nhau; đứng cạnh người NẰM thì cả chân cũng không được giẫm lên thân (người đứng tự bước ra). Đẩy tối đa 30px/frame (bước ra, không văng). Bỏ qua khi 2 người đang ghép đôi / có tiếp xúc nắm, hoặc 1 người bay cao (>70px).
+- **Tiếp xúc** `{kind, src, srcPart, tgt, tgtPart, u, t0, t1, state}` ghim bằng IK trong CÙNG frame (không trễ → không tuột):
+  - `grab` (quăng): tay vươn tới, CHẠM rồi mới khoá; sau đó NGƯỜI BỊ NẮM chịu ràng buộc tại điểm nắm (độ kéo đổi ≤30px/frame); buông → độ lệch tắt dần. Điểm nắm chọn 1 lần (chỗ gần tay nhất) rồi giữ nguyên.
+  - `hold` (sự kiện kịch bản): `{ actor:'A', action:'hold', target:'B', part:'wrist'|'forearm'|'elbow'|'shoulder'|'neck'|'chest'|'torso'|'waist'|'leg'|'knee'|'ankle'|'head', hand:'handF'|'handB'|'both', duration }` — chỉ nắm khi trong tầm (ngoài tầm → `failed`); đối thủ đi xa quá tầm tay → người nắm BỊ KÉO THEO.
+  - `plant` (giậm người): bàn chân ghim đúng ngực; người giậm tự áp sát. `touch` (chụp chân, bế): tay bám theo, vị trí do pha ghép đôi điều khiển.
+- **Khoá chân trụ**: chân chạm đất đứng yên; bị kéo >70px (xoay/dời gốc) thì điểm ghim trượt DẦN; nhấc chân mới nhả (hoà dần về tư thế).
+- **Chống chi xuyên**: nắm đấm/bàn chân lọt vào đầu/thân đối thủ → đẩy ra bề mặt (đòn vẫn được tính trúng trước đó).
+- v2 cũng sửa: lăn giằng co vào quỹ đạo từ vị trí thật; bị bế kéo vào điểm nắm theo khoảng cách (~900px/s) → không giật.
+- `world.contactLog` (active/released/failed), `world.activeContacts` (kèm sai số `err`). Debug: vòng điểm tiếp xúc (xanh lơ nắm / vàng giữ / xanh lá giậm), vạch chân trụ đang khoá, "chạm (ghép đôi)" thay vì XUYÊN khi đang ghép đôi.
+- Còn lại cho Phase 4: động tác BẾ cũ đặt người bị bế đứng thẳng đè lên vai/đầu người bế → cần tư thế vác/nhấc đúng.

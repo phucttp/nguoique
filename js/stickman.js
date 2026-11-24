@@ -269,10 +269,14 @@ class Actor {
     /* --- ghép đôi: bị nắm/nhấc → gốc bám theo khớp của người nắm (vai/tay/hông) --- */
     if (m && m.ev && m.ev.follow && !(m.def && m.def.pathFollow) && w.byId[m.ev.follow] && w.byId[m.ev.follow] !== this) {
       const B = w.byId[m.ev.follow], pt = B.J[m.ev.followAt] || B.J.shoulder, dir = Math.sign(B.fx) || 1;
-      const k = Ease.easeOutCubic(clamp01((t - m.start) / Math.min(0.15, m.dur)));          // 0.15s đầu kéo dần vào điểm nắm
+      let k = Ease.easeOutCubic(clamp01((t - m.start) / Math.min(0.15, m.dur)));          // 0.15s đầu kéo dần vào điểm nắm
+      if (w.sc.combat === 'v2') {                                  // v2: thời gian kéo vào theo khoảng cách (~900px/s), không giật
+        if (m.fdur == null) m.fdur = clamp(Math.hypot(pt.x - this.x, pt.y - (this.ground + this.yOff)) / 900, 0.15, 0.45), m.fx0 = this.x, m.fy0 = this.yOff;
+        k = Ease.easeInOutCubic(clamp01((t - m.start) / Math.min(m.fdur, m.dur)));
+      }
       const tx = pt.x + dir * m.ev.fdx - (this.sepX || 0);
       const ty = Math.min(0, (pt.y + m.ev.fdy) - this.ground + this.pose.pelvisH);
-      this.x = lerp(this.x, tx, k); this.yOff = lerp(this.yOff, ty, k);
+      if (w.sc.combat === 'v2') { this.x = lerp(m.fx0, tx, k); this.yOff = lerp(m.fy0, ty, k); } else { this.x = lerp(this.x, tx, k); this.yOff = lerp(this.yOff, ty, k); }
     }
 
     /* --- lớp thân trên: đòn đánh / đỡ --- */
@@ -358,7 +362,11 @@ class Actor {
       const B = m.partner, p = clamp01((t - m.start) / m.dur);
       if (m.pair) {                                             // 2 người lăn quanh tâm chung, thay nhau ở trên
         const th = m.phase0 + m.pair.turns * TAU * Ease.easeInOutCubic(p);
-        this.x = m.pair.c + Math.cos(th) * (70 + 60 * Ease.easeInOutCubic(seg(p, 0.75, 1)));   // cuối pha lăn tách ra, không bật dậy dính nhau this.yOff = -Math.max(0, Math.sin(th)) * 85;
+        this.x = m.pair.c + Math.cos(th) * (70 + 60 * Ease.easeInOutCubic(seg(p, 0.75, 1)));   // cuối pha lăn tách ra, không bật dậy dính nhau
+        if (w.sc.combat === 'v2') {                                // v2: vào quỹ đạo lăn từ vị trí thật (không dịch tức thời)
+          if (m.gx0 == null) m.gx0 = m.fx;
+          this.x = lerp(m.gx0, this.x, Ease.easeInOutCubic(seg(p, 0, 0.15)));
+        } this.yOff = -Math.max(0, Math.sin(th)) * 85;
         target.rot = -1.5708 - (th - m.phase0); target.piv = 0;
         this.fTarget = Math.sign(B.x - this.x) || this.fTarget;
         lockFacing = true;
