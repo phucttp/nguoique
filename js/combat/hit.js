@@ -17,7 +17,8 @@ const REACT_KEYS = /(Recoil|Snap|Knockback|hitBody|Heavy|Buckle|Sweep|Stagger|fa
 
 function isGuarding(T) {
   const u = T.upper, m = T.motion;
-  if (u && (u.type === 'block' || (u.def && GUARD_KEYS.test(u.def.key)))) return u.type === 'block' ? 'block' : u.def.key;
+  if (u && (u.type === 'block' || (u.def && (GUARD_KEYS.test(u.def.key) || u.def.guard)))) return u.type === 'block' ? 'block' : u.def.key;
+  if (m && m.def && m.def.guard) return m.def.key;
   if (m && m.def && GUARD_KEYS.test(m.def.key)) return m.def.key;
   const src = m && m.ev && (m.ev.src || '');
   if (m && m.type === 'mocap' && /block|guard/i.test(src)) return 'block';
@@ -34,6 +35,14 @@ function isDodging(T) {
 function strikeShapes(a, limb, rec) {
   const J = a.J; if (!J) return [];
   const out = [];
+  if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon] && /^hand/.test(limb)) {   // vũ khí v2: thân vũ khí + quỹ đạo mũi
+    const G = weaponGeom(a), D = G.D;
+    out.push({ A: G.base, B: G.tip, r: D.seg.r, part: 'weapon' });
+    if (rec && rec.prevTip) out.push({ A: rec.prevTip, B: G.tip, r: D.seg.r + 2, part: 'weaponSweep' });
+    if (rec) { rec.vel = rec.prevTip ? { x: (G.tip.x - rec.prevTip.x) / DT, y: (G.tip.y - rec.prevTip.y) / DT } : null; rec.nextTip = { ...G.tip };
+               rec.vmax = Math.max(rec.vel ? Math.hypot(rec.vel.x, rec.vel.y) : 0, (rec.vmax || 0) * 0.85); }
+    return out;
+  }
   if (a.weapon === 'sword') {
     const tip = { x: J.handF.x + J.wDir.x * SWORD_LEN, y: J.handF.y + J.wDir.y * SWORD_LEN };
     out.push({ A: J.handF, B: tip, r: STRIKE_R.blade, part: 'blade' });
@@ -127,7 +136,7 @@ function resolveAttacks(w) {
       }
     }
     const guard = isGuarding(T);
-    const gC = guard ? closestContact(shapes, getCapsules(T, ['foreArmF', 'foreArmB', 'upperArmF', 'upperArmB'])) : null;
+    const gC = guard ? closestContact(shapes, [...getCapsules(T, ['foreArmF', 'foreArmB', 'upperArmF', 'upperArmB']), ...(typeof weaponCapsules === 'function' ? weaponCapsules(T) : [])]) : null;   // đang thủ: tay + VŨ KHÍ là vật chắn
     const bC = closestContact(shapes, getCapsules(T, ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB']));
     r.prevTip = r.nextTip;
     const gHit = gC && gC.d <= 0, bHit = bC && bC.d <= 0;
@@ -142,7 +151,7 @@ function resolveAttacks(w) {
       r.done = true;
       const pt = bC.q, region = regionOf(T, bC.cap, pt);
       w.applyHit({ attacker: a, target: T, region, strength: r.strength, P: r.P, react: region === r.intended || (typeof LAUNCH_REACTS !== 'undefined' && LAUNCH_REACTS.has(r.react)) ? r.react : undefined,   // phản ứng 'kết quả' (hất/văng/ngã) áp cho mọi chỗ trúng
-                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a, vel: r.vel, vs: Math.max(r.vel ? Math.hypot(r.vel.x, r.vel.y) : 0, (r.vmax || 0) * 0.8), physics: r.ev.physics, recover: r.ev.recover, force: r.ev.force });
+                   geo: true, point: pt, part: bC.cap.part, limb: r.limb, strike: bC.a, vel: r.vel, vs: Math.max(r.vel ? Math.hypot(r.vel.x, r.vel.y) : 0, (r.vmax || 0) * 0.8), physics: r.ev.physics, recover: r.ev.recover, force: r.ev.force, weapon: a.weapon });
     }
   }
   w.attacks = L.filter(r => !r.done);

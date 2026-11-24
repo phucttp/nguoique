@@ -269,6 +269,7 @@ function combatPostUpdate(w) {
   separateV2(w);
   const pinned = applyContacts(w);
   footLock(w, pinned);
+  if (typeof weaponGrip === 'function') weaponGrip(w, pinned);        // vũ khí 2 tay: tay phụ nắm cán + vệt chém
   resolveAttacks(w);
   limbPenetration(w, pinned);
   groundClamp(w, pinned);

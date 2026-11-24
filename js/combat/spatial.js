@@ -158,7 +158,8 @@ function getAttackSpec(action) {
 }
 function getReachDistance(a, limb) {
   const o = a.J ? getBodyPartPosition(a, LIMB_ORIGIN[limb] || 'shoulderF') : { x: a.x, y: a.ground - 300 };
-  return { origin: o, reach: LIMB_REACH[limb] || REACH.arm, limb };
+  const wr = typeof WEAPON_DEFS !== 'undefined' && /^hand/.test(limb) && WEAPON_DEFS[a.weapon] ? WEAPON_DEFS[a.weapon].reach : 0;   // vũ khí nối dài tầm tay
+  return { origin: o, reach: (LIMB_REACH[limb] || REACH.arm) + wr, limb };
 }
 /* đòn `action` (hoặc tên chi) của a có tới vùng `region` của b không?
    opts.travel: quãng gốc được phép tiến thêm (mặc định = quãng của chính đòn); opts.tol: dung sai px (mặc định 20).

@@ -53,7 +53,8 @@ function launchPhys(w, T, opt) {
     const k = opt.strength === 'heavy' ? 1 : opt.strength === 'medium' ? 0.6 : 0.3;     // nhãn = hệ số Ý ĐỒ, lực thật lấy từ cú đánh
     let S;
     if (opt.vs != null && opt.limb) {                                     // XUNG LỰC từ cú đánh: khối lượng chi × tốc độ chi + đà thân người đánh
-      const m = /^hand/.test(opt.limb) ? 0.2 : /^knee/.test(opt.limb) ? 0.35 : 0.22;
+      const WD = typeof WEAPON_DEFS !== 'undefined' && opt.weapon && WEAPON_DEFS[opt.weapon];
+      const m = WD && /^hand/.test(opt.limb) ? WD.mass : /^hand/.test(opt.limb) ? 0.2 : /^knee/.test(opt.limb) ? 0.35 : 0.22;   // vũ khí: khối lượng riêng
       S = (m * Math.min(opt.vs, 4000) + 0.5 * Math.max(0, opt.av || 0)) * k;   // tốc độ chi tối đa 4000px/s (đòn xoay ngang đo vọt phi thực tế)
     } else S = LAUNCH_SPEED * k;
     const old0 = T.phys && T.phys.air;

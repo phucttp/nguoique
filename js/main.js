@@ -5,7 +5,7 @@
 const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15, hold: 1.0 };
 if (typeof GRAPPLE_ACTIONS !== 'undefined') Object.assign(ACTIONS, GRAPPLE_ACTIONS);
 Object.assign(ACTIONS, { exchange: 0.01 });          // Phase 6: timeline phối hợp (chỉ v2)   // Phase 4: nắm / kéo / thoát / quăng (chỉ chạy khi combat:'v2')
-const WEAPONS = ['sword', 'chakram', 'none'];
+const WEAPONS = ['sword', 'chakram', 'none', 'katana', 'staff', 'knife'];   // katana / staff / knife = vũ khí v2 (js/combat/weapons.js)
 const IMPACT_DEFAULT = { knockback: { hitstop: 5, shake: 26 }, block: { hitstop: 3, shake: 14 }, mocap: { hitstop: 3, shake: 14 } };
 function impactOf(ev) {
   const d = (MOVES[ev.action] && MOVES[ev.action].impact) || IMPACT_DEFAULT[ev.action] || { hitstop: 0, shake: 0 };
@@ -385,7 +385,7 @@ class World extends WorldFX {
     let react = h.react || (REACTIONS[region] || REACTIONS.chest)[strength];
     if (T.yOff < -40 && !h.react) react = 'airKnockback';                     // trúng khi đang bay
     if (this.sc.combat === 'v2' && (LAUNCH_REACTS.has(react) || (T.phys && T.phys.air))) {   // v2: văng theo VẬT LÝ (lực, hướng, chỗ trúng)
-      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, recover: h.recover, by: A.id });
+      const ph = launchPhys(this, T, { dir, region, strength, react, point: p, vel: h.vel, vs: h.vs, force: h.force, weapon: h.weapon, av: A.J && A.prevJ ? (A.J.pelvis.x - A.prevJ.pelvis.x) / DT * dir : 0, limb: h.limb, physics: h.physics, recover: h.recover, by: A.id });
       if (ph) return;
       react = (REACTIONS[region] || REACTIONS.chest).medium;               // cú đánh không đủ lực để hất bay → chỉ giật lùi tại chỗ
     }

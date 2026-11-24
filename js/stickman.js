@@ -57,6 +57,7 @@ function idlePose(t, ph, weapon) {
     P.pelvisH = 222 + bo * 9; P.lean = 0.12 + sw * 0.03;
     P.fFx = 88 + sw * 6; P.fBx = -86 + sw * 6; P.fFy = -bo * 6 * (sw > 0 ? 1 : 0); P.fBy = -bo * 6 * (sw > 0 ? 0 : 1);
   }
+  if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[weapon]) Object.assign(P, WEAPON_DEFS[weapon].idle(b, b2));   // vũ khí v2: thế thủ riêng
   return P;
 }
 
@@ -702,6 +703,7 @@ function drawActor(a, J) {
   // vũ khí tay trước rồi tới tay trước (tay che chuôi)
   if (a.weapon === 'sword') drawEnergySword(a, J);
   else if (a.weapon === 'chakram' && !a.thrown) drawFireChakram(J.c1, a, 0);
+  else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) drawWeaponV2(a, J);   // vũ khí v2
   ctx.shadowColor = col; ctx.shadowBlur = glow;
   limb(J.shoulderF || J.shoulder, J.elbowF, J.handF, 19, col);
   drawFace(a, J);

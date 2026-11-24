@@ -11,9 +11,12 @@ const TECH_GROUPS = [
   ['Nhào lộn', ['frontFlip', 'backflip', 'aerialFlip', 'backLeap', 'roll']],
   ['Vật thực tế (hông / chân)', ['grab:wrist', 'grab:neck', 'osotoGari', 'ouchiGari', 'deashiBarai', 'haraiGoshi', 'doubleLeg', 'hipThrow', 'shoulderThrow']],
   ['Quăng cách điệu (anime)', ['liftSlam', 'suplex', 'spinThrow', 'overheadThrow', 'toss', 'armDrag']],
+  ['Vũ khí: katana', ['kSlashDown', 'kSlashDiag', 'kSlashSide', 'kThrust', 'kRising', 'kGuard']],
+  ['Vũ khí: gậy', ['sStrikeOver', 'sSwing', 'sThrust', 'sSweepLow', 'sGuard']],
+  ['Vũ khí: dao găm', ['nSlash', 'nStab', 'nIcepick', 'nGuard']],
   ['Không chiến (tổ hợp)', ['@airChase', '@airCounter', '@airThrow', '@wallKick']],
 ];
-const TECH_REGION = { jab: 'face', cross: 'face', hook: 'face', uppercutPunch: 'face', spinBackfist: 'face', supermanPunch: 'face', hammerFist: 'face', chargedPunch: 'chest',
+const TECH_REGION = { nIcepick: 'chest', nStab: 'body', nSlash: 'chest', sSweepLow: 'legs', sThrust: 'chest', sSwing: 'body', sStrikeOver: 'face', kRising: 'chest', kThrust: 'chest', kSlashSide: 'body', kSlashDiag: 'chest', kSlashDown: 'face', jab: 'face', cross: 'face', hook: 'face', uppercutPunch: 'face', spinBackfist: 'face', supermanPunch: 'face', hammerFist: 'face', chargedPunch: 'chest',
   frontKick: 'chest', sideKick: 'body', roundKick: 'face', lowKick: 'legs', pushKick: 'body', axeKick: 'face', spinHeelKick: 'face', tornadoKick: 'face', kick540: 'face',
   flyingKick: 'chest', dropkick: 'chest', meteorKick: 'chest', knee: 'body', flyingKnee: 'body' };
 const TECH_COMBO = {
@@ -37,6 +40,7 @@ const ACRO = new Set(['frontFlip', 'backflip', 'aerialFlip', 'backLeap', 'roll']
 const DEFENSE = new Set(['block', 'crossBlock', 'highBlock', 'parry', 'slip', 'duckV2', 'backstep', 'jump']);
 
 function techKind(k) {
+  if (MOVES[k] && MOVES[k].guard) return 'wguard';
   if (TECH_COMBO[k]) return 'combo';
   if (/^grab:/.test(k)) return 'grab';
   if (THROWS[k]) return 'throw';
@@ -67,6 +71,7 @@ function techDefaultGap(k) {
   if (/^grab:/.test(k)) return 160;
   if (THROWS[k]) return Math.max(150, THROWS[k].maxGap - 70);
   if (DEFENSE.has(k)) return 200;
+  if (MOVES[k] && MOVES[k].guard) return 210;
   if (ACRO.has(k)) return 420;
   return MOVE_GAP[k] || 220;
 }
@@ -88,22 +93,24 @@ function techBeats(o) {
     case 'grab': return [{ by: me, do: 'grab', part: k.slice(5), hand: k === 'grab:neck' ? 'both' : 'handF', duration: 1.4, ...extra }];
     case 'throw': return [{ by: me, do: k, ...extra }, { by: you, do: 'kipUp', after: 'land', wait: 0.5 }];
     case 'acro': return [{ by: me, do: k, ...extra, ...(o.reverse ? { reverse: true } : {}) }];
+    case 'wguard': return [{ by: you, do: 'cross', hit: k, strength: 'medium', approach: o.approach }];   // đối thủ đấm vào thế thủ vũ khí
     case 'defense': {                                                     // đối thủ đánh vào, người được chọn phòng thủ
       const atk = k === 'jump' ? 'lowKick' : (k === 'highBlock' || k === 'duckV2') ? 'hook' : 'cross';   // mỗi cách né/đỡ gặp đúng loại đòn nó chống được
       return [{ by: you, do: atk, hit: k === 'duckV2' ? 'duck' : k, strength: 'medium', approach: o.approach }];   // v2 tự đổi duck → duckV2
     }
     default: {
       const hit = o.defense && o.defense !== 'none' ? o.defense : (TECH_REGION[k] || 'chest');
+      const wMe = MOVES[k] && MOVES[k].weapon; void wMe;
       return [{ by: me, do: k, hit, strength, react: hit === TECH_REGION[k] || !DEFENSE.has(hit) ? (o.react || 'airKnockback') : undefined, recover: true, ...extra }];
     }
   }
 }
 
-function techActors(gap, mirror, wall) {
+function techActors(gap, mirror, wall, wA) {
   const dir = mirror ? -1 : 1;
   let ax = 540 - dir * gap / 2, bx = 540 + dir * gap / 2;
   if (wall) { ax = mirror ? W + 200 : -120; bx = ax + dir * gap; }                // đạp tường: A đứng gần mép sân
-  return [{ id: 'blue', color: '#00d2ff', x: Math.round(ax), y: 1400, weapon: 'none', boots: true },
+  return [{ id: 'blue', color: '#00d2ff', x: Math.round(ax), y: 1400, weapon: wA || 'none', boots: true },
           { id: 'red', color: '#ff3b3b', x: Math.round(bx), y: 1400, weapon: 'none' }];
 }
 
@@ -112,7 +119,7 @@ function buildTechScript(o) {
   const beats = techBeats({ approach: false, ...o, by: 'a' });             // xem trước: tôn trọng khoảng cách đã chọn
   return { title: techName(o.tech).toUpperCase(), subtitle: 'Trình duyệt kỹ thuật · v2', duration: 4.6 + (techKind(o.tech) === 'throw' ? 1.2 : 0) + (combo ? 0.8 : 0),
            scene: o.scene || 'bamboo', combat: 'v2', physics: o.profile || 'cinematic',
-           actors: techActors(gap, o.mirror, combo && combo.wall),
+           actors: techActors(gap, o.mirror, combo && combo.wall, MOVES[o.tech] && MOVES[o.tech].weapon),
            events: [{ t: 0.4, actor: 'blue', action: 'exchange', with: 'red', beats }] };
 }
 
