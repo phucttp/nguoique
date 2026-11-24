@@ -156,6 +156,7 @@ function render(w, alpha, debug, refl, cdebug) {
   ctx.drawImage(bgCanvas, -40 + w.cam.x * 0.5 + clamp((W / 2 - w.cam.fx) * 0.08, -38, 38), -40 + w.cam.y * 0.5);   // nền lệch nhẹ theo camera (parallax)
   drawSky(w);                                                // mây trôi + đèn ăng-ten
   const Js = w.actors.map(a => lerpJ(a.prevJ, a.J, alpha));
+  if (typeof smearStretch === 'function' && w.sc.pace === 'duel') w.actors.forEach((a, i) => { Js[i] = smearStretch(a, Js[i]); });   // SMEAR FRAME: tay/chân kéo dài khi đòn bay nhanh nhất (chỉ hình vẽ)
 
   // phản chiếu trên sàn bóng
   if (refl) {

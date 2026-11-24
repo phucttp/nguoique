@@ -285,6 +285,21 @@ function smearTrack(w) {
     if (H.length > 7) H.shift();
   }
 }
+/* SMEAR FRAME (học hoạt hình 2D): ở 1–2 frame chi bay nhanh nhất, vẽ cẳng tay / cẳng chân DÀI HƠN 1.5–2 lần theo hướng vung (chỉ trên bản sao khung xương để vẽ) */
+const SMEAR_SEG = [['handF', 'elbowF', 0], ['handB', 'elbowB', 1], ['footF', 'kneeF', 2], ['footB', 'kneeB', 3]];
+function smearStretch(a, J) {
+  const H = a.smear; if (!H || H.length < 2) return J;
+  let out = null;
+  for (const [t, m, L] of SMEAR_SEG) {
+    const n = H.length, sp = Math.hypot(H[n - 1][L].t.x - H[n - 2][L].t.x, H[n - 1][L].t.y - H[n - 2][L].t.y);
+    if (sp < 34) continue;
+    const k = Math.min(0.9, (sp - 34) / 40);                               // tới +90% độ dài đoạn cuối
+    if (!out) out = cloneJ(J);
+    const dx = out[t].x - out[m].x, dy = out[t].y - out[m].y;
+    out[t] = { x: out[t].x + dx * k, y: out[t].y + dy * k };
+  }
+  return out || J;
+}
 function drawSmears(w) {
   if (w.sc.pace !== 'duel') return;
   for (const a of w.actors) {
@@ -357,6 +372,7 @@ function duelBlockFx(w, p, A, T, strength) {                             // đ�
   scratches(w, p.x, p.y, back, 1.1, heavy ? 16 : 9, heavy ? 230 : 150, ['#ffffff', '#fff6c8', T.color || '#ffffff'], heavy ? 4 : 3);
   w.burst(p.x, p.y, back, 0.6, heavy ? 14 : 7, ['#ffffff', '#ffe27a'], 900, 1900, 0.2, 3, 1600, 0.9);
   T.slideV = dir * (heavy ? 1100 : 600); T.guardHit = w.t; T.guardDip = heavy ? 1 : 0.5;   // trượt lùi + gối khuỵu
+  if (w._lastBlockResult === 'parry') { A.guardBroken = w.t; A.slideV = -dir * 350; }   // GẠT: tay người đánh bị hất văng lên, lộ sơ hở
   T.guardCount = (T.guardT && w.t - T.guardT < 1.6 ? (T.guardCount || 0) : 0) + 1; T.guardT = w.t;
   if (heavy) splashAt(w, T.x - dir * 30, 0.8, -dir);
   if (T.guardCount >= 3) { T.guardBroken = w.t; T.guardCount = 0; w.sfx && w.sfx('clash', T, 1.2);   // VỠ THỦ: 2 tay bật tung, mở cửa cho đòn sau
@@ -388,17 +404,18 @@ function duelCommit(a, w, m, p, P) {
                       : 1 - Math.pow(clamp((pp - hp - 0.1) / 0.45, 0, 1), 1.2);     // chạm → vượt đà (dư lực) → thu
   const ant = Math.sin(Math.PI * clamp((pp - (hp - 0.42)) / 0.22, 0, 1));          // LẤY ĐÀ: vặn hông, kéo tay/chân về sau trước khi bung
   if (ant > 0.001 && pp < hp - 0.18) {
-    if (!C.foot) { P.lean -= 0.3 * ant; P.hFx -= 95 * ant; P.hFy += 10 * ant; P.hBx += 40 * ant; P.pelvisH -= 14 * ant; P.fBx -= 20 * ant; }
-    else { P.lean += 0.18 * ant; P.pelvisH -= 26 * ant; P.fFx -= 50 * ant; P.fFy = Math.min(P.fFy || 0, -40 * ant); P.hFx += 30 * ant; }
+    if (!C.foot) { P.lean -= 0.45 * ant; P.hFx -= 175 * ant; P.hFy += 25 * ant; P.hBx += 70 * ant; P.hBy -= 20 * ant; P.pelvisH -= 20 * ant; P.fBx -= 30 * ant; P.headTilt = (P.headTilt || 0) - 0.15 * ant; }   // vai xoay sâu, khuỷu kéo tít ra sau, thân vặn như lò xo
+    else { P.lean -= 0.42 * ant; P.pelvisH -= 30 * ant; P.fFx -= 60 * ant; P.fFy = Math.min(P.fFy || 0, -55 * ant); P.hFx -= 60 * ant; P.hFy -= 40 * ant; P.hBx += 60 * ant; }   // đá: thân trên ngả HẲN về sau làm đối trọng
   }
   if (env <= 0.001) return;
   if (!C.foot) {                                                         // đòn TAY: đổ cả thân theo nắm đấm
-    P.lean += 0.38 * env; P.pelvisH -= 30 * env; P.headTilt = (P.headTilt || 0) + 0.12 * env;
-    P.fFx += 28 * env; P.fBx -= 62 * env; P.fBy = Math.min(P.fBy || 0, -12 * env * env);   // chân sau duỗi dài, gót nhấc
-    P.hBx -= 55 * env; P.hBy += 18 * env;                               // tay kia vung ngược giữ đà
+    P.lean += 0.5 * env; P.pelvisH -= 34 * env; P.headTilt = (P.headTilt || 0) + 0.16 * env;
+    P.hFx += 45 * env;                                                   // DƯ LỰC: nắm đấm đi xuyên qua vị trí đối thủ, vai đổ theo
+    P.fFx += 34 * env; P.fBx -= 80 * env; P.fBy = Math.min(P.fBy || 0, -16 * env * env);   // chân sau duỗi dài, gót nhấc
+    P.hBx -= 75 * env; P.hBy += 22 * env;                               // tay kia vung ngược giữ đà
   } else {                                                               // đòn CHÂN: thân ngả đối trọng, tay quăng mở, chân trụ khuỵu
-    P.lean -= 0.2 * env; P.pelvisH -= 18 * env;
-    P.hFx -= 45 * env; P.hFy -= 25 * env; P.hBx += 35 * env; P.hBy -= 30 * env;
+    P.lean -= 0.34 * env; P.pelvisH -= 22 * env;
+    P.hFx -= 70 * env; P.hFy -= 45 * env; P.hBx += 55 * env; P.hBy -= 45 * env;
   }
 }
 
@@ -446,6 +463,7 @@ function stanceTick(w) {                                                 // đ�
     }
   }
 }
+const GUARD_STYLE = { block: 1, crossBlock: 1, highBlock: 1, lowBlock: 1, parry: 1 };
 const REACT_STYLE = { headSnap: 'face', faceHitHeavy: 'face', chestRecoil: 'chest', chestKnockback: 'chest', hitBody: 'gut', stomachHeavy: 'gut', legBuckle: 'legs', sideStagger: 'side' };
 function guardPose(a, w, P) {                                             // đang đỡ đòn nặng: gối khuỵu gồng chịu lực / vỡ thủ: 2 tay bật tung
   if (a.guardHit != null && w.t - a.guardHit < 0.35) { const k = (1 - (w.t - a.guardHit) / 0.35) * (a.guardDip || 1); P.pelvisH -= 40 * k; P.lean += 0.15 * k; P.fFx += 25 * k; P.fBx -= 25 * k; }
@@ -454,12 +472,19 @@ function guardPose(a, w, P) {                                             // đa
 function duelReact(a, w, m, p, P) {                                       // phóng đại phản ứng trúng đòn: cả người gập / ưỡn theo vùng trúng
   if (!w.sc || w.sc.pace !== 'duel' || !m.def) return;
   guardPose(a, w, P);
+  if (GUARD_STYLE[m.def.key]) {                                         // thế đỡ: thấp, chùng gối sâu, chân sau lùi làm trụ, thân nghiêng chịu lực
+    const g = Math.sin(Math.PI * clamp(p, 0, 1));
+    P.pelvisH -= 46 * g; P.fBx -= 55 * g; P.fFx += 15 * g; P.lean -= 0.12 * g; P.headTilt = (P.headTilt || 0) + 0.12 * g;
+    if (m.def.key === 'parry') { P.hFx += 40 * g; P.hFy -= 70 * g; }   // gạt: cổ tay hất lên
+  }
   const kind = REACT_STYLE[m.def.key]; if (!kind) return;
   const env = p < 0.18 ? Math.pow(p / 0.18, 0.6) : 1 - Math.pow(clamp((p - 0.3) / 0.7, 0, 1), 1.4);
+  const envH = p < 0.05 ? p / 0.05 : 1 - Math.pow(clamp((p - 0.2) / 0.7, 0, 1), 1.3);     // ĐẦU giật ngay
+  const envB = p < 0.1 ? 0 : p < 0.26 ? (p - 0.1) / 0.16 : 1 - Math.pow(clamp((p - 0.36) / 0.64, 0, 1), 1.4);   // THÂN bị kéo theo TRỄ 1–2 frame
   if (env <= 0) return;
-  if (kind === 'face') { P.lean -= 0.5 * env; P.headTilt = (P.headTilt || 0) - 0.6 * env; P.hFy -= 95 * env; P.hBy -= 80 * env; P.hFx -= 40 * env; P.pelvisH -= 12 * env; P.fFx += 30 * env; }
+  if (kind === 'face') { P.headTilt = (P.headTilt || 0) - 0.95 * envH; P.lean -= 0.6 * envB; P.hFy -= 110 * envB; P.hBy -= 95 * envB; P.hFx -= 50 * envB; P.pelvisH -= 14 * envB; P.fFx += 40 * envB; }
   else if (kind === 'chest') { P.lean -= 0.35 * env; P.headTilt = (P.headTilt || 0) + 0.25 * env; P.hFx -= 60 * env; P.hBx -= 70 * env; P.hFy -= 30 * env; P.pelvisH -= 15 * env; }
-  else if (kind === 'gut') { P.lean += 0.8 * env; P.headTilt = (P.headTilt || 0) + 0.55 * env; P.pelvisH -= 55 * env; P.hFx = lerp(P.hFx, 35, env); P.hFy = lerp(P.hFy, 120, env); P.hBx = lerp(P.hBx, 20, env); P.hBy = lerp(P.hBy, 125, env); P.fFx -= 25 * env; }
+  else if (kind === 'gut') { P.lean += 1.0 * env; P.headTilt = (P.headTilt || 0) + 0.7 * env; P.pelvisH -= 60 * env; P.hFx = lerp(P.hFx, 60, env); P.hFy = lerp(P.hFy, 100, env); P.hBx = lerp(P.hBx, 40, env); P.hBy = lerp(P.hBy, 110, env); P.fFx += 40 * env; P.fBx += 25 * env; }   // GẬP CHỮ C: bụng lõm ra sau, đầu + chân chúi tới
   else if (kind === 'legs') { P.pelvisH -= 75 * env; P.lean += 0.28 * env; P.fFx += 45 * env; P.fFy = Math.min(P.fFy || 0, -45 * env); P.hFy -= 40 * env; }
   else if (kind === 'side') { P.lean -= 0.3 * env; P.headTilt = (P.headTilt || 0) - 0.35 * env; P.hFy -= 60 * env; P.fBx -= 40 * env; }
 }

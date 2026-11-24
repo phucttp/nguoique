@@ -106,7 +106,7 @@ function fireBeat(w, X, beat) {
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
   if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= (w.sc.pace === 'duel' ? 0 : 2)) X.approached = false;   // duel: áp sát 1 lần rồi quăng (không nhích tới lui)   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
-    const need = MOVE_GAP[beat.do] ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
+    const need = (MOVE_GAP[beat.do] != null && w.sc.pace === 'duel' ? MOVE_GAP[beat.do] + 30 : MOVE_GAP[beat.do]) ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
     const gap = Math.abs(other.x - me.x);
     let snapMax = 0;                                              // quãng 'tự canh tầm' engine cho phép (giống fire: theo tốc độ người thật)
     if (e.snap !== false && !grappling && MOVES[beat.do]) {

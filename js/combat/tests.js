@@ -940,7 +940,9 @@ const COMBAT_TESTS = [
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
     end: () => { const S = SCRIPTS[nm];
       const w = sim(S, (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) acc.jl = w.t.toFixed(2) + ' ' + w.actors.map(X => X.id[0] + ':' + (X.motion && X.motion.def ? X.motion.def.key : X.motion ? X.motion.type : '-') + (X.phys ? '(phys)' : '') + ' x' + r0(X.x) + ' y' + r0(X.yOff || 0)).join(' ');
-        for (const X of w.actors) { mn(acc, 'xmin', X.x); mx(acc, 'xmax', X.x); } });
+        for (const X of w.actors) { mn(acc, 'xmin', X.x); mx(acc, 'xmax', X.x); }
+        const nh = w.hitLog.filter(e => e.result === 'hit').length;                       // BÓNG ĐEN: khe giữa 2 thân lúc có cú trúng
+        if (nh > (acc.nh || 0)) { acc.nh = nh; const [P1, P2] = w.actors; if (P1.J && P2.J && !isDown(P1) && !isDown(P2) && !((P1.yOff || 0) < -60 && (P2.yOff || 0) < -60)) { const g = coreGap(P1, P2, ['head', 'torso'], ['head', 'torso']); (acc.gaps || (acc.gaps = [])).push(g); if (g < 20) (acc.stuckAt || (acc.stuckAt = [])).push(w.t.toFixed(1)); } } });
       const X = (w.exchanges || [])[0], H = w.hitLog.filter(e => e.result !== 'ignored');
       const bl = (w.beatLog || []).map(b => `${b.by}:${b.do}@${b.t.toFixed(1)}`).join(' ');
       const hl = H.map(e => `${e.a[0]}:${e.result}${e.region ? '/' + e.region : ''}@${e.t.toFixed(1)}`).join(' ');
@@ -948,8 +950,9 @@ const COMBAT_TESTS = [
       const last = (w.beatLog || []).slice(-1)[0];
       const ts = H.map(e => e.t), gaps = ts.slice(1).map((t, i) => [t - ts[i], ts[i]]), gmax = gaps.reduce((m, g) => g[0] > m[0] ? g : m, [0, 0]);
       const per = [0, 10, 20, 30, 40, 50].map(a0 => H.filter(e => e.t >= a0 && e.t < a0 + 10).length).join('/');
-      const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - 60) < 3;
-      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl + ' [' + w.acc.jwho + ']' : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
+      const G = (w.acc.gaps || []).slice().sort((p, q) => p - q), stuck = G.filter(g => g < 20).length, stuckP = G.length ? stuck / G.length : 0;
+      const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - 60) < 3 && stuckP <= 0.15;
+      return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl + ' [' + w.acc.jwho + ']' : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · bóng đen: dính ${stuck}/${G.length}${stuck ? ' @' + (w.acc.stuckAt || []).join(',') : ''} (khe trung vị ${G.length ? r0(G[G.length >> 1]) : '-'}px) · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
   })),
 
   /* ---------------- NHỊP ĐẤU TAY ĐÔI (pace:'duel', duel.js) ---------------- */

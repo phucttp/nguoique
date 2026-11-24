@@ -154,3 +154,19 @@ Số đo (tools/vidbeat.py — xem §6):
   - văng mạnh lao qua thân trúc thì **gãy** (thân trên đổ, lá tung);
   - ngã nặng thì **cột nước**;
   - `stalkJump`: đạp thân trúc bật lại đánh trên không.
+
+## 8. Động tác kiểu hoạt hình 2D (bài học góp ý lần 2)
+
+Biên độ như người thật lên hình sẽ cứng và nhẹ hều, nên phải **cường điệu**. Engine tự làm khi `pace:'duel'`:
+
+- **Cự ly / bóng đen**:
+  - Thân 2 người luôn giữ khe ≥ ~70 px (`separateV2` duel), đòn ra đúng tầm duỗi tay/chân.
+  - Test FILM đo khe giữa 2 thân ở mỗi cú trúng: "dính" (< 20 px) tối đa 15%. Va chạm khi cả 2 cùng bay là cố ý nên không tính.
+- **Ra đòn**:
+  - Lấy đà cực đại (vai xoay sâu, khuỷu kéo tít ra sau; đá thì thân ngả hẳn về sau).
+  - **Smear frame**: tay/chân vẽ dài tới ~1.9 lần ở frame nhanh nhất + vệt cung.
+  - Dư lực: nắm đấm đi xuyên qua, vai đổ theo.
+- **Đỡ**: hạ trọng tâm, chùng gối sâu, chân sau lùi làm trụ, thân nghiêng. **Gạt** (`parry`) hất tay người đánh bật lên, lộ sơ hở.
+- **Trúng**:
+  - Bụng: gập chữ C.
+  - Mặt: đầu giật trước, thân bị kéo theo trễ 1–2 frame. Đây chính là chỗ tách "đánh" với "đẩy".

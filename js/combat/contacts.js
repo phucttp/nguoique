@@ -134,8 +134,9 @@ function separateV2(w) {
     const dA = isDown(a), dB = isDown(b);
     const pa = dB && !dA ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;   // đứng cạnh người nằm: chân cũng không được giẫm lên thân
     const pb = dA && !dB ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;
-    const MARGIN = 4, wa = dA && !dB ? 0 : dB && !dA ? 1 : 0.5;          // người nằm "nặng": người đứng tự bước ra
-    let budget = 30;                                                    // tối đa 30px/frame: người bị lấn BƯỚC ra, không bị văng tức thời
+    const duelGap = w.sc.pace === 'duel' && !dA && !dB && Math.abs((a.yOff || 0) - (b.yOff || 0)) < 120;   // duel: giữ KHE HỞ giữa 2 thân (bóng đen không dính thành 1 khối)
+    const MARGIN = duelGap ? 70 : 4, wa = dA && !dB ? 0 : dB && !dA ? 1 : 0.5;          // người nằm "nặng": người đứng tự bước ra
+    let budget = duelGap ? 22 : 30;                                     // duel: lùi kịp bước lao của đòn (không giật)                                                    // tối đa 30px/frame: người bị lấn BƯỚC ra, không bị văng tức thời
     for (let it = 0; it < 3 && budget > 0.5; it++) {                    // chạm chéo (đầu–đầu) → đẩy ngang chưa đủ 1 lần
       let best = null;
       for (const c1 of getCapsules(a, pa)) for (const c2 of getCapsules(b, pb)) { const k = capsuleDistance(c1, c2); if (!best || k.d < best.d) best = k; }

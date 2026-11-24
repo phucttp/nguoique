@@ -360,6 +360,7 @@ class World extends WorldFX {
       if (this.sc.pace !== 'duel') { this.ring(p.x, p.y, '#ffe9a8', 1100, 0.24, 9); this.impact(p.x, p.y, P, '#ffd35a', 130); }
       else this.impact(p.x, p.y, { hitstop: strength === 'heavy' ? 2 : 1, shake: strength === 'heavy' ? 8 : 4 }, '#ffd35a', 40);   // duel: không cục nổ / vòng khiên
       this.sfx('clash', T, 0.7);
+      this._lastBlockResult = h.result;
       if (typeof duelBlockFx === 'function') duelBlockFx(this, p, A, T, strength);   // duel: tia hất về sau + trượt lùi + khuỵu + vỡ thủ
       if (h.result !== 'clash') this.hitLog.push({ t: this.t, a: A.id, b: T.id, result: h.result || 'block', region, part: h.part, x: Math.round(p.x), y: Math.round(p.y) });
       return;
