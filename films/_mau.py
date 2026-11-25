@@ -3,7 +3,9 @@
 #            2) chép file này thành films/<ten>.py, viết ACTS   3) python -I -X utf8 tools/phim.py films/<ten>.py  (tự chữa lỗi, canh độ dài, mở phát)
 #
 # ===== BẢNG LỌC (cái gì engine làm CHẮC) =====
-# Đá: lowKick, roundKick, sideKick, frontKick, spinHeelKick, tornadoKick, flyingKick, flyingKnee, pushKick, axeKick
+# Đá: lowKick, roundKick, sideKick, frontKick, spinHeelKick, tornadoKick, flyingKick, flyingKnee, pushKick, axeKick, kick540
+# Đá kiếm hiệp (mau3): whirlwindKick (toàn phong cước, xoay 2.5 vòng) ✓ · spinSweep (tảo địa, hit='legs') ✓ · butterflyKick (đá bướm) · splitKick (chẻ đôi)
+#   · divingKick (phi cước chúc, lao xa 360px) · risingFlipKick (đá lộn ngược — TRÁNH làm đòn hất: lộn ra sau nên hụt tầm)
 # Tay: jab, cross, hook, chargedPunch (lao xa, đấm tụ lực). TRÁNH uppercutPunch làm đòn chính (tầm ngắn → hay hụt)
 # Quăng (đối thủ phải ĐỨNG, viết after='up'/'free'): hipThrow, shoulderThrow, spinThrow, suplex, osotoGari · trên không: airThrow
 # Vũ khí GIỮA PHIM: B(x,'weaponDrop',weapon='knife',after='free') → 2 dao rơi từ trời, mỗi người chụp 1 cây. Sau đó dùng đòn dao:

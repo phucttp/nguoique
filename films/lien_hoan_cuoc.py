@@ -8,7 +8,7 @@ ACTS = [   # LẬT KÈO: Xanh áp đảo → Đỏ tưởng gục → nổi gi�
  ('HỒI 1 – XANH ÁP ĐẢO', flat(
    [B(b, 'lowKick', 'Xanh dồn tới: đá thấp TRÚNG', hit='legs', strength='light', after='free'),
     B(b, 'roundKick', 'đá vòng TRÚNG thân', hit='body', strength='medium'),
-    B(b, 'spinHeelKick', 'xoay gót TRÚNG MẶT → Đỏ văng', hit='face', strength='heavy', react='airKnockback')],
+    B(b, 'whirlwindKick', 'TOÀN PHONG CƯỚC xoay 2 vòng rưỡi TRÚNG MẶT → Đỏ văng', hit='face', strength='heavy', react='airKnockback')],
  )),
  ('HỒI 2 – ĐỎ PHẢN ĐÒN, XANH AIR COMBO, ĐỎ TƯỞNG GỤC', flat(
    [B(a, 'idle', 'Đỏ gượng dậy', after='up', maxWait=4),
@@ -36,13 +36,13 @@ ACTS = [   # LẬT KÈO: Xanh áp đảo → Đỏ tưởng gục → nổi gi�
     B(a, 'nBackSlash', 'Đỏ chém trái tay → Xanh nghiêng né', hit='slip', strength='medium', after='free'),
     B(b, 'nStab', 'Xanh đâm thẳng → Đỏ CHẶN', hit='nGuard', strength='heavy', after='free'),
     B(a, 'nRising', 'Đỏ chém hất TRÚNG thân', hit='body', strength='medium', after='free'),
-    B(b, 'roundKick', 'Xanh xoay người đá vòng TRÚNG', hit='body', strength='medium', after='free'),
+    B(b, 'spinSweep', 'Xanh hạ sát đất TẢO ĐỊA quét chân TRÚNG', hit='legs', strength='medium', after='free'),
     B(a, 'nSlash', 'Đỏ chém ngang → Xanh lùi tránh', hit='backstep', strength='heavy', after='free'),
     B(b, 'nStab', 'Xanh đâm TRÚNG ngực', hit='chest', strength='medium', after='free'),
     B(a, 'nSlash', 'Đỏ chém trả → Xanh CHẶN, cả 2 bật lùi', hit='nGuard', strength='heavy', after='free')],
  )),
  ('HỒI 5 – CÚ KẾT', flat(
-   [B(a, 'chargedPunch', 'ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free', gap=280),
+   [B(a, 'chargedPunch', 'ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free', gap=240),
     B(a, 'airJump', 'bật vút lên', chase=True, time=0.6, gap=60, after=0.12),
     B(a, 'airThrow', 'chộp giữa trời, NỆN XUỐNG NƯỚC', after=0.75),
     B(a, 'ko', 'K.O. — Đỏ thở dốc', after='land', maxWait=3)],

@@ -31,7 +31,12 @@ Cảnh muốn nhấn: (chiêu đặc biệt, khoảnh khắc chậm, cú kết)
 | đá thấp / quét chân | `lowKick` |
 | đá vòng / đá ngang / đá thẳng | `roundKick` / `sideKick` / `frontKick` |
 | đá xoay / xoay gót | `spinHeelKick` |
-| đá lốc xoáy trên không | `tornadoKick` |
+| đá lốc xoáy trên không | `tornadoKick` · xoay nhiều vòng = `whirlwindKick` (toàn phong cước) · xoay 1.5 vòng = `kick540` |
+| đá bướm (thân nằm ngang xoay) | `butterflyKick` |
+| quét xoay sát đất / tảo địa | `spinSweep` |
+| đá lộn ngược hất chân lên trời | `risingFlipKick` |
+| đá xoạc / chẻ đôi trên không | `splitKick` |
+| phi cước chúc xuống từ trên cao | `divingKick` |
 | đá bay / phi cước | `flyingKick` · gối bay = `flyingKnee` |
 | đá chẻ từ trên xuống | `axeKick` |
 | quăng qua hông / qua vai / xoay vòng / suplex / móc chân | `hipThrow` / `shoulderThrow` / `spinThrow` / `suplex` / `osotoGari` |

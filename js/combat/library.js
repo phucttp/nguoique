@@ -165,6 +165,96 @@ const LIB_MOVES = {
     cues: [{ t: 0.06, do: 'sfx', sfx: 'jump' }, { t: 0.55, do: 'sfx', sfx: 'dash' }, { t: 0.7, do: 'kick', main: true }, { t: 0.9, do: 'land', k: 1 }],
   },
 
+  /* ---------- ĐÁ XOAY / BAY KIỂU KIẾM HIỆP (học từ Video/mau3.mp4) ---------- */
+  whirlwindKick: {                                             // TOÀN PHONG CƯỚC: bật nhảy xoay 2.5 vòng, chân duỗi ngang quét như cánh quạt, đá ở vòng cuối
+    handsBusy: true, name: 'Toàn phong cước', dur: 1.0, impact: { hitstop: 6, shake: 26 }, yaw: [0.15, 0.82], yawTurns: 2.5,
+    root: { dx: 300, t0: 0.12, t1: 0.85, ease: 'easeInOutCubic', h: 170, a0: 0.15, a1: 0.88 },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.14, ease: 'easeOutCubic', pose: { base: 'crouch', hFx: -60, hFy: 60, hBx: 60, hBy: 50 } },
+      { t: 0.3, ease: 'easeOutCubic', pose: { base: 'tuck', hFx: 60, hFy: -70, hBx: -60, hBy: -60 } },
+      { t: 0.45, ease: 'easeOutCubic', pose: { pelvisH: 240, lean: -0.35, headTilt: 0.1, hFx: -70, hFy: -10, hBx: -110, hBy: 0, fFx: 230, fFy: -225, fBx: -30, fBy: -120 } },
+      { t: 0.62, ease: 'linear', pose: { pelvisH: 240, lean: -0.4, headTilt: 0.12, hFx: -80, hFy: -20, hBx: -120, hBy: -10, fFx: 240, fFy: -230, fBx: -40, fBy: -110 } },
+      { t: 0.72, ease: 'easeOutExpo', pose: { pelvisH: 245, lean: -0.5, headTilt: 0.15, hFx: -90, hFy: 20, hBx: -130, hBy: -10, fFx: 265, fFy: -240, fBx: -20, fBy: -90 } },
+      { t: 0.88, ease: 'easeOutCubic', pose: 'crouch' },
+      { t: 1, pose: 'idle' },
+    ],
+    face: [[0, 'angry'], [0.3, 'shout']], ghost: [0.15, 0.88], jets: [0.15, 0.75],
+    cues: [{ t: 0.14, do: 'sfx', sfx: 'jump' }, { t: 0.4, do: 'sfx', sfx: 'slash' }, { t: 0.55, do: 'sfx', sfx: 'slash', k: 0.7 }, { t: 0.72, do: 'kick', main: true }, { t: 0.88, do: 'land', k: 0.9 }],
+  },
+  butterflyKick: {                                             // ĐÁ BƯỚM: cúi vung tay lấy đà, thân NẰM NGANG giữa không xoay 1 vòng, 2 chân xé kéo
+    handsBusy: true, name: 'Đá bướm', dur: 0.9, impact: { hitstop: 5, shake: 22 }, yaw: [0.25, 0.7], yawTurns: 1,
+    root: { dx: 220, t0: 0.1, t1: 0.84, ease: 'easeInOutCubic', h: 190, a0: 0.22, a1: 0.86 },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.2, ease: 'easeOutCubic', pose: { pelvisH: 170, lean: 0.9, headTilt: 0.3, hFx: -60, hFy: 120, hBx: -90, hBy: 100, fFx: 80, fBx: -120 } },
+      { t: 0.42, ease: 'easeOutCubic', pose: { pelvisH: 240, lean: 0.1, rot: 1.3, piv: 40, hFx: -80, hFy: -20, hBx: 80, hBy: 0, fFx: 150, fFy: -60, fBx: -170, fBy: -140 } },
+      { t: 0.6, ease: 'easeOutExpo', pose: { pelvisH: 240, lean: 0.1, rot: 1.45, piv: 40, hFx: -90, hFy: -10, hBx: 90, hBy: 10, fFx: 215, fFy: -120, fBx: -160, fBy: -40 } },
+      { t: 0.8, ease: 'easeInOutCubic', pose: { base: 'crouch', rot: 0, piv: 0 } },
+      { t: 1, pose: 'idle' },
+    ],
+    face: [[0, 'angry'], [0.35, 'shout']], ghost: [0.2, 0.85],
+    cues: [{ t: 0.2, do: 'sfx', sfx: 'jump' }, { t: 0.45, do: 'sfx', sfx: 'slash' }, { t: 0.6, do: 'kick', main: true }, { t: 0.82, do: 'land', k: 0.8 }],
+  },
+  spinSweep: {                                                 // TẢO ĐỊA: hạ sát đất, tay chống, chân sau quét 1 vòng tròn sát sàn
+    handsBusy: true, name: 'Tảo địa (quét xoay)', dur: 0.75, impact: { hitstop: 4, shake: 18 }, yaw: [0.15, 0.62], yawTurns: 1,
+    root: { dx: 60, t0: 0.05, t1: 0.5, ease: 'easeOutCubic' },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.15, ease: 'easeOutCubic', pose: { pelvisH: 95, lean: 0.6, headTilt: 0.3, hFx: 60, hFy: 210, hBx: -40, hBy: 215, fFx: 60, fFy: 0, fBx: -90, fBy: 0 } },
+      { t: 0.45, ease: 'easeOutExpo', pose: { pelvisH: 90, lean: 0.5, headTilt: 0.3, hFx: 40, hFy: 215, hBx: -60, hBy: 215, fFx: 250, fFy: -15, fBx: -40, fBy: 0 } },
+      { t: 0.68, ease: 'linear', pose: { pelvisH: 92, lean: 0.5, headTilt: 0.3, hFx: 40, hFy: 212, hBx: -60, hBy: 212, fFx: 230, fFy: -10, fBx: -40, fBy: 0 } },
+      { t: 0.88, ease: 'easeOutCubic', pose: 'crouch' },
+      { t: 1, pose: 'idle' },
+    ],
+    face: [[0, 'angry'], [0.3, 'shout']], ghost: [0.15, 0.7],
+    cues: [{ t: 0.12, do: 'dust', k: 0.6 }, { t: 0.35, do: 'sfx', sfx: 'slash' }, { t: 0.45, do: 'kick', main: true }, { t: 0.5, do: 'dust', k: 0.8 }],
+  },
+  risingFlipKick: {                                            // ĐÁ LỘN NGƯỢC: bật lộn ra sau, chân HẤT THẲNG LÊN TRỜI (hất đối thủ lên), đáp lại bằng chân
+    handsBusy: true, name: 'Đá lộn ngược', dur: 0.85, lockFacing: true, impact: { hitstop: 5, shake: 22 },
+    root: { dx: -40, t0: 0.15, t1: 0.85, ease: 'easeInOutCubic', h: 150, a0: 0.18, a1: 0.85 },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.15, ease: 'easeOutCubic', pose: { base: 'crouch', lean: 0.3 } },
+      { t: 0.35, ease: 'easeOutCubic', pose: { pelvisH: 240, lean: -0.4, rot: -1.2, piv: 80, hFx: -40, hFy: -150, hBx: -80, hBy: -140, fFx: 120, fFy: -200, fBx: 0, fBy: -60 } },
+      { t: 0.48, ease: 'easeOutExpo', pose: { pelvisH: 240, lean: -0.3, rot: -2.4, piv: 80, hFx: -40, hFy: -160, hBx: -90, hBy: -150, fFx: 60, fFy: -280, fBx: -40, fBy: -100 } },
+      { t: 0.7, ease: 'easeInOutCubic', pose: { base: 'tuck', rot: -4.6, piv: 80 } },
+      { t: 0.88, ease: 'easeOutCubic', pose: { base: 'crouch', rot: -6.283, piv: 80 } },
+      { t: 1, pose: { rot: -6.283 } },
+    ],
+    face: [[0, 'angry'], [0.3, 'shout'], [0.85, 'angry']], ghost: [0.15, 0.8],
+    cues: [{ t: 0.15, do: 'sfx', sfx: 'jump' }, { t: 0.4, do: 'sfx', sfx: 'slash' }, { t: 0.48, do: 'kick', main: true }, { t: 0.86, do: 'land', k: 0.8 }],
+  },
+  splitKick: {                                                 // ĐÁ CHẺ ĐÔI: bật cao, 2 chân xoạc ngang giữa không (trước + sau) — đá ở đỉnh
+    handsBusy: true, name: 'Đá chẻ đôi', dur: 0.8, impact: { hitstop: 5, shake: 22 },
+    root: { dx: 140, t0: 0.12, t1: 0.82, ease: 'easeInOutCubic', h: 230, a0: 0.15, a1: 0.85 },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.15, ease: 'easeOutCubic', pose: { base: 'crouch' } },
+      { t: 0.35, ease: 'easeOutCubic', pose: { base: 'tuck' } },
+      { t: 0.55, ease: 'easeOutExpo', pose: { pelvisH: 250, lean: 0, headTilt: -0.1, hFx: 30, hFy: -150, hBx: -30, hBy: -150, fFx: 230, fFy: -150, fBx: -230, fBy: -150 } },
+      { t: 0.68, ease: 'linear', pose: { pelvisH: 250, lean: 0, headTilt: -0.1, hFx: 40, hFy: -140, hBx: -40, hBy: -140, fFx: 225, fFy: -145, fBx: -225, fBy: -145 } },
+      { t: 0.85, ease: 'easeOutCubic', pose: 'crouch' },
+      { t: 1, pose: 'idle' },
+    ],
+    face: [[0, 'angry'], [0.35, 'shout']], ghost: [0.15, 0.8],
+    cues: [{ t: 0.15, do: 'sfx', sfx: 'jump' }, { t: 0.45, do: 'sfx', sfx: 'slash' }, { t: 0.55, do: 'kick', main: true }, { t: 0.85, do: 'land', k: 0.8 }],
+  },
+  divingKick: {                                                // PHI CƯỚC CHÚC: phóng cao, thân duỗi thẳng thành 1 đường chéo, chân lao xuống đối thủ
+    handsBusy: true, name: 'Phi cước chúc', dur: 0.85, impact: { hitstop: 6, shake: 26 },
+    root: { dx: 360, t0: 0.1, t1: 0.85, ease: 'easeInOutCubic', h: 260, a0: 0.08, a1: 0.86 },
+    keys: [
+      { t: 0, pose: 'idle' },
+      { t: 0.1, ease: 'easeOutCubic', pose: { base: 'crouch' } },
+      { t: 0.35, ease: 'easeOutCubic', pose: { base: 'tuck', rot: -0.3, piv: 80 } },
+      { t: 0.6, ease: 'easeInExpo', pose: { pelvisH: 230, lean: 0.2, rot: 0.7, piv: 60, hFx: -80, hFy: -40, hBx: -110, hBy: -20, fFx: 240, fFy: 60, fBx: -60, fBy: -40 } },
+      { t: 0.86, ease: 'easeOutCubic', pose: { base: 'crouch', rot: 0, piv: 0 } },
+      { t: 1, pose: 'idle' },
+    ],
+    face: [[0, 'angry'], [0.35, 'shout']], ghost: [0.1, 0.86], jets: [0.1, 0.7],
+    cues: [{ t: 0.08, do: 'sfx', sfx: 'jump' }, { t: 0.45, do: 'sfx', sfx: 'dash' }, { t: 0.6, do: 'kick', main: true }, { t: 0.88, do: 'land', k: 1 }],
+  },
+
   /* ---------- ĐỠ ---------- */
   crossBlock: {                                                // 2 cẳng tay bắt chéo che mặt + ngực
     handsBusy: true, name: 'Đỡ chéo tay', layer: 'upper', dur: 0.4, impact: { hitstop: 3, shake: 12 },
@@ -262,8 +352,10 @@ const LIB_MOVES = {
 for (const k in LIB_MOVES) { MOVES[k] = LIB_MOVES[k]; MOVES[k].key = k; }
 Object.assign(ATTACK_LIMB_OVERRIDE, { meteorKick: 'footF', dropkick: 'footF', hammerFist: 'handF' });   // chi đánh khai báo rõ (tư thế lúc chạm dễ nhầm)
 Object.assign(MOVE_GAP, { spinBackfist: 190, supermanPunch: 330, hammerFist: 175, chargedPunch: 360, pushKick: 225, axeKick: 215,
-                          spinHeelKick: 240, tornadoKick: 340, kick540: 360, dropkick: 380, meteorKick: 360 });
-Object.assign(AIR_TAKEOFF, { supermanPunch: 0.18, tornadoKick: 0.2, kick540: 0.16, dropkick: 0.1, meteorKick: 0.05 });
+                          spinHeelKick: 240, tornadoKick: 340, kick540: 360, dropkick: 380, meteorKick: 360,
+                          whirlwindKick: 360, butterflyKick: 320, spinSweep: 230, risingFlipKick: 170, splitKick: 260, divingKick: 400 });
+Object.assign(AIR_TAKEOFF, { supermanPunch: 0.18, tornadoKick: 0.2, kick540: 0.16, dropkick: 0.1, meteorKick: 0.05,
+                             whirlwindKick: 0.15, butterflyKick: 0.22, risingFlipKick: 0.18, splitKick: 0.15, divingKick: 0.08 });
 Object.assign(DEFENSE_LEAD, { crossBlock: 0.09 });
 
 /* ---------- QUĂNG NÂNG CAO (bảng THROWS của grapple.js) ---------- */

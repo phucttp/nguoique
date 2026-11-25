@@ -15,9 +15,12 @@ Ghi bởi bộ lọc kịch bản (HUONGDAN_KICHBAN.md). Mỗi lần lọc kịc
 | 8 | Mở màn 2 người cùng `airDash` rồi đánh `near` → hụt | Liên hoàn cước | 1 | 1 người lao tới | `near` tính vận tốc 2 bên | Thấp |
 | 9 | Nhịp `crossBlock` đôi khi thành trúng thật (đòn xoay gót) | Liên hoàn cước | 1 | chấp nhận | đỡ chắc theo vùng đòn | Thấp |
 | 10 | Phim 2 (Combo Overdrive) hỏng test: hết giờ trước nhịp cuối + giật 110px @3.1s | — | — | user bảo để đó | — | (hoãn) |
+| 12 | `risingFlipKick` lộn ra sau → hụt tầm khi làm đòn hất (bác sĩ đổi thành né) | Liên hoàn cước | 1 | dùng roundKick hất | lộn tại chỗ, tầm áp sát riêng | TB |
+| 13 | Cú kết (special) dễ hụt khi phía trước đổi nhịp → phải thử tay `gap` | Liên hoàn cước | 3 | thử gap 240/280 | `tools/phim.py` tự thử gap khi special hụt | Cao |
 | 11 | Camera: chưa chỉ định được từng cảnh ngoài `cam` cơ bản (wide/high/close) | — | 0 | camera tự động | thêm dolly / xoay quanh / split-screen | Thấp |
 
 ## Đã xong
+- 6 đòn đá kiếm hiệp từ mau3: whirlwindKick, butterflyKick, spinSweep, risingFlipKick, splitKick, divingKick (2026-11-26)
 - Vũ khí rơi từ trời giữa phim (`weaponDrop`), dao; snap theo `gap` của nhịp (2026-11-25)
 - Quăng duel luôn tạch (đầu đổ tới → chân cách ~330px) → `gripT` bỏ khe hở khi áp sát quăng (2026-11-25)
 - Xuất video treo "tổng hợp âm thanh" → nạp nhạc theo cửa sổ (2026-11-25)
