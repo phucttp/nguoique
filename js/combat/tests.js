@@ -935,7 +935,7 @@ const COMBAT_TESTS = [
     end: (w, acc) => { const L = (w.shotLog || []).map(e => e.mode), arr = L.includes('travel-arrive'), mid = L.includes('travel-mid');
       return [mid && arr && acc.seeds >= 2 && acc.jump < 60 && !!w.scene.tint && Math.abs(w.byId.A.x - w.byId.B.x) < 600, `trung gian ${mid} · tới ${arr} · đổi cảnh ${acc.seeds} · cách ${r0(Math.abs(w.byId.A.x - w.byId.B.x))} · giật ${r0(acc.jump)}`]; },
   },
-  ...[['FILM-01', 'Cuồng chiến – Rừng tre', 60], ['FILM-02', 'Combo Overdrive', 60], ['FILM-03', 'Liên hoàn cước (v2)', 30]].map(([id, nm, VL]) => ({
+  ...[['FILM-01', 'Cuồng chiến – Rừng tre', 60], ['FILM-02', 'Combo Overdrive', 60], ['FILM-03', 'Liên hoàn cước (v2)', 45]].map(([id, nm, VL]) => ({
     id, name: `Phim "${nm}": đủ mọi nhịp, video ${VL}s ±10s, không giật, không dịch chuyển`,
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
     end: () => { const S = SCRIPTS[nm];

@@ -31,7 +31,7 @@ Object.assign(MOVES, {
 });
 for (const k of ['airJump', 'airLand', 'resist']) MOVES[k].key = k;
 
-const NO_TARGET = new Set(['sceneCut', 'airDash', 'chase', 'overdrive', 'ko', 'stalkJump', 'crossOver', 'slideIn', 'wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
+const NO_TARGET = new Set(['sceneCut', 'airDash', 'chase', 'overdrive', 'ko', 'stalkJump', 'weaponDrop', 'crossOver', 'slideIn', 'wallJump', 'frontFlip', 'aerialFlip', 'backLeap', 'backflip', 'crossBlock', 'kipUp', 'getup', 'struggleUp', 'backstep', 'victory', 'breakFree', 'resist', 'idle', 'slowmo', 'duck', 'duckV2', 'slip', 'block', 'roll', 'airJump', 'jump']);
 const isAir = a => !!(a.phys && a.phys.air);
 const beingThrown = a => !!(a.motion && a.motion.victim && a.motion.throwPartner && (a.motion.start + a.motion.dur) > (a.motion.def ? 0 : 0));
 const settled = a => !isAir(a) && !beingThrown(a) && ((!a.phys && !isDown(a) && Math.abs(a.yOff || 0) < 20) || Math.abs(a.yOff || 0) < 4);   // vừa đáp chân (gốc còn cao) = chưa yên   // đang bị quăng (theo quỹ đạo) = chưa tiếp đất   // đứng: chỉ cần không bay · nằm / còn trượt: gốc đã về sát đất

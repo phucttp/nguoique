@@ -6,7 +6,7 @@ Ghi bởi bộ lọc kịch bản (HUONGDAN_KICHBAN.md). Mỗi lần lọc kịc
 | # | Thiếu / lỗi | Kịch bản gặp | Lần gặp | Đang né bằng | Đề xuất làm | Ưu tiên |
 |---|---|---|---|---|---|---|
 | 1 | Chỉ 2 nhân vật | (khả năng) | 0 | — | 1 vs nhiều (lính phụ), 2 vs 2 | TB |
-| 2 | Vũ khí chưa nối vào quy trình nhanh (`tools/phim.py` cố định tay không) | — | 0 | làm phim vũ khí riêng | `WEAPON_RED/BLUE` trong file phim + công thức chém | Cao |
+| 2 | Vũ khí: DAO đã có (`weaponDrop` giữa phim); kiếm / gậy chưa có công thức + chưa rơi giữa phim | Liên hoàn cước | 1 | dùng dao | weaponDrop weapon='katana'/'staff' + công thức chém, đánh bật vũ khí khỏi tay | TB |
 | 3 | Chỉ rừng tre (sân thượng chưa thử với duel) | — | 0 | dùng rừng tre | `SCENE` trong file phim, kiểm sân thượng + thêm bối cảnh (mái chùa, đấu trường) | TB |
 | 4 | Không có lời thoại / chữ trên màn hình | — | 0 | bỏ thoại | khung chữ ngắn (caption) theo nhịp | TB |
 | 5 | Đứng dậy sau ngã thật tốn ~2–2.5s → nhịp chùng | Liên hoàn cước | 2 | đòn medium (đáp chân) | lăn bật dậy nhanh (kip-up 0.6s) trong duel | **Cao** |
@@ -18,6 +18,7 @@ Ghi bởi bộ lọc kịch bản (HUONGDAN_KICHBAN.md). Mỗi lần lọc kịc
 | 11 | Camera: chưa chỉ định được từng cảnh ngoài `cam` cơ bản (wide/high/close) | — | 0 | camera tự động | thêm dolly / xoay quanh / split-screen | Thấp |
 
 ## Đã xong
+- Vũ khí rơi từ trời giữa phim (`weaponDrop`), dao; snap theo `gap` của nhịp (2026-11-25)
 - Quăng duel luôn tạch (đầu đổ tới → chân cách ~330px) → `gripT` bỏ khe hở khi áp sát quăng (2026-11-25)
 - Xuất video treo "tổng hợp âm thanh" → nạp nhạc theo cửa sổ (2026-11-25)
 - Comment nuốt lệnh kẹp snap ở main.js (audit ≠ chạy thật) (2026-11-25)

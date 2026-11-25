@@ -1,5 +1,5 @@
 # Phim: LIÊN HOÀN CƯỚC (v2) — lật kèo. Chạy: python -I -X utf8 tools/phim.py films/lien_hoan_cuoc.py
-NAME = 'Liên hoàn cước (v2)'; TITLE = 'LIÊN HOÀN CƯỚC'; SUB = 'Lật kèo · 30s'; TARGET = 30
+NAME = 'Liên hoàn cước (v2)'; TITLE = 'LIÊN HOÀN CƯỚC'; SUB = 'Lật kèo · 45s'; TARGET = 45
 STYLE_RED = 'brawler'; STYLE_BLUE = 'kungfu'; BPM = 160
 ACTS = [   # LẬT KÈO: Xanh áp đảo → Đỏ tưởng gục → nổi giận quật ngược → K.O. (giữ người xem tới giây cuối)
  ('MỞ MÀN – VA CHẠM NGAY (hook 2s đầu)', flat(
@@ -28,8 +28,21 @@ ACTS = [   # LẬT KÈO: Xanh áp đảo → Đỏ tưởng gục → nổi gi�
    [B(a, 'overdrive', 'Đỏ GƯỢNG DẬY, BÙNG SỨC', after='up', maxWait=4, speed=1.5, **{'for': 10})],
    [B(b, 'roundKick', 'Xanh lao vào đá kết liễu → Đỏ CHẶN', hit='crossBlock', strength='heavy', after='free'),
     B(a, 'shoulderThrow', 'Đỏ CHỤP CHÂN, QUĂNG QUA VAI', after='free'), B(a, 'slowmo', '', duration=0.12, scale=0.3, after=0.45)],
-   [B(b, 'idle', 'Xanh lảo đảo đứng dậy', after='up', maxWait=4),
-    B(a, 'chargedPunch', 'ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free'),
+   [B(b, 'idle', 'Xanh lảo đảo đứng dậy', after='up', maxWait=4)],
+ )),
+ ('HỒI 4 – DAO TỪ TRỜI RƠI XUỐNG', flat(
+   [B(b, 'weaponDrop', '2 CON DAO rơi xoay từ trời — mỗi người chụp 1 cây (góc rộng)', weapon='knife', after='free'),
+    B(b, 'nSlash', 'Xanh chém ngang → Đỏ thủ dao CHẶN, tia lửa', hit='nGuard', strength='medium', after=0.9),
+    B(a, 'nBackSlash', 'Đỏ chém trái tay → Xanh nghiêng né', hit='slip', strength='medium', after='free'),
+    B(b, 'nStab', 'Xanh đâm thẳng → Đỏ CHẶN', hit='nGuard', strength='heavy', after='free'),
+    B(a, 'nRising', 'Đỏ chém hất TRÚNG thân', hit='body', strength='medium', after='free'),
+    B(b, 'roundKick', 'Xanh xoay người đá vòng TRÚNG', hit='body', strength='medium', after='free'),
+    B(a, 'nSlash', 'Đỏ chém ngang → Xanh lùi tránh', hit='backstep', strength='heavy', after='free'),
+    B(b, 'nStab', 'Xanh đâm TRÚNG ngực', hit='chest', strength='medium', after='free'),
+    B(a, 'nSlash', 'Đỏ chém trả → Xanh CHẶN, cả 2 bật lùi', hit='nGuard', strength='heavy', after='free')],
+ )),
+ ('HỒI 5 – CÚ KẾT', flat(
+   [B(a, 'chargedPunch', 'ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free', gap=280),
     B(a, 'airJump', 'bật vút lên', chase=True, time=0.6, gap=60, after=0.12),
     B(a, 'airThrow', 'chộp giữa trời, NỆN XUỐNG NƯỚC', after=0.75),
     B(a, 'ko', 'K.O. — Đỏ thở dốc', after='land', maxWait=3)],

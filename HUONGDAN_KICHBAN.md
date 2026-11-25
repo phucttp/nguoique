@@ -40,6 +40,7 @@ Cảnh muốn nhấn: (chiêu đặc biệt, khoảnh khắc chậm, cú kết)
 | đạp thân trúc bật lại | `stalkJump` |
 | lộn qua đầu đổi bên | `crossOver` |
 | hất tung lên rồi đánh trên không | công thức **air combo** |
+| vũ khí rơi xuống / nhặt dao | `weaponDrop` (dao) → đòn dao `nSlash` `nBackSlash` `nRising` `nStab`, đỡ = `nGuard` |
 | bùng sức / hoá cuồng / tăng tốc | `overdrive` |
 | chậm lại / slow-mo | `slowmo` |
 | K.O. / hạ gục | công thức **cú kết** (hất lên trăng → nện xuống nước → K.O. → người thắng thở dốc) |
@@ -59,7 +60,7 @@ Cảnh muốn nhấn: (chiêu đặc biệt, khoảnh khắc chậm, cú kết)
 | Bạn muốn | Hiện tại |
 |---|---|
 | > 2 nhân vật | chỉ 2 người (Đỏ, Xanh) |
-| vũ khí (kiếm, gậy, dao) | có engine riêng nhưng chưa nối vào quy trình nhanh → làm riêng, báo trước |
+| vũ khí (kiếm, gậy) | DAO: đã có (rơi từ trời giữa phim). Kiếm / gậy: chưa nối vào quy trình nhanh |
 | bối cảnh khác rừng tre | rừng tre (có nước, thân trúc gãy); sân thượng: thử nghiệm |
 | lời thoại, chữ trên màn hình | chỉ tiêu đề đầu phim + chữ K.O. |
 | máu, chém đứt | không có (chỉ hiệu ứng va chạm, nước bắn, trúc gãy) |

@@ -217,10 +217,11 @@ class World extends WorldFX {
       if (ev.action !== 'mocap' && ev.target && ev.snap !== false && MOVE_GAP[ev.action] && this.byId[ev.target] && !(a.phys && a.phys.air)) {   // đang bay: không canh tầm mặt đất   // tự canh tầm chiêu engine
         const T = this.byId[ev.target], dir = Math.sign(T.x - a.x) || Math.sign(a.fx) || 1;
         const hitP = clamp(typeof impactFrac === 'function' ? impactFrac(ev.action) : 0.5, 0.15, 1);
-        mv.snapOff = clamp((T.x - dir * MOVE_GAP[ev.action]) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? (this.sc.combat === 'v2' ? 1000 : 1400) : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có lấy đà ~1000px/s
+        const G0 = ev.gap ?? MOVE_GAP[ev.action];                     // nhịp có gap riêng → canh tầm theo gap đó
+        mv.snapOff = clamp((T.x - dir * G0) - a.x, -420, 420); mv.snapP = AIR_TAKEOFF[ev.action] ?? hitP * 0.85; mv.snapMax = (AIR_TAKEOFF[ev.action] != null ? (this.sc.combat === 'v2' ? 1000 : 1400) : 700) * mv.snapP * ev.duration + 20;   // bước thường ~700px/s; đòn bay có lấy đà ~1000px/s
         if (this.auditLog && ev.hit !== 'miss' && !/^(slip|duck|duckV2|backstep|jump|block|parry|crossBlock|highBlock|lowBlock|roll|dive|sideStep)$/.test(ev.hit || '') && Math.abs(mv.snapOff) > mv.snapMax + 40) this.auditLog.push(`${this.t.toFixed(2)} ${a.id} ${ev.action}→${T.id} thiếu tầm ${Math.round(Math.abs(mv.snapOff) - mv.snapMax)}px (cần tiếp cận trước)`);   // né / đỡ có chủ ý: không cần chạm tới
         mv.snapOff = clamp(mv.snapOff, -mv.snapMax, mv.snapMax);
-        mv.snapT = T; mv.snapKind = 'gap'; mv.snapGap = MOVE_GAP[ev.action]; mv.snapDir = dir;
+        mv.snapT = T; mv.snapKind = 'gap'; mv.snapGap = G0; mv.snapDir = dir;
         a.fTarget = dir;
       }
       if (ev.action === 'mocap' && ev.target && ev.snap !== false && def.mocap.tr.meta && def.mocap.tr.meta.reach != null && this.byId[ev.target]) {

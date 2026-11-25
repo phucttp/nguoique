@@ -6,6 +6,9 @@
 # Đá: lowKick, roundKick, sideKick, frontKick, spinHeelKick, tornadoKick, flyingKick, flyingKnee, pushKick, axeKick
 # Tay: jab, cross, hook, chargedPunch (lao xa, đấm tụ lực). TRÁNH uppercutPunch làm đòn chính (tầm ngắn → hay hụt)
 # Quăng (đối thủ phải ĐỨNG, viết after='up'/'free'): hipThrow, shoulderThrow, spinThrow, suplex, osotoGari · trên không: airThrow
+# Vũ khí GIỮA PHIM: B(x,'weaponDrop',weapon='knife',after='free') → 2 dao rơi từ trời, mỗi người chụp 1 cây. Sau đó dùng đòn dao:
+#   nSlash (chém ngang), nBackSlash (trái tay), nRising (chém hất lên), nStab (đâm); đỡ dao: hit='nGuard'. Đòn đá vẫn dùng được.
+#   Nhịp đầu sau weaponDrop: after=0.9 (chờ chụp dao). Cú kết K.O. khi cầm dao: thêm gap=280 cho chargedPunch.
 # Di chuyển: airDash (phụt lao), stalkJump (đạp thân trúc), airJump chase=True (đuổi lên không), backLeap, crossOver (lộn đổi bên)
 # TRÁNH: slideIn (lướt CỐ ĐỊNH 250px → xuyên qua đối thủ), 2 người cùng airDash rồi đánh 'near' ngay đầu (hay hụt)
 # Kết quả đòn hit=: 'face'/'body'/'chest'/'legs' (trúng) · 'block'/'crossBlock'/'highBlock'/'parry' (đỡ) · 'slip'/'duck'/'backstep'/'jump' (né)

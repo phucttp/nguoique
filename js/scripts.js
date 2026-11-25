@@ -228,14 +228,14 @@ SCRIPTS['Combo Overdrive'] = {
   ],
 };
 
-/* ================= PHIM: LIÊN HOÀN CƯỚC (Lật kèo · 30s) — sinh bởi tools/phim.py từ lien_hoan_cuoc.py ================= */
+/* ================= PHIM: LIÊN HOÀN CƯỚC (Lật kèo · 45s) — sinh bởi tools/phim.py từ lien_hoan_cuoc.py ================= */
 SCRIPTS['Liên hoàn cước (v2)'] = {
-  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 30s', duration: 26.7, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 45s', duration: 35.5, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
     { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
   ],
-  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 21.0, lvl: 3 }], end: 45 },
+  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 31.5, lvl: 3 }], end: 60 },
   events: [
     { t: 0.2, actor: 'red', action: 'exchange', with: 'blue', beats: [
       /* ---------- MỞ MÀN – VA CHẠM NGAY (hook 2s đầu) ---------- */
@@ -263,7 +263,18 @@ SCRIPTS['Liên hoàn cước (v2)'] = {
       { by: 'a', do: 'shoulderThrow', after: 'free' },                                                                      // Đỏ CHỤP CHÂN, QUĂNG QUA VAI
       { by: 'a', do: 'slowmo', duration: 0.12, scale: 0.3, after: 0.45 },
       { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lảo đảo đứng dậy
-      { by: 'a', do: 'chargedPunch', hit: 'body', strength: 'heavy', react: 'launchUp', physics: 'anime', force: 1.5, big: true, down: true, special: true, after: 'free' },// ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG
+      /* ---------- HỒI 4 – DAO TỪ TRỜI RƠI XUỐNG ---------- */
+      { by: 'b', do: 'weaponDrop', weapon: 'knife', after: 'free' },                                                        // 2 CON DAO rơi xoay từ trời — mỗi người chụp 1 cây (góc rộng)
+      { by: 'b', do: 'nSlash', hit: 'nGuard', strength: 'medium', after: 0.9 },                                             // Xanh chém ngang → Đỏ thủ dao CHẶN, tia lửa
+      { by: 'a', do: 'nBackSlash', hit: 'slip', strength: 'medium', after: 'free' },                                        // Đỏ chém trái tay → Xanh nghiêng né
+      { by: 'b', do: 'nStab', hit: 'nGuard', strength: 'heavy', after: 'free' },                                            // Xanh đâm thẳng → Đỏ CHẶN
+      { by: 'a', do: 'nRising', hit: 'body', strength: 'medium', after: 'free' },                                           // Đỏ chém hất TRÚNG thân
+      { by: 'b', do: 'roundKick', hit: 'body', strength: 'medium', after: 'free' },                                         // Xanh xoay người đá vòng TRÚNG
+      { by: 'a', do: 'nSlash', hit: 'backstep', strength: 'heavy', after: 'free' },                                         // Đỏ chém ngang → Xanh lùi tránh
+      { by: 'b', do: 'nStab', hit: 'chest', strength: 'medium', after: 'free' },                                            // Xanh đâm TRÚNG ngực
+      { by: 'a', do: 'nSlash', hit: 'nGuard', strength: 'heavy', after: 'free' },                                           // Đỏ chém trả → Xanh CHẶN, cả 2 bật lùi
+      /* ---------- HỒI 5 – CÚ KẾT ---------- */
+      { by: 'a', do: 'chargedPunch', hit: 'body', strength: 'heavy', react: 'launchUp', physics: 'anime', force: 1.5, big: true, down: true, special: true, after: 'end', gap: 280 },// ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG [bác sĩ phim: chờ động tác trước xong]
       { by: 'a', do: 'airJump', chase: true, time: 0.6, gap: 60, after: 0.12 },                                             // bật vút lên
       { by: 'a', do: 'airThrow', after: 0.75 },                                                                             // chộp giữa trời, NỆN XUỐNG NƯỚC
       { by: 'a', do: 'ko', after: 'land', maxWait: 3 },                                                                     // K.O. — Đỏ thở dốc

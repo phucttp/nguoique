@@ -85,6 +85,7 @@ function updateBlades(w) {
   w.blades = keep;
 }
 function drawBlades(w) {
+  drawDrops(w);
   for (const b of (w.blades || [])) {
     const col = b.owner.color || '#ffb347';
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -101,6 +102,42 @@ function drawBlades(w) {
       ctx.beginPath(); ctx.moveTo(6, -5); ctx.quadraticCurveTo(34, -20, 40, 6); ctx.quadraticCurveTo(26, -2, 6, 5); ctx.closePath(); ctx.fill();
     }
     ctx.shadowBlur = 0; ctx.fillStyle = '#2a2230'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- VŨ KHÍ RƠI TỪ TRỜI: { do:'weaponDrop', weapon:'knife' } — mỗi người chụp lấy 1 cây, đổi vũ khí GIỮA PHIM ---------- */
+function weaponDrop(w, me, other, beat) {
+  const kind = beat.weapon || 'knife', T = 0.6, g = 2600, v0 = 700;
+  for (const a of [me, other]) {
+    const h = a.J ? a.J.handF : { x: a.x, y: w.sc.ground - 260 };
+    (w.drops || (w.drops = [])).push({ a, kind, x: h.x + (a === me ? -90 : 90), y: h.y - (v0 * T + 0.5 * g * T * T), vy: v0, g, rot: a === me ? 0.6 : -0.6, t0: w.t, trail: [] });
+  }
+  setShot(w, { mode: 'wide', a: me, b: other, until: w.t + 1.4, rot: 0 });
+  w.sfx && w.sfx('slash', me, 0.6);
+  (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'weaponDrop', a: me.id });
+}
+function updateDrops(w) {
+  const keep = [];
+  for (const d of (w.drops || [])) {
+    const a = d.a, h = a.J ? a.J.handF : { x: a.x, y: w.sc.ground - 260 };
+    d.vy += d.g * DT; d.y += d.vy * DT; d.x += (h.x - d.x) * 0.08; d.rot += 16 * DT;   // rơi + xoay, lệch dần về phía tay
+    d.trail.push({ x: d.x, y: d.y }); if (d.trail.length > 8) d.trail.shift();
+    if (d.y >= h.y - 12 || w.t - d.t0 > 1.2) {                          // CHỤP được
+      a.weapon = d.kind; a.stanceI = 0;
+      w.impact(h.x, h.y, { hitstop: 0, shake: 8 }, '#ffffff', 80); w.sfx && w.sfx('shing', a, 1);
+    } else keep.push(d);
+  }
+  w.drops = keep;
+}
+function drawDrops(w) {
+  for (const d of (w.drops || [])) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = 1; i < d.trail.length; i++) { const A = d.trail[i - 1], B = d.trail[i]; ctx.globalAlpha = (i / d.trail.length) * 0.5; ctx.strokeStyle = '#dff6ff'; ctx.lineWidth = 3 + 9 * (i / d.trail.length); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.shadowColor = '#bfefff'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#eef7ff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(70, 0); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();   // lưỡi
+    ctx.shadowBlur = 0; ctx.fillStyle = '#3a2a22'; ctx.fillRect(-26, -5, 26, 10); ctx.fillStyle = '#8a6a3a'; ctx.fillRect(-3, -10, 6, 20);   // cán + chắn tay
     ctx.restore();
   }
 }
@@ -514,6 +551,7 @@ function recenterAll(w, dx) {
   for (const a of w.actors) { shiftActor(a, dx); if (a.prevJ) for (const k in a.prevJ) { const p = a.prevJ[k]; if (p && p.x != null && k !== 'wDir' && k !== 'wDirB') p.x += dx; } if (a.smear) for (const fr of a.smear) for (const L of fr) { L.t.x += dx; L.m.x += dx; } }
   for (const p of w.particles) if (p.x != null) p.x += dx;
   for (const b of (w.blades || [])) { b.x += dx; b.x0 += dx; for (const q of b.trail) q.x += dx; }
+  for (const d of (w.drops || [])) { d.x += dx; for (const q of d.trail) q.x += dx; }
   w.cam.fx += dx; w._cutFrame = w.frame;
 }
 function duelStartTravel(w, T, to) {
@@ -770,8 +808,9 @@ const DUEL_BEATS = {
   overdrive: overdrive,
   ko: ko,
   stalkJump: stalkJump,
+  weaponDrop: weaponDrop,
 };
-function duelPostUpdate(w) { updateBlades(w); jetFx(w); focusFx(w); smearTrack(w); stanceTick(w); travelTick(w); floatingOrigin(w); if (w.sc.pace === 'duel') { autoRecover(w); bambooBreak(w); stalkTick(w); } odFx(w); koTick(w); }
+function duelPostUpdate(w) { updateBlades(w); updateDrops(w); jetFx(w); focusFx(w); smearTrack(w); stanceTick(w); travelTick(w); floatingOrigin(w); if (w.sc.pace === 'duel') { autoRecover(w); bambooBreak(w); stalkTick(w); } odFx(w); koTick(w); }
 
 Object.assign(LIB_MOVES, {
   bladeThrow: {                                                // vung tay ngang phóng luân

@@ -788,6 +788,17 @@
     "facing": 1,
     "whiff": 1
    }
+  },
+  "30": {
+   "do": "chargedPunch",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
   }
  }
 }
