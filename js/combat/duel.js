@@ -448,11 +448,11 @@ function duelCommit(a, w, m, p, P) {
   const pp = M ? (M.from + p * (M.to - M.from)) / (M.tr.meta.duration || 1) : p;    // mocap: tiến độ theo clip gốc
   const hp = C.hp;
   const env = pp < hp ? Math.pow(clamp((pp - (hp - 0.22)) / 0.22, 0, 1), 1.8)      // bung lực (gắt)
-                      : 1 - Math.pow(clamp((pp - hp - 0.1) / 0.45, 0, 1), 1.2);     // chạm → vượt đà (dư lực) → thu
+                      : 1 - Math.pow(clamp((pp - hp - (C.foot ? 0.16 : 0.1)) / 0.45, 0, 1), 1.2);     // chạm → vượt đà (dư lực) → thu · đòn chân GIỮ ở đỉnh lâu hơn
   const ant = Math.sin(Math.PI * clamp((pp - (hp - 0.42)) / 0.22, 0, 1));          // LẤY ĐÀ: vặn hông, kéo tay/chân về sau trước khi bung
   if (ant > 0.001 && pp < hp - 0.18) {
     if (!C.foot) { P.lean -= 0.45 * ant; P.hFx -= 175 * ant; P.hFy += 25 * ant; P.hBx += 70 * ant; P.hBy -= 20 * ant; P.pelvisH -= 20 * ant; P.fBx -= 30 * ant; P.headTilt = (P.headTilt || 0) - 0.15 * ant; }   // vai xoay sâu, khuỷu kéo tít ra sau, thân vặn như lò xo
-    else { P.lean -= 0.42 * ant; P.pelvisH -= 30 * ant; P.fFx -= 60 * ant; P.fFy = Math.min(P.fFy || 0, -55 * ant); P.hFx -= 60 * ant; P.hFy -= 40 * ant; P.hBx += 60 * ant; }   // đá: thân trên ngả HẲN về sau làm đối trọng
+    else { P.lean -= 0.6 * ant; P.pelvisH -= 45 * ant; P.fFx -= 90 * ant; P.fFy = Math.min(P.fFy || 0, -110 * ant); P.hFx -= 90 * ant; P.hFy -= 60 * ant; P.hBx += 90 * ant; P.headTilt = (P.headTilt || 0) - 0.18 * ant; }   // đá: CO GỐI CAO, thân ngả HẲN về sau, tay vung lấy đà (cường điệu hoạt hình)   // đá: thân trên ngả HẲN về sau làm đối trọng
   }
   if (env <= 0.001) return;
   if (!C.foot) {                                                         // đòn TAY: đổ cả thân theo nắm đấm
@@ -461,8 +461,10 @@ function duelCommit(a, w, m, p, P) {
     P.fFx += 34 * env; P.fBx -= 80 * env; P.fBy = Math.min(P.fBy || 0, -16 * env * env);   // chân sau duỗi dài, gót nhấc
     P.hBx -= 75 * env; P.hBy += 22 * env;                               // tay kia vung ngược giữ đà
   } else {                                                               // đòn CHÂN: thân ngả đối trọng, tay quăng mở, chân trụ khuỵu
-    P.lean -= 0.34 * env; P.pelvisH -= 22 * env;
-    P.hFx -= 70 * env; P.hFy -= 45 * env; P.hBx += 55 * env; P.hBy -= 45 * env;
+    P.lean -= 0.55 * env; P.pelvisH -= 30 * env;                         // thân ngả đối trọng sâu
+    P.fFx += 60 * env; P.fFy = (P.fFy || 0) - 35 * env;                  // VƯƠN QUÁ ĐÀ: chân duỗi dài + cao hơn tư thế gốc
+    P.hFx -= 105 * env; P.hFy -= 65 * env; P.hBx += 85 * env; P.hBy -= 60 * env;   // tay quăng mở rộng
+    P.headTilt = (P.headTilt || 0) + 0.12 * env;
   }
 }
 

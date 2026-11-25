@@ -230,7 +230,7 @@ SCRIPTS['Combo Overdrive'] = {
 
 /* ================= PHIM: LIÊN HOÀN CƯỚC (Lật kèo · 45s) — sinh bởi tools/phim.py từ lien_hoan_cuoc.py ================= */
 SCRIPTS['Liên hoàn cước (v2)'] = {
-  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 45s', duration: 42.8, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true,
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 45s', duration: 38.3, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
     { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
@@ -254,8 +254,8 @@ SCRIPTS['Liên hoàn cước (v2)'] = {
       { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh đá quét
       { by: 'a', do: 'spinThrow', after: 'free' },                                                                          // Đỏ CHỘP được, XOAY VÒNG QUĂNG văng
       /* ---------- HỒI 2 – ĐÁNH NHAU TRÊN KHÔNG ---------- */
-      { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lộn dậy
-      { by: 'a', do: 'jab', hit: 'parry', strength: 'light', after: 'free' },                                               // Đỏ dồn đấm → Xanh GẠT
+      { by: 'a', do: 'airDash', after: 'free' },                                                                            // Đỏ THỪA THẮNG phụt lao tới ngay
+      { by: 'a', do: 'axeKick', hit: 'miss', strength: 'heavy', after: 'land', maxWait: 3 },                                // Đỏ BỔ CHÂN xuống chỗ Xanh đang nằm → Xanh lăn tránh trong gang tấc
       { by: 'b', do: 'whirlwindKick', hit: 'face', strength: 'medium', react: 'airKnockback' },                             // Xanh bật lên TOÀN PHONG CƯỚC phản đòn TRÚNG → Đỏ lộn đáp chân
       { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh dồn tiếp: quét chân
       { by: 'b', do: 'roundKick', hit: 'body', strength: 'heavy', react: 'launchUp', after: 'end' },                        // ĐÁ HẤT TUNG Đỏ lên
@@ -265,23 +265,23 @@ SCRIPTS['Liên hoàn cước (v2)'] = {
       { by: 'a', do: 'airDash', after: 'up', maxWait: 3 },                                                                  // Đỏ đáp xuống phụt lao lên lại
       { by: 'b', do: 'splitKick', hit: 'crossBlock', strength: 'heavy', after: 'near', near: 300, maxWait: 4.5 },           // Xanh ĐÁ CHẺ ĐÔI đón đầu → Đỏ đỡ [bác sĩ phim: hạn chờ có chủ ý]
       { by: 'b', do: 'stalkJump', after: 'up', maxWait: 4 },                                                                // Xanh đạp thân trúc bật ngược
-      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'end', near: 260, special: true, snap: false },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc [bác sĩ phim: bỏ canh tầm; chờ tiếp đất; chờ động tác trước xong]
+      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'near', near: 260, special: true, snap: false },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc [bác sĩ phim: bỏ canh tầm]
       { by: 'a', do: 'slowmo', duration: 0.12, scale: 0.3, after: 0.6 },                                                    // Đỏ nằm gục — tưởng hết
       /* ---------- HỒI 3 – NỔI GIẬN LẬT KÈO ---------- */
       { by: 'a', do: 'overdrive', after: 'up', maxWait: 4, speed: 1.5, for: 14 },                                           // Đỏ GƯỢNG DẬY, BÙNG SỨC
-      { by: 'b', do: 'roundKick', hit: 'crossBlock', strength: 'heavy', after: 'free' },                                    // Xanh lao vào đá kết liễu → Đỏ CHẶN
-      { by: 'a', do: 'roundKick', hit: 'body', strength: 'medium' },                                                        // Đỏ đá trả TRÚNG
+      { by: 'b', do: 'kick540', hit: 'crossBlock', strength: 'heavy', after: 'free' },                                      // Xanh lao vào ĐÁ XOAY 540 kết liễu → Đỏ CHẶN
+      { by: 'a', do: 'roundKick', hit: 'backstep', strength: 'medium', after: 'end', gap: 190 },                            // Đỏ đá trả TRÚNG [bác sĩ phim: chờ động tác trước xong; áp sát gần hơn (gap 190); đổi thành pha NÉ (backstep)]
       { by: 'b', do: 'spinHeelKick', hit: 'duck', strength: 'heavy' },                                                      // Xanh xoay gót → Đỏ cúi né
       { by: 'a', do: 'shoulderThrow', after: 'free' },                                                                      // Đỏ CHỤP CHÂN, QUĂNG QUA VAI
       { by: 'a', do: 'slowmo', duration: 0.1, scale: 0.3, after: 0.4 },
       /* ---------- HỒI 4 – DAO TỪ TRỜI RƠI XUỐNG ---------- */
-      { by: 'b', do: 'weaponDrop', weapon: 'knife', after: 'up', maxWait: 4 },                                              // 2 CON DAO rơi xoay từ trời — mỗi người chụp 1 cây (góc rộng)
+      { by: 'b', do: 'weaponDrop', weapon: 'knife', after: 'free' },                                                        // 2 CON DAO rơi xoay từ trời ngay lúc Xanh lộn dậy — mỗi người chụp 1 cây
       { by: 'b', do: 'nSlash', hit: 'nGuard', strength: 'medium', after: 0.9 },                                             // Xanh chém ngang
       { by: 'a', do: 'nSlash', hit: 'nGuard', strength: 'medium', with: true },                                             // ↔ Đỏ chém CÙNG LÚC — 2 lưỡi dao VA NHAU tóe lửa
       { by: 'a', do: 'nBackSlash', hit: 'slip', strength: 'medium', after: 'free' },                                        // Đỏ chém trái tay → Xanh nghiêng né
       { by: 'b', do: 'nStab', hit: 'nGuard', strength: 'heavy' },                                                           // Xanh đâm trả → Đỏ chặn
       { by: 'a', do: 'nRising', hit: 'body', strength: 'medium' },                                                          // Đỏ chém hất TRÚNG
-      { by: 'b', do: 'spinSweep', hit: 'legs', strength: 'medium', after: 'end' },                                          // Xanh TẢO ĐỊA quét chân TRÚNG [bác sĩ phim: chờ động tác trước xong]
+      { by: 'b', do: 'spinSweep', hit: 'legs', strength: 'medium' },                                                        // Xanh TẢO ĐỊA quét chân TRÚNG
       { by: 'a', do: 'nSlash', hit: 'backstep', strength: 'heavy', after: 'free' },                                         // Đỏ chém → Xanh lùi tránh
       { by: 'b', do: 'nStab', hit: 'chest', strength: 'medium', after: 'end' },                                             // Xanh đâm TRÚNG ngực [bác sĩ phim: chờ động tác trước xong]
       { by: 'a', do: 'nSlash', hit: 'nGuard', strength: 'heavy', after: 'free' },                                           // Đỏ chém trả → Xanh CHẶN, cả 2 bật lùi

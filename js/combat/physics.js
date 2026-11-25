@@ -130,13 +130,14 @@ function physStep(w) {
       a.yOff = (a.yOff || 0) * 0.82;                                     // gốc thân nằm hoà dần về đất (mượt, không giật)
       if (a.motion && a.motion.def && /physLand/.test(a.motion.def.key)) a.motion.fx = a.motion.tx = a.x;
       if (Math.abs(ph.vx) > 150 && w.step % 4 === 0) w.dust(a, 0.4);
+      if (w.sc.pace === 'duel' && ph.recover && !a.koLoser && Math.abs(ph.vx) < 260) ph.vx = 0;   // duel: trượt chậm lại là lăn dậy luôn (không nằm chờ)
       if (ph.vx === 0) {
         ph.rest += DT;
         if (ph.rest === DT) physLog(w, a, 'rest');
         if (ph.recover && !a.koLoser && ph.rest >= P.down && Math.abs(a.yOff || 0) < 1) {                          // lăn lộn đứng dậy (ra xa người đánh)
           a.phys = null;
           const d = a.stance === 'lieFront' && MOVES.getUpFront ? MOVES.getUpFront : MOVES.recoverRoll, f = Math.sign(a.fx) || 1;   // nằm sấp → chống tay đứng dậy
-          a.motion = { type: 'move', def: d, start: w.t, dur: d.dur, fx: a.x, tx: a.x + d.root.dx * f, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'recoverRoll' } };
+          a.motion = { type: 'move', def: d, start: w.t, dur: d.dur * (w.sc.pace === 'duel' ? 0.6 : 1), fx: a.x, tx: a.x + d.root.dx * f, fg: a.ground, tg: a.ground, ci: 0, imp: { hitstop: 0, shake: 0 }, ev: { t: w.t, actor: a.id, action: 'recoverRoll' } };
           a.stance = 'stand'; physLog(w, a, 'recover');
         } else if (!ph.recover && ph.rest >= 0.05 && Math.abs(a.yOff || 0) < 1) { a.yOff = 0; a.phys = null; }   // chỉ tắt khi gốc đã về sát đất
       }

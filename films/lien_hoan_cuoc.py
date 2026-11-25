@@ -23,8 +23,8 @@ ACTS = [
     B(a, 'spinThrow', 'Đỏ CHỘP được, XOAY VÒNG QUĂNG văng', after='free')],
  )),
  ('HỒI 2 – ĐÁNH NHAU TRÊN KHÔNG', flat(
-   [B(b, 'idle', 'Xanh lộn dậy', after='up', maxWait=4),
-    B(a, 'jab', 'Đỏ dồn đấm → Xanh GẠT', hit='parry', strength='light', after='free'),
+   [B(a, 'airDash', 'Đỏ THỪA THẮNG phụt lao tới ngay', after='free'),
+    B(a, 'axeKick', 'Đỏ BỔ CHÂN xuống chỗ Xanh đang nằm → Xanh lăn tránh trong gang tấc', hit='miss', strength='heavy', after='land', maxWait=3),
     B(b, 'whirlwindKick', 'Xanh bật lên TOÀN PHONG CƯỚC phản đòn TRÚNG → Đỏ lộn đáp chân', hit='face', strength='medium', react='airKnockback')],
    [B(b, 'lowKick', 'Xanh dồn tiếp: quét chân', hit='legs', strength='light', after='free'),
     B(b, 'roundKick', 'ĐÁ HẤT TUNG Đỏ lên', hit='body', strength='heavy', react='launchUp', after='end'),
@@ -39,13 +39,13 @@ ACTS = [
  )),
  ('HỒI 3 – NỔI GIẬN LẬT KÈO', flat(
    [B(a, 'overdrive', 'Đỏ GƯỢNG DẬY, BÙNG SỨC', after='up', maxWait=4, speed=1.5, **{'for': 14})],
-   [B(b, 'roundKick', 'Xanh lao vào đá kết liễu → Đỏ CHẶN', hit='crossBlock', strength='heavy', after='free'),
+   [B(b, 'kick540', 'Xanh lao vào ĐÁ XOAY 540 kết liễu → Đỏ CHẶN', hit='crossBlock', strength='heavy', after='free'),
     B(a, 'roundKick', 'Đỏ đá trả TRÚNG', hit='body', strength='medium'),
     B(b, 'spinHeelKick', 'Xanh xoay gót → Đỏ cúi né', hit='duck', strength='heavy'),
     B(a, 'shoulderThrow', 'Đỏ CHỤP CHÂN, QUĂNG QUA VAI', after='free'), B(a, 'slowmo', '', duration=0.1, scale=0.3, after=0.4)],
  )),
  ('HỒI 4 – DAO TỪ TRỜI RƠI XUỐNG', flat(
-   [B(b, 'weaponDrop', '2 CON DAO rơi xoay từ trời — mỗi người chụp 1 cây (góc rộng)', weapon='knife', after='up', maxWait=4),
+   [B(b, 'weaponDrop', '2 CON DAO rơi xoay từ trời ngay lúc Xanh lộn dậy — mỗi người chụp 1 cây', weapon='knife', after='free'),
     B(b, 'nSlash', 'Xanh chém ngang', hit='nGuard', strength='medium', after=0.9),
     B(a, 'nSlash', '↔ Đỏ chém CÙNG LÚC — 2 lưỡi dao VA NHAU tóe lửa', hit='nGuard', strength='medium', **W_),
     B(a, 'nBackSlash', 'Đỏ chém trái tay → Xanh nghiêng né', hit='slip', strength='medium', after='free'),

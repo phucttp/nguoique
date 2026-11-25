@@ -28,6 +28,7 @@
 #   cùng lúc        : B(x,'roundKick',hit='body',strength='medium',after='land'), B(y,'roundKick',hit='body',strength='medium',**W_)  → 2 chân VA NHAU (clash)
 #   đáp trả tức thì : nhịp sau KHÔNG ghi after (mặc định 'contact') → ra đòn ngay khi đòn trước chạm/bị đỡ
 #   đánh trả trên không: sau air combo: B(x_bị_tung,'roundKick',hit='chest',strength='medium',react='airKnockback',after='near')
+#   THỪA CƠ khi đối thủ ngã: B(x,'airDash',after='free'), B(x,'axeKick',hit='miss',after='land') (bổ xuống, đối thủ lăn tránh) → đối thủ bật dậy phản đòn
 #   ít đứng chờ     : đa số strength='medium' (bị trúng thì lộn đáp chân); 'heavy' chỉ ở khoảnh khắc lớn
 # Bùng sức (tăng tốc)  : B(x,'overdrive',after='free',speed=1.5,**{'for':10})
 # Khoảnh khắc chậm     : B(x,'slowmo',duration=0.15,scale=0.3,after=0.7)

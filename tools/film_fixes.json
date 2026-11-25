@@ -790,26 +790,32 @@
   "24": {
    "do": "flyingKick",
    "set": {
-    "snap": false,
-    "after": "end"
+    "snap": false
    },
    "pre": [],
-   "why": "bỏ canh tầm; chờ tiếp đất; chờ động tác trước xong",
+   "why": "bỏ canh tầm",
    "lv": {
-    "facing": 2,
-    "whiff": 1
+    "facing": 1
    }
   },
-  "38": {
-   "do": "spinSweep",
+  "28": {
+   "do": "roundKick",
    "set": {
-    "after": "end"
+    "after": "end",
+    "gap": 190,
+    "hit": "backstep"
    },
    "pre": [],
-   "why": "chờ động tác trước xong",
+   "why": "chờ động tác trước xong; áp sát gần hơn (gap 190); đổi thành pha NÉ (backstep)",
    "lv": {
-    "whiff": 1
-   }
+    "whiff": 3
+   },
+   "unset": [
+    "big",
+    "special",
+    "down",
+    "react"
+   ]
   },
   "40": {
    "do": "nStab",
