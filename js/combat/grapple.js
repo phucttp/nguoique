@@ -138,7 +138,7 @@ function hermite(P, t) {
 function fireThrow(w, A, B, name, ev) {
   const S = THROWS[name]; if (!S || !A.J || !B.J) return false;
   const gap = Math.abs(B.x - A.x);
-  if (gap > S.maxGap || isDown(B) || B.yOff < -60) {
+  if (gap > S.maxGap + (w.sc.grabReach || 0) || isDown(B) || B.yOff < -60) {   // grabReach (kịch bản): chụp-giật từ xa hơn — đường quăng kéo B vào từ vị trí thật
     w.contactLog.push({ t: w.t, kind: 'throw', src: A.id, tgt: B.id, part: name, state: 'failed', gap: Math.round(gap) });
     return false;
   }

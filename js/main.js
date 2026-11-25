@@ -87,7 +87,7 @@ function parseScript(text) {
   const physics = combat ? (PHYSICS_PROFILES.includes(s.physics) ? s.physics : 'cinematic') : null;
   return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics,
            ground: num(s.ground) ? +s.ground : actors[0].y, fps: [24, 25, 30, 50, 60].includes(+s.fps) ? +s.fps : 60, titleFor: num(s.titleFor) ? +s.titleFor : null, music: s.music && typeof s.music === 'object' ? s.music : null,
-           pace: s.pace === 'duel' ? 'duel' : null, open: !!s.open };   // open: KHÔNG tường mép sân — văng ra khỏi khu → chuyển cảnh qua cảnh trung gian (duel.js §9)   // pace 'duel': nhịp đấu tay đôi kiểu Supreme Duelist (combat v2) — xem DAODIEN §19   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
+           pace: s.pace === 'duel' ? 'duel' : null, open: !!s.open, grabReach: num(s.grabReach) ? +s.grabReach : 0 };   // open: KHÔNG tường mép sân — văng ra khỏi khu → chuyển cảnh qua cảnh trung gian (duel.js §9)   // pace 'duel': nhịp đấu tay đôi kiểu Supreme Duelist (combat v2) — xem DAODIEN §19   // fps = khung hình VIDEO XUẤT (mô phỏng luôn 60 Hz)
 }
 
 /* ---------------- World (deterministic sim) ----------------
@@ -790,7 +790,7 @@ if (/audit/.test(location.hash) && world) {
   for (const b of bad) { const k = b.split(' ').slice(1).join(' '); if (k !== last) uniq.push(b); last = k; }
   document.title = 'AUDIT ' + uniq.length;
   { const pre = document.createElement('pre'); pre.id = 'auditjson'; pre.style.display = 'none';   // cho tools/filmdoctor.py: lỗi + nhật ký nhịp
-    pre.textContent = JSON.stringify({ bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result })) }); document.body.appendChild(pre); }
+    pre.textContent = JSON.stringify({ bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result, gap: c.gap })) }); document.body.appendChild(pre); }
   setStatus('AUDIT ' + uniq.length + ' lỗi' + String.fromCharCode(10) + uniq.slice(0, 60).join(String.fromCharCode(10)), uniq.length ? 'err' : 'ok');
 }
 // #audiotest → đo thời gian tổng hợp âm thanh xuất video (kiểm tra treo 'Đang tổng hợp âm thanh…')

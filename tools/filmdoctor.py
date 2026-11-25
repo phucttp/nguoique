@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 URL = "file:///" + ROOT.replace("\\", "/") + "/index.html#"
 PROF = os.path.join(tempfile.gettempdir(), "stickman_edge_prof_doctor")
-FILMS = {'F1': 'Cuồng chiến – Rừng tre', 'F2': 'Combo Overdrive'}
+FILMS = {'F1': 'Cuồng chiến – Rừng tre', 'F2': 'Combo Overdrive', 'F3': 'Liên hoàn cước (v2)'}
 NOT_ATTACK = {'airDash', 'crossOver', 'slideIn', 'stalkJump', 'chase', 'airJump', 'backLeap', 'idle', 'slowmo', 'overdrive', 'ko', 'kipUp',
               'sceneCut', 'wallJump', 'pull', 'grab', 'breakFree', 'resist', 'cmu_hit_stagger', 'cmu_hit_stumble'}
 DODGE = {'hand': 'slip', 'foot': 'backstep', 'knee': 'backstep'}
@@ -118,7 +118,7 @@ def main():
     d1, d2 = float(args[0]), float(args[1]); which = args[2] if len(args) > 2 else 'all'
     G = load_gen()
     fixes = {} if '--reset' in sys.argv else G.load_fixes()
-    films = ['F1', 'F2'] if which == 'all' else [which]
+    films = ['F1', 'F2', 'F3'] if which == 'all' else [which]
     for film in films:
         name = FILMS[film]
         for it in range(12):

@@ -183,6 +183,38 @@ F2 = [
 ]
 
 # ======================= xuất JS =======================
+# ================= PHIM 3: LIÊN HOÀN CƯỚC (30s) — đá liên hoàn, air combo, quăng vật =================
+# Đỏ (a) = đô vật đá nặng (quăng, quật) · Xanh (b) = cước thủ (đá liên hoàn, bay). Mỗi hồi 1 đòn quăng + 1 chuỗi đá.
+F3 = [
+ ('HỒI 1 – CƯỚC LIÊN HOÀN', flat(
+   [B(b, 'lowKick', 'Xanh mở màn: đá thấp TRÚNG', hit='legs', strength='light', after='free'),
+    B(b, 'roundKick', 'đá vòng TRÚNG thân', hit='body', strength='medium'),
+    B(b, 'spinHeelKick', 'xoay gót → Đỏ đỡ chéo, trượt lùi', hit='crossBlock', strength='heavy')],
+   [B(a, 'sideKick', 'Đỏ đá ngang trả TRÚNG ngực', hit='chest', strength='medium', after='free'),
+    B(a, 'hipThrow', 'ôm eo QUẬT QUA HÔNG', after='free'), B(a, 'slowmo', '', duration=0.12, scale=0.35, after=0.5)],
+ )),
+ ('HỒI 2 – AIR COMBO', flat(
+   [B(b, 'idle', 'Xanh bật dậy', after='up', maxWait=4),
+    B(b, 'lowKick', 'đá quét TRÚNG chân', hit='legs', strength='light', after='free'),
+    B(b, 'roundKick', 'ĐÁ HẤT TUNG Đỏ lên', hit='body', strength='heavy', react='launchUp', after='end'),
+    B(b, 'airJump', 'bật lên đuổi theo', chase=True, after=0.12),
+    B(b, 'roundKick', 'đá vòng trên không ↔', hit='chest', strength='medium', after='near'),
+    B(b, 'tornadoKick', 'TORNADO KICK nối combo → Đỏ lộn lại đáp chân', hit='chest', strength='medium', react='airKnockback', after='near')],
+   [B(a, 'spinThrow', 'Đỏ lộn dậy, chộp được Xanh, XOAY VÒNG QUĂNG văng', after='up', maxWait=4)],
+   [B(b, 'stalkJump', 'Xanh đạp thân trúc bật ngược', after='up', maxWait=4),
+    B(b, 'flyingKick', 'FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc', hit='chest', strength='heavy', react='airKnockback', physics='anime', after='near', near=260, special=True)],
+ )),
+ ('HỒI 3 – QUẬT NGƯỢC VÀ K.O.', flat(
+   [B(a, 'shoulderThrow', 'Đỏ chụp chân, QUĂNG QUA VAI', after='free'), B(a, 'slowmo', '', duration=0.12, scale=0.3, after=0.45)],
+   [B(a, 'overdrive', 'Đỏ BÙNG SỨC (Xanh đang lồm cồm dậy)', after='free', speed=1.5, **{'for': 8}),
+    B(b, 'idle', 'Xanh lảo đảo đứng dậy', after='up', maxWait=4)],
+   [B(a, 'chargedPunch', 'ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG', hit='body', strength='heavy', react='launchUp', physics='anime', force=1.5, big=True, down=True, special=True, after='free'),
+    B(a, 'airJump', 'bật vút lên', chase=True, time=0.6, gap=60, after=0.12),
+    B(a, 'airThrow', 'chộp giữa trời, NỆN XUỐNG NƯỚC', after=0.75),
+    B(a, 'ko', 'K.O. — Đỏ thở dốc', after='land', maxWait=3)],
+ )),
+]
+
 def fix_after_swap(beats):            # nhịp ngay sau crossOver: chờ người lộn đã đáp ('land')
     out = []
     for k, (d, n) in enumerate(beats):
@@ -268,6 +300,19 @@ SCRIPTS['Combo Overdrive'] = {
   events: [
     { t: 0.15, actor: 'red', action: 'exchange', with: 'blue', beats: ["""
 
+HEAD3 = """/* ================= PHIM: LIÊN HOÀN CƯỚC (30s video, xuất 30 FPS, nhịp DUEL) =================
+   ĐỎ – đô vật (quăng, quật, đòn nặng) · XANH – cước thủ (đá liên hoàn, bay). 3 hồi: cước đất → air combo → quật ngược K.O.
+""" + COMMON + """
+SCRIPTS['Liên hoàn cước (v2)'] = {
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Rừng tre · 30s', duration: DUR, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  actors: [
+    { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
+    { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
+  ],
+  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 18, lvl: 3 }], end: 34 },
+  events: [
+    { t: 0.2, actor: 'red', action: 'exchange', with: 'blue', beats: ["""
+
 def replace_script(src, name, text):
     st = src.index(f"SCRIPTS['{name}'] = {{")
     c = src.rfind("/* =================", 0, st)
@@ -282,5 +327,12 @@ if __name__ == '__main__':
     src = open(P, encoding='utf8').read()
     src = replace_script(src, 'Cuồng chiến – Rừng tre', emit(HEAD1.replace('DUR', d1), F1, film='F1'))
     src = replace_script(src, 'Combo Overdrive', emit(HEAD2.replace('DUR', d2), F2, film='F2'))
+    NL = chr(10); END_MARK = NL + '};' + NL
+    d3 = sys.argv[3] if len(sys.argv) > 3 else '24'
+    t3 = emit(HEAD3.replace('DUR', d3), F3, film='F3')
+    if "SCRIPTS['Liên hoàn cước (v2)'] = {" in src: src = replace_script(src, 'Liên hoàn cước (v2)', t3)
+    else:
+        k2 = src.index(END_MARK, src.index("SCRIPTS['Combo Overdrive'] = {")) + 4
+        src = src[:k2] + NL + t3 + src[k2:]
     open(P, 'w', encoding='utf8').write(src)
     print('ok', sum(len(b) for _, b in F1), 'nhịp phim 1 ·', sum(len(b) for _, b in F2), 'nhịp phim 2')
