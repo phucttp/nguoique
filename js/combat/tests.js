@@ -936,7 +936,7 @@ const COMBAT_TESTS = [
       return [mid && arr && acc.seeds >= 2 && acc.jump < 60 && !!w.scene.tint && Math.abs(w.byId.A.x - w.byId.B.x) < 600, `trung gian ${mid} · tới ${arr} · đổi cảnh ${acc.seeds} · cách ${r0(Math.abs(w.byId.A.x - w.byId.B.x))} · giật ${r0(acc.jump)}`]; },
   },
   ...[['FILM-01', 'Cuồng chiến – Rừng tre', 60], ['FILM-02', 'Combo Overdrive', 60], ['FILM-03', 'Liên hoàn cước (v2)', 30]].map(([id, nm, VL]) => ({
-    id, name: `Phim "${nm}": đủ mọi nhịp, video ~${VL}s, không giật, không dịch chuyển`,
+    id, name: `Phim "${nm}": đủ mọi nhịp, video ${VL}s ±10s, không giật, không dịch chuyển`,
     script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
     end: () => { const S = SCRIPTS[nm];
       const w = sim(S, (w, acc) => { const j0 = acc.jump || 0; jumpTrack(w, acc); if ((acc.jump || 0) > Math.max(60, j0)) acc.jl = w.t.toFixed(2) + ' ' + w.actors.map(X => X.id[0] + ':' + (X.motion && X.motion.def ? X.motion.def.key : X.motion ? X.motion.type : '-') + (X.phys ? '(phys)' : '') + ' x' + r0(X.x) + ' y' + r0(X.yOff || 0)).join(' ');
@@ -951,7 +951,7 @@ const COMBAT_TESTS = [
       const ts = H.map(e => e.t), gaps = ts.slice(1).map((t, i) => [t - ts[i], ts[i]]), gmax = gaps.reduce((m, g) => g[0] > m[0] ? g : m, [0, 0]);
       const per = [0, 10, 20, 30, 40, 50].map(a0 => H.filter(e => e.t >= a0 && e.t < a0 + 10).length).join('/');
       const G = (w.acc.gaps || []).slice().sort((p, q) => p - q), stuck = G.filter(g => g < 20).length, stuckP = G.length ? stuck / G.length : 0;
-      const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - VL) < 3 && stuckP <= 0.15;
+      const ok = !!X && X.i === X.beats.length && w.acc.jump < 60 && last && Math.abs(w.frame * DT - VL) <= 10 && stuckP <= 0.15;
       return [ok, `nhịp ${X ? X.i + '/' + X.beats.length : '-'} · nhịp cuối @${last ? last.t.toFixed(1) : '-'}s · VIDEO ${(w.frame * DT).toFixed(1)}s (kịch bản ${S.duration}s) · giật ${r0(w.acc.jump)}${w.acc.jl ? '@' + w.acc.jl + ' [' + w.acc.jwho + ']' : ''} · x ${r0(w.acc.xmin)}..${r0(w.acc.xmax)} · bóng đen: dính ${stuck}/${G.length}${stuck ? ' @' + (w.acc.stuckAt || []).join(',') : ''} (khe trung vị ${G.length ? r0(G[G.length >> 1]) : '-'}px) · đòn/hồi ${per} · lặng dài nhất ${gmax[0].toFixed(1)}s@${gmax[1].toFixed(1)} · tường ${wl || '-'}\n      NHỊP: ${bl}\n      ĐÒN: ${hl}`]; },
   })),
 

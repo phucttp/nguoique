@@ -171,6 +171,9 @@ Biên độ như người thật lên hình sẽ cứng và nhẹ hều, nên ph
   - Bụng: gập chữ C.
   - Mặt: đầu giật trước, thân bị kéo theo trễ 1–2 frame. Đây chính là chỗ tách "đánh" với "đẩy".
 
+## 8b. Độ dài phim
+- Được lệch **±10s** (lý tưởng ±5s) so với độ dài yêu cầu. Viết đủ pha cho câu chuyện trước, KHÔNG cắt pha hay chỉ để vừa khít giây. Mỗi đòn quăng / ngã thật tốn ~2–2.5s (người bị quật đứng dậy) — tính vào khi ước lượng.
+
 ## 9. Cao trào và cú kết (bài học góp ý lần 3 — phim 1)
 - **Gồng là phải nổ**: mọi nhịp `special` (gồng / focus) PHẢI TRÚNG và có hậu quả lớn ngay (văng gãy trúc, nước nổ). Không bao giờ để chiêu đặc biệt bị né → hụt hẫng. Bác sĩ phim cũng không đổi `special` thành pha né.
   Cách chắc trúng: để ĐỐI THỦ lao vào rồi mình gồng đấm trả (`B(b,'airDash')` → `B(a,'chargedPunch', after='near', near=300)`).

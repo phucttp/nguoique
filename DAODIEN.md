@@ -420,6 +420,7 @@ Xem trước: trình duyệt kỹ thuật → "Nghiệm thu (2 spec)" (dùng h�
 ## 18. Phim dài (60s) — bài học nhịp độ (BẮT BUỘC)
 - Kịch bản trên giao diện: **"Cuồng chiến – Rừng tre"**, **"Combo Overdrive"** (phim 60s, xuất 30 FPS), **"Cuồng chiến kiếm (v2)"**. Kịch bản v1 + demo/test đã xoá; mẫu cho test nằm trong `TEST_SCRIPTS` (js/combat/tests.js).
 - **Độ dài VIDEO = thời gian mô phỏng + hitstop + slow-mo.** `slowmo.duration` là thời gian MÔ PHỎNG: video thật = duration / scale (0.3s ở scale 0.3 = 1s video; "đóng băng" 2s ở 0.02 = 100s!). Phim 60s: `duration` kịch bản ~52–57s.
+- **Sai số độ dài cho phép: ±10s** (lý tưởng ±5s) so với độ dài khách yêu cầu (phim "30s" ra 25–40s, phim "60s" ra 50–70s đều đạt — test FILM đo `|VIDEO − mục tiêu| ≤ 10`). ƯU TIÊN NỘI DUNG: đừng cắt pha hay / ép nhịp để vừa khít giây; chỉ chỉnh `duration` sao cho người thắng thở dốc ~2–3s sau K.O.
 - `fps: 30` ở đầu kịch bản = khung hình video xuất (mô phỏng luôn 60 Hz).
 - Đừng lấp thời lượng bằng `wait` / đứng gườm: phim thành chậm, đơ. Lấp bằng CHUỖI ĐÒN (đòn sau mặc định `after:'contact'`, phản đòn ra ngay khi né/đỡ xong). Chỉ 1–2 khoảnh khắc lặng (mở màn, trước cú cuối).
 - Vật lý nền `cinematic`; `physics:'anime'` chỉ cho vài cú lớn (anime cho cả phim → văng xa, đập tường, nằm lâu → mất nhịp).
