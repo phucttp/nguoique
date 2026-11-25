@@ -98,7 +98,7 @@ Số đo (tools/vidbeat.py — xem §6):
 - `open: true` = không tường, rừng vô tận (dời gốc thế giới, tre quấn vòng). Văng xa thì dùng vật lý cinematic; anime chỉ cho chiêu đặc biệt (anime + không tường → bay quá xa, mất nhịp).
 
 ## 4c. QUY TRÌNH NHANH (mặc định từ 2026-11-25) — kịch bản mới → phát ngay, ít token
-1. **LỌC** kịch bản khách theo bảng trong `films/_mau.py` (chỉ đọc file này). Ý nào engine không làm chắc → đổi sang thứ tương đương, ghi lại để báo khách.
+1. **LỌC** kịch bản khách theo `HUONGDAN_KICHBAN.md` §2 (dịch lời → đòn, chỉnh cho chắc diễn, thứ chưa làm được) + công thức trong `films/_mau.py`. Ý nào engine không làm chắc → đổi sang thứ tương đương, ghi lại để báo khách.
 2. Chép `films/_mau.py` → `films/<ten>.py`, viết `ACTS` bằng công thức có sẵn.
 3. `python -I -X utf8 tools/phim.py films/<ten>.py` → tự sinh vào js/scripts.js, bác sĩ phim chữa lỗi, canh độ dài (K.O. + 3s thở dốc), in **1 dòng** tóm tắt, mở Edge phát luôn (~5–30s).
 4. Không chạy cả bộ test trừ khi đã sửa engine.
