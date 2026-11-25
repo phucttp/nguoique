@@ -790,7 +790,8 @@ if (/audit/.test(location.hash) && world) {
   for (const b of bad) { const k = b.split(' ').slice(1).join(' '); if (k !== last) uniq.push(b); last = k; }
   document.title = 'AUDIT ' + uniq.length;
   { const pre = document.createElement('pre'); pre.id = 'auditjson'; pre.style.display = 'none';   // cho tools/filmdoctor.py: lỗi + nhật ký nhịp
-    pre.textContent = JSON.stringify({ bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result, gap: c.gap })) }); document.body.appendChild(pre); }
+    const XS = W2.exchanges || [];
+    pre.textContent = JSON.stringify({ video: +(W2.frame * DT).toFixed(1), nb: XS.reduce((n, X) => n + X.beats.length, 0), nd: XS.reduce((n, X) => n + X.i, 0), bad: uniq, beats: (W2.beatLog || []).map(b => ({ t: +b.t.toFixed(3), i: b.i, by: b.by, do: b.do })), pos: W2.posLog || [], phys: (W2.physLog || []).map(e => ({ ...e, t: +e.t.toFixed(3) })), contacts: (W2.contactLog || []).filter(c => true).map(c => ({ t: +c.t.toFixed(3), kind: c.kind, src: c.src, tgt: c.tgt, part: c.part, state: c.state, result: c.result, gap: c.gap })) }); document.body.appendChild(pre); }
   setStatus('AUDIT ' + uniq.length + ' lỗi' + String.fromCharCode(10) + uniq.slice(0, 60).join(String.fromCharCode(10)), uniq.length ? 'err' : 'ok');
 }
 // #audiotest → đo thời gian tổng hợp âm thanh xuất video (kiểm tra treo 'Đang tổng hợp âm thanh…')

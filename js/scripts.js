@@ -228,18 +228,14 @@ SCRIPTS['Combo Overdrive'] = {
   ],
 };
 
-/* ================= PHIM: LIÊN HOÀN CƯỚC (30s video, xuất 30 FPS, nhịp DUEL) =================
-   ĐỎ – đô vật (quăng, quật, đòn nặng) · XANH – cước thủ (đá liên hoàn, bay). 3 hồi: cước đất → air combo → quật ngược K.O.
-   Nhịp DUEL học từ video mẫu (Supreme Duelist): cái cuốn là GÓC CAMERA ĐỔI LIÊN TỤC + SỨC NẶNG đòn + CHIÊU ĐẶC BIỆT có khoảnh khắc dừng tập trung.
-   Xương sống = các pha VĂNG XA → lộn lại → 2 người PHỤT LAO VỀ NHAU (knock_rush / launch_rush); camera tự theo người bị văng.
-   Mỗi hồi = 1 khu khác của rừng tre (sceneCut ngay sau cú văng). Sinh bởi tools/filmgen.py — xem BIENKICH.md. */
+/* ================= PHIM: LIÊN HOÀN CƯỚC (Lật kèo · 30s) — sinh bởi tools/phim.py từ lien_hoan_cuoc.py ================= */
 SCRIPTS['Liên hoàn cước (v2)'] = {
-  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 30s', duration: 28, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 30s', duration: 26.7, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
     { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
   ],
-  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 22, lvl: 3 }], end: 44 },
+  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 21.0, lvl: 3 }], end: 45 },
   events: [
     { t: 0.2, actor: 'red', action: 'exchange', with: 'blue', beats: [
       /* ---------- MỞ MÀN – VA CHẠM NGAY (hook 2s đầu) ---------- */
@@ -259,7 +255,7 @@ SCRIPTS['Liên hoàn cước (v2)'] = {
       { by: 'b', do: 'roundKick', hit: 'chest', strength: 'medium', after: 'near' },                                        // đá vòng trên không ↔
       { by: 'b', do: 'tornadoKick', hit: 'chest', strength: 'medium', react: 'airKnockback', after: 'near' },               // TORNADO KICK nối combo → Đỏ lộn lại đáp chân
       { by: 'b', do: 'stalkJump', after: 'up', maxWait: 4 },                                                                // Xanh đạp thân trúc bật ngược
-      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'end', near: 260, special: true },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc [bác sĩ phim: chờ động tác trước xong]
+      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'end', near: 260, special: true, snap: false },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc [bác sĩ phim: bỏ canh tầm; chờ động tác trước xong]
       { by: 'a', do: 'slowmo', duration: 0.15, scale: 0.3, after: 0.7 },                                                    // Đỏ nằm gục — tưởng hết
       /* ---------- HỒI 3 – NỔI GIẬN LẬT KÈO ---------- */
       { by: 'a', do: 'overdrive', after: 'up', maxWait: 4, speed: 1.5, for: 10 },                                           // Đỏ GƯỢNG DẬY, BÙNG SỨC

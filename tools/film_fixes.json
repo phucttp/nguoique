@@ -775,15 +775,17 @@
    }
   }
  },
- "F3": {
+ "X:Liên hoàn cước (v2)": {
   "14": {
    "do": "flyingKick",
    "set": {
+    "snap": false,
     "after": "end"
    },
    "pre": [],
-   "why": "chờ động tác trước xong",
+   "why": "bỏ canh tầm; chờ động tác trước xong",
    "lv": {
+    "facing": 1,
     "whiff": 1
    }
   }
