@@ -69,5 +69,8 @@ Cảnh muốn nhấn: (chiêu đặc biệt, khoảnh khắc chậm, cú kết)
 ```
 ✓ <Tên>: 25/25 nhịp · lỗi 0 · K.O. @23.7s · video 30.5s (mục tiêu 30±10) · bác sĩ chữa 2
 Đã đổi: (1) "đá bay ngay khi vừa ngã" → thêm nhịp đứng dậy; (2) "3 người" → còn 2 ...
+Đề xuất thêm vào engine: #1 nhiều nhân vật (gặp 1 lần) ...
 ```
-Edge mở phát luôn. Muốn sửa: nói "đoạn X đổi thành Y" → Claude sửa `films/<ten>.py` → chạy lại (vài giây).
+Edge mở phát luôn.
+
+**Giai đoạn đầu: mọi chỗ bộ lọc phải né đều ghi vào `ENGINE_BACKLOG.md`** (tăng "lần gặp" nếu đã có) và báo trong mục "Đề xuất thêm vào engine" → bạn chọn mục nào làm để engine ngày càng đủ. Muốn sửa: nói "đoạn X đổi thành Y" → Claude sửa `films/<ten>.py` → chạy lại (vài giây).
