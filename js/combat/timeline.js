@@ -85,7 +85,8 @@ function beatReady(w, X, beat) {
                         : !att && t >= P.t + 0.08 && !busyJump;                             // người kia đáp trả: sau khi đòn trước chạm/hụt
   }
   const upright = X2 => !X2.phys && X2.stance === 'stand' && !isDown(X2) && Math.abs(X2.yOff || 0) < 20 && !(X2.motion && X2.motion.def && /kipUp|getup|getUpFront|struggleUp|recoverRoll|physLand|airLand/.test(X2.motion.def.key));
-  if (ok && (THROWS[beat.do] || beat.do === 'grab') && !upright(other)) ok = false;   // quăng / nắm: chờ đối thủ ĐỨNG VỮNG (không quăng người đang nằm / đang dậy)
+  if (ok && (THROWS[beat.do] || beat.do === 'grab') && !upright(other)) ok = false;
+  if (ok && (THROWS[beat.do] || beat.do === 'grab') && Math.abs(other.slideV || 0) > 40) ok = false;   // đối thủ còn đang trượt (đà tiếp đất / cú trúng): chờ dừng rồi mới ôm   // quăng / nắm: chờ đối thủ ĐỨNG VỮNG (không quăng người đang nằm / đang dậy)
   if (ok && waitOK) return true;
   if (t - P.t > (beat.maxWait ?? 2.5)) {
     if (w.auditLog && beat.maxWait == null) w.auditLog.push(`${t.toFixed(2)} exchange#${X.id} nhịp ${X.i + 1} (${beat.do}) chờ quá ${beat.maxWait ?? 2.5}s (after:${after}) → chạy luôn`);
@@ -126,6 +127,7 @@ function fireBeat(w, X, beat) {
       X.approached = true;
       (w.beatLog || (w.beatLog = [])).push({ t: w.t, x: X.id, i: X.i, by: me.id, do: 'run(áp sát)' });
       const run = normEvent(w, { t: w.t, actor: me.id, action: 'run', target: other.id, gap: need });
+      if (grappling) me.gripT = w.t;                                // áp sát để ÔM/QUĂNG: tạm bỏ khe hở duel (đầu 2 người đổ tới chạm khe 70px → chân cách ~330px, ngoài tầm quăng)
       w.fire(run); X.waitRun = me;
       return false;                                                 // chưa xong nhịp: chờ chạy tới
     }

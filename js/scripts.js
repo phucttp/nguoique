@@ -10,7 +10,7 @@ const SCRIPTS = {};
    Xương sống = các pha VĂNG XA → lộn lại → 2 người PHỤT LAO VỀ NHAU (knock_rush / launch_rush); camera tự theo người bị văng.
    Mỗi hồi = 1 khu khác của rừng tre (sceneCut ngay sau cú văng). Sinh bởi tools/filmgen.py — xem BIENKICH.md. */
 SCRIPTS['Cuồng chiến – Rừng tre'] = {
-  title: 'CUỒNG CHIẾN', subtitle: 'Rừng tre · 60s', duration: 57, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, open: true,
+  title: 'CUỒNG CHIẾN', subtitle: 'Rừng tre · 60s', duration: 59.5, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, open: true,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 220, y: 1400, weapon: 'none' },
     { id: 'blue', color: '#00d2ff', x: 860, y: 1400, weapon: 'none', boots: true },
@@ -234,35 +234,38 @@ SCRIPTS['Combo Overdrive'] = {
    Xương sống = các pha VĂNG XA → lộn lại → 2 người PHỤT LAO VỀ NHAU (knock_rush / launch_rush); camera tự theo người bị văng.
    Mỗi hồi = 1 khu khác của rừng tre (sceneCut ngay sau cú văng). Sinh bởi tools/filmgen.py — xem BIENKICH.md. */
 SCRIPTS['Liên hoàn cước (v2)'] = {
-  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Rừng tre · 30s', duration: 24, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 30s', duration: 28, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
     { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
   ],
-  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 18, lvl: 3 }], end: 34 },
+  music: { bpm: 160, acts: [{ t: 0, lvl: 2 }, { t: 22, lvl: 3 }], end: 44 },
   events: [
     { t: 0.2, actor: 'red', action: 'exchange', with: 'blue', beats: [
-      /* ---------- HỒI 1 – CƯỚC LIÊN HOÀN ---------- */
-      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh mở màn: đá thấp TRÚNG
+      /* ---------- MỞ MÀN – VA CHẠM NGAY (hook 2s đầu) ---------- */
+      { by: 'b', do: 'spinHeelKick', hit: 'crossBlock', strength: 'heavy', after: 'free' },                                 // Xanh lao vào NGAY giây đầu: XOAY GÓT ↔ Đỏ đỡ chéo — SÓNG XUNG KÍCH, trượt lùi
+      /* ---------- HỒI 1 – XANH ÁP ĐẢO ---------- */
+      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh dồn tới: đá thấp TRÚNG
       { by: 'b', do: 'roundKick', hit: 'body', strength: 'medium' },                                                        // đá vòng TRÚNG thân
-      { by: 'b', do: 'spinHeelKick', hit: 'crossBlock', strength: 'heavy' },                                                // xoay gót → Đỏ đỡ chéo, trượt lùi
-      { by: 'a', do: 'sideKick', hit: 'chest', strength: 'medium', after: 'free' },                                         // Đỏ đá ngang trả TRÚNG ngực
-      { by: 'a', do: 'hipThrow', after: 'free' },                                                                           // ôm eo QUẬT QUA HÔNG
-      { by: 'a', do: 'slowmo', duration: 0.12, scale: 0.35, after: 0.5 },
-      /* ---------- HỒI 2 – AIR COMBO ---------- */
-      { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh bật dậy
-      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // đá quét TRÚNG chân
+      { by: 'b', do: 'spinHeelKick', hit: 'face', strength: 'heavy', react: 'airKnockback' },                               // xoay gót TRÚNG MẶT → Đỏ văng
+      /* ---------- HỒI 2 – ĐỎ PHẢN ĐÒN, XANH AIR COMBO, ĐỎ TƯỞNG GỤC ---------- */
+      { by: 'a', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Đỏ gượng dậy
+      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh đá quét TRÚNG chân
+      { by: 'a', do: 'spinThrow', after: 'free' },                                                                          // Đỏ CHỘP được Xanh, XOAY VÒNG QUĂNG văng
+      { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lộn dậy
+      { by: 'b', do: 'lowKick', hit: 'legs', strength: 'light', after: 'free' },                                            // Xanh lại đá quét TRÚNG
       { by: 'b', do: 'roundKick', hit: 'body', strength: 'heavy', react: 'launchUp', after: 'end' },                        // ĐÁ HẤT TUNG Đỏ lên
       { by: 'b', do: 'airJump', chase: true, after: 0.12 },                                                                 // bật lên đuổi theo
       { by: 'b', do: 'roundKick', hit: 'chest', strength: 'medium', after: 'near' },                                        // đá vòng trên không ↔
       { by: 'b', do: 'tornadoKick', hit: 'chest', strength: 'medium', react: 'airKnockback', after: 'near' },               // TORNADO KICK nối combo → Đỏ lộn lại đáp chân
-      { by: 'a', do: 'spinThrow', after: 'up', maxWait: 4 },                                                                // Đỏ lộn dậy, chộp được Xanh, XOAY VÒNG QUĂNG văng
       { by: 'b', do: 'stalkJump', after: 'up', maxWait: 4 },                                                                // Xanh đạp thân trúc bật ngược
-      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'near', near: 260, special: true },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc
-      /* ---------- HỒI 3 – QUẬT NGƯỢC VÀ K.O. ---------- */
-      { by: 'a', do: 'shoulderThrow', after: 'free' },                                                                      // Đỏ chụp chân, QUĂNG QUA VAI
+      { by: 'b', do: 'flyingKick', hit: 'chest', strength: 'heavy', react: 'airKnockback', physics: 'anime', after: 'end', near: 260, special: true },// FLYING SIDE KICK TRÚNG → Đỏ văng gãy trúc [bác sĩ phim: chờ động tác trước xong]
+      { by: 'a', do: 'slowmo', duration: 0.15, scale: 0.3, after: 0.7 },                                                    // Đỏ nằm gục — tưởng hết
+      /* ---------- HỒI 3 – NỔI GIẬN LẬT KÈO ---------- */
+      { by: 'a', do: 'overdrive', after: 'up', maxWait: 4, speed: 1.5, for: 10 },                                           // Đỏ GƯỢNG DẬY, BÙNG SỨC
+      { by: 'b', do: 'roundKick', hit: 'crossBlock', strength: 'heavy', after: 'free' },                                    // Xanh lao vào đá kết liễu → Đỏ CHẶN
+      { by: 'a', do: 'shoulderThrow', after: 'free' },                                                                      // Đỏ CHỤP CHÂN, QUĂNG QUA VAI
       { by: 'a', do: 'slowmo', duration: 0.12, scale: 0.3, after: 0.45 },
-      { by: 'a', do: 'overdrive', after: 'free', speed: 1.5, for: 8 },                                                      // Đỏ BÙNG SỨC (Xanh đang lồm cồm dậy)
       { by: 'b', do: 'idle', after: 'up', maxWait: 4 },                                                                     // Xanh lảo đảo đứng dậy
       { by: 'a', do: 'chargedPunch', hit: 'body', strength: 'heavy', react: 'launchUp', physics: 'anime', force: 1.5, big: true, down: true, special: true, after: 'free' },// ĐẤM TỤ LỰC VÀO BỤNG — HẤT LÊN TRĂNG
       { by: 'a', do: 'airJump', chase: true, time: 0.6, gap: 60, after: 0.12 },                                             // bật vút lên

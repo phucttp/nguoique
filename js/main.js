@@ -751,7 +751,7 @@ if (/audit/.test(location.hash) && world) {
   const air = {}, ov = { n: 0 };
   while (!W2.done && guard++ < 200000) {
     W2.tick();
-    if (W2.step % 6 === 0) (W2.posLog || (W2.posLog = [])).push([+W2.t.toFixed(2), ...W2.actors.map(a => [Math.round(a.x), Math.round(a.yOff || 0), Math.sign(a.fx), a.motion ? (a.motion.def ? a.motion.def.key : a.motion.ev && (a.motion.ev.src || a.motion.ev.action) || a.motion.type) : (a.koPant ? 'PANT' : a.stance)])]);
+    if (W2.step % 6 === 0) (W2.posLog || (W2.posLog = [])).push([+W2.t.toFixed(2), ...W2.actors.map(a => [Math.round(a.x), Math.round(a.yOff || 0), Math.sign(a.fx), a.motion ? (a.motion.def ? a.motion.def.key : a.motion.ev && (a.motion.ev.src || a.motion.ev.action) || a.motion.type) : (a.koPant ? 'PANT' : a.stance), Math.round(a.slideV || 0), a.phys ? Math.round(a.phys.vx) : null])]);
     if (W2.freeze > 0) continue;
     for (const a of W2.actors) {
       const mv = a.motion, f = Math.sign(a.fx);

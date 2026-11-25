@@ -774,5 +774,18 @@
     "overlap": 1
    }
   }
+ },
+ "F3": {
+  "14": {
+   "do": "flyingKick",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  }
  }
 }

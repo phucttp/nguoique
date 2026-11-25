@@ -134,7 +134,8 @@ function separateV2(w) {
     const dA = isDown(a), dB = isDown(b);
     const pa = dB && !dA ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;   // đứng cạnh người nằm: chân cũng không được giẫm lên thân
     const pb = dA && !dB ? ['head', 'torso', 'thighF', 'thighB', 'shinF', 'shinB'] : CORE_PARTS;
-    const duelGap = w.sc.pace === 'duel' && !dA && !dB && Math.abs((a.yOff || 0) - (b.yOff || 0)) < 120;   // duel: giữ KHE HỞ giữa 2 thân (bóng đen không dính thành 1 khối)
+    const gripping = X => X.gripT != null && w.t - X.gripT < 1.6;     // đang áp sát để quăng: cho thân lại gần
+    const duelGap = w.sc.pace === 'duel' && !dA && !dB && Math.abs((a.yOff || 0) - (b.yOff || 0)) < 120 && !gripping(a) && !gripping(b);   // duel: giữ KHE HỞ giữa 2 thân (bóng đen không dính thành 1 khối)
     const lunge = X => !!(X.motion && X.motion.def && X.motion.def.root && (X.motion.def.root.dx || 0) > 100), lA = duelGap && lunge(a), lB = duelGap && lunge(b);
     const MARGIN = duelGap ? 70 : 4, wa = dA && !dB ? 0 : dB && !dA ? 1 : lA && !lB ? 1 : lB && !lA ? 0 : 0.5;   // duel: người đang LAO NGƯỜI tự dừng ở thân đối thủ (không đẩy người bị đánh ra khỏi tầm)          // người nằm "nặng": người đứng tự bước ra
     let budget = duelGap ? 22 : 30;                                     // duel: lùi kịp bước lao của đòn (không giật)                                                    // tối đa 30px/frame: người bị lấn BƯỚC ra, không bị văng tức thời
