@@ -15,7 +15,7 @@ D = mod('filmdoctor', os.path.join(HERE, 'filmdoctor.py'))
 
 HEAD = """/* ================= PHIM: {TITLE} ({SUB}) — sinh bởi tools/phim.py từ {SRC} ================= */
 SCRIPTS['{NAME}'] = {{
-  title: '{TITLE}', subtitle: '{SUB}', duration: DUR, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: '{TITLE}', subtitle: '{SUB}', duration: DUR, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
   actors: [
     {{ id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: '{SR}' }},
     {{ id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: '{SB}' }},

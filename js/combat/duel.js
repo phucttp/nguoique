@@ -219,8 +219,8 @@ const SHOTS = [                                                           // CAM
 /* VFX năng lượng ở điểm va chạm (đòn nặng / chiêu): tia toả + tàn lửa + vòng màu người đánh */
 function energyBurst(w, x, y, color, k = 1) {
   const R = w.rng;
-  w.particles.push({ type: 'rays', x, y, n: Math.round(10 * k), seed: (R() * 1e9) | 0, life: 0.2 * k, max: 0.2 * k, color });
-  w.ring(x, y, '#ffffff', 1300 * k, 0.16, 5);                              // 1 vòng mảnh, nhanh (bớt quầng to)
+  if (!w.sc.soft) w.particles.push({ type: 'rays', x, y, n: Math.round(10 * k), seed: (R() * 1e9) | 0, life: 0.2 * k, max: 0.2 * k, color });
+  w.ring(x, y, w.sc.soft ? (color || '#ffffff') : '#ffffff', 1300 * k, 0.16, 5);                              // 1 vòng mảnh, nhanh (bớt quầng to)
   for (let i = 0; i < 18 * k; i++) { const an = R() * TAU, v = 400 + R() * 1300;
     w.particles.push({ type: 'ember', x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 300, life: 0.5, max: 0.5, r: 6 + R() * 7, g: 1200 }); }
   w.sfx && w.sfx('hit', w.actors[0], 1.2);
@@ -305,7 +305,7 @@ function duelBigImpact(w, x, y, color) {                                  // cú
   if (w.sc.pace !== 'duel') return;
   w.particles.push({ type: 'shock', x, y: w.sc.ground, r: 30, vr: 2200, life: 0.45, max: 0.45, color: '#ffffff' });
   w.ring(x, y, color || '#ffffff', 2400, 0.4, 16); w.ring(x, y, '#ffffff', 1500, 0.3, 9);
-  w.flash = Math.max(w.flash, 1.6);
+  if (!w.sc.soft) w.flash = Math.max(w.flash, 1.6);
   if (w.scene && w.scene.bump) w.scene.bump(x, y, 2.2);
 }
 
@@ -376,12 +376,22 @@ function scratches(w, x, y, ang, spread, n, L, cols, wd = 4) {
     w.particles.push({ type: 'scratch', x, y, ang: a, L: L * (0.5 + R() * 0.8), w: wd * (0.5 + R()), life: lf, max: lf, color: cols[(R() * cols.length) | 0] });
   }
 }
+/* SOFT (xem điện thoại): đòn nặng KHÔNG impact frame / chớp mạnh — thay bằng: khựng ngắn, người đánh bị PHẢN LỰC đẩy lùi,
+   sóng đất màu người đánh, camera dí nhẹ vào điểm chạm. Giữ tập trung mà không loá mắt. */
+function softHeavy(w, p, A, T, lv, dir, col) {
+  w.freeze = Math.max(w.freeze, lv >= 3 ? 4 : 3);                         // khựng ngắn như cũ (không slow-mo → nhịp không chậm)
+  if (A && !A.phys) A.slideV = -dir * (lv >= 3 ? 420 : 260);              // phản lực: người tung đòn nặng cũng bị đẩy lùi
+  w.particles.push({ type: 'shock', x: p.x, y: w.sc.ground, r: 20, vr: 1500 + 500 * lv, life: 0.5, max: 0.5, color: col });   // sóng đất (màu, không trắng loá)
+  w.punch = Math.max(w.punch, lv >= 3 ? 0.05 : 0.025);                    // camera dí vào
+  if (w.scene && w.scene.bump) w.scene.bump(p.x, p.y, lv >= 3 ? 1.6 : 0.8); // tre rung, lá rơi
+}
 function duelHitFx(w, h, p, A, T, strength, dir) {
   if (w.sc.pace !== 'duel') return;
   const R = w.rng, col = A.color || '#ffffff', lv = h.big ? 3 : strength === 'heavy' ? 2 : strength === 'medium' ? 1 : 0;
   const vel = h.vel && Math.hypot(h.vel.x, h.vel.y) > 50 ? h.vel : { x: dir * 1000, y: -150 }, va = Math.atan2(vel.y, vel.x);
   const W3 = ['#ffffff', '#fff6c8', '#ffe27a'];
-  if (lv >= 2) { w.freeze = Math.max(w.freeze, lv >= 3 ? 4 : 3); impactFrame(w, lv >= 3); }   // đòn nặng: KHỰNG 3–4 frame + impact frame
+  if (lv >= 2 && w.sc.soft) softHeavy(w, p, A, T, lv, dir, col);         // soft: slow-mo + phản lực 2 người + sóng đất (không chớp)
+  else if (lv >= 2) { w.freeze = Math.max(w.freeze, lv >= 3 ? 4 : 3); impactFrame(w, lv >= 3); }   // đòn nặng: KHỰNG 3–4 frame + impact frame
   if (lv >= 2) w.sfx && w.sfx('boom', T, lv >= 3 ? 1.4 : 0.8);                // bass đập (nặng / chí mạng)
   // 1) NÉT CÀO: chùm chính theo hướng lực + vài nét toả mọi phía — sắc, tắt sau 2–4 frame
   scratches(w, p.x, p.y, va, 1.5, 10 + 6 * lv, 150 + 50 * lv, W3, 3 + lv);
@@ -731,7 +741,8 @@ function finaleSplash(w, a) {                                             // CÚ
     w.particles.push({ type: 'spark', x: a.x + (R() - 0.5) * 120, y: G - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v, life: 1.3, max: 1.3, color: R() < 0.6 ? '#f2faff' : '#9fd6ff', w: 10 + R() * 10, g: 1900, drag: 0.985 });
   }
   setShot(w, { mode: 'follow', a, until: w.t + 0.9, rot: 0, z: 0.55, cutIn: true });   // khung rộng ngay chỗ nện: thấy trọn cột nước
-  impactFrame(w, true, 4); w.freeze = Math.max(w.freeze, 4); w.shake = Math.max(w.shake, 40); w.flash = Math.max(w.flash, 2);
+  if (w.sc.soft) { w.slowLeft = Math.round(0.35 / DT); w.slowScale = 0.3; w.slowAcc = 0; w.freeze = Math.max(w.freeze, 2); w.shake = Math.max(w.shake, 28); }   // soft: chậm hẳn lại cho thấy cột nước, không chớp
+  else { impactFrame(w, true, 4); w.freeze = Math.max(w.freeze, 4); w.shake = Math.max(w.shake, 40); w.flash = Math.max(w.flash, 2); }
   w.sfx && w.sfx('boom', a, 1.6); (w.shotLog || (w.shotLog = [])).push({ t: +w.t.toFixed(2), mode: 'finale', a: a.id });
 }
 function splashAt(w, x, k = 1, dir = 0) {

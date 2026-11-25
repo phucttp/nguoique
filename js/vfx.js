@@ -16,7 +16,7 @@ class WorldFX {
     this.punch = Math.max(this.punch, sh * 0.0019);
     this.flash = Math.max(this.flash, Math.min(duel ? 0.12 : 0.3, sh * 0.008));
     if (imp.hitstop > 0 || imp.shake > 0)
-      this.particles.push({ type: 'flash', x, y, r: size, life: 0.16, max: 0.16, color, rot: this.rng() * Math.PI });
+      if (!(this.sc && this.sc.soft)) this.particles.push({ type: 'flash', x, y, r: size, life: 0.16, max: 0.16, color, rot: this.rng() * Math.PI });
   }
   burst(x, y, ang, spread, n, colors, vmin, vmax, life = 0.45, w = 6, g = 2400, drag = 0.93) {
     const R = this.rng;

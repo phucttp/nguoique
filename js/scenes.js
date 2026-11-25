@@ -195,7 +195,7 @@ function render(w, alpha, debug, refl, cdebug) {
   if (typeof drawWipe === 'function') drawWipe(w);           // quét chuyển cảnh (thân tre lớn lướt qua ống kính)
   if (typeof drawOverdrive === 'function') drawOverdrive(w);   // viền tối + speed lines khi Overdrive
   if (typeof drawImpactFrame === 'function') drawImpactFrame(w);   // impact frame (âm bản 1 frame) khi đòn nặng chạm
-  if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3 * (w.sc && w.sc.soft ? 0.3 : 1)})`; ctx.fillRect(0, 0, W, H); }   // soft: chớp còn 30%
   if (w.sc.pace === 'duel' && w.scene && w.scene.kind === 'bamboo') drawEdgeStalks();   // 2 thân tre mờ cố định sát mép khung (không quét qua mắt)
   if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
   ctx.drawImage(vignette, 0, 0);

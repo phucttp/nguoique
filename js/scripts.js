@@ -230,7 +230,7 @@ SCRIPTS['Combo Overdrive'] = {
 
 /* ================= PHIM: LIÊN HOÀN CƯỚC (Lật kèo · 45s) — sinh bởi tools/phim.py từ lien_hoan_cuoc.py ================= */
 SCRIPTS['Liên hoàn cước (v2)'] = {
-  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 45s', duration: 35.5, fps: 30, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: 'LIÊN HOÀN CƯỚC', subtitle: 'Lật kèo · 45s', duration: 35.6, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
   actors: [
     { id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: 'brawler' },
     { id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: 'kungfu' },
