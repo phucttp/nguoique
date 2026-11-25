@@ -781,7 +781,7 @@ if (/audit/.test(location.hash) && world) {
     }
     // CHỒNG NGƯỜI: 2 người cùng đứng, không ghép đôi, cách nhau < 80px quá 0.15s
     const [p1, p2] = W2.actors;
-    const paired = q => q.motion && (q.motion.partner || q.motion.throwPartner || q.motion.follow || (q.motion.ev && (q.motion.ev.follow || q.motion.ev.partner)) || /thrown|carried|grapple|throwDown/.test(q.motion.def ? q.motion.def.key : ''));
+    const paired = q => (q.gripT != null && W2.t - q.gripT < 1.6) || q.motion && (q.motion.partner || q.motion.throwPartner || q.motion.follow || (q.motion.ev && (q.motion.ev.follow || q.motion.ev.partner)) || /thrown|carried|grapple|throwDown/.test(q.motion.def ? q.motion.def.key : ''));
     const close = W2.sc.combat === 'v2' ? (p1 && p2 && p1.J && p2.J && getDistance(p1, p2, 'body').d < -6) : (p1 && p2 && Math.abs(p1.x - p2.x) < 80);   // v2: chồng = capsule thân lồng nhau
     if (p1 && p2 && close && p1.yOff > -25 && p2.yOff > -25 && !paired(p1) && !paired(p2) && p1.stance === 'stand' && p2.stance === 'stand') {
       if (++ov.n === 9) bad.push(`${W2.t.toFixed(2)} chồng người (${Math.round(Math.abs(p1.x - p2.x))}px)`);

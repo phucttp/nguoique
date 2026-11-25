@@ -1,4 +1,4 @@
-# ĐẠO DIỄN 1 LỆNH: kịch bản mới → sinh phim → bác sĩ phim chữa lỗi → tự canh độ dài (K.O. + 3s thở dốc) → mở trình duyệt phát.
+﻿# ĐẠO DIỄN 1 LỆNH: kịch bản mới → sinh phim → bác sĩ phim chữa lỗi → tự canh độ dài (K.O. + 3s thở dốc) → mở trình duyệt phát.
 #   python -I -X utf8 tools/phim.py films/ten_phim.py          (thêm --no-open: không mở trình duyệt)
 # File phim (xem films/_mau.py): NAME, TITLE, SUB, TARGET (giây video mong muốn, được lệch ±10s), STYLE_RED/BLUE, BPM, ACTS.
 # In ra ĐÚNG 1 dòng tóm tắt (+ dòng lỗi nếu còn) — tiết kiệm token.
@@ -15,7 +15,7 @@ D = mod('filmdoctor', os.path.join(HERE, 'filmdoctor.py'))
 
 HEAD = """/* ================= PHIM: {TITLE} ({SUB}) — sinh bởi tools/phim.py từ {SRC} ================= */
 SCRIPTS['{NAME}'] = {{
-  title: '{TITLE}', subtitle: '{SUB}', duration: DUR, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true, grabReach: 140,
+  title: '{TITLE}', subtitle: '{SUB}', duration: DUR, fps: 60, soft: true, scene: 'bamboo', combat: 'v2', physics: 'cinematic', pace: 'duel', open: true,
   actors: [
     {{ id: 'red', color: '#ff3b3b', x: 300, y: 1400, weapon: 'none', style: '{SR}' }},
     {{ id: 'blue', color: '#00d2ff', x: 780, y: 1400, weapon: 'none', boots: true, style: '{SB}' }},

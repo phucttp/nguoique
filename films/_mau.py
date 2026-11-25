@@ -24,6 +24,11 @@
 # Flying kick đặc biệt : [B(y,'stalkJump',after='up',maxWait=4), B(y,'flyingKick',hit='chest',strength='heavy',react='airKnockback',physics='anime',after='near',near=260,special=True)]
 # Cú kết K.O.          : [B(x_thua,'idle',after='up',maxWait=4), B(x,'chargedPunch',hit='body',strength='heavy',react='launchUp',physics='anime',force=1.5,big=True,down=True,special=True,after='free'),
 #                         B(x,'airJump',chase=True,time=0.6,gap=60,after=0.12), B(x,'airThrow',after=0.75), B(x,'ko',after='land',maxWait=3)]
+# ĐỔI ĐÒN (2 người cùng đánh, KHÔNG phải 1 đánh 1 đỡ) — mỗi phim nên có ≥ 3 pha:
+#   cùng lúc        : B(x,'roundKick',hit='body',strength='medium',after='land'), B(y,'roundKick',hit='body',strength='medium',**W_)  → 2 chân VA NHAU (clash)
+#   đáp trả tức thì : nhịp sau KHÔNG ghi after (mặc định 'contact') → ra đòn ngay khi đòn trước chạm/bị đỡ
+#   đánh trả trên không: sau air combo: B(x_bị_tung,'roundKick',hit='chest',strength='medium',react='airKnockback',after='near')
+#   ít đứng chờ     : đa số strength='medium' (bị trúng thì lộn đáp chân); 'heavy' chỉ ở khoảnh khắc lớn
 # Bùng sức (tăng tốc)  : B(x,'overdrive',after='free',speed=1.5,**{'for':10})
 # Khoảnh khắc chậm     : B(x,'slowmo',duration=0.15,scale=0.3,after=0.7)
 # Khối có sẵn          : knock_rush(x), launch_rush(x), air_clash(x), combo3(x), counter(y), lowhigh(x), standoff()

@@ -20,6 +20,7 @@ Ghi bởi bộ lọc kịch bản (HUONGDAN_KICHBAN.md). Mỗi lần lọc kịc
 | 11 | Camera: chưa chỉ định được từng cảnh ngoài `cam` cơ bản (wide/high/close) | — | 0 | camera tự động | thêm dolly / xoay quanh / split-screen | Thấp |
 
 ## Đã xong
+- Quăng duel không cần chụp-giật từ xa: áp sát để quăng bỏ tách người (đầu 2 thế đứng đổ tới chạm nhau), cho áp sát lại 1 lần; bác sĩ phim chữa hụt bằng `gap` thay vì chèn slideIn (2026-11-26)
 - 6 đòn đá kiếm hiệp từ mau3: whirlwindKick, butterflyKick, spinSweep, risingFlipKick, splitKick, divingKick (2026-11-26)
 - Vũ khí rơi từ trời giữa phim (`weaponDrop`), dao; snap theo `gap` của nhịp (2026-11-25)
 - Quăng duel luôn tạch (đầu đổ tới → chân cách ~330px) → `gripT` bỏ khe hở khi áp sát quăng (2026-11-25)

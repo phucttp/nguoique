@@ -776,8 +776,43 @@
   }
  },
  "X:Liên hoàn cước (v2)": {
-  "14": {
+  "22": {
+   "do": "splitKick",
+   "set": {
+    "maxWait": 4.5
+   },
+   "pre": [],
+   "why": "hạn chờ có chủ ý",
+   "lv": {
+    "wait": 1
+   }
+  },
+  "24": {
    "do": "flyingKick",
+   "set": {
+    "snap": false,
+    "after": "end"
+   },
+   "pre": [],
+   "why": "bỏ canh tầm; chờ tiếp đất; chờ động tác trước xong",
+   "lv": {
+    "facing": 2,
+    "whiff": 1
+   }
+  },
+  "38": {
+   "do": "spinSweep",
+   "set": {
+    "after": "end"
+   },
+   "pre": [],
+   "why": "chờ động tác trước xong",
+   "lv": {
+    "whiff": 1
+   }
+  },
+  "40": {
+   "do": "nStab",
    "set": {
     "after": "end"
    },

@@ -3,8 +3,8 @@
 #     (2 số đầu = duration của phim 1, phim 2 — truyền cho tools/filmgen.py)
 # Cách chữa lưu ở tools/film_fixes.json (filmgen tự áp khi sinh phim) → giữ được qua các lần sinh lại.
 # Bậc chữa (mỗi lần lỗi còn lặp lại ở cùng nhịp → lên 1 bậc):
-#   đòn hụt     : 1 chờ động tác trước xong (after:'end') → 2 chèn lướt sát sàn vào trước → 3 đổi thành pha NÉ có chủ đích
-#   thiếu tầm   : 1 chèn lướt vào trước → 2 đổi thành pha né có chủ đích
+#   đòn hụt     : 1 chờ động tác trước xong (after:'end') → 2 áp sát gần hơn (gap 190) → 3 đổi thành pha NÉ có chủ đích
+#   thiếu tầm   : 1 áp sát gần hơn (gap 190) → 2 đổi thành pha né có chủ đích
 #   quay sai    : 1 bỏ canh tầm (snap:false) → 2 chờ tiếp đất (after:'land') → 3 thành cú nhử (hit:'miss')
 #   rời đất gần : 1 chèn bật lùi lấy đà → 2 bỏ canh tầm
 #   chờ quá lâu : 1 hạn chờ có chủ ý (maxWait 4.5)
@@ -88,9 +88,9 @@ def treat(film, fixes, fb, b, kind, extra=None):
     act = None
     if d.get('special') and kind in ('whiff', 'range', 'overlap', 'takeoff') and lv > 1: return None   # chiêu đặc biệt: không chèn lướt / không đổi thành né (chỉ chờ động tác trước)
     if kind == 'whiff':
-        act = {1: lambda: (F['set'].__setitem__('after', 'end'), 'chờ động tác trước xong')[1], 2: lambda: (pre('slideIn'), 'chèn lướt vào trước')[1], 3: to_dodge}.get(lv)
+        act = {1: lambda: (F['set'].__setitem__('after', 'end'), 'chờ động tác trước xong')[1], 2: lambda: (F['set'].__setitem__('gap', 190), 'áp sát gần hơn (gap 190)')[1], 3: to_dodge}.get(lv)
     elif kind == 'range':
-        act = {1: lambda: (pre('slideIn'), 'chèn lướt vào trước')[1], 2: to_dodge}.get(lv)
+        act = {1: lambda: (F['set'].__setitem__('gap', 190), 'áp sát gần hơn (gap 190)')[1], 2: to_dodge}.get(lv)
     elif kind == 'facing':
         act = {1: lambda: (F['set'].__setitem__('snap', False), 'bỏ canh tầm')[1], 2: lambda: (F['set'].__setitem__('after', 'land'), 'chờ tiếp đất')[1],
                3: lambda: (F['set'].__setitem__('hit', 'miss'), F['unset'].extend(['react', 'big', 'down']), 'thành cú nhử')[2]}.get(lv)

@@ -1,4 +1,4 @@
-/* ================= combat/timeline.js — Phase 6: TIMELINE PHỐI HỢP 2 NGƯỜI =================
+﻿/* ================= combat/timeline.js — Phase 6: TIMELINE PHỐI HỢP 2 NGƯỜI =================
    Chỉ dùng khi combat:'v2'. Thay vì ghi mốc giây cho từng đòn, kịch bản ghi CHUỖI NHỊP; mỗi nhịp chạy khi điều kiện THẬT
    trong mô phỏng đã thoả (đòn trước đã chạm/hụt, đối thủ đã tiếp đất, đã đứng dậy, đã đủ gần…). Ngoài tầm → tự áp sát.
 
@@ -105,7 +105,7 @@ function fireBeat(w, X, beat) {
   e.air = isAir(me) || undefined;
   // đòn đánh trên mặt đất mà ngoài tầm → tự áp sát trước (nhịp tách 2 pha)
   const grappling = !!THROWS[beat.do] || beat.do === 'grab';
-  if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= (w.sc.pace === 'duel' ? 0 : 2)) X.approached = false;   // duel: áp sát 1 lần rồi quăng (không nhích tới lui)   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
+  if (X.approached && grappling && THROWS[beat.do] && Math.abs(other.x - me.x) > THROWS[beat.do].maxGap - 15 && (X.reApp = (X.reApp || 0) + 1) <= (w.sc.pace === 'duel' ? 1 : 2)) X.approached = false;   // duel: áp sát 1 lần rồi quăng (không nhích tới lui)   // quăng: áp sát xong mà khoảng cách giãn ra → áp sát lại
   if (!X.approached && beat.approach !== false && (e.hit || grappling) && !isAir(me) && !isAir(other) && me.stance === 'stand') {
     const need = beat.gap ?? (MOVE_GAP[beat.do] != null && w.sc.pace === 'duel' ? MOVE_GAP[beat.do] + 30 : MOVE_GAP[beat.do]) ?? (THROWS[beat.do] ? THROWS[beat.do].maxGap - 50 : beat.do === 'grab' ? 160 : null)   /* quăng: dừng ở tầm ôm vật (thân vừa chạm) — gần hơn thì tách thân đẩy đối thủ lùi */ ?? 220;
     const gap = Math.abs(other.x - me.x);
