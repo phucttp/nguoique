@@ -236,7 +236,7 @@ const PhraseBoard = (() => {
     const acts = [{t:0, lvl:2}], seconds = frames/fps;
     const script = {title:story.title, titleFor:0, events:[], fps, duration:seconds, scene:'bamboo', landscape:story.landscape || 'grove',
       actors:cast.map((c,i) => ({id:c.id, weapon:c.weapon, color:c.color, x:540+(i ? start : -start), y:1400, style:i ? 'blade' : 'brawler'})),
-      board:{rows, frames, cues, shots:Staging.shots(plan.phrases,rows,fps)}, combat:'v2', pace:'duel', physics:'cinematic', soft:true,
+      board:{rows, frames, cues, shots:Staging.shots(plan.phrases,rows,fps), ...(story.puppet?.length ? {puppet:story.puppet} : {})}, combat:'v2', pace:'duel', physics:'cinematic', soft:true,
       music:{bpm:132, acts, end:seconds}};
     const tuned = rehearse(script);
     const shots = plan.phrases.map(p => ({time:p.strikes[0].contact/fps, line:p.line, actor:'F'+p.strikes[0].contact,
@@ -251,6 +251,7 @@ const PhraseBoard = (() => {
       if (!ok) rows[cue.row].warnings.push('Đòn '+cue.do+' cần '+cue.expect+', thực tế '+result+'.');
       else if (Math.abs(off) > TOLERANCE) rows[cue.row].warnings.push('Đòn '+cue.do+' chạm lệch '+off+' khung.');
     }
+    for (const {frame,text} of Puppet.report(w)) rows.findLast(r => r.start <= frame)?.warnings.push('F'+frame+' '+text);
     return rows;
   }
   return {compile, prepare, observe, report, outcomes};

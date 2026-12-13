@@ -115,15 +115,17 @@ const FrameWriter = (() => {
       }
     }
     for(const c of cast)delete c.kneeling;
+    const puppet=PuppetScript.read(text,{a:cast[0].weapon,b:cast[1].weapon},frames);
     return {format:'stickman-next/1',mode:'frames',title,source:text,fps,frames,cast,sections,
-      landscape:/san da/.test(meta)?'court':'grove',...(/kieu dung\s*:\s*cau don/.test(meta)?{staging:'phrases'}:{})};
+      landscape:/san da/.test(meta)?'court':'grove',...(/kieu dung\s*:\s*cau don/.test(meta)?{staging:'phrases'}:{}),...(puppet.length?{puppet}:{})};
   }
   // Cắt một đoạn bảng để dựng thử, khung đầu của đoạn thành khung 0.
   function slice(story,from,to) {
     const part=story.sections.filter(r=>r.start>=from&&r.end<=to);
     if(!part.length||part[0].start!==from||part.at(-1).end!==to)throw Error('Đoạn F'+from+'–'+to+' cần trùng mốc của các hàng.');
     const sections=part.map(r=>({...r,start:r.start-from,end:r.end-from}));
-    return {...story,sections,frames:to-from+1};
+    const puppet=story.puppet?.filter(k=>k.frame>=from&&k.end<=to).map(k=>({...k,frame:k.frame-from,end:k.end-from}));
+    return {...story,sections,frames:to-from+1,...(puppet?{puppet}:{})};
   }
   return {read,validate,slice,plain};
 })();

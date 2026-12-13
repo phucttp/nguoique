@@ -7,14 +7,23 @@
 ## Đang ở đâu
 
 - Việc chính: nâng cấp chuyển động, vì phim Phá Cự Ly dựng từ bảng 120 hàng xem dở hơn phim cũ.
-- Plan đã được người dùng duyệt. **Bước 0 đã xong.** Bước 1 và 2 đã xong, người dùng đã xem và chốt. Bước 3 đã làm, chưa commit, chờ người dùng xem.
-- Nhánh `nang-cap-chuyen-dong`. Mốc trước khi chuyển thư mục: commit `4852458`.
+- Bước 0 đến 3 đã xong và commit. Thêm hai phần ngoài plan gốc theo yêu cầu người dùng:
+  - **Đối đòn** (`js/combat/duet.js`): đòn và thế đỡ theo cặp, gặp nhau tại một điểm, lực truyền qua người. Đã commit `c0c8948`.
+  - **Điều khiển rối** (`js/motion/puppet.js`, `js/motion/stances.js`, `js/writer/puppetscript.js`): biên kịch đặt điểm trên người theo khung. Đã commit.
+- Nhánh `nang-cap-chuyen-dong`. Chỉ commit trên máy, chưa push.
 
 ## Bước tiếp theo
 
-Người dùng xem `out/So-sanh-Pha-Cu-Ly-buoc3.mp4`. Đồng ý thì commit Bước 3 rồi làm Bước 4 phần Mixamo.
+1. Đặt điểm cho các chỗ còn lại của giây 10–20, đang làm. Hiện mới có 4 chỗ: F352, F369, F530, F542.
+2. Xem còn động tác nền nào xấu rồi mới chọn tệp Mixamo cần tải, ưu tiên lăn, trượt thấp, loạng choạng. Cần người dùng đọc điều khoản trong trình duyệt và tải 5 tệp FBX vào `tools/motion/mixamo/` (Git bỏ qua thư mục này). Blender 5.3 đã cài. Chưa thử đổi FBX trên tệp thật.
 
-Bước 4 đang cần: người dùng tải 5 tệp FBX bằng tài khoản Adobe vào `tools/motion/mixamo/` (Git bỏ qua thư mục này), cài Blender để đổi FBX sang BVH, và đọc điều khoản Mixamo trong trình duyệt vì trang Adobe chặn công cụ tự động.
+## Điều khiển rối
+
+- Cú pháp ở [DIEU_KHIEN_ROI.md](../guides/DIEU_KHIEN_ROI.md). Mốc của Phá Cự Ly nằm cuối `films/pha_cu_ly_bang.txt`.
+- Chạy sau `Duet.meet`, trước phép đo va chạm, nên điểm đặt có thể đổi kết quả đòn. Xem bảng duyệt sau khi sửa.
+- Lúc khựng hình, `Puppet.hold` vẫn cho đổi dáng từng khung.
+- Hướng trước và sau lấy theo `fTarget`. Lấy theo `fx` thì lúc xoay người tay chân bị lật chỗ.
+- Chân trụ trượt A / B 6,4 / 8,5%, đối đòn là 5,3 / 4,8%. Giật khớp 0,43 / 0,54 mỗi giây, đối đòn là 0 / 0. Kiểm thử 211/212.
 
 ## Kết quả Bước 3 (giây 10–20 của Phá Cự Ly)
 
@@ -69,6 +78,8 @@ Bước 4 đang cần: người dùng tải 5 tệp FBX bằng tài khoản Adob
 | 0 | Sắp lại thư mục | Xong 13/12/2026 |
 | 1 | Thước đo chuyển động | Xong 13/12/2026 |
 | 2 | Câu đòn, thử 10 giây | Xong 13/12/2026 |
-| 3 | Nối động tác và lực | Làm xong, chờ người dùng xem |
+| 3 | Nối động tác và lực | Xong 13/12/2026 |
+| 3b | Đối đòn | Xong 13/12/2026 |
+| 3c | Điều khiển rối | Xong 13/12/2026, đang đặt điểm hết giây 10–20 |
 | 4 | Mixamo trước, Kimodo sau, thử 5 động tác | Chưa làm |
 | 5 | Cả phim Phá Cự Ly | Chưa làm |

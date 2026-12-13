@@ -69,6 +69,7 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | [README Next](../../README.md) | Điểm vào, biên kịch và đạo diễn độc lập, xuất MP4, mở rộng gói chuyển động |
 | [Hướng dẫn kịch bản Next](../guides/HUONGDAN_KICHBAN.md) | TXT, JSON, ví dụ hai vai, điều kiện dựng và luồng Python |
 | [Hướng dẫn động tác và vũ khí Next](../guides/HUONGDAN_DONGTAC_VUKHI.md) | Hướng dẫn kỹ thuật kế thừa, thêm thư viện cách điệu và ba nhịp Phá Cự Ly |
+| [Điều khiển rối](../guides/DIEU_KHIEN_ROI.md) | Đặt điểm trên người theo khung, dáng có tên, nhịp, tọa độ theo chiều cao người |
 | [Studio](../guides/STUDIO.md) | Trình dựng tay, chỉnh dáng, bản nháp, độ cao và xuất events |
 | [Backlog Next](ENGINE_BACKLOG.md) | Khả năng hiện hành và các điểm cần hoàn thiện |
 | [BVH Next](../../tools/motion/bvh/README.md) | Gói bổ sung, hỗ trợ rig có tiền tố, mốc chuyển động và kiểm thử nhập |

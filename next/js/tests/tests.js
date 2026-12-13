@@ -937,6 +937,21 @@ const COMBAT_TESTS = [
     end: (w, acc) => { const L = (w.shotLog || []).map(e => e.mode), arr = L.includes('travel-arrive'), mid = L.includes('travel-mid');
       return [mid && arr && acc.seeds >= 2 && acc.jump < 60 && !!w.scene.tint && Math.abs(w.byId.A.x - w.byId.B.x) < 600, `trung gian ${mid} · tới ${arr} · đổi cảnh ${acc.seeds} · cách ${r0(Math.abs(w.byId.A.x - w.byId.B.x))} · giật ${r0(acc.jump)}`]; },
   },
+  ...[['ROI-01','bàn chân trước → giữa côn A','Điểm đặt bám đúng chỗ trên vũ khí đối thủ ở mọi khung của mốc'],
+      ['ROI-02','bàn tay sau → trước 900 cao 900','Điểm đặt ngoài tầm với phải được báo']].map(([id,order,name]) => ({
+    id, name, script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const s = FrameWriter.read(['FPS: 30','| Frame | A cầm côn | B cầm dao | Camera |','|---|---|---|---|','| 0–29 | A đứng thủ. | B bước tới. | Giữ khung. |',
+        '| 30–59 | A nâng côn đỡ. | B vung dao chém ngang. | Giữ khung. |','# ĐIỂM ĐẶT','F15–20 B: '+order].join('\n'));
+      s.staging = 'phrases';
+      const w = new World(parseScript(JSON.stringify(FrameBoard.compile(s).script)));
+      let worst = 0, seen = 0;
+      while (!w.done) { w.tick(); const f = (w.frame-1)/2, [a,b] = w.actors;
+        if (f >= 15 && f <= 20) { const p = Puppet.where(a,'mid'); seen++; worst = Math.max(worst, Math.hypot(p.x-b.J.footF.x, p.y-b.J.footF.y)); } }
+      const told = Puppet.report(w).length;
+      return id === 'ROI-01' ? [seen > 5 && (worst < 15 || told > 0), `lệch ${r0(worst)} px · báo ${told}`] : [told === 1, `báo ${told}`];
+    },
+  })),
   ...[['FILM-01', 'Cuồng chiến – Rừng tre', 60], ['FILM-02', 'Combo Overdrive', 60],
       ['FILM-03', 'Liên hoàn cước (v2)', 45], ['FILM-04', 'Lệch một nhịp', 30]].map(([id, nm, VL]) => ({
     id, name: `Phim "${nm}": đủ mọi nhịp, video ${VL}s ±10s, không giật, không dịch chuyển`,

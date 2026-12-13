@@ -274,3 +274,37 @@ Không bật slow motion liên tục. Chỉ sử dụng ở các khoảnh khắc
 ## 1. Hệ thống chuyển động
 
 Gi
+
+---
+
+# V. ĐIỂM ĐẶT
+
+Chỉ dùng khi dựng theo câu đòn. Số khung tính theo cả phim. Cách viết ở docs/guides/DIEU_KHIEN_ROI.md.
+
+B chạm vai A, A giật mình rụt vai, ngả đầu ra sau:
+
+F352–357 B: bàn tay sau → vai trước A; lưng cúi 22; đầu cúi 6; ra 10
+F354–357 A: lưng ngửa 2; đầu ngửa 4; vào 2
+F361–364 A: hông sau 24; lưng ngửa 32; đầu ngửa 24; vai trước → vai trước sau 26 cao 30; nhịp nổ; ra 10
+
+B đá xoay, co gối rồi mở hông duỗi chân vào thân côn, bị dội ngược:
+
+F369 B: dáng co người; nhịp lấy đà
+F376–378 B: dáng đá cao; bàn chân trước → giữa côn A; gối sau → hông sau 60 thấp 90; nhịp nổ
+F385 B: dáng bay co gối; bàn tay sau → (-0.6, 0.6); nhịp dội
+F376–378 A: lưng cúi 10; đầu cúi 8
+F384 A: hông cao 150; lưng ngửa 30; đầu ngửa 24; nhịp nổ; ra 12
+
+B luồn thấp hất dao, A chúc côn chặn và rút chân trước:
+
+F530–531 B: mũi dao → thân côn A trước 14; lưng cúi 52; đầu ngửa 34; bàn tay sau → vai sau sau 130 cao 30; nhịp nổ
+F530–531 A: lưng cúi 30; đầu cúi 22
+F534 A: bàn chân trước → trước 10 cao 70; lưng cúi 12; đầu cúi 26; nhịp nổ
+
+A ép côn đẩy, B bật ngửa rồi gập lại giữ thăng bằng:
+
+F542 A: hông sau 46; lưng ngửa 20; hông cao 168; đầu cúi 14; nhịp lấy đà
+F548–550 A: hông trước 40; lưng cúi 42; đầu ngửa 18; hông cao 156; nhịp nổ
+F548 B: lưng cúi 6; đầu cúi 12
+F553 B: lưng ngửa 30; đầu ngửa 10; bàn tay sau → vai sau sau 140 cao 60; nhịp nổ
+F561 B: dáng loạng choạng; bàn tay sau → (-0.4, 0.6); nhịp mềm; ra 12

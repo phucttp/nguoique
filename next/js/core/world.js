@@ -50,6 +50,7 @@ class World extends WorldFX {
     if (this.freeze > 0) {                       // HITSTOP: nhân vật + hạt khựng lại, chỉ camera rung
       this.freeze--;
       for (const a of this.actors) { a.prevJ = a.J; a.prevRest = a.rest; }
+      Puppet.hold(this);
       this.updateCam(true);
       return;
     }

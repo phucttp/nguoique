@@ -71,6 +71,9 @@ next/
 | Cách hiểu một câu trong bảng | `js/writer/framewriter.js` |
 | Cách gộp hàng thành đòn | `js/director/phrases.js` |
 | Góc máy, khoảng cách | `js/director/staging.js` |
+| Cặp đòn và thế đỡ | `js/combat/duet.js` |
+| Dáng gọi bằng tên trong kịch bản | `js/motion/stances.js` |
+| Câu lệnh đặt điểm | `js/writer/puppetscript.js`, điểm và dây ở `js/motion/puppet.js` |
 | Vũ khí | `js/combat/weapons.js` |
 | Bối cảnh | `js/render/` |
 
