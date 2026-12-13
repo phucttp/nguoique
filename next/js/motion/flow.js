@@ -217,7 +217,8 @@ const Flow = (() => {
       const high = Math.max(0,at(T.a,'y',q),at(T.b,'y',q));
       x += k*(p+o)/2; z += k*clamp(Math.min(W/(Math.abs(p-o)+c.side),(w.sc.ground-150)/(high+430)),c.min,c.max); n += k;
     }
-    const cut = !w._camShot; w._camShot = c;
+    const cut = !w._camShot || c.steady;  // steady: đi đúng đường đã làm mượt, không trễ theo lò xo
+    w._camShot = c;
     return {x:x/n, z:z/n, y:0, rot:0, cut};
   }
   // Cỡ cảnh theo tên của `duelShot`. Đổi mục là cắt cứng sang bố cục mới, trong một cảnh thì máy vẫn bám người.

@@ -89,6 +89,9 @@
 - Bài học: A đứng đỡ một chỗ thì cả phim đơ, hai người phải cùng di chuyển. Không lặp đòn trong một đoạn. Khựng hình và quay chậm nhiều cũng gây đơ.
 - Máy quay: người dùng chê bản 3 cắt 12 lần là loạn mắt, người quá to. Bản 4 dùng `flow.tall`: một máy liền, không cắt, không nghiêng, cỡ 0,66–0,86, đánh lên cao nhiều tầng. `cam` có `shot` vẫn còn trong engine nhưng chưa dùng cho phim nào.
 - Dáng: `flow.softSpine` vẽ lưng cong, cổ dài 32 px, đầu bằng 84%. Dùng vì người dùng chê đầu dính lưng và rụt vào vai. Phim thử 5 giây chưa bật.
+- Giây 10–20: `films/soan/pha_cu_ly_2.py` → `films/pha_cu_ly_2.json`, chờ người dùng duyệt. Dáng đổi liên tục, hiếm khi về thế thủ, có nằm trượt, đạp từ dưới đất và phá thế hất B ra xa.
+- Thư viện cú nhảy: `films/soan/nhay.py`. Người dùng chê mọi cú nhảy chỉ có một dáng, nên mỗi kiểu có thế dậm và chuỗi dáng trên không riêng: `goi`, `dam`, `lonsau`, `dap`, `sao`, `vang`, `banhxe`. Giây 0–10 chưa dùng.
+- `flow.tall.steady`: máy đi đúng đường đã làm mượt, không trễ theo lò xo, để người không lọt khỏi khung khi bị hất nhanh.
 
 ## Số nền (đo 13/12/2026, trên `7dd084f`)
 
