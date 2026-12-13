@@ -1,5 +1,5 @@
 # Phim: LIÊN HOÀN CƯỚC (v2) — lật kèo, ĐỔI ĐÒN LIÊN TỤC (2 người cùng đánh), đá kiếm hiệp, dao từ trời.
-# Chạy: python -I -X utf8 tools/phim.py films/lien_hoan_cuoc.py
+# Chạy: python -I -X utf8 tools/film/phim.py films/lien_hoan_cuoc.py
 NAME = 'Liên hoàn cước (v2)'; TITLE = 'LIÊN HOÀN CƯỚC'; SUB = 'Lật kèo · 45s'; TARGET = 45
 STYLE_RED = 'brawler'; STYLE_BLUE = 'kungfu'; BPM = 165
 # Nguyên tắc nhịp: đòn đáp trả mặc định after='contact' (ra ngay khi đòn trước chạm) · with=True = CÙNG LÚC (đổi đòn / va chân)

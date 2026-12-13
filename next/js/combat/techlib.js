@@ -1,5 +1,5 @@
 /* ================= combat/techlib.js — Phase 8: DANH MỤC KỸ THUẬT + DỰNG KỊCH BẢN XEM TRƯỚC =================
-   Dùng bởi trình duyệt kỹ thuật (js/techbrowser.js) và bộ test. Không phụ thuộc giao diện.
+   Dùng bởi trình duyệt kỹ thuật (js/ui/techbrowser.js) và bộ test. Không phụ thuộc giao diện.
    buildTechScript(opt)  → kịch bản combat v2 xem trước 1 kỹ thuật (A làm, B nhận)
    buildSeqScript(items) → kịch bản 1 chuỗi nhiều kỹ thuật của 2 người (exchange)
    opt: { tech, by:'a'|'b', gap, mirror, dur, height, rot, turns, force, strength, physics, defense, reverse, approach } */

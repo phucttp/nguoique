@@ -4,6 +4,9 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
+- **Ba chỗ còn phụ thuộc ngược, giữ nguyên ở Bước 0** để không đổi cách chạy: `core/world.js` gọi `FrameBoard`, `core/script.js` và `motion/motioncast.js` gọi `Studio`. Gỡ khi sửa tới phần đó, mã mới không thêm chỗ nào nữa.
+- **`studio.js` nằm ở `director/`** vì nó dựng phim, chỉ bảng điều khiển `studiopanel.js` nằm ở `ui/`.
+
 - **Thử 10 giây trước khi làm cả phim.** Dùng giây 10–20 của Phá Cự Ly, đặt cạnh bản cũ. Người dùng thấy hơn hẳn mới làm tiếp. *Người dùng chốt.*
 - **Chia mã theo thư mục module, có thư mục tài liệu và bộ nhớ** để phiên sau đọc là biết dự án đang ở đâu. *Người dùng yêu cầu.*
 - **Giữ `<script>` thường, chưa dùng ES module.** Engine mở thẳng bằng `file://`, trình duyệt chặn ES module ở đó. Thứ tự nạp chỉ khai báo trong `index.html`. *Đề xuất.*

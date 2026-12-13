@@ -1,6 +1,6 @@
 # MẪU PHIM + BẢNG LỌC KỊCH BẢN — đọc file này (không cần đọc cả filmgen) khi nhận kịch bản mới.
 # Quy trình: 1) LỌC kịch bản của khách theo bảng dưới (ý nào không làm được → đổi sang thứ tương đương, ghi chú lại báo khách)
-#            2) chép file này thành films/<ten>.py, viết ACTS   3) python -I -X utf8 tools/phim.py films/<ten>.py  (tự chữa lỗi, canh độ dài, mở phát)
+#            2) chép file này thành films/<ten>.py, viết ACTS   3) python -I -X utf8 tools/film/phim.py films/<ten>.py  (tự chữa lỗi, canh độ dài, mở phát)
 #
 # ===== BẢNG LỌC (cái gì engine làm CHẮC) =====
 # Đá: lowKick, roundKick, sideKick, frontKick, spinHeelKick, tornadoKick, flyingKick, flyingKnee, pushKick, axeKick, kick540

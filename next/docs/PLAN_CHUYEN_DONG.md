@@ -24,21 +24,21 @@ Một **câu đòn** gồm người đánh, đòn, mốc chạm, kết quả mon
 next/
   index.html            nơi duy nhất khai báo thứ tự nạp của engine
   js/
-    core/               math, world (tách từ main), đọc JSON dựng
+    core/               math, world, script (đọc JSON dựng)
     character/          khung xương, IK, dáng
     motion/             chiêu keyframe, mocap, bộ chọn clip
       blend.js          nối động tác theo quán tính          (mới)
       force.js          thứ tự hông → vai → tay → vũ khí     (mới)
     combat/             giữ như hiện nay
     writer/             framewriter, screenplay, screenwriter
-    director/           duelstory, frameboard
+    director/           duelstory, frameboard, studio, phim dựng sẵn
       phrases.js        hàng → câu đòn                       (mới)
       staging.js        khoảng cách và máy                   (mới)
     render/             cảnh, hiệu ứng, ink, xuất video
     audio/
-    ui/                 giao diện, studio, duyệt kịch bản
+    ui/                 giao diện, duyệt kịch bản, bảng Studio
     quality/            thước đo chuyển động                 (mới)
-    tests/
+    tests/              kiểm thử, audit
   motions/              từ khóa → nhóm clip
   films/                kịch bản
   tools/
@@ -46,7 +46,7 @@ next/
     motion/             BVH, Kimodo, gộp kho
     test/
   docs/
-    memory/             TRANG_THAI, QUYET_DINH, BO_NHO (MEMORY.md hiện nay)
+    memory/             TRANG_THAI, QUYET_DINH, BO_NHO, ENGINE_BACKLOG
     guides/             hướng dẫn kịch bản, động tác, Studio
     research/
   out/                  video, không đưa vào git
