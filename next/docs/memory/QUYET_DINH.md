@@ -4,7 +4,7 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
-- **Mixamo trước, Kimodo sau ở Bước 4.** *Người dùng chốt.* Adobe cho dùng miễn phí bản quyền trong phim thương mại, cấm phát tán tệp gốc và cấm dùng để huấn luyện AI. Vì vậy không đưa tệp Mixamo lên repo công khai. Cần đọc lại điều khoản trước khi tải.
+- **Mixamo trước, Kimodo sau ở Bước 4.** *Người dùng chốt.* Adobe cho dùng miễn phí bản quyền trong phim thương mại, cấm phát tán tệp gốc và cấm dùng để huấn luyện AI. Vì vậy không đưa tệp Mixamo lên repo công khai. Các ý này lấy từ kết quả tìm kiếm, chưa đọc được trang gốc vì Adobe trả 403. Cần đọc điều khoản trong trình duyệt trước khi tải.
 - **Đòn phải hụt thì dùng khoảng cách hoặc hạ người thật**, không tắt phép đo va chạm. Cách né không thoát được thì diễn thử đổi sang lùi né.
 - **Ba chỗ còn phụ thuộc ngược, giữ nguyên ở Bước 0** để không đổi cách chạy: `core/world.js` gọi `FrameBoard`, `core/script.js` và `motion/motioncast.js` gọi `Studio`. Gỡ khi sửa tới phần đó, mã mới không thêm chỗ nào nữa.
 - **`studio.js` nằm ở `director/`** vì nó dựng phim, chỉ bảng điều khiển `studiopanel.js` nằm ở `ui/`.

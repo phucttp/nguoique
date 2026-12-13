@@ -1045,6 +1045,7 @@ function runMove(a, w, m, p, I, upperOnly) {
   const EV = m.ev || {};
   // Chậm ở giữa ô, bù thời gian ở hai đầu để giữ mốc hình kế tiếp.
   if(EV.retime)p+=.55*Math.sin(TAU*p)/TAU;
+  if (!upperOnly) p = Force.time(w, m, p);
   const d = m.def, out = { face: faceAt(d.face, p) };
   if (d.mocap) return runMocap(a, w, m, p, I, out);
   if (d.hang && m.hangTop != null) {                             // nhảy lên → bám mép (đu nhẹ) → buông rơi xuống
@@ -1069,6 +1070,7 @@ function runMove(a, w, m, p, I, upperOnly) {
     a.yOff = m.y0 * (1 - Ease.easeInQuad(seg(p, 0, 0.4)));
   }
   const P = sampleKeys(d.keys, p, I);
+  if (!upperOnly) Force.lead(w, m, p, I, P);
   if (d.ink) {
     sampleInk(a, w, m, p, P);
     out.raw = true;

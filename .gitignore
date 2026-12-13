@@ -3,6 +3,8 @@ Video/
 tools/bvh/data/*.bvh
 tools/roto/*.mp4
 tools/roto/out/
+# tệp gốc Mixamo, không phát tán
+next/tools/motion/mixamo/
 __pycache__/
 *.pyc
 _s_*.png

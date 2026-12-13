@@ -58,7 +58,8 @@ const Phrases = (() => {
     const low = /thap/.test(mine.text);
     if (move === 'ribbonFlurry') return ['nBackSlash','nSlash','nBackSlash'];
     if (move === 'doubleRibbon') return ['nBackSlash','nSlash'];
-    if (airborne) return [/vong/.test(mine.text) ? 'butterflyKick' : 'tornadoKick'];
+    // Đá bướm vừa lộn vừa xoay ngang nên thân lật bên trong một khung. Đá xoáy giữ được dáng.
+    if (airborne) return ['tornadoKick'];
     if (move === 'sideKick' && /vong/.test(mine.text)) return ['roundKick'];
     if (move === 'staffHeavySweep') {
       if (foeMove === 'knifeSlipIn') return ['staffHighSweep'];     // quét ngang đầu để người kia chui dưới
@@ -106,11 +107,10 @@ const Phrases = (() => {
         used[n+1][1-i] = true;
       }
       // Đòn bay chạm sớm để còn tiếp đất. Đối thủ vừa lăn hay đáp thì đòn kế chờ tới cuối hàng.
-      if (airborne) contact = r.start + (next && cells[n+1][i].move === 'roll' ? 1 : 8);
+      if (airborne) contact = r.start + (next && cells[n+1][i].move === 'roll' ? 1 : 4);
       else if (n && cells[n-1][1-i].move === 'roll') contact = r.end;
-      const landed = n && cells[n-1][i].move === 'airLand';
       const step = names.length > 1 ? Math.max(8, Math.round((r.end - r.start + 6) / names.length)) : 0;
-      const first = names.length > 1 ? r.start + (landed ? 7 : 4) : contact;
+      const first = names.length > 1 ? r.start + 4 : contact;
       const heavy = airborne || impactWords.test(cam) || reply.react === 'airKnockback';
       phrases.push({
         row:n, line:r.line, by:ids[i], to:ids[1-i], act:r.act,

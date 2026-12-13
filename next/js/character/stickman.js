@@ -177,7 +177,9 @@ class Actor {
     const t = w.t;
     this.ink = null;
     this.prevJ = this.J;
-    const I = this.basePose(t);
+    const flow = Blend.on(w);
+    if (flow) Blend.begin(this);
+    const I = flow ? Blend.ready(this.basePose(t), this) : this.basePose(t);
     const target = { ...I };
     let mp = null, up = null, slashing = false, yaw = null;
     const downish = this.stance === 'down' || /Pain|lie/.test(this.stance);
@@ -593,7 +595,7 @@ class Actor {
   // Tính theo bước mô phỏng để tua và xuất phim có cùng dáng nghỉ.
   stepRest(w) {
     this.prevRest = this.rest;
-    const still = this.stance === 'stand' && !this.motion && !this.upper &&
+    const still = !Blend.on(w) && this.stance === 'stand' && !this.motion && !this.upper &&
       !this.ink && !this.phys && !this.koPant && !this.yOff && !this.grab &&
       !w.attacks.some(r => r.T === this) && !w.pendingHits.some(r => r.target === this);
     this.rest = clamp01(this.rest + (still ? DT / 0.3 : -DT / 0.1));

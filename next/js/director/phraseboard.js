@@ -111,7 +111,7 @@ const PhraseBoard = (() => {
       }
       case 'doubleVeer': return go('doubleVeer',gap-want,Math.min(room,full));
       case 'knifeSlipIn': return go('knifeSlipIn',Math.max(40,gap-(cue.gap || Staging.GAP.close)),cue.len || Math.min(Math.max(room,.5),.8),deepSlide());
-      case 'roll': return go('roll',Math.min(150,gap-want),Math.min(Math.max(room,.45),full));
+      case 'roll': return go('roll',Math.min(150,gap-want),Math.min(Math.max(room,.36),full));
       case 'backstep': return go('backstep',-110,full);
       case 'backLeap': return go('backLeap',-210,full);
       case 'skidStop': return go('skidStop',-90,Math.min(room,full));

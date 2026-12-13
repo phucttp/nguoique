@@ -7,12 +7,28 @@
 ## Đang ở đâu
 
 - Việc chính: nâng cấp chuyển động, vì phim Phá Cự Ly dựng từ bảng 120 hàng xem dở hơn phim cũ.
-- Plan đã được người dùng duyệt. **Bước 0 đã xong.** Bước 1 và 2 đã xong, người dùng đã xem và chốt. Đang làm Bước 3.
+- Plan đã được người dùng duyệt. **Bước 0 đã xong.** Bước 1 và 2 đã xong, người dùng đã xem và chốt. Bước 3 đã làm, chưa commit, chờ người dùng xem.
 - Nhánh `nang-cap-chuyen-dong`. Mốc trước khi chuyển thư mục: commit `4852458`.
 
 ## Bước tiếp theo
 
-Bước 3: giảm trượt chân và giật khớp ở luồng câu đòn. Sau đó Bước 4, Mixamo trước, Kimodo sau.
+Người dùng xem `out/So-sanh-Pha-Cu-Ly-buoc3.mp4`. Đồng ý thì commit Bước 3 rồi làm Bước 4 phần Mixamo.
+
+Bước 4 đang cần: người dùng tải 5 tệp FBX bằng tài khoản Adobe vào `tools/motion/mixamo/` (Git bỏ qua thư mục này), cài Blender để đổi FBX sang BVH, và đọc điều khoản Mixamo trong trình duyệt vì trang Adobe chặn công cụ tự động.
+
+## Kết quả Bước 3 (giây 10–20 của Phá Cự Ly)
+
+| Số đo, A / B | Cũ | Bước 2 | Bước 3 |
+| --- | --- | --- | --- |
+| Chân trụ trượt | 6,3 / 16,8% | 22,6 / 26,9% | 4,2 / 11,6% |
+| Giật khớp mỗi giây | 0,2 / 2,01 | 0,76 / 3,15 | 0 / 0,11 |
+| Đứng yên | 30,6 / 3,7% | 15,7 / 3,3% | 15 / 0,7% |
+
+- `js/motion/blend.js`: nhấc chân bước thay cho kéo lê, gối và khuỷu đổi bên dần, thế thủ hạ thấp giữa các đòn. `js/motion/force.js`: hông đi trước tay, đòn nặng ghìm lấy đà lâu rồi bung nhanh. Cả hai chỉ chạy trong luồng câu đòn.
+- Số trượt chân không tính các cú lướt có chủ ý như `knifeSlipIn`.
+- 12 phim và kịch bản cũ cho cùng khớp xương và pixel mẫu như `9ff6514`. Kiểm thử và audit giống số nền.
+- Cú đá bay thứ hai dùng `tornadoKick` giống cú đầu, vì `butterflyKick` lật thân trong một khung.
+- Chưa thử dáng sắc nét kiểu Hồi quang.
 
 ## Kết quả Bước 1–2 (giây 10–20 của Phá Cự Ly)
 
@@ -53,6 +69,6 @@ Bước 3: giảm trượt chân và giật khớp ở luồng câu đòn. Sau �
 | 0 | Sắp lại thư mục | Xong 13/12/2026 |
 | 1 | Thước đo chuyển động | Xong 13/12/2026 |
 | 2 | Câu đòn, thử 10 giây | Xong 13/12/2026 |
-| 3 | Nối động tác và lực | Chưa làm |
+| 3 | Nối động tác và lực | Làm xong, chờ người dùng xem |
 | 4 | Mixamo trước, Kimodo sau, thử 5 động tác | Chưa làm |
 | 5 | Cả phim Phá Cự Ly | Chưa làm |
