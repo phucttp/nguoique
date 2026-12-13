@@ -11,13 +11,13 @@ while(!w.done&&f<4000){const s=w.step;w.tick();f++;const c=w.cam,g=w.sc.ground;
  if(w.step===s)continue;let dong=0;
  for(const a of w.actors){const J=a.J;H[a.id].push({t:w.t,h:g-J.pelvis.y,y:-a.yOff});
   for(const k of K){const p=J[k],l=P[a.id+k];if(l){const v=[p.x-l.x,p.y-l.y],q=V[a.id+k];dong=Math.max(dong,Math.hypot(...v));if(q){const d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d>110)giat.push([w.t,a.id+' '+k,Math.round(d)])}V[a.id+k]=v}P[a.id+k]={...p}}
-  const G=weaponGeom(a);if(G.D.twoHand){const h=J.handB,d=Math.abs((h.x-G.grip.x)*G.dir.y-(h.y-G.grip.y)*G.dir.x);if(d>6)tay++}}
- if(dong<3)yen++;else{if(yen*DT>.12)dai.push([w.t,'',+(yen*DT).toFixed(2)]);yen=0}
+  const G=weaponGeom(a);if(G.D.twoHand&&!a._free){const h=J.handB,d=Math.abs((h.x-G.grip.x)*G.dir.y-(h.y-G.grip.y)*G.dir.x);if(d>6)tay++}}
+ if(dong<3&&w.t>(w.sc.flow.intro?.go?.[0]||0))yen++;else{if(yen*DT>.12)dai.push([w.t,'',+(yen*DT).toFixed(2)]);yen=0}
  for(const c of C)if(Math.abs(w.t-c.t)<DT*.51){const a=w.byId[c.by],b=w.actors.find(x=>x!==a),part=c.part||'vk',p=c.part?a.J[part]:weaponGeom(a).at(c.s);let q=b.J[c.to];
   if(c.to==='weapon'){const G=weaponGeom(b);q=G.at(clamp((p.x-G.grip.x)*G.dir.x+(p.y-G.grip.y)*G.dir.y,G.D.seg.from,G.D.seg.to))}
   const d=Math.round(D(p,q)),ten=c.by+' '+part+'>'+c.to;if(d>(c.short?55:25))cham.push([c.t,ten,d]);
   const foot=/foot/.test(part),m=foot?part:c.part?part:'handF',u=foot?D(a.J[m],a.J.pelvis)/(DIM.thigh+DIM.shin):D(a.J[m],a.J['shoulder'+m.slice(-1)])/(DIM.upper+DIM.fore);
-  if(u<(foot?.88:!c.part&&weaponGeom(a).D.twoHand?.65:.85))vuon.push([c.t,ten,Math.round(u*100)+'%'])}}
+  if(!c.step&&u<(foot?.88:!c.part&&weaponGeom(a).D.twoHand?.65:.85))vuon.push([c.t,ten,Math.round(u*100)+'%'])}}
 const gan=(id,t0,t1)=>H[id].filter(q=>q.t>=t0&&q.t<=t1),thap=L=>Math.min(...L.map(q=>q.h)),cao=L=>Math.max(...L.map(q=>q.h)),do_=[],nhun=[],dap=[];
 let nd=0;for(const c of C)if(c.to==='weapon'){const o=c.by==='a'?'b':'a',L=gan(o,c.t-.001,c.t+.15);if(!L.length||L.some(q=>q.y>6))continue;nd++;const h=thap(L);if(h>140)do_.push([c.t,o+' đỡ',Math.round(h)])}
 let nn=0,nl=0;for(const id of ['a','b']){const L=H[id];for(let i=1;i<L.length;i++){

@@ -1,0 +1,2263 @@
+{
+ "phai": {
+  "tinhtuc": {
+   "ten": "Phái Tinh Túc",
+   "nguoi": "Đỏ, đoản đao",
+   "tinh_cach": "Hiểm, nhanh, dùng độc và ám khí, áp sát rồi hút công lực",
+   "dau_an": "khói độc xanh lục, lửa Bích Lân"
+  },
+  "thieulam": {
+   "ten": "Phái Thiếu Lâm",
+   "nguoi": "Xanh, trường côn",
+   "tinh_cach": "Chính trực, vững tấn, đòn nặng, lấy thủ làm gốc rồi phản công",
+   "dau_an": "kim quang, chuông khí, sóng âm, đất nứt"
+  }
+ },
+ "thuc": [
+  {
+   "ma": "tt_doc_dao_1",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ nhất: Bích Lân Độc Áp",
+   "khung": [
+    {
+     "ten": "Khởi thế - Tụ độc",
+     "chu_thich": "Thủ thế Tinh Túc, đao bốc khí độc",
+     "chieu": "tu_doc"
+    },
+    {
+     "ten": "Quỷ ảnh áp sát",
+     "chu_thich": "Lướt thấp tiếp cận, vệt khói độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Phi đao độc",
+     "chu_thich": "Phóng đao độc tầm xa quấy rối",
+     "chieu": "am_khi"
+    },
+    {
+     "ten": "Côn gạt ám khí",
+     "chu_thich": "Xanh xoay gậy gạt ám khí, khói độc bốc",
+     "chieu": "lien_chau_ho_the"
+    },
+    {
+     "ten": "Luồn đòn bọc sườn",
+     "chu_thich": "Đỏ luồn dưới tầm gậy, lách sát sườn",
+     "chieu": "chui_con_dam_bung"
+    },
+    {
+     "ten": "Khóa côn tước đà",
+     "chu_thich": "Khóa chặt thân gậy, bộc phát Hóa Công",
+     "chieu": "chup_con_giang"
+    },
+    {
+     "ten": "Cắt gân hạ bộ",
+     "chu_thich": "Độc đao chém thấp vào chân đối thủ",
+     "chieu": "dam_co_cat_dui"
+    },
+    {
+     "ten": "Leo người bẻ góc",
+     "chu_thich": "Leo người, khống chế thân trên",
+     "chieu": "leo_cuoi_vai"
+    },
+    {
+     "ten": "Bích Lân Quỷ Hỏa",
+     "chu_thich": "Song đao phát độc hỏa chí mạng",
+     "chieu": ""
+    },
+    {
+     "ten": "Đoạt thế dứt điểm",
+     "chu_thich": "Xanh ngã gục, Đỏ thu thế kết thúc chiêu",
+     "chieu": ""
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_2",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ hai: Liên Châu Hủ Cốt",
+   "khung": [
+    {
+     "ten": "Hoàn thế - Kết độc",
+     "chu_thich": "Đỏ vặn thế kết độc, khói độc lan rộng mặt đất",
+     "chieu": "tu_doc"
+    },
+    {
+     "ten": "Liên châu ám khí",
+     "chu_thich": "Xoay người phóng liên tiếp ám khí tẩm độc",
+     "chieu": "lien_chau_ho_the"
+    },
+    {
+     "ten": "Côn múa phá độc",
+     "chu_thich": "Xanh xoay côn thành khiên, gạt phăng ám khí",
+     "chieu": "lien_chau_ho_the"
+    },
+    {
+     "ten": "Quỷ ảnh độn vụ",
+     "chu_thich": "Đỏ lặn mất vào khói độc, áp sát từ góc tối",
+     "chieu": ""
+    },
+    {
+     "ten": "Đột kích phá túc",
+     "chu_thich": "Từ trong màn khói đột kích, chém thấp vào chân",
+     "chieu": "dam_co_cat_dui"
+    },
+    {
+     "ten": "Đỡ đao đoạt tấn",
+     "chu_thich": "Xanh kịp găm gậy chặn đao, thế giằng co",
+     "chieu": "quy_goi_do_dam"
+    },
+    {
+     "ten": "Hóa Công thấu cốt",
+     "chu_thich": "Vận Hóa Công Đại Pháp, hút kiệt lực đối thủ",
+     "chieu": "hoa_cong"
+    },
+    {
+     "ten": "Thừa cơ đoạt bộ",
+     "chu_thich": "Đối thủ suy kiệt, Đỏ lướt vòng ra sau lưng",
+     "chieu": "lon_qua_dau"
+    },
+    {
+     "ten": "Bích Lân song sát",
+     "chu_thich": "Song đao chém chéo, bộc phát Bích Lân Hỏa",
+     "chieu": ""
+    },
+    {
+     "ten": "Tinh Túc bế thức",
+     "chu_thich": "Xanh gục ngã, Đỏ thu đao kết thúc thức thứ hai",
+     "chieu": ""
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_3",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ ba: Bích Lân Độc Vụ Phi Thiên",
+   "khung": [
+    {
+     "ten": "Tụ kình - Hóa độc",
+     "chu_thich": "Tụ kình bộc độc, khói độc cuộn xoáy quanh thân",
+     "chieu": "tu_doc"
+    },
+    {
+     "ten": "Đạp đà phi thiên",
+     "chu_thich": "Bật nhảy vọt lên cao, đạp gió tung đao",
+     "chieu": ""
+    },
+    {
+     "ten": "Phi đao quấy nhiễu",
+     "chu_thich": "Trên không phóng liên hoàn ám khí xuống",
+     "chieu": ""
+    },
+    {
+     "ten": "Côn múa bạt ám khí",
+     "chu_thich": "Xanh vung gậy múa tròn phá ám khí",
+     "chieu": "lien_chau_ho_the"
+    },
+    {
+     "ten": "Không chiến giáng thế",
+     "chu_thich": "Đỏ xé khói độc lao chúc xuống từ trên không",
+     "chieu": ""
+    },
+    {
+     "ten": "Đỡ đòn giằng co",
+     "chu_thich": "Xanh dựng gậy đỡ chém từ trên cao",
+     "chieu": "nhay_bo_dung_con"
+    },
+    {
+     "ten": "Đu người Hóa Công",
+     "chu_thich": "Đu người khống chế, vận Hóa Công Đại Pháp",
+     "chieu": ""
+    },
+    {
+     "ten": "Đạp ngã phá thế",
+     "chu_thich": "Đạp đà văng ngược, chém bồi phá thế thủ",
+     "chieu": "xoay_da_ngang"
+    },
+    {
+     "ten": "Bích Lân bạo phát",
+     "chu_thich": "Bộc phát Bích Lân Hỏa chí mạng",
+     "chieu": ""
+    },
+    {
+     "ten": "Tinh Túc thâu thế",
+     "chu_thich": "Đối thủ gục ngã, Đỏ thu thế Tinh Túc",
+     "chieu": ""
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_4",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ tư: Trừu Tủy Đoạt Mệnh",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7.png",
+   "khung": [
+    {
+     "ten": "Tụ độc chưởng đao",
+     "chu_thich": "Đỏ kẹp đao ngược, tay kia tụ độc khí Trừu Tủy Chưởng",
+     "chieu": "tu_doc",
+     "xanh": "Xanh đứng tấn bên phải, hai tay giữ trường côn chéo qua ngực, đầu phải cao hơn.",
+     "do": "Đỏ hạ tấn rộng, gối trước gập và chân sau duỗi về trái. Thân quay phải, một tay kéo đao về sau với mũi chếch lên trái, tay kia nâng bàn tay mở trước mặt.",
+     "cham": "",
+     "hieu_ung": "Khói lửa cuộn quanh bàn tay mở của Đỏ, dải khói vắt sau vai và vòng bụi dưới chân."
+    },
+    {
+     "ten": "Lướt thấp né côn",
+     "chu_thich": "Xanh quét ngang trường côn, Đỏ cúi thấp lướt qua",
+     "chieu": "chui_con_dam_bung",
+     "xanh": "Xanh đứng chân rộng, thân quay trái, hai tay giữ côn gần ngang, đầu trái cao hơn một chút.",
+     "do": "Đỏ cúi thấp dưới côn, chân sau kéo dài sát sàn, gối trước gập. Một tay kéo đao về trái, tay kia hạ gần gối với mũi đao chếch lên phải.",
+     "cham": "",
+     "hieu_ung": "VÚT! Cung quét trên côn, bụi và nét tốc độ sau Đỏ."
+    },
+    {
+     "ten": "Điểm huyệt cổ tay",
+     "chu_thich": "Đỏ vỗ độc chưởng điểm trúng cổ tay cầm côn",
+     "chieu": "",
+     "xanh": "Xanh xoay thân về trái, hai tay còn giữ côn chéo xuống phải, tay gần Đỏ nằm cạnh cụm tia trắng.",
+     "do": "Đỏ nghiêng sang phải, hai chân tách, bàn chân khuất dưới mép khung. Một tay giữ đao thấp cạnh hông với mũi hướng xuống trái, tay mở còn lại vươn sang phải trong dải khói.",
+     "cham": "Bàn tay Đỏ và tay cầm côn của Xanh gặp nhau ở cụm tia trắng.",
+     "hieu_ung": "BỤP! Tia trắng hình sao và khói dựng lên quanh bàn tay Đỏ."
+    },
+    {
+     "ten": "Độc khí xâm nhập",
+     "chu_thich": "Độc khí lan dọc cánh tay khiến Xanh tê cứng",
+     "chieu": "",
+     "xanh": "Xanh ngả người về phải, miệng mở, một cánh tay duỗi lỏng về trái, tay còn lại giữ côn thấp qua hông.",
+     "do": "Đỏ đứng tấn bên trái, hai chân tách, thân quay phải. Một lưỡi đao hướng xuống trái cạnh hông, lưỡi còn lại chúc xuống từ tay trước.",
+     "cham": "Dải khói sẫm chồng lên cánh tay và vai Xanh.",
+     "hieu_ung": "XÈO! Khói uốn từ khoảng giữa hai người qua cánh tay Xanh, nét rung cạnh vai và đầu."
+    },
+    {
+     "ten": "Rạch chéo phá thủ",
+     "chu_thich": "Đỏ vung đoản đao rạch chéo phá vỡ thế thủ",
+     "chieu": "",
+     "xanh": "Xanh ngả về phải, một tay mở gần vai, tay kia giữ phần thấp của trường côn đang dựng chéo trước thân.",
+     "do": "Đỏ hạ thấp bên trái, hai chân choãi, phần dưới khuất khỏi khung. Một tay dang về trái với đao chúc xuống, tay kia đưa lên phải theo cung vung.",
+     "cham": "Vệt quét sáng cắt qua đường chéo của côn trước Xanh.",
+     "hieu_ung": "XOẸT! Cung chém trắng rộng quét từ dưới trái lên trên phải, nét rung cạnh Xanh."
+    },
+    {
+     "ten": "Kẹp côn thúc gối",
+     "chu_thich": "Kẹp chặt thân côn, thúc gối mạnh vào bụng Xanh",
+     "chieu": "",
+     "xanh": "Xanh gập thân và cúi đầu, hai tay co lên trước ngực, hai chân chùng, thân áo xanh cong về phải.",
+     "do": "Đỏ đứng sát Xanh, một chân ở thấp, chân kia co lên. Thân hơi nghiêng, hai tay nằm quanh đường chéo của côn trước người. Không thấy lưỡi đao rõ.",
+     "cham": "Dấu va chạm nằm giữa gối Đỏ và thân Xanh, côn nằm chéo giữa hai người.",
+     "hieu_ung": "BỐP! Tia trắng ở giữa hai thân người và nét rung quanh vai, lưng Xanh."
+    },
+    {
+     "ten": "Trừu Tủy liên chưởng",
+     "chu_thich": "Đỏ tung liên hoàn Trừu Tủy Chưởng đánh trúng ngực",
+     "chieu": "hoa_cong",
+     "xanh": "Xanh bật ngửa sang phải, đầu hất lên, một tay co sát thân và tay kia vẫn giữ côn chéo xuống phải.",
+     "do": "Đỏ hạ tấn rộng, thân nghiêng phải. Một tay giữ đao thấp cạnh hông với mũi chếch trái, tay kia mở về phía các vệt sáng.",
+     "cham": "Cụm tia chồng lên bàn tay mở của Đỏ và phần trước thân Xanh.",
+     "hieu_ung": "BỤP! BỤP! Tia va chạm nhiều lớp, nét chuyển động lặp và dải khói kéo sau Đỏ."
+    },
+    {
+     "ten": "Chấn độc lùi bước",
+     "chu_thich": "Kình độc thấu xương khiến Xanh loạng choạng rơi côn",
+     "chieu": "",
+     "xanh": "Xanh ngả sang phải, một chân nhấc lên, một tay văng về trái. Tay còn lại nằm sát côn đang nghiêng xuống sàn.",
+     "do": "Đỏ bước tới bên trái khung, một gối chùng và chân sau kéo dài. Một tay đưa ra trước, tay kia giữ đao thấp với mũi chếch xuống phải.",
+     "cham": "Khói sẫm phủ vùng vai và ngực Xanh.",
+     "hieu_ung": "PHỤT! Khói phụt quanh vai Xanh, nét rung cạnh thân và vệt bụi cạnh chân Đỏ."
+    },
+    {
+     "ten": "Độc đao đoạt mệnh",
+     "chu_thich": "Đỏ lao tới chém chữ thập bùng độc hỏa dứt điểm",
+     "chieu": "",
+     "xanh": "Xanh ngả sang phải, đầu hất ra sau, một tay rũ xuống. Hai chân tách và mất thăng bằng.",
+     "do": "Đỏ hạ thấp thân khi lao sang phải, chân trước co, chân sau duỗi dài về trái. Hai tay đưa về phía giao điểm của hai vệt đao trước mặt.",
+     "cham": "Hai vệt đao giao nhau trong vùng nổ phủ trước Xanh.",
+     "hieu_ung": "BÙNG! Vệt chém giao nhau, lửa sẫm, tia nổ và bụi cuộn sát sàn."
+    },
+    {
+     "ten": "Thu chưởng định thế",
+     "chu_thich": "Xanh gục ngã, Đỏ hạ tấn thu đao hoàn tất chiêu",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, hai chân duỗi về trái, một tay gập cạnh đầu và tay kia vươn về phải.",
+     "do": "Đỏ quỳ thấp bên phải, một gối sát sàn và bàn chân kia chống phía trước. Thân hơi cúi, hai tay thu sát ngực và hông, các lưỡi đao hướng xuống về hai phía.",
+     "cham": "Gối Đỏ và thân Xanh chạm sàn.",
+     "hieu_ung": "Nhiều dải khói nhạt bốc quanh hai người và sau vai Đỏ."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_5",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ năm: Hủ Thi Độc Châm",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (1).png",
+   "khung": [
+    {
+     "ten": "Lùi bước tàng châm",
+     "chu_thich": "Đỏ lùi nửa bước giấu tay, ngầm tụ Hủ Thi Độc Châm",
+     "chieu": "",
+     "xanh": "Xanh đứng bên phải, hai chân dạng, gối trước chùng. Hai tay giữ côn chéo qua thân, một tay ngang eo và tay kia ngang vai.",
+     "do": "Đỏ đứng bên trái, chân sau duỗi về trái, chân trước gập gối, thân nghiêng về phía Xanh. Một tay thu ra sau hông trong làn khói, tay kia co trước sườn, cầm đao chĩa chếch xuống phải.",
+     "cham": "",
+     "hieu_ung": "Khói cuộn quanh bàn tay giấu sau hông Đỏ và lan thấp bên chân."
+    },
+    {
+     "ten": "Phất tay tung châm",
+     "chu_thich": "Phất tay phóng mưa châm độc phủ kín phía trước",
+     "chieu": "am_khi",
+     "xanh": "Xanh ngả thân ra sau, chân trước duỗi chéo về trái và chân sau gập. Hai tay giữ côn chéo từ thấp bên trái lên cao bên phải.",
+     "do": "Đỏ trụ thấp, chân sau duỗi về trái, chân trước gập sâu, thân nghiêng sang phải. Một tay vươn ngang về phía Xanh, tay kia kéo sau hông với lưỡi đao hướng sang trái.",
+     "cham": "",
+     "hieu_ung": "PHỤT! VÚT! Các nét châm nhỏ tỏa hình quạt từ tay Đỏ. Vệt khói và nét cong ôm quanh thân Đỏ."
+    },
+    {
+     "ten": "Xoay côn chắn châm",
+     "chu_thich": "Xanh vội xoay côn đỡ mưa châm, tầm nhìn bị che",
+     "chieu": "lien_chau_ho_the",
+     "xanh": "Xanh hạ thân ở nửa phải khung, một tay giữ côn trước vai và tay kia giữ gần hông. Côn cắt chéo qua thân, phần dưới hai chân khuất sau mép khung.",
+     "do": "Đỏ ngoài khung. Loạt châm bay vào từ mép trái.",
+     "cham": "Loạt châm gặp côn ở vùng các cung xoay trước mặt Xanh.",
+     "hieu_ung": "KENG! KENG! Nhiều nét côn chồng thành vòng xoay, xen nét va chạm góc nhọn và vệt châm."
+    },
+    {
+     "ten": "Lộn người ném đao",
+     "chu_thich": "Đỏ lộn ngang phóng dao vòng qua góc khuất côn",
+     "chieu": "",
+     "xanh": "Xanh dạng chân và chùng gối, hai tay đưa côn lên trước mặt. Côn nghiêng gần thẳng đứng, đầu trên về phải.",
+     "do": "Đỏ lộn ngang, đầu chúc xuống, thân gập và hai chân nhấc khỏi sàn, một chân vươn cao sang trái. Một tay chống đất, tay kia cong vươn sang phải. Đao đã rời tay và nằm giữa hai người, mũi chĩa chếch xuống phải.",
+     "cham": "Một bàn tay Đỏ chống trên sàn.",
+     "hieu_ung": "SOẠT! Cung chuyển động ôm quanh người Đỏ, đường bay của đao và côn Xanh."
+    },
+    {
+     "ten": "Côn gạt mất đà",
+     "chu_thich": "Xanh xoay người gạt đao, để lộ sơ hở phần hạ bộ",
+     "chieu": "",
+     "xanh": "Xanh xoay thân, một chân vươn xuống trái, chân kia gập ở mép dưới khung. Một tay nâng côn gần vai, tay còn lại giữ ngang hông, thân côn chéo từ trên trái xuống dưới phải.",
+     "do": "Đỏ ngoài khung. Chỉ thấy đao bay ở bên trái, chuôi thấp và mũi chếch lên phải.",
+     "cham": "Đao gặp côn ở vùng ngay trước bàn tay cao của Xanh.",
+     "hieu_ung": "CẠCH! Có cung bay sau đao, nét giật quanh chỗ gạt và nét cong cạnh khuỷu tay Xanh."
+    },
+    {
+     "ten": "Trượt thấp gạt chân",
+     "chu_thich": "Đỏ trượt sát đất quét chân kết hợp chém gót",
+     "chieu": "",
+     "xanh": "Xanh nghiêng thân ra sau, một chân vươn về phía Đỏ, chân kia gập để trụ. Một tay giữ côn xéo về trái, tay rảnh buông sang phải.",
+     "do": "Đỏ hạ thân sát sàn, một gối gập dưới người và chân kia duỗi ngang sang phải. Một tay đưa đao xuống thấp về trái, tay kia co ngang bụng với lưỡi đao chếch sang phải.",
+     "cham": "Bàn chân duỗi của Đỏ chạm vùng bàn chân và cổ chân trước của Xanh.",
+     "hieu_ung": "XOẸT! Bụi kéo sau Đỏ, vệt trượt chạy dọc sàn và nét nhọn bật lên ở chỗ hai chân gặp nhau."
+    },
+    {
+     "ten": "Đạp lưng mượn đà",
+     "chu_thich": "Đạp mạnh lên lưng Xanh bật vọt lên không trung",
+     "chieu": "",
+     "xanh": "Xanh chúi về trái, thân gần ngang, hai tay vươn ra trước, một chân gập hất lên và chân kia chĩa xuống. Côn ngoài khung.",
+     "do": "Đỏ ở phía trên Xanh, thân nghiêng tới, một chân gập đặt bàn chân lên lưng Xanh và chân kia co ra sau. Hai tay co gần vai, một tay hiện rõ cầm đao chĩa xuống bên phải, lưỡi còn lại chỉ ló một phần.",
+     "cham": "Bàn chân Đỏ đặt trên lưng trên của Xanh.",
+     "hieu_ung": "BỤP! Nét nhọn ở lưng Xanh, cung bật lên sau Đỏ và vệt bụi ở sàn."
+    },
+    {
+     "ten": "Không trung phóng châm",
+     "chu_thich": "Trên không phóng tiếp loạt châm độc khóa đường lui",
+     "chieu": "",
+     "xanh": "Xanh ngả thấp về bên phải, hai chân gập, một tay nâng côn chéo trước đầu và tay kia đưa xuống phía sàn.",
+     "do": "Đỏ lộn ngược giữa không trung, đầu thấp, hai gối gập và hai bàn chân ở hai phía trên thân. Một tay đưa đao sang phải, tay kia buông xuống trái, lưỡi đao cong chếch xuống phải.",
+     "cham": "",
+     "hieu_ung": "VÚT VÚT! Các nét châm rải chéo xuống quanh Xanh, có cung lộn sau Đỏ và giọt nhỏ cạnh đầu Xanh."
+    },
+    {
+     "ten": "Giáng đao phá trận",
+     "chu_thich": "Đỏ chúc người bổ song đao độc dứt điểm đối thủ",
+     "chieu": "",
+     "xanh": "Xanh nằm ngửa trên sàn, đầu bên phải, hai gối gập và hai tay giơ lên. Côn ngoài khung.",
+     "do": "Đỏ chúc đầu xuống từ phía trên trái, thân gần ngang và hai chân co ra sau. Hai tay hội trước thân, giữ hai lưỡi đao gần song song hướng xuống.",
+     "cham": "Hai mũi đao gặp hình Xanh tại vùng thân trên, giữa cụm nét va chạm.",
+     "hieu_ung": "OÀNH! Vệt lao dốc, khói uốn quanh Đỏ và đao, nét va chạm tỏa quanh Xanh cùng bụi mảnh trên sàn."
+    },
+    {
+     "ten": "Tinh Túc thu châm",
+     "chu_thich": "Địch bất tỉnh, Đỏ thu đao khép lại thức thứ năm",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, đầu về phải, một tay gập gần đầu và tay kia duỗi ra. Hai chân nằm lệch nhau.",
+     "do": "Đỏ quỳ một gối bên phải, chân kia chống đất, đầu và vai cúi. Hai tay thu chéo trước ngực và bụng, một lưỡi đao chĩa xuống trái, lưỡi kia chìa thấp sang phải.",
+     "cham": "",
+     "hieu_ung": "Khói mảnh uốn quanh Đỏ và hai lưỡi đao."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_6",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ sáu: Hóa Công Phá Côn",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (2).png",
+   "khung": [
+    {
+     "ten": "Dụ côn giáng xuống",
+     "chu_thich": "Đỏ hạ thấp song đao cố ý dụ Xanh bổ côn từ cao",
+     "chieu": "",
+     "xanh": "Xanh ở trên không bên phải, một gối co dưới thân, chân kia kéo dài xuống phải. Hai tay giơ côn qua đầu, đầu côn bên phải cao hơn.",
+     "do": "Đỏ đứng bên trái, hai chân tách và gối chùng, thân hơi cúi. Một tay hạ đao trước đùi với mũi chếch xuống phải, tay kia giữ lưỡi đao chếch lên phải ở ngang hông.",
+     "cham": "",
+     "hieu_ung": "Các cung chuyển động sau côn và chân Xanh, bóng nhỏ dưới người."
+    },
+    {
+     "ten": "Song đao kẹp côn",
+     "chu_thich": "Xanh bổ côn xuống, Đỏ bắt chéo song đao kẹp cứng",
+     "chieu": "khoa_dao_qua_dau",
+     "xanh": "Xanh chùng chân trước và duỗi chân sau về phải. Hai tay nắm côn chéo từ ngang hông lên phía trên trái.",
+     "do": "Đỏ bước tấn sang phải, chân trước gập, chân sau duỗi về trái, thân đổ tới. Hai tay đưa ra trước ngực, hai lưỡi đao bắt chéo ở tầm đầu.",
+     "cham": "Thân côn gặp hai lưỡi đao ở chỗ chúng bắt chéo.",
+     "hieu_ung": "KENG! Nét va chạm góc nhọn mọc quanh điểm giao, có nét rung sau lưng hai người."
+    },
+    {
+     "ten": "Trượt côn áp sát",
+     "chu_thich": "Đỏ mượn thân côn làm đường dẫn, trượt vọt áp sát",
+     "chieu": "",
+     "xanh": "Xanh dạng chân và ngả người ra sau. Một tay giữ côn trước thân, tay kia đặt sát vai, đầu côn bên phải nhô lên.",
+     "do": "Đỏ lao thấp sang phải, thân nghiêng gần ngang, một chân duỗi dài về sau và chân kia co dưới bụng. Một tay vươn sát tay trước của Xanh trên côn, tay kia co ra sau. Mũi đao không hiện rõ.",
+     "cham": "Tay vươn của Đỏ gặp vùng bàn tay trước của Xanh trên thân côn.",
+     "hieu_ung": "SOẠT! Vệt tốc độ chạy ngang sau Đỏ, bụi bật dưới chân và nét giật cạnh đầu Xanh."
+    },
+    {
+     "ten": "Bám tay Hóa Công",
+     "chu_thich": "Bám chặt cánh tay Xanh, vận Hóa Công Đại Pháp hút lực",
+     "chieu": "hoa_cong",
+     "xanh": "Xanh ngả vai và thân sang phải, một tay bị giữ trước người với bàn tay rũ xuống, tay kia co cạnh hông. Phần dưới hai chân khuất ngoài khung.",
+     "do": "Đỏ nghiêng vai về phải, hai chân chủ yếu nằm ngoài khung cận. Một tay vươn nắm cẳng tay Xanh, tay còn lại giữ đao thấp cạnh hông, mũi chếch sang phải.",
+     "cham": "Bàn tay Đỏ nắm cẳng tay Xanh gần cổ tay.",
+     "hieu_ung": "XÈO XÈO! Khói cuộn quanh hai cánh tay, có nét run quanh thân Xanh và giọt nhỏ cạnh đầu."
+    },
+    {
+     "ten": "Xanh kiệt sức khuỵu gối",
+     "chu_thich": "Nội lực bị hút cạn khiến Xanh khuỵu gối mất sức",
+     "chieu": "hoa_cong",
+     "xanh": "Xanh cúi gập người, đầu rũ, một gối chạm sàn và chân kia chống trước thân. Hai tay hạ thấp quanh cây côn nằm chéo sát đất.",
+     "do": "Đỏ đứng dạng chân, gối hơi chùng, ngực hướng sang phải. Hai tay giữ đao thấp hai bên, một lưỡi chĩa chếch xuống phải, lưỡi kia chĩa lên phải.",
+     "cham": "Một gối Xanh và đầu thấp bên trái của côn chạm sàn.",
+     "hieu_ung": "HỰ! Khói uốn quanh Đỏ, nét run cạnh lưng và tay Xanh, vạch dọc phía trên đầu Xanh."
+    },
+    {
+     "ten": "Giật côn hất ngược",
+     "chu_thich": "Đỏ tiện đà giật mạnh thân côn làm Xanh chao đảo",
+     "chieu": "",
+     "xanh": "Xanh ngả lưng sang phải, một chân nhấc về trước, chân kia chống sàn. Một tay giơ xòe về phía côn, tay kia rũ sau thân.",
+     "do": "Đỏ chùng chân trước, duỗi chân sau, thân hướng sang phải. Một tay vươn giữ côn nâng chéo lên phải, tay kia co về sau với nắm tay khép. Đao không hiện trong khung.",
+     "cham": "Bàn tay vươn của Đỏ nắm thân côn.",
+     "hieu_ung": "VÙ! Cung chuyển động cạnh côn và nét lắc sau lưng Xanh."
+    },
+    {
+     "ten": "Đá xoay đoạt côn",
+     "chu_thich": "Tung cước xoay đạp trúng hàm, đánh văng trường côn",
+     "chieu": "da_xoay_khong",
+     "xanh": "Đầu và thân trên Xanh bật ngửa, hai tay cong lỏng hai bên. Hai chân lệch nhau, côn rời tay và nằm chéo bên phải.",
+     "do": "Đỏ đứng trên một chân, chân kia duỗi cao sang phải, thân nghiêng về trái. Hai khuỷu co, một nắm tay gần ngực và tay kia nâng ngang vai. Đao không hiện trong khung.",
+     "cham": "Bàn chân Đỏ chạm mép dưới đầu Xanh ở vùng nét va chạm.",
+     "hieu_ung": "BỐP! Chớp vàng ở mặt Xanh, cung xoay quanh chân Đỏ và cung văng cạnh côn."
+    },
+    {
+     "ten": "Chém liên hoàn sườn",
+     "chu_thich": "Song đao chém liên tiếp vào sườn không cho trở tay",
+     "chieu": "",
+     "xanh": "Xanh ngả người sang phải, một tay mở trước ngực, tay kia hạ ra sau. Hai chân lệch nhau ở mép dưới khung.",
+     "do": "Đỏ chùng chân trước, chân sau kéo về trái, thân xoay sang phải. Một tay duỗi với đao hướng sang phải, tay kia kéo về sau với lưỡi đao chếch xuống trái.",
+     "cham": "Lưỡi đao ở tay duỗi gặp sườn Xanh tại chớp vàng.",
+     "hieu_ung": "XOẸT! XOẸT! Các cung chém quét ngang khung, chớp vàng và những dải khói quanh hai người."
+    },
+    {
+     "ten": "Hút kình bạo phát",
+     "chu_thich": "Phóng ngược kình độc bạo phát hất văng đối thủ",
+     "chieu": "",
+     "xanh": "Xanh ngả ra sau và bật khỏi sàn, một chân hất về trái, chân kia thấp hơn. Một tay rũ sang phải, tay kia khuất trong cụm hiệu ứng.",
+     "do": "Đỏ đứng tấn dài, chân sau duỗi về trái, chân trước gập, thân đổ về phải. Hai tay đưa sát nhau trước ngực, một lưỡi đao hiện rõ chĩa ngang vào cụm hiệu ứng.",
+     "cham": "Cụm hiệu ứng bùng phát phủ trước thân trên Xanh.",
+     "hieu_ung": "BÙNG! Mảng khói nổ trước ngực Xanh, tia dài tỏa ra cùng các mảnh nhỏ và vệt bụi sát sàn."
+    },
+    {
+     "ten": "Thu công đắc thế",
+     "chu_thich": "Xanh kiệt lực gục ngã, Đỏ thu công đứng vững",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp, đầu về phải, một tay duỗi và tay kia gập gần mặt. Hai chân nằm lệch nhau, côn nằm chéo trên sàn cạnh tay.",
+     "do": "Đỏ đứng thẳng bên phải, hai chân tách nhẹ, hai tay buông hai bên. Hai lưỡi đao đều chúc xuống, một lưỡi chìa về trái và một lưỡi nằm chéo trước đùi.",
+     "cham": "",
+     "hieu_ung": "Khói mảnh uốn sau vai Đỏ và quanh hai lưỡi đao."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_7",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ bảy: Tam Tiếu Độc Vụ",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (3).png",
+   "khung": [
+    {
+     "ten": "Rải bột Tam Tiếu",
+     "chu_thich": "Đỏ tung độc phấn Tiêu Dao Tam Tiếu phủ kín sàn đấu",
+     "chieu": "",
+     "xanh": "Xanh đứng dạng chân bên phải, một tay giữ côn trước eo, tay kia giữ gần vai. Thân côn chéo từ thấp bên trái lên cao bên phải.",
+     "do": "Đỏ chùng chân trước, duỗi chân sau sang trái, thân nghiêng sang phải. Một tay xòe ra trước, tay kia co sau hông với lưỡi đao chúc xuống.",
+     "cham": "",
+     "hieu_ung": "PHÙ! Các nét tỏa từ tay Đỏ về phía đám bụi khói nổi giữa sàn, có khói mảnh sau lưng Đỏ."
+    },
+    {
+     "ten": "Ảo ảnh phân thân",
+     "chu_thich": "Thân pháp quỷ dị tạo nhiều ảo ảnh vây quanh Xanh",
+     "chieu": "",
+     "xanh": "Xanh đứng giữa khung với hai chân dạng và gối chùng. Hai tay nắm côn chéo trước người, đầu côn bên trái cao hơn.",
+     "do": "Bóng Đỏ đậm ở phía trước bên trái có thân chúi sang phải, một chân co và chân kia duỗi về sau. Một tay đưa đao chúc xuống trước thân, tay kia kéo đao về sau, mũi hướng trái. Các bóng mờ hiện ở những tư thế chạy quanh Xanh.",
+     "cham": "",
+     "hieu_ung": "VÚT! VÚT! Nhiều bóng mờ của Đỏ, nét lướt vòng quanh Xanh và khói dày sát sàn."
+    },
+    {
+     "ten": "Xanh đánh hụt bóng",
+     "chu_thich": "Xanh vung côn quét mạnh nhưng chỉ trúng tàn ảnh",
+     "chieu": "",
+     "xanh": "Xanh bước tấn sang phải, gối trước gập và chân sau duỗi. Một tay giữ côn gần hông sau, tay kia đưa thân côn ngang thấp về phải.",
+     "do": "Chỉ thấy tàn ảnh ở bên phải, thân nghiêng như đang chạy, một chân co và chân kia kéo về sau. Một tay đưa trước thân, tay kia mờ lẫn vào khói. Hướng đao không hiện rõ.",
+     "cham": "Đầu côn quét qua mép tàn ảnh.",
+     "hieu_ung": "VÙ! Cung quét chạy quanh hông và côn Xanh, tàn ảnh gạch mờ xen với các dải khói."
+    },
+    {
+     "ten": "Đột kích sau gáy",
+     "chu_thich": "Chân thân Đỏ hiện ra sau lưng, vung đao chém lén",
+     "chieu": "",
+     "xanh": "Xanh xoay vai về phải, đầu nghiêng tới, hai tay giữ côn chéo ngang eo. Chân trụ và gối chùng chỉ hiện một phần ở mép dưới khung.",
+     "do": "Đỏ ở sau Xanh, thân nghiêng tới, một chân duỗi xuống trái và gối kia co lên. Một tay giơ đao qua đầu, mũi chĩa xuống trái, tay kia vươn tới gần vai Xanh.",
+     "cham": "Tay vươn của Đỏ tới sát sau vai Xanh, nơi có nét giật.",
+     "hieu_ung": "SOẠT! Khói nổi sau chân Đỏ, nét lao cong quanh thân và nét giật sau đầu Xanh."
+    },
+    {
+     "ten": "Xanh giật côn đỡ",
+     "chu_thich": "Xanh kịp giật ngược đuôi côn đỡ hiểm sau lưng",
+     "chieu": "",
+     "xanh": "Xanh ngả vai khỏi Đỏ, hai tay nâng côn cạnh đầu. Côn chéo từ thấp bên trái lên cao bên phải, hai chân dạng ở mép dưới khung.",
+     "do": "Đỏ chùng chân và nghiêng thân sang phải. Một tay duỗi đao chếch lên phải về phía côn, tay sau giữ lưỡi đao chúc xuống trái.",
+     "cham": "Lưỡi đao ở tay trước của Đỏ gặp thân côn gần đầu thấp bên trái.",
+     "hieu_ung": "KENG! Nét va chạm tỏa từ điểm giao, có cung xoay cạnh côn và khói sau Đỏ."
+    },
+    {
+     "ten": "Vòng người cắt gân",
+     "chu_thich": "Đỏ xoay người cực nhanh lướt sang rạch nhượng chân",
+     "chieu": "dam_co_cat_dui",
+     "xanh": "Xanh ngả thân, một chân nhấc và gập trước người, chân kia còn trụ. Một tay giữ côn chéo trước thân, tay rảnh đưa ra trái.",
+     "do": "Đỏ nghiêng thấp, chân sau duỗi dài sang trái, chân trước gập. Một tay đưa đao ngang thấp sang phải, tay kia kéo ra sau và giữ đao chĩa chếch xuống trái.",
+     "cham": "Lưỡi đao thấp của Đỏ chồng lên vùng chân đang nhấc của Xanh.",
+     "hieu_ung": "XOẸT! Hai cung quét thấp ôm quanh Đỏ, có bụi bật ở chân sau và nét giật quanh Xanh."
+    },
+    {
+     "ten": "Độc vụ mê tâm",
+     "chu_thich": "Hít phải độc vụ khiến Xanh hoa mắt mất phương hướng",
+     "chieu": "",
+     "xanh": "Xanh chao người, đầu cúi và mắt nhắm, hai gối chùng. Một tay giữ côn thấp chếch xuống trái, tay kia rũ bên phải.",
+     "do": "Đỏ ngoài khung.",
+     "cham": "Dải khói vẽ chồng qua vùng cổ và ngực Xanh.",
+     "hieu_ung": "XÈO! Nhiều dải khói quấn qua người Xanh, có nét xoáy trên đầu và nét run cạnh chân."
+    },
+    {
+     "ten": "Liên ảnh chém chéo",
+     "chu_thich": "Đỏ lướt zíc-zắc tung liên hoàn nhát chém cực hiểm",
+     "chieu": "",
+     "xanh": "Xanh ngả ra sau, hai chân tách và một gối chùng. Một tay mở về phía Đỏ, tay còn lại giữ côn chéo trước người.",
+     "do": "Đỏ lao nghiêng sang phải, một chân kéo dài xuống trái, chân kia co dưới thân. Một tay kéo đao về sau, mũi chếch xuống trái, tay kia giữ đao trước hông với lưỡi chếch xuống phải.",
+     "cham": "Các cung chém cắt qua vùng côn và thân Xanh tại cụm nét va chạm.",
+     "hieu_ung": "XOẸT! XOẸT! Nhiều cung chém đan chéo, vệt lao ngang và bụi bật sau chân Đỏ."
+    },
+    {
+     "ten": "Phá vụ kết liễu",
+     "chu_thich": "Nhát đao dứt điểm xé tan màn sương đánh gục Xanh",
+     "chieu": "",
+     "xanh": "Xanh ngả bật sang phải, một gối co lên, chân kia duỗi xuống. Một tay giơ trước đầu, tay kia buông, côn đã rời tay và nằm chéo bên dưới.",
+     "do": "Đỏ đứng tấn thấp, chân trước gập và chân sau duỗi dài về trái. Thân đổ tới, một tay duỗi đao chếch lên phải, tay kia kéo đao ra sau với mũi chúc xuống trái.",
+     "cham": "Vệt đao và nét va chạm gặp phần trước thân Xanh.",
+     "hieu_ung": "BÙNG! Tia tỏa quanh vùng va chạm, có bụi khói ở sàn và mảnh nhỏ văng ra."
+    },
+    {
+     "ten": "Độc vụ tiêu tán",
+     "chu_thich": "Màn khói dần tan, Đỏ bắt chéo song đao kết thúc",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, đầu hướng phải, một tay gập sát đầu và tay kia duỗi về phải. Hai chân nằm lệch nhau.",
+     "do": "Đỏ đứng thẳng bên phải, hai chân dạng nhẹ, hai cẳng tay bắt chéo trước ngực. Hai lưỡi đao chĩa chéo xuống hai bên hông.",
+     "cham": "",
+     "hieu_ung": "Khói loãng còn uốn ở hai bên và trên sàn quanh Xanh."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_8",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ tám: Xích Luyện Xà Đao",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (4).png",
+   "khung": [
+    {
+     "ten": "Xà bộ hạ thân",
+     "chu_thich": "Đỏ ép sát người xuống đất như mãng xà rình mồi",
+     "chieu": "",
+     "xanh": "Xanh đứng dạng chân bên phải, gối trước chùng, hai tay giữ côn chéo từ dưới trái lên trên phải.",
+     "do": "Đỏ hạ thấp thân, một gối sát sàn và chân kia duỗi chéo sang phải. Một tay co sau hông với lưỡi đao chúc xuống, tay trước co ở tầm đầu với lưỡi đao chĩa chếch xuống phải.",
+     "cham": "Gối hạ thấp của Đỏ chạm sàn.",
+     "hieu_ung": "Khói cuộn sau lưng và bám thấp quanh chân Đỏ."
+    },
+    {
+     "ten": "Luồn sát mặt đất",
+     "chu_thich": "Xanh đâm côn thẳng, Đỏ uốn thân lách sát mặt sàn",
+     "chieu": "",
+     "xanh": "Xanh dạng chân, gối trước gập và chân sau chống về phải. Một tay vươn giữ côn ngang về trái, tay kia co cạnh sườn.",
+     "do": "Đỏ ép thân gần ngang sàn, một chân duỗi dài về trái, chân kia gập dưới bụng. Hai tay đưa thấp trước người, hai lưỡi đao hướng sang phải và hơi chếch lên.",
+     "cham": "",
+     "hieu_ung": "XOẸT! Nét lao ngang chạy trên lưng Đỏ và dọc côn, bụi nhỏ bật sau chân Đỏ."
+    },
+    {
+     "ten": "Quấn chân leo thân",
+     "chu_thich": "Đỏ áp sát quấn chân, men theo thân người leo vọt lên",
+     "chieu": "leo_cuoi_vai",
+     "xanh": "Xanh đứng trên một chân, chân kia nhấc và gập. Một tay giữ côn chéo thấp qua hông, tay kia gập trước thân.",
+     "do": "Đỏ nghiêng thân sát Xanh, một chân duỗi chống về trái và chân kia gập, chồng lên chân đang nhấc của Xanh. Hai tay co trước vai Xanh, một lưỡi đao hiện rõ chúc chéo xuống giữa hai người.",
+     "cham": "Chân co của Đỏ chồng lên chân đang nhấc của Xanh, hai cẳng tay gặp nhau trước thân Xanh.",
+     "hieu_ung": "SOẠT! Cung lướt sau thân Đỏ, có bụi và nét bật sát chân chống."
+    },
+    {
+     "ten": "Kẹp cổ khóa vai",
+     "chu_thich": "Cưỡi lên vai kẹp chặt cổ, khống chế hoàn toàn Xanh",
+     "chieu": "leo_cuoi_vai",
+     "xanh": "Xanh cúi đầu, thân chùng xuống. Hai tay giữ côn chéo ngang ngực, chân chỉ hiện một phần ở mép dưới khung.",
+     "do": "Đỏ ở cao phía sau Xanh, thân gập về trước, hai chân co vắt qua vùng vai và thân trên. Một tay nâng đao qua đầu, mũi chếch xuống trái, tay kia khuất sau cụm hai thân người.",
+     "cham": "Chân Đỏ vắt qua vùng vai và cổ Xanh.",
+     "hieu_ung": "CẠCH! Nét nhọn cạnh đầu Xanh và nét rung hai bên hai người."
+    },
+    {
+     "ten": "Xanh giãy giụa hất",
+     "chu_thich": "Xanh vung côn dữ dội tìm cách hất Đỏ rơi xuống",
+     "chieu": "",
+     "xanh": "Xanh ngẩng đầu, hai tay giơ côn cao qua đầu. Thân vặn, một chân chống chếch xuống trái và chân kia khuất một phần sau Đỏ.",
+     "do": "Đỏ bám phía sau và lệch phải, thân cuộn sát Xanh, hai chân gập, một bàn chân ló bên trái. Một cánh tay vòng rõ ngang bụng Xanh, tay kia khuất sau vai. Đao không hiện rõ.",
+     "cham": "Cánh tay và thân Đỏ áp quanh bụng và bên hông Xanh.",
+     "hieu_ung": "HỰ! Cung vung phía trên côn, nét rung quanh vai và các đám bụi ở thấp."
+    },
+    {
+     "ten": "Kéo cổ quật ngã",
+     "chu_thich": "Đỏ vặn hông kẹp cổ quật lộn ngược Xanh xuống sàn",
+     "chieu": "",
+     "xanh": "Xanh đổ ngửa xuống phải, đầu và thân trên sát sàn, hai tay giơ lên. Hai chân gập và vắt cao sang phía Đỏ, côn ngoài khung.",
+     "do": "Đỏ dạng chân, một chân chống xa sang trái và chân kia gập, thân cúi xoay về phải. Một tay giơ đao về trên trái với mũi chếch xuống trái, tay kia co trước thân và bị che một phần.",
+     "cham": "Chân gập của Xanh chồng lên hông Đỏ, thân trên Xanh chạm sàn.",
+     "hieu_ung": "VÙ! Cung quật lớn vòng từ trên xuống phải, có nét nhọn cạnh đầu Xanh trên sàn."
+    },
+    {
+     "ten": "Đạp ngực bật ngược",
+     "chu_thich": "Đạp mạnh lên ngực đối thủ bật lộn ra giữ khoảng cách",
+     "chieu": "",
+     "xanh": "Xanh nằm ngửa, đầu ở phải, hai chân gập hướng trái. Hai cẳng tay nhấc lên trước ngực.",
+     "do": "Đỏ co người trên Xanh, một chân gập dưới thân và chân kia đưa về vùng ngực Xanh. Một tay kéo đao về sau với mũi chĩa xuống trái, tay còn lại đưa sang phải.",
+     "cham": "Bàn chân Đỏ chạm vùng ngực Xanh.",
+     "hieu_ung": "BỤP! Nét va chạm phía trên ngực Xanh, cung bật cạnh thân Đỏ và bụi tỏa sát sàn."
+    },
+    {
+     "ten": "Xà đao lao tới",
+     "chu_thich": "Đỏ phóng thấp như rắn độc lao thẳng tới đâm bồi",
+     "chieu": "",
+     "xanh": "Xanh ngồi ngả trên sàn, một tay chống phía sau và tay kia nâng côn chéo trước mặt. Hai chân gập, bàn chân hướng trái.",
+     "do": "Đỏ lao thấp sang phải, thân gần ngang, một chân kéo dài về trái và chân kia co dưới bụng. Hai tay duỗi ra trước, hai lưỡi đao gần song song chĩa sang phải.",
+     "cham": "Một nét va chạm nhỏ nằm sát chỗ mũi đao tiến tới thân côn.",
+     "hieu_ung": "VÚT! Vệt khói kéo dài sau lưng Đỏ, nét lao ngang và bụi bật ở chân sau."
+    },
+    {
+     "ten": "Song nha xuyên tâm",
+     "chu_thich": "Song đao đâm chéo tựa răng độc đánh gục đối thủ",
+     "chieu": "",
+     "xanh": "Xanh bật ngửa, một chân nhấc ra trước và chân kia gập. Một tay còn giữ côn chéo trước người, tay còn lại khuất gần cụm va chạm.",
+     "do": "Đỏ đứng tấn dài sang phải, chân sau duỗi sát sàn, chân trước gập, thân chúi tới. Hai tay duỗi trước ngực với hai lưỡi đao chụm chéo về phải.",
+     "cham": "Hai lưỡi đao, thân côn và phần trước thân Xanh gặp nhau trong cụm nét va chạm.",
+     "hieu_ung": "BÙNG! Nét nhọn tỏa từ điểm giao và dải hiệu ứng như lửa bốc sau đầu Xanh."
+    },
+    {
+     "ten": "Xà thế thu đao",
+     "chu_thich": "Xanh bại trận, Đỏ thu người giữ nguyên thế Xà Đao",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, một tay gập gần đầu và tay kia duỗi về phải. Hai chân duỗi lệch, côn nằm chéo trên sàn cạnh người.",
+     "do": "Đỏ quỳ một gối bên phải, chân kia chống đất, đầu cúi. Hai tay thu chéo trước ngực và hông, một lưỡi đao chĩa xuống trái, lưỡi kia chìa thấp sang phải.",
+     "cham": "",
+     "hieu_ung": "Khói mảnh cuộn quanh vai và hai lưỡi đao của Đỏ."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_9",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ chín: Bích Lân Liên Hoàn Trảm",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (5).png",
+   "khung": [
+    {
+     "ten": "Ma sát khởi hỏa",
+     "chu_thich": "Đỏ quẹt song đao đánh lửa, bùng cháy Bích Lân Hỏa",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn dạng chân bên phải, hai tay giữ côn chéo từ thấp bên trái lên cao bên phải.",
+     "do": "Đỏ chùng chân trước, duỗi chân sau sang trái, thân nghiêng tới. Hai tay đưa sát nhau trước ngực, hai lưỡi đao gặp nhau và hướng chếch lên phải.",
+     "cham": "Hai lưỡi đao Đỏ chạm nhau trước ngực.",
+     "hieu_ung": "XÈO! PHỪNG! Tia lửa tỏa ở chỗ hai đao gặp nhau, ngọn lửa cam bốc dọc lưỡi và khói cuộn dưới chân Đỏ."
+    },
+    {
+     "ten": "Hỏa ảnh xông tới",
+     "chu_thich": "Lao vọt vào cận chiến kéo theo vệt lửa độc dày đặc",
+     "chieu": "",
+     "xanh": "Xanh đứng bên phải, hai chân tách rộng, một tay giữ côn trước eo, tay kia giữ ngang vai. Côn chéo lên phải.",
+     "do": "Đỏ lao sang phải, thân đổ tới, một chân duỗi về sau và chân kia co dưới bụng. Tay sau kéo đao chĩa xuống trái, tay trước co cao với lưỡi đao chúc xuống phải.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vệt lửa cam và khói kéo dài sau lưng, dưới chân Đỏ, xen những đường tốc độ ngang."
+    },
+    {
+     "ten": "Trảm đao ép thủ",
+     "chu_thich": "Song đao hỏa chém dồn dập khiến Xanh lùi liên tục",
+     "chieu": "",
+     "xanh": "Xanh hạ thấp người, hai gối chùng, một chân lùi về phải. Hai tay dựng côn chéo trước thân, đầu trên nghiêng về trái.",
+     "do": "Đỏ bước tấn sang phải, chân trước gập, chân sau duỗi. Hai tay cùng đưa ra, một lưỡi đao hướng chéo lên phải ở ngang vai, lưỡi kia hướng sang phải ở ngang hông.",
+     "cham": "Hai lưỡi đao gặp thân côn ở vùng các nét chớp trước Xanh.",
+     "hieu_ung": "KENG! KENG! Chớp va chạm quanh côn, vệt lửa cam theo hai đường đao và khói sát sàn."
+    },
+    {
+     "ten": "Xoay trục toàn phong",
+     "chu_thich": "Xoay người như con quay tạo vòng lửa độc bao vây",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn bên phải, hai gối chùng. Một tay đẩy đầu côn về phía vòng lửa, tay kia giữ côn ngang hông.",
+     "do": "Đỏ xoay thân ở nửa trái, hai chân mờ trong các vòng lửa thu hẹp sát sàn. Một tay vươn đao sang trái gần ngang vai, tay kia giữ đao gần ngực với mũi chúc xuống.",
+     "cham": "Đầu côn Xanh vươn vào vùng nét vòng lửa, cách hình Đỏ.",
+     "hieu_ung": "VÙ VÙ! Nhiều vòng lửa cam xoáy quanh Đỏ, có vệt cong đồng tâm và các mẩu lửa tách ra."
+    },
+    {
+     "ten": "Chém gạt hất côn",
+     "chu_thich": "Hất ngược trường côn lên cao, mở toang trung lộ",
+     "chieu": "",
+     "xanh": "Xanh ngả ra sau, một chân nhấc về trái và chân còn lại gập chống đất. Một tay mở lên gần côn, tay kia rũ ra sau.",
+     "do": "Đỏ chùng chân trước, duỗi chân sau và nghiêng thân tới. Một tay vươn cao sang phải với đao ở cạnh thân côn, tay kia kéo đao ra sau về trái, mũi chếch lên.",
+     "cham": "Lưỡi đao đưa cao của Đỏ gặp thân côn đang chéo lên phải.",
+     "hieu_ung": "KENG! Tia nhọn tại điểm giao, hai lưỡi đao có lửa cam và bụi bật sau chân Đỏ."
+    },
+    {
+     "ten": "Đá vòng hất tung",
+     "chu_thich": "Tung cước móc ngược đá văng Xanh lên không trung",
+     "chieu": "",
+     "xanh": "Xanh bật lên khỏi sàn, đầu và vai ngả sau, một gối co và chân kia rũ xuống. Côn vẫn nằm chéo trước thân, một bàn tay giữ gần hông.",
+     "do": "Đỏ đứng trên một chân, chân kia duỗi ngang cao sang phải, thân nghiêng sang trái. Hai tay co, một nắm tay gần ngực, tay kia ngang vai. Đao không hiện trong khung.",
+     "cham": "Bàn chân Đỏ gặp phần trước thân Xanh tại cụm nét va chạm.",
+     "hieu_ung": "BỐP! Nét nhọn tỏa quanh vùng chạm, cung đá cong quanh chân trụ của Đỏ."
+    },
+    {
+     "ten": "Phi thân truy trảm",
+     "chu_thich": "Đỏ bật nhảy vọt theo truy sát ngay giữa bầu trời",
+     "chieu": "",
+     "xanh": "Xanh lơ lửng phía trên phải, thân ngả, hai gối gập ở hai độ cao. Hai tay giữ côn chéo từ trên trái xuống dưới phải qua ngực.",
+     "do": "Đỏ bật lên từ dưới trái, một chân duỗi xuống trái và chân kia co. Thân hướng về Xanh, hai tay dang cao, một lưỡi đao chìa sang trái và lưỡi kia chĩa chếch xuống phải.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vệt bật chéo phía sau Đỏ, lửa nhỏ trên hai lưỡi đao và khói dưới hai người."
+    },
+    {
+     "ten": "Không trung liên trảm",
+     "chu_thich": "Chém liên hoàn trên không để lại lưới lửa Bích Lân",
+     "chieu": "",
+     "xanh": "Xanh lơ lửng bên phải, thân ngả, một chân gập ra trước và chân kia chúc xuống. Hai tay giữ côn chéo qua thân, đầu trên về trái.",
+     "do": "Đỏ ở trên không bên trái, thân xoay sang phải, một chân kéo dài xuống trái và chân kia co. Một tay dang ra sau giữ đao hướng xuống trái, tay kia co trước thân, lưỡi đao chếch lên phải giữa các vệt lửa.",
+     "cham": "Các cung lửa cắt qua vùng thân côn và phần trước thân Xanh.",
+     "hieu_ung": "XOẸT! XOẸT! Các cung lửa cam đan chéo quanh hai người, có nét lao phía sau Đỏ."
+    },
+    {
+     "ten": "Hỏa diệm giáng trảm",
+     "chu_thich": "Lộn vòng bổ song đao lửa nện Xanh sập xuống đất",
+     "chieu": "",
+     "xanh": "Xanh ngã sát sàn, thân nằm chéo, đầu bên phải, hai chân gập về trái. Một tay chống thấp bên phải.",
+     "do": "Đỏ lộn vòng phía trên Xanh, đầu chúc xuống, lưng cong và hai chân gập về trái. Hai tay vươn xuống với hai lưỡi đao kề nhau, mũi chĩa về sàn.",
+     "cham": "Hai mũi đao và vệt lửa gặp vùng thân trên Xanh tại cụm va chạm sát sàn.",
+     "hieu_ung": "OÀNH! BÙNG! Lửa cam dựng cao tại điểm va chạm, bụi và mảnh vụn tỏa ra cùng các vết nứt trên sàn."
+    },
+    {
+     "ten": "Tắt hỏa thu đao",
+     "chu_thich": "Lửa độc tắt dần, Đỏ tiếp đất thu song đao hoàn thức",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, đầu về phải, một tay gập gần mặt và tay kia duỗi. Hai chân nằm lệch nhau.",
+     "do": "Đỏ quỳ một gối bên phải, chân kia chống đất, đầu cúi và thân thu lại. Hai tay giữ đao chéo trước ngực và hông, một lưỡi chĩa thấp sang trái và lưỡi kia chìa sang phải.",
+     "cham": "",
+     "hieu_ung": "Lửa cam còn nhỏ cạnh hai lưỡi đao, khói mảnh bốc lên quanh Đỏ và trên sàn."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_10",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ mười: U Minh Ám Sát",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (6).png",
+   "khung": [
+    {
+     "ten": "Giả bại lùi bước",
+     "chu_thich": "Đỏ giả vờ trúng đòn lùi lại, cố tình nhử Xanh đuổi theo",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng bên phải, hai tay giữ côn chéo trước thân, đầu côn bên phải cao ngang đầu.",
+     "do": "Đỏ ở bên trái, chân trước chùng, chân sau lùi về trái. Thân gập nhẹ, một tay ôm ngực, tay kia buông thấp sau hông với lưỡi đao chếch lên trái.",
+     "cham": "",
+     "hieu_ung": "Khói mảnh quanh Đỏ, bụi thấp sau chân và vài nét rung cạnh thân."
+    },
+    {
+     "ten": "Xanh thừa thắng truy kích",
+     "chu_thich": "Xanh tưởng địch suy yếu, lao mạnh tới đâm côn",
+     "chieu": "",
+     "xanh": "Xanh nghiêng tới trái, chân trước chùng, chân sau duỗi về phải. Hai tay giữ côn gần ngang, đầu côn đưa sang trái.",
+     "do": "Đỏ ngả thân về trái, một chân trụ co gối, chân kia nhấc về phải. Một tay co trước ngực, tay kia hạ thấp với đao hướng ra trái.",
+     "cham": "",
+     "hieu_ung": "VÚT! Nét tốc độ dọc thân côn và sau lưng Xanh, nét rung quanh Đỏ."
+    },
+    {
+     "ten": "Đá cát tung độc",
+     "chu_thich": "Đỏ bất ngờ hất chân tung cát trộn độc phấn che mắt",
+     "chieu": "",
+     "xanh": "Xanh ngả về sau, hai chân tách ra. Một bàn tay che mặt, tay còn lại giữ côn chéo xuống trước chân.",
+     "do": "Đỏ trụ trên một chân co gối, chân kia duỗi chếch sang phải, thân ngả về trái. Một tay đưa đao ra sau, mũi chếch lên trái, tay còn lại giữ lưỡi đao chúc xuống trước hông.",
+     "cham": "Dải cát và bụi phủ lên vùng mặt Xanh.",
+     "hieu_ung": "PHỤT! Cát, bụi và sạn văng chếch từ sàn lên, có vệt cong sau chân Đỏ."
+    },
+    {
+     "ten": "Lộn ngược qua đầu",
+     "chu_thich": "Lộn nhào sát qua đỉnh đầu vượt ra phía sau Xanh",
+     "chieu": "lon_qua_dau",
+     "xanh": "Xanh cúi đầu dưới vòng lộn, một tay vẫn che mặt, tay kia hạ cạnh đầu côn chéo lên phải. Phần chân khuất dưới mép khung.",
+     "do": "Đỏ cuộn người trên không, lưng cong, đầu chúc về phải và hai chân co về trái. Hai tay thu sát thân, hướng lưỡi đao không thấy rõ.",
+     "cham": "",
+     "hieu_ung": "SOẠT! Các cung dài ôm theo vòng lộn và nét tỏa quanh đầu Xanh."
+    },
+    {
+     "ten": "Tiếp đất âm thầm",
+     "chu_thich": "Tiếp đất không một tiếng động ngay sau tử góc",
+     "chieu": "",
+     "xanh": "Xanh quay sang phải, chân trước đặt xa hơn, hai tay đưa ra trước. Côn khuất khỏi hình.",
+     "do": "Đỏ quỳ thấp bên trái, một gối sát sàn, chân kia chống phía trước. Thân cúi, hai tay dang chếch xuống, mỗi tay cầm một đao với mũi chúc xuống.",
+     "cham": "Gối và bàn chân Đỏ chạm sàn.",
+     "hieu_ung": "BỊCH! Nét dọc phía trên Đỏ và các vệt nhỏ tỏa ở chỗ tiếp đất."
+    },
+    {
+     "ten": "Kẹp cổ bịt miệng",
+     "chu_thich": "Bất ngờ vòng tay khóa cổ từ sau lưng đối thủ",
+     "chieu": "",
+     "xanh": "Xanh nhăn mặt, đầu ngửa, thân nghiêng sang phải. Một tay co trước ngực, tay kia vẫn giữ côn chéo lên phải.",
+     "do": "Đỏ hiện ngay sau Xanh, hai thân người chồng lên nhau trong hình. Một tay Đỏ khuất một phần sau vai Xanh, tay kia giữ đao thấp, mũi hướng xuống trái.",
+     "cham": "Cánh tay Đỏ chồng lên đường viền vai và cổ Xanh.",
+     "hieu_ung": "CẠCH! Nét nhọn cạnh đầu Xanh, nét rung bên vai và khói cuộn cạnh đao."
+    },
+    {
+     "ten": "Đâm hiểm sau sườn",
+     "chu_thich": "Lạnh lùng đâm dao độc vào mạng sườn khiến Xanh cứng đờ",
+     "chieu": "",
+     "xanh": "Xanh ngả người, tay gần Đỏ đưa ra, tay còn lại giữ côn bên phải. Phần dưới hai chân khuất dưới mép khung.",
+     "do": "Đỏ nghiêng về phải, hai chân tách, phần bàn chân khuất dưới khung. Một tay giữ đao thấp về trái, tay kia đưa tới vùng dấu va chạm giữa hai người.",
+     "cham": "Dấu va chạm sẫm màu nằm ở mép thân Xanh, ngay trước lưỡi đao.",
+     "hieu_ung": "PHẬP! Vệt sẫm tỏa nhọn, khói bốc lên và vài nét rung quanh Xanh."
+    },
+    {
+     "ten": "Rút đao đạp lưng",
+     "chu_thich": "Rút đao xoay người đạp mạnh vào lưng đẩy Xanh ngã chúi",
+     "chieu": "",
+     "xanh": "Xanh chúi sang phải, một tay vươn về trước, tay kia giữ côn chéo. Hai chân xiên theo đà chúi, bàn chân khuất khỏi khung.",
+     "do": "Đỏ đứng bên trái với thân ngả nhẹ, một chân trụ và một chân nhấc ngang. Một tay giữ đao chúc xuống bên trái, tay kia co cao với lưỡi đao hướng phải.",
+     "cham": "Bàn chân Đỏ và lưng Xanh gặp nhau ở dấu nổ trắng.",
+     "hieu_ung": "BỤP! Dấu va chạm hình sao và các nét cong theo đà chuyển động."
+    },
+    {
+     "ten": "Đoạt mệnh nhất kích",
+     "chu_thich": "Lướt ngang tung một nhát U Minh Trảm kết liễu",
+     "chieu": "",
+     "xanh": "Xanh đổ ngửa sang phải, hai chân kéo về trái, hai tay rũ xuống theo đà ngã.",
+     "do": "Đỏ lao ngang sang phải, một chân duỗi dài về sau, chân kia co trên không. Thân nghiêng, một tay dang đao về trái, tay kia vươn theo vệt quét.",
+     "cham": "Vệt quét và dấu va chạm chồng lên phần thân trên của Xanh.",
+     "hieu_ung": "XOẸT! BÙNG! Cung quét ngang, tia va chạm, khói sẫm và bụi kéo sau chân Đỏ."
+    },
+    {
+     "ten": "Ẩn thân thu đao",
+     "chu_thich": "Đỏ quay lưng thu đao lạnh lùng kết thúc ám sát",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, hai chân duỗi về trái, một tay gập gần đầu, tay kia vươn sang phải. Côn nằm trên sàn phía trước.",
+     "do": "Đỏ đứng bên phải, lưng quay về người xem, hai chân tách nhẹ. Hai tay buông cạnh hông, hai mũi đao hướng chếch xuống và ra hai bên.",
+     "cham": "Xanh và trường côn đều chạm sàn.",
+     "hieu_ung": "Khói mảnh uốn lên cạnh hai lưỡi đao."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_11",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ mười một: Vạn Độc Xuyên Tâm",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (7).png",
+   "khung": [
+    {
+     "ten": "Bật nhảy lùi xa",
+     "chu_thich": "Đỏ bật lộn lùi ra xa, rút loạt phi đao tẩm kịch độc",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng bên phải, thân quay trái và hai tay giữ côn chéo lên phải.",
+     "do": "Đỏ lộn ngửa trên không bên trái, lưng cong, đầu chúc xuống phải, hai gối co về trái. Hai tay tách quanh đầu, hai lưỡi đao đều nằm dưới đường cong của thân.",
+     "cham": "",
+     "hieu_ung": "VÚT! Cung lộn lớn, khói bụi cuộn sát sàn và mảnh nhỏ văng phía sau."
+    },
+    {
+     "ten": "Phi đao tứ hướng",
+     "chu_thich": "Phóng năm mũi phi đao bay cong theo nhiều tầng cao thấp",
+     "chieu": "lien_chau_ho_the",
+     "xanh": "Xanh ở bên phải, thân hơi ngả, một tay giữ côn chéo trước hông, tay kia buông ra sau. Phần dưới hai chân khuất khỏi khung.",
+     "do": "Đỏ ở trên không, thân chúi về phải, một gối co dưới thân và chân kia duỗi ra sau. Một tay vươn sang phải, tay kia dang về trái với mũi đao hướng xuống trái.",
+     "cham": "",
+     "hieu_ung": "VÚT! VÚT! Năm phi đao tỏa thành nhiều đường bay, có vệt tốc độ và khói mảnh sau Đỏ."
+    },
+    {
+     "ten": "Xanh loay hoay đỡ",
+     "chu_thich": "Xanh phải vung côn liên tục đỡ trên gạt dưới",
+     "chieu": "lien_chau_ho_the",
+     "xanh": "Xanh trụ rộng, gập gối, hai tay đưa côn gần dựng đứng. Một vệt côn chéo nhạt hơn nằm trước bụng.",
+     "do": "Đỏ đứng bên trái, hai gối chùng, thân quay phải. Tay trước giữ đao chếch lên phải, tay sau giữ đao thấp, mũi chúc xuống phải.",
+     "cham": "Các điểm lóe sáng nằm ở vùng côn quét qua đường bay của phi đao.",
+     "hieu_ung": "KENG! KENG! Hai cụm tia vàng, cung quét côn và ba phi đao còn hiện trên đường bay."
+    },
+    {
+     "ten": "Mượn đao che thân",
+     "chu_thich": "Đỏ nấp ngay sau đường bay phi đao lao thẳng tới",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng bên phải, hai tay giữ côn chéo ngang người, đầu bên trái cao hơn.",
+     "do": "Đỏ lao thấp về phải, thân gần nằm ngang, chân sau duỗi và chân trước co dưới bụng. Tay sau kéo đao về trái, tay trước gập sát thân với mũi đao chúc xuống phải.",
+     "cham": "",
+     "hieu_ung": "SOẠT! Phi đao ở trước mặt Đỏ, có dải khói, nét tốc độ ngang và bụi hất sau chân."
+    },
+    {
+     "ten": "Xanh vừa gạt mũi cuối",
+     "chu_thich": "Xanh vừa gạt xong mũi cuối thì Đỏ đã áp sát trước mặt",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng, hai tay giữ côn chéo từ trái cao xuống phải thấp.",
+     "do": "Đỏ nghiêng mạnh về phải, một chân duỗi ra sau, chân kia co khỏi sàn. Tay sau cầm đao chúc về trái, tay trước nâng đao chếch lên vùng tia sáng.",
+     "cham": "Côn và lưỡi đao gặp nhau ở cụm tia sáng trước Xanh.",
+     "hieu_ung": "KENG! Tia vàng ở giao điểm, cung chuyển động cạnh đao và nét tốc độ sau Đỏ."
+    },
+    {
+     "ten": "Húc vai phá trụ",
+     "chu_thich": "Đỏ húc mạnh vai ép sát, làm côn dài mất tác dụng",
+     "chieu": "",
+     "xanh": "Xanh bật ngửa, một chân nhấc lên và chân kia còn gần sàn. Hai tay giữ côn chéo dọc trước người.",
+     "do": "Đỏ chúi thấp sang phải, chân sau duỗi, chân còn lại co. Một tay kéo về sau với đao chúc xuống, tay kia thu trước thân.",
+     "cham": "Vùng vai Đỏ, thân Xanh và cây côn chồng lên cụm tia va chạm giữa hai người.",
+     "hieu_ung": "BỤP! Tia vàng quanh côn, nét rung sau Xanh và bụi kéo sau Đỏ."
+    },
+    {
+     "ten": "Song đao khóa côn",
+     "chu_thich": "Khóa xoắn đoản đao hất văng trường côn khỏi tay Xanh",
+     "chieu": "",
+     "xanh": "Xanh ngả sang phải, hai cánh tay nâng trước ngực, côn dựng chéo từ trái thấp lên phải cao.",
+     "do": "Đỏ ở thế chân trước chùng, chân sau duỗi về trái, thân nghiêng sang phải. Hai tay đưa ra trước, hai lưỡi đao nằm gần điểm giao với thân côn.",
+     "cham": "Hai lưỡi đoản đao và trường côn gặp nhau ở giữa khung.",
+     "hieu_ung": "CẠCH! Tia vàng cạnh côn và cung xoay vòng qua thân Đỏ."
+    },
+    {
+     "ten": "Tụ độc mũi đao",
+     "chu_thich": "Kéo song đao về hông, dồn toàn bộ độc khí lên mũi",
+     "chieu": "",
+     "xanh": "Xanh đứng chao ra sau, hai gối chùng, một tay đưa về trái và tay kia hạ xuống. Hai tay đều trống.",
+     "do": "Đỏ hạ tấn thấp, gối trước gập, chân sau duỗi về trái. Hai tay đặt gần hông, đao sau chúc xuống và đao trước chếch lên phải.",
+     "cham": "",
+     "hieu_ung": "XÈO! Khói cuộn quanh hai lưỡi đao và nét rung sau Xanh."
+    },
+    {
+     "ten": "Vạn Độc Xuyên Tâm",
+     "chu_thich": "Phóng thẳng song đao xoay tròn xuyên phá trung tâm",
+     "chieu": "",
+     "xanh": "Xanh ngả sang phải, một chân nhấc lên và hai tay bật ra hai bên.",
+     "do": "Đỏ hạ thấp người bên trái, chân trước gập và chân sau duỗi dài. Hai tay vươn sang phải, hai lưỡi đao nằm song song trong dải xoáy.",
+     "cham": "Dải xoáy từ song đao gặp dấu nổ trước thân Xanh.",
+     "hieu_ung": "BÙNG! PHẬP! Vòng xoáy quanh song đao, tia nổ lớn, nét tốc độ và bụi dọc sàn."
+    },
+    {
+     "ten": "Thu thế đoản đao",
+     "chu_thich": "Xanh gục ngã hoàn toàn, Đỏ vẩy đao thu thế",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, hai chân kéo về trái, một tay gập sát đầu và tay còn lại duỗi về phải.",
+     "do": "Đỏ đứng thẳng bên phải, hai chân tách nhẹ. Hai tay buông cạnh hông, mỗi tay cầm một đao chúc xuống.",
+     "cham": "Thân Xanh chạm sàn.",
+     "hieu_ung": "Khói nhạt bốc lên quanh hai người và cuộn sát mặt đất."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_12",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ mười hai: Tử Độc Phản Côn",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (8).png",
+   "khung": [
+    {
+     "ten": "Xanh bổ côn nặng",
+     "chu_thich": "Xanh dồn sức giáng một côn cực nặng từ trên cao",
+     "chieu": "",
+     "xanh": "Xanh bước chân trái về phía Đỏ, chân sau duỗi, hai tay nâng côn trên đầu. Côn nằm chéo, đầu phải cao hơn.",
+     "do": "Đỏ đứng tấn thấp bên trái, gối trước gập, chân sau duỗi. Thân nghiêng sang phải, hai tay co trước người, các lưỡi đao hướng chếch lên phải.",
+     "cham": "",
+     "hieu_ung": "VÙ! Cung quét từ trên cao cạnh côn và dải khói sau Đỏ."
+    },
+    {
+     "ten": "Nghiêng đao tả lực",
+     "chu_thich": "Đỏ lách nhẹ, nghiêng đao gạt lệch mũi côn xuống đất",
+     "chieu": "",
+     "xanh": "Xanh gập nhẹ về trái, hai chân mở rộng, hai tay giữ côn chéo với đầu thấp nằm gần sàn.",
+     "do": "Đỏ hạ tấn rộng về phải, thân nghiêng theo chân trước. Một tay kéo đao về sau với mũi chếch xuống trái, tay kia hạ lưỡi đao chếch xuống phải.",
+     "cham": "Đầu thấp của côn chạm sàn, lưỡi đao trước của Đỏ nằm sát đầu côn.",
+     "hieu_ung": "KENG! Tia nhọn và vụn bụi ở đầu côn, cung quét phía trên, khói mảnh sau Đỏ."
+    },
+    {
+     "ten": "Đạp thân côn vọt lên",
+     "chu_thich": "Thừa lúc côn ghim đất, Đỏ đạp thẳng lên thân côn chạy tới",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng, giữ côn chéo bằng hai tay, một tay gần giữa thân côn và tay kia nâng gần vai.",
+     "do": "Đỏ nghiêng lên phải, một chân duỗi về đầu côn thấp và gối kia co cao. Tay sau giữ đao chúc xuống, tay trước giữ đao chếch lên phải.",
+     "cham": "Bàn chân Đỏ đặt trên thân côn, đầu thấp của côn chạm sàn.",
+     "hieu_ung": "SOẠT! Bụi tỏa ở chân côn và nét tốc độ chéo sau Đỏ."
+    },
+    {
+     "ten": "Lên gối đập cằm",
+     "chu_thich": "Từ trên côn tung gối bay thúc mạnh thẳng vào cằm Xanh",
+     "chieu": "",
+     "xanh": "Xanh ngửa đầu và thân sang phải, hai tay hạ xuống. Phần dưới hai chân khuất khỏi khung.",
+     "do": "Đỏ nằm trên đường chéo của côn, một chân kéo dài xuống trái, chân kia co cao. Thân nghiêng về phải, hai tay thu gần thân, một lưỡi đao chúc xuống hiện rõ bên trái.",
+     "cham": "Dấu va chạm trắng nằm giữa gối Đỏ và phần dưới đầu Xanh.",
+     "hieu_ung": "BỐP! Tia hình sao, vệt lao chếch lên và khói kéo sau Đỏ."
+    },
+    {
+     "ten": "Xanh ngửa người mất thế",
+     "chu_thich": "Xanh ngửa cổ choáng váng, thế thủ hoàn toàn vỡ vụn",
+     "chieu": "",
+     "xanh": "Xanh đổ ngửa sang phải, một chân nhấc về trước, chân kia còn trụ. Một tay hất lên, tay kia rũ xuống, côn nằm chéo sát sàn.",
+     "do": "Đỏ đứng tấn bên trái, gối trước chùng, chân sau duỗi. Một tay giữ đao ngang hông, tay kia đưa đao chếch lên phải.",
+     "cham": "",
+     "hieu_ung": "HỰ! Sao nhỏ quanh đầu Xanh, nét rung cạnh thân và khói mảnh sau Đỏ."
+    },
+    {
+     "ten": "Chém ngược cắt tay",
+     "chu_thich": "Đỏ tiếp đất vung dao rạch ngược làm rơi trường côn",
+     "chieu": "",
+     "xanh": "Xanh lùi ngửa, hai tay giơ lên trước người. Côn nằm chéo trên không phía trên bên phải.",
+     "do": "Đỏ hạ thấp ở bên trái, hai chân tách rộng, thân nghiêng về phải. Một tay giữ đao thấp phía sau, tay kia vươn lên theo cung trắng.",
+     "cham": "Tia trắng nằm giữa lưỡi đao nâng lên và bàn tay Xanh.",
+     "hieu_ung": "XOẸT! Cung chém từ thấp lên cao, tia nhỏ ở điểm giao, nét xoay cạnh côn và bụi dưới chân Đỏ."
+    },
+    {
+     "ten": "Độc chưởng chấn lưng",
+     "chu_thich": "Lướt vòng sau lưng vỗ mạnh một chưởng độc vào sống lưng",
+     "chieu": "",
+     "xanh": "Xanh chúi sang phải, hai tay trôi ra trước, hai chân lệch nhau theo bước loạng choạng.",
+     "do": "Đỏ ở bên trái, chân trước chùng, chân sau kéo dài về trái. Thân nghiêng sang phải, một tay mở về vùng tia trắng, tay kia gập sát thân. Không thấy lưỡi đao rõ.",
+     "cham": "Bàn tay mở của Đỏ gặp lưng Xanh ở dấu va chạm trắng.",
+     "hieu_ung": "BỤP! Tia trắng quanh chỗ chạm và nhiều dải khói uốn sau Đỏ."
+    },
+    {
+     "ten": "Kéo cổ vật ngã",
+     "chu_thich": "Tiện đà quét chân vật mạnh Xanh đập lưng xuống sàn",
+     "chieu": "",
+     "xanh": "Xanh đổ ngửa gần sàn, đầu hướng sang phải, hai chân văng về trái. Một tay nhấc lên, tay kia thấp sát sàn.",
+     "do": "Đỏ cúi ở giữa khung, hai chân gập lệch nhau trên hình Xanh. Một tay giữ đao chúc thẳng xuống bên trái, tay còn lại vươn về phía Xanh.",
+     "cham": "Thân Xanh gặp mặt sàn ở cụm vệt va chạm.",
+     "hieu_ung": "RẦM! Cung rơi, bụi bên trái và tia nhọn tỏa trên sàn."
+    },
+    {
+     "ten": "Tử độc giáng đao",
+     "chu_thich": "Bổ song đao tử độc dứt điểm khép lại pha phản công",
+     "chieu": "",
+     "xanh": "Xanh nằm ngửa sát sàn, đầu bên phải, hai chân gập nhẹ về trái, hai tay hạ cạnh người.",
+     "do": "Đỏ ở trên không, thân gần ngang, một chân duỗi về trái và chân kia co dưới thân. Hai tay hướng xuống, hai lưỡi đao nằm trong cụm tia bên dưới.",
+     "cham": "Hai lưỡi đao và hình Xanh chồng nhau tại dấu nổ.",
+     "hieu_ung": "BÙNG! Tia nhọn ở điểm nổ, khói bốc lên và cung lao từ trái xuống."
+    },
+    {
+     "ten": "Đứng trên côn gãy",
+     "chu_thich": "Đỏ đặt chân lên trường côn, ngạo nghễ thu đao",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, hai chân duỗi về trái, một tay gập cạnh đầu và tay kia vươn sang phải.",
+     "do": "Đỏ đứng bên phải, thân thẳng, một chân gập đặt lên côn và chân kia chống sàn. Hai tay hạ cạnh hông, hai lưỡi đao chếch xuống trái.",
+     "cham": "Bàn chân Đỏ đặt trên thân côn, Xanh nằm sát sàn.",
+     "hieu_ung": "Hai dải khói mảnh cạnh đao và vài nét vụn trên sàn quanh côn."
+    }
+   ]
+  },
+  {
+   "ma": "tt_doc_dao_13",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, thức thứ mười ba: Tinh Túc Độc Tôn",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (9).png",
+   "khung": [
+    {
+     "ten": "Vạn độc quy thân",
+     "chu_thich": "Đỏ vận toàn bộ công lực Tinh Túc, độc hỏa cuộn quanh thân",
+     "chieu": "tu_doc",
+     "xanh": "Xanh đứng tấn rộng bên phải, hai tay giữ côn chéo qua thân, đầu phải cao ngang đầu.",
+     "do": "Đỏ hạ tấn rộng bên trái, hai gối gập, thân hơi nghiêng sang phải. Hai tay dang ngang rồi co lên, hai lưỡi đao chếch lên và tỏa về hai phía.",
+     "cham": "",
+     "hieu_ung": "ÙM! Nhiều vòng khói lửa quấn quanh Đỏ từ chân lên quá đầu."
+    },
+    {
+     "ten": "Quỷ ảnh thuấn di",
+     "chu_thich": "Thân pháp đạt đỉnh điểm, hóa làn khói lao vọt tới Xanh",
+     "chieu": "",
+     "xanh": "Xanh giữ tấn rộng, hai tay giữ côn chéo từ thấp bên trái lên cao bên phải.",
+     "do": "Đỏ lao sang phải, thân nghiêng thấp, một chân kéo dài về trái và chân kia co. Tay sau kéo đao về trái, tay trước co gần đầu với mũi đao chúc xuống.",
+     "cham": "",
+     "hieu_ung": "VÚT! Dải khói dài theo bóng Đỏ, nhiều nét tốc độ ngang và bụi cuộn sát sàn."
+    },
+    {
+     "ten": "Song đao phá côn",
+     "chu_thich": "Song đao độc hỏa chém nặng làm rung chuyển trường côn",
+     "chieu": "",
+     "xanh": "Xanh đứng tấn rộng, một tay nâng phần côn gần đầu, tay còn lại giữ phần thấp hơn trước hông.",
+     "do": "Đỏ đứng tấn dài về phải, chân trước gập, chân sau duỗi. Hai tay vươn thấp ra trước, hai lưỡi đao chếch lên trong vùng lửa.",
+     "cham": "Song đao gặp trường côn ở cụm tia giữa hai người.",
+     "hieu_ung": "KENGGG! Lửa bốc quanh đao, tia nhọn tại điểm giao và khói kéo sau Đỏ."
+    },
+    {
+     "ten": "Hóa Công triệt lực",
+     "chu_thich": "Áp sát vận Hóa Công Đại Pháp hút kiệt kình lực đối thủ",
+     "chieu": "hoa_cong",
+     "xanh": "Xanh ngả người về phải, hai gối chùng, một tay gập trước ngực, tay kia rũ xuống. Miệng há, côn không xuất hiện.",
+     "do": "Đỏ trụ tấn dài, chân trước gập và chân sau duỗi. Hai tay đưa trước ngực, một mũi đao buông xuống dưới tay, khói uốn ra phía trước.",
+     "cham": "Dải khói hư cấu nối vùng tay Đỏ với phần thân trên của Xanh.",
+     "hieu_ung": "XÈO XÈO! Khói uốn thành nhiều dải giữa hai người, có nét rung và giọt nhỏ quanh đầu Xanh."
+    },
+    {
+     "ten": "Trừu Tủy hất tung",
+     "chu_thich": "Đánh một chưởng Trừu Tủy hất Xanh bay vọt lên trời",
+     "chieu": "hoa_cong",
+     "xanh": "Xanh bật lên khỏi sàn, lưng ngửa, hai chân gập lệch nhau. Tay bên phải còn giữ côn đang chúc xuống.",
+     "do": "Đỏ hạ tấn thấp, chân trước chùng, chân sau duỗi. Một tay mở về phải giữa dải khói, tay còn lại co sau hông, lưỡi đao bị che một phần.",
+     "cham": "Dải lực từ tay Đỏ gặp dấu nổ trước thân trên của Xanh.",
+     "hieu_ung": "BÙNG! Luồng trắng, tia nổ quanh Xanh, khói lượn và nét bay chéo lên."
+    },
+    {
+     "ten": "Vạn đao không chiến",
+     "chu_thich": "Đỏ hóa nhiều tàn ảnh chém liên hoàn giữa không trung",
+     "chieu": "",
+     "xanh": "Xanh treo giữa khung, thân ngả về phải, hai chân co lệch. Một tay đưa lên, tay kia giữ côn chéo xuống trái.",
+     "do": "Bóng Đỏ đậm ở dưới bên trái nghiêng lên phải, một chân co và chân kia kéo dài xuống. Một tay đưa đao chếch lên cạnh Xanh, tay kia kéo đao về trái. Các bóng Đỏ nhạt bao quanh Xanh với tay và đao quay nhiều hướng.",
+     "cham": "Các cung chém vẽ lướt quanh bóng Xanh.",
+     "hieu_ung": "XOẸT! XOẸT! Nhiều tàn ảnh, cung đao và nét tốc độ đan quanh Xanh."
+    },
+    {
+     "ten": "Bích Lân tụ đỉnh",
+     "chu_thich": "Trên đỉnh không hội tụ Bích Lân Quỷ Hỏa cực đại",
+     "chieu": "",
+     "xanh": "Xanh thấp hơn ở bên phải, thân nghiêng, hai chân văng về trái, một tay đưa lên và tay kia rũ xuống.",
+     "do": "Đỏ bật lên gần giữa khung, một gối co trước thân, chân kia thả chéo xuống. Hai tay giơ qua đầu, hai lưỡi đao bắt chéo dưới vòng xoáy.",
+     "cham": "Hai lưỡi đao Đỏ bắt chéo trên đầu.",
+     "hieu_ung": "PHỪNG! Vòng khói lửa lớn trên cao và các nét bay lên quanh Đỏ."
+    },
+    {
+     "ten": "Độc Long giáng thế",
+     "chu_thich": "Lao xuống như cuồng phong lửa độc giáng đòn chung cực",
+     "chieu": "",
+     "xanh": "Xanh ở góc dưới bên phải, thân ngả, chân tách ra, hai tay giữ trường côn chéo với đầu cao hướng về Đỏ.",
+     "do": "Đỏ cuộn người trong lốc, đầu và thân hướng xuống phải, một gối co cao, chân kia thấp hơn. Hai tay mở sang hai phía, hai lưỡi đao đều chúc xuống.",
+     "cham": "",
+     "hieu_ung": "GẦM! VÚT! Lốc khói lửa lớn cuộn chéo từ trên trái xuống phải."
+    },
+    {
+     "ten": "Bích Lân diệt địa",
+     "chu_thich": "Độc hỏa bùng nổ rung chuyển mặt đất, Xanh đại bại",
+     "chieu": "",
+     "xanh": "Xanh bị hất ngửa về phía phải, hai chân văng về trái, một tay bật lên và tay kia hạ gần sàn.",
+     "do": "Vùng giữa khung bị vụ nổ phủ kín. Không thấy rõ thân, chân, hai tay hay hướng đao của Đỏ.",
+     "cham": "Cột lửa bùng lên từ mặt đất ngay sau Xanh.",
+     "hieu_ung": "OÀNH! BÙNG! Cột lửa lớn, nền nứt, đá văng và tia tốc độ tỏa khắp khung."
+    },
+    {
+     "ten": "Tinh Túc độc tôn",
+     "chu_thich": "Khói lửa dần tan, Đỏ ngạo nghễ hoàn tất bộ Độc Đao",
+     "chieu": "",
+     "xanh": "Xanh nằm sấp bên trái, hai chân về trái, một tay gập sát mặt và tay kia duỗi về phải. Côn nằm chéo trước người.",
+     "do": "Đỏ đứng thẳng bên phải, hai chân mở rộng. Hai cẳng tay bắt chéo trước ngực, hai lưỡi đao nhô lên thành chữ V hai bên đầu.",
+     "cham": "Xanh và trường côn đều chạm sàn.",
+     "hieu_ung": "Khói mảnh bốc quanh hai người và sau hai lưỡi đao."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_1",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ nhất: Vi Đà Giáng Ma",
+   "khung": [
+    {
+     "ten": "Vi Đà thủ thế",
+     "chu_thich": "Vi Đà lập chưởng, giữ vững tâm thế trước độc đao",
+     "chieu": "lap_chuong"
+    },
+    {
+     "ten": "Đỏ lướt đao đột kích",
+     "chu_thich": "Đỏ lướt thấp áp sát, chém đoản đao tẩm độc",
+     "chieu": "chui_con_dam_bung"
+    },
+    {
+     "ten": "Kim Cang bạt côn",
+     "chu_thich": "Vung côn gạt phăng đường chém, chặn đứng đòn độc",
+     "chieu": "quy_goi_do_dam"
+    },
+    {
+     "ten": "Đỏ phi đao ám khí",
+     "chu_thich": "Đỏ văng người phóng phi đao tẩm độc quấy rối",
+     "chieu": "am_khi"
+    },
+    {
+     "ten": "Xoay côn hộ thể",
+     "chu_thich": "Xoay côn tròn kìn kịt phá ám khí, hộ thể bất hoại",
+     "chieu": "lien_chau_ho_the"
+    },
+    {
+     "ten": "Chấn côn đập đất",
+     "chu_thich": "Hạ tấn chấn côn, phát lực thổi tan màn độc khí",
+     "chieu": "dong_con"
+    },
+    {
+     "ten": "Đạp đà lướt côn",
+     "chu_thich": "Đạp đà lướt tới, vung côn phản công cương mãnh",
+     "chieu": ""
+    },
+    {
+     "ten": "Bổ côn phá thế",
+     "chu_thich": "Bổ côn từ trên cao, đè bẹp song đao của Đỏ",
+     "chieu": "khoa_dao_qua_dau"
+    },
+    {
+     "ten": "Phục Ma giáng thế",
+     "chu_thich": "Bộc phát Phục Ma Trượng, đập mạnh chấn động nứt đất",
+     "chieu": "bo_con_lan_thoat"
+    },
+    {
+     "ten": "Thu côn lập chưởng",
+     "chu_thich": "Địch ngã phục, Xanh thu côn lập chưởng từ bi",
+     "chieu": ""
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_2",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ hai: Kim Cang Phá Vụ",
+   "khung": [
+    {
+     "ten": "Độc vụ vây khốn",
+     "chu_thich": "Đỏ tung màn khói độc, ẩn thân bao vây tứ phía",
+     "chieu": ""
+    },
+    {
+     "ten": "Quỷ ảnh leo vai",
+     "chu_thich": "Đỏ bất ngờ lao ra từ khói, nhảy leo khóa vai",
+     "chieu": "leo_cuoi_vai"
+    },
+    {
+     "ten": "Kim Chung hộ thể",
+     "chu_thich": "Xanh vận Kim Chung Tráo, chuông khí bật văng Đỏ",
+     "chieu": "kim_chung_trao"
+    },
+    {
+     "ten": "Sư Tử Hống chấn",
+     "chu_thich": "Hét lớn Sư Tử Hống, sóng âm thổi tan khói độc",
+     "chieu": "su_tu_hong"
+    },
+    {
+     "ten": "Chống côn phi thân",
+     "chu_thich": "Xanh chống côn xuống đất, bật đà phóng tới",
+     "chieu": "chong_con_da"
+    },
+    {
+     "ten": "Đạt Ma hoành tảo",
+     "chu_thich": "Quét côn tầm thấp cực mạnh, phá tan thế trụ",
+     "chieu": "xoay_quet_nga"
+    },
+    {
+     "ten": "Xuyên tâm liên côn",
+     "chu_thich": "Đâm liên hoàn ba mũi côn đẩy Đỏ bay lên cao",
+     "chieu": "xuyen_tam_lien_con"
+    },
+    {
+     "ten": "Đằng không xoay côn",
+     "chu_thich": "Xanh bật nhảy lên không, vung côn xoay trục",
+     "chieu": ""
+    },
+    {
+     "ten": "Lôi Đình phục ma",
+     "chu_thich": "Giáng côn thẳng xuống, nện Đỏ cắm sập mặt đất",
+     "chieu": "bo_con_lan_thoat"
+    },
+    {
+     "ten": "Định côn quy nguyên",
+     "chu_thich": "Xanh cắm côn xuống đất, lập chưởng tĩnh tâm",
+     "chieu": "lap_chuong"
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_3",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ ba: Đạt Ma Độ Giang",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3.png",
+   "khung": [
+    {
+     "ten": "Cắm côn lập thế",
+     "chu_thich": "Đỏ rải độc phấn sát đất, Xanh ghim côn định thế",
+     "chieu": "",
+     "xanh": "Bên trái, chân trước gập, chân sau duỗi. Thân nghiêng nhẹ. Hai tay đặt cao thấp trên côn dựng đứng giữa khung.",
+     "do": "Đứng bên phải, chân so le, thân nghiêng về trước, hai tay mở thấp về phía làn khói.",
+     "cham": "Đầu dưới côn chạm nền.",
+     "hieu_ung": "Bụi bật quanh chân côn và mây độc trườn sát nền."
+    },
+    {
+     "ten": "Đạp côn vượt độc",
+     "chu_thich": "Xanh đạp đỉnh côn bay lên, tránh sạch luồng độc",
+     "chieu": "",
+     "xanh": "Thân thẳng trên cao, một chân kéo dọc theo côn, chân kia gập. Hai tay dang ngang để giữ dáng. Côn dựng đứng dưới người.",
+     "do": "Đứng bên phải trong mây độc, thân lùi nhẹ, một tay đưa ra, tay kia hạ.",
+     "cham": "Côn đứng trên nền, hình chân Xanh chồng lên phần trên của côn.",
+     "hieu_ung": "VÚT! Cung bật lên, bụi và mây lượn sát đất."
+    },
+    {
+     "ten": "Phi thân đạp không",
+     "chu_thich": "Mượn lực côn bật ngang, lướt nhanh trên không",
+     "chieu": "",
+     "xanh": "Bay chéo lên phải, thân nghiêng trước, một gối gập dưới thân, chân kia kéo dài xuống trái. Hai tay giữ côn gần ngang, đầu phải hơi cao.",
+     "do": "Không xuất hiện trong khung.",
+     "cham": "",
+     "hieu_ung": "SOẠT! Vệt bay dài và dấu bật ở góc trái dưới."
+    },
+    {
+     "ten": "Đỏ phóng ám khí",
+     "chu_thich": "Đỏ vội tung liên hoàn phi tiêu chặn giữa trời",
+     "chieu": "am_khi",
+     "xanh": "Lơ lửng bên trái, một gối co lên, chân kia thõng. Hai tay giữ côn chéo từ dưới trái lên trên phải.",
+     "do": "Bên phải, hai chân so le, một tay vươn trái, tay kia co bên thân.",
+     "cham": "",
+     "hieu_ung": "VÚT VÚT! Ba phi tiêu và vạch bay hướng sang trái."
+    },
+    {
+     "ten": "Không trung bạt đao",
+     "chu_thich": "Xanh xoay côn giữa không, gạt sạch ám khí",
+     "chieu": "lien_chau_ho_the",
+     "xanh": "Thân lơ lửng, một chân gập, chân kia duỗi chếch xuống. Hai tay giữ côn chéo lên phải, bóng côn mờ cắt ngang phía sau.",
+     "do": "Không xuất hiện trong khung.",
+     "cham": "Côn gặp các phi tiêu ở những cụm tia bên phải.",
+     "hieu_ung": "KENG! KENG! Vòng xoay, ba phi tiêu và hai điểm lóe."
+    },
+    {
+     "ten": "Giáng cước phá thủ",
+     "chu_thich": "Lao xuống tung phi cước (…)",
+     "chieu": "dap_bay",
+     "xanh": "Thân nghiêng khi bay, một chân vươn ngang, chân kia gập. Hai tay co ở hai bên. Côn không hiện.",
+     "do": "Ngửa sang phải, một chân bật lên, một bàn tay mở trước thân, tay kia thõng.",
+     "cham": "Bàn chân Xanh gặp hình Đỏ tại điểm lóe.",
+     "hieu_ung": "BỤP! Tia va chạm, vệt bay và nét rung."
+    },
+    {
+     "ten": "Tiếp đất xoay côn",
+     "chu_thich": "Tiếp đất hạ tấn nhẹ nhàng, xoay côn lấy đà",
+     "chieu": "",
+     "xanh": "Hạ người thấp, chân trái trên hình gập, chân phải kéo chéo sang phải. Một tay cao phía trái, tay kia thấp trước thân. Côn chéo xuống phải.",
+     "do": "Thân nghiêng lùi, một chân nhấc, hai tay co trước ngực.",
+     "cham": "Chân Xanh chạm đất.",
+     "hieu_ung": "VÙ! Vòng cung quanh côn, bụi và nét tiếp đất."
+    },
+    {
+     "ten": "Lướt côn quét trụ",
+     "chu_thich": "Lướt sát mặt đất, (…)",
+     "chieu": "xoay_quet_nga",
+     "xanh": "Chân trước gập thấp, chân sau kéo dài, thân chúi phải. Hai tay giữ côn chéo xuống gần nền.",
+     "do": "Thân ngửa, một chân văng lên, một tay giơ cao và một tay buông.",
+     "cham": "Đầu côn chạy qua cụm tia sát đất cạnh Đỏ.",
+     "hieu_ung": "XOẸT! Vệt ngang, tia sát sàn và bụi bắn về trái."
+    },
+    {
+     "ten": "Độ giang nhất kích",
+     "chu_thich": "Bổ côn dứt khoát đánh gục địch xuống mặt sàn",
+     "chieu": "bo_con_lan_thoat",
+     "xanh": "Thân lao chéo, một gối co, chân kia duỗi lùi. Hai tay giữ côn chéo xuống phải.",
+     "do": "Ngã ngồi ngửa, hai chân bật khỏi sàn, một tay mở trước thân.",
+     "cham": "Đầu côn đi vào cụm tia cạnh Đỏ.",
+     "hieu_ung": "OÀNH! Vệt bổ, tia lớn, bụi, đá và nền nứt."
+    },
+    {
+     "ten": "Thu côn tĩnh tọa",
+     "chu_thich": "Xanh thu côn bái lễ, hoàn tất thế Độ Giang",
+     "chieu": "",
+     "xanh": "Bên phải, hai chân gần nhau, thân hơi cúi. Một bàn tay mở giơ trước mặt, tay kia giữ côn tại hông. Côn chéo lên phải.",
+     "do": "Nằm ngửa bên trái, một gối gập, một tay duỗi. Dao nằm dưới đất.",
+     "cham": "Chân Xanh, hình Đỏ và dao chạm đất.",
+     "hieu_ung": "Khói mảnh và bụi lắng."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_4",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ tư: La Hán Xuyên Lâm",
+   "nguon": "anh/ThieuLam/jj.png",
+   "khung": [
+    {
+     "ten": "Cung bộ thủ côn",
+     "chu_thich": "Xanh hạ cung bộ, mũi côn chỉ thẳng đối thủ",
+     "chieu": "",
+     "xanh": "Hai chân mở thấp, chân trái trên hình gập, chân phải duỗi xa. Thân gần thẳng, một tay ở gần hông và một tay phía trước. Côn chếch lên phải.",
+     "do": "Đứng bên phải trong làn khói, hai chân so le, một dao trước người và một dao bên hông.",
+     "cham": "",
+     "hieu_ung": "Vạch cong cạnh Xanh và độc vụ cuộn quanh Đỏ."
+    },
+    {
+     "ten": "Song đao loạn trảm",
+     "chu_thich": "Đỏ áp sát tung liên hoàn song đao chém tới",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau kéo dài. Một tay cao phía vai, một tay thấp trước người. Côn chéo từ cao trái xuống thấp phải.",
+     "do": "Lao từ phải sang, một chân gập và chân kia duỗi sau. Hai tay dang với hai dao.",
+     "cham": "Một cụm nét lóe ở khoảng giữa côn và đường dao.",
+     "hieu_ung": "XOẸT! XOẸT! Hai đường cung chém và khói vờn sau Đỏ."
+    },
+    {
+     "ten": "Điểm côn phá đao",
+     "chu_thich": "Đầu côn (…), làm lệch đường đao",
+     "chieu": "",
+     "xanh": "Thế thấp so le, thân nghiêng phải. Hai tay giữ côn hơi chếch lên phải.",
+     "do": "Ngả lùi, một tay duỗi về phía cụm tia, tay kia giữ dao thấp.",
+     "cham": "Đầu côn gặp hình cánh tay Đỏ tại điểm lóe.",
+     "hieu_ung": "KENG! Tia hình sao và nét cong dọc đường côn."
+    },
+    {
+     "ten": "Tam liên xuyên tâm",
+     "chu_thich": "Đâm côn thẳng ba nhịp liên tiếp ép lùi Đỏ",
+     "chieu": "xuyen_tam_lien_con",
+     "xanh": "Chân sau duỗi, chân trước gập, thân đổ tới. Hai tay ở trước người, côn có ba hình chồng nghiêng nhẹ sang phải.",
+     "do": "Ngửa lùi, một chân nhấc, một tay mở, tay kia giữ dao sát hông.",
+     "cham": "Ba ảnh đầu côn dừng trước hình Đỏ.",
+     "hieu_ung": "BỤP! BỤP! BỤP! Ba bóng côn, vạch tốc độ và dấu choáng."
+    },
+    {
+     "ten": "Lách thân né độc",
+     "chu_thich": "Đỏ vung dao độc quét thấp, Xanh lùi nửa bước né",
+     "chieu": "",
+     "xanh": "Bên phải, chân trước chùng, chân sau lùi. Thân xoay chếch khỏi Đỏ, một tay thấp giữ côn, tay kia khuất sau thân. Côn chéo lên phải.",
+     "do": "Bên trái, thân lao sang phải, chân trước gập, một dao vươn thấp, tay kia kéo ra sau.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vòng cung thấp, khói trên dao và bụi sau chân Đỏ."
+    },
+    {
+     "ten": "Chọc đất bắn đá",
+     "chu_thich": "Chọc côn hất đất đá (…) làm Đỏ lúng túng",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi, thân cúi. Một tay ở gần vai, tay kia ở thấp trước thân. Côn chéo xuống nền bên phải.",
+     "do": "Ngửa lùi, một chân nhấc, hai tay che mặt.",
+     "cham": "Đầu côn chạm đất, mảnh đá bay về vùng trước mặt Đỏ.",
+     "hieu_ung": "RẮC! Đá và bụi bắn lên theo đường chéo."
+    },
+    {
+     "ten": "Độc long xuyên vân",
+     "chu_thich": "Dồn kình toàn thân phóng mũi côn xoáy xuyên tới",
+     "chieu": "",
+     "xanh": "Chân trước gập sâu, chân sau kéo dài. Thân nghiêng gần ngang, một tay vươn phải, tay còn lại gần thân. Côn nằm ngang.",
+     "do": "Đứng so le, ngả nhẹ, một tay mở thấp, tay kia còn giữ dao.",
+     "cham": "",
+     "hieu_ung": "VÙ! Vệt xoắn quanh mũi côn, vạch ngang và khói sau Đỏ."
+    },
+    {
+     "ten": "Xuyên thủ đoạt đao",
+     "chu_thich": "Mũi côn phá vỡ thế đỡ, hất văng một đoản đao",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi, thân nghiêng. Hai tay giữ côn chếch lên phải.",
+     "do": "Thân ngửa, một gối nhấc, một tay còn cầm dao trước thân, tay kia mở. Dao thứ hai bay lên.",
+     "cham": "Đầu côn gặp vùng dao chắn tại cụm tia.",
+     "hieu_ung": "KENG! Tia bật, vòng xoáy quanh côn và quỹ đạo dao văng."
+    },
+    {
+     "ten": "Đẩy kình thấu ngực",
+     "chu_thich": "(…), kình lực hất văng Đỏ",
+     "chieu": "choc_bung",
+     "xanh": "Chân trước gập, chân sau duỗi, thân nghiêng phải. Hai tay giữ côn gần ngang, đầu phải hơi cao.",
+     "do": "Bật ngửa ra phải, một chân nhấc, một tay xòe, tay kia giữ dao thấp.",
+     "cham": "Đầu côn gặp hình Đỏ tại tâm lóe.",
+     "hieu_ung": "BÙNG! Tia lớn, vạch lao ngang và nét rung quanh Đỏ."
+    },
+    {
+     "ten": "La Hán thu thế",
+     "chu_thich": "Xanh rút côn về hông, định thế La Hán vững chãi",
+     "chieu": "",
+     "xanh": "Đứng thấp bên trái, chân trái trên hình khuỵu, chân phải duỗi rộng. Một tay mở giơ về phải, tay kia hạ giữ côn. Côn chéo từ dưới trái lên sau vai phải.",
+     "do": "Nằm sấp bên phải, hai chân kéo về trái, đầu và tay ở sát nền. Dao nằm phía dưới.",
+     "cham": "Đỏ và dao nằm trên nền.",
+     "hieu_ung": "Bụi thấp và khói uốn mảnh phía sau."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_5",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ năm: Kim Cang Phục Hổ",
+   "nguon": "anh/ThieuLam/d.png",
+   "khung": [
+    {
+     "ten": "Áp sát khóa người",
+     "chu_thich": "Đỏ lách qua tầm côn, (…)",
+     "chieu": "",
+     "xanh": "Hai chân so le, chân trái trên hình gập, thân gần thẳng. Hai tay giữ côn chéo từ dưới trái lên trên phải.",
+     "do": "Lao sát từ phải vào, thân gần ngang, một gối co và chân kia kéo dài. Hai tay khuất một phần sau hình Xanh.",
+     "cham": "Hai hình chồng lên nhau ở tầm giữa thân.",
+     "hieu_ung": "SOẠT! Vạch lao ngang và bụi hai bên."
+    },
+    {
+     "ten": "Trụ tấn hóa lực",
+     "chu_thich": "Xanh hạ tấn vững như núi, trụ cứng chống vật",
+     "chieu": "",
+     "xanh": "Hai chân mở rộng, hai gối gập, thân thẳng. Một tay cao bên trái, tay còn lại gần giữa thân. Côn chéo xuống phải.",
+     "do": "Thân nghiêng trái, một chân trụ sát Xanh, chân kia kéo dài ra phải. Hai tay co ở vùng giữa hai hình.",
+     "cham": "Hai hình tì sát nhau, côn chạy qua vùng tay chồng nét.",
+     "hieu_ung": "BỊCH! Nét rung quanh Đỏ và tia bụi dưới chân."
+    },
+    {
+     "ten": "Đòn bẩy kẹp cổ",
+     "chu_thich": "(…)",
+     "chieu": "",
+     "xanh": "Bên trái, hai chân mở so le, thân gần thẳng. Hai tay ở trước thân, côn tạo đường chéo lên phải.",
+     "do": "Đứng sát bên phải, gối chùng, thân nghiêng nhỏ. Hai tay hạ thấp, còn thấy dao.",
+     "cham": "Côn và đường viền hai hình chồng nhau.",
+     "hieu_ung": "CẠCH!"
+    },
+    {
+     "ten": "Bẻ khớp đoạt thế",
+     "chu_thich": "(…), phá khóa của Đỏ",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi. Thân hướng phải, hai tay giữ côn chéo lên phải.",
+     "do": "Thân ngửa, một chân nhấc, một bàn tay mở cao, tay kia giữ dao thấp.",
+     "cham": "Có tia lóe tại chỗ côn gặp hình Đỏ.",
+     "hieu_ung": "RẮC! Tia ngắn và nét rung quanh Đỏ."
+    },
+    {
+     "ten": "Thúc gối phá bụng",
+     "chu_thich": "(…) làm Đỏ gập người",
+     "chieu": "",
+     "xanh": "Một chân trụ, gối kia nhấc. Thân gần thẳng, hai tay ở trước thân, côn chéo lên phải.",
+     "do": "Thân gập về trước, hai chân so le, tay giữ dao ở phía phải.",
+     "cham": "Hai hình gặp nhau tại cụm tia giữa khung.",
+     "hieu_ung": "BỤP! Tia va chạm và các vạch lao."
+    },
+    {
+     "ten": "Móc chân quật ngã",
+     "chu_thich": "(…) quật ngược đối thủ",
+     "chieu": "",
+     "xanh": "Thân nghiêng, một chân trụ và chân kia nhấc. Hai tay giữ côn chéo từ trên trái xuống dưới phải.",
+     "do": "Bật ngửa về phải, hai chân nhấc, một tay mở cao, một tay cầm dao.",
+     "cham": "Các đường chân và côn chồng ở cụm tia thấp.",
+     "hieu_ung": "VÙ! Đường quét vòng và tia gần nền."
+    },
+    {
+     "ten": "Nện lưng xuống đất",
+     "chu_thich": "Đỏ bị quật ngửa đập lưng nảy bụi dưới đất",
+     "chieu": "",
+     "xanh": "Đứng so le bên trái, chân trước gập, thân hơi cúi. Hai tay giữ côn chéo xuống phải.",
+     "do": "Ngã ngửa sát nền, hai chân vểnh, một tay giơ dao và tay kia co lên.",
+     "cham": "Lưng hình Đỏ chạm nền trong cụm bụi.",
+     "hieu_ung": "OÀNH! Tia va sàn, vệt rơi và bụi lan."
+    },
+    {
+     "ten": "Đè côn khóa ngực",
+     "chu_thich": "(…)",
+     "chieu": "",
+     "xanh": "Đứng bên phải, hai chân so le, thân nghiêng qua hình Đỏ. Hai tay giữ côn gần ngang, đầu phải hơi cao.",
+     "do": "Nằm nghiêng sát đất, hai chân co, một tay giơ dao.",
+     "cham": "Côn chạy ngang qua vùng hai hình chồng lên nhau.",
+     "hieu_ung": "RẦM! Tia nhỏ gần con dao và nét nứt dưới Đỏ."
+    },
+    {
+     "ten": "Chấn côn phục hổ",
+     "chu_thich": "Truyền kình qua côn chấn áp khiến Đỏ bất động",
+     "chieu": "",
+     "xanh": "Chân trước khuỵu, chân sau duỗi, thân cúi về phải. Hai tay giữ côn chéo xuống nền.",
+     "do": "Ngã ngửa sát đất, tay chân bật lên, song dao văng trên cao.",
+     "cham": "Đầu côn nằm trong cụm tia cạnh Đỏ.",
+     "hieu_ung": "BÙNG! Tia lớn, đá vụn và nền nứt."
+    },
+    {
+     "ten": "Phục hổ thu côn",
+     "chu_thich": "Xanh lùi bước thu côn, kết thúc thế Phục Hổ",
+     "chieu": "",
+     "xanh": "Đứng bên phải, hai chân hơi mở, thân thẳng. Một tay mở giơ trước vai, tay kia giữ côn ở hông. Côn chéo lên phải.",
+     "do": "Nằm ngửa bên trái, một chân gập, một tay duỗi. Dao nằm cạnh người.",
+     "cham": "Đỏ và dao nằm trên nền.",
+     "hieu_ung": "Khói mảnh và bụi lắng."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_6",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ sáu: Phong Quyển Tàn Vân",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3ffyyy.png",
+   "khung": [
+    {
+     "ten": "Bích Lân quỷ hỏa",
+     "chu_thich": "Đỏ phóng Bích Lân Hỏa cuồn cuộn lao tới Xanh",
+     "chieu": "",
+     "xanh": "Bên phải, hai chân mở, gối chùng, thân nghiêng trái. Một tay ở thấp trước bụng, tay kia gần vai. Côn chéo lên phải.",
+     "do": "Bên trái, thân lao về phải, chân sau duỗi, chân trước gập, hai tay hướng tới phía lửa.",
+     "cham": "",
+     "hieu_ung": "PHỪNG! Luồng lửa lớn giữa khung và khói cuộn phía trái."
+    },
+    {
+     "ten": "Khởi côn tụ phong",
+     "chu_thich": "Xanh vung côn quay tròn, khởi tạo luồng gió mạnh",
+     "chieu": "",
+     "xanh": "Bên trái, chân trước gập, chân sau duỗi. Thân xoay về phải, một tay gần vai, tay kia vươn chếch ra. Côn chéo xuống phải.",
+     "do": "Đứng bên phải, gối chùng, một dao phía trước và một dao cạnh hông.",
+     "cham": "",
+     "hieu_ung": "VÙ! Các vòng cung gió quấn quanh Xanh, bụi sát đất."
+    },
+    {
+     "ten": "Xoay côn cuồng phong",
+     "chu_thich": "Côn xoay thành lốc xoáy kín mít trước thân",
+     "chieu": "lien_chau_ho_the",
+     "xanh": "Chân trái trên hình duỗi lùi, chân phải gập. Thân nghiêng nhẹ, hai tay đưa ra trước. Vệt côn quay thành đĩa đứng, hai bóng côn cắt chéo.",
+     "do": "Bên phải, đứng thấp, giữ hai dao tách trước và sau.",
+     "cham": "",
+     "hieu_ung": "VÙ VÙ! Nhiều elip đứng đồng tâm và vạch gió ngang."
+    },
+    {
+     "ten": "Hút tan độc hỏa",
+     "chu_thich": "Vòng gió côn cuốn phăng và dập tắt lửa độc",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi. Hai tay giữ côn gần ngang, đầu phải hướng vào tâm vòng xoáy.",
+     "do": "Ngửa lùi, một chân nhấc, một tay mở về trước và tay kia vẫn cầm dao.",
+     "cham": "Dải lửa và khói cuộn vào tâm vòng gió.",
+     "hieu_ung": "XÈO! Đĩa gió, khói lửa cong và dấu giật mình."
+    },
+    {
+     "ten": "Lướt gió áp sát",
+     "chu_thich": "Vừa xoay côn vừa lướt nhanh ép sát đối thủ",
+     "chieu": "",
+     "xanh": "Thân lao sát ngang, một chân duỗi kéo về trái, một chân co. Hai tay giữ côn gần ngang, đầu phải trùng tâm vòng xoay.",
+     "do": "Đứng đối diện, chân so le, một dao dựng trước và một dao thấp ngang hông.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vòng xoay đứng, vạch ngang dài và bụi sau chân."
+    },
+    {
+     "ten": "Liên hoàn quét ngang",
+     "chu_thich": "Đánh ngang trái phải liên tiếp không cho Đỏ thở",
+     "chieu": "quat_quet_nhay_bo",
+     "xanh": "Chân trước khuỵu, chân sau duỗi, thân nghiêng phải. Hai tay giữ côn gần ngang. Vòng cung kéo quanh thân.",
+     "do": "Thân ngửa và vặn, một gối nhấc, tay cầm dao rơi thấp.",
+     "cham": "Côn đi vào cụm tia trước hình Đỏ.",
+     "hieu_ung": "BỐP! BỐP! Vệt quét rộng, tia lóe và dấu rung."
+    },
+    {
+     "ten": "Đảo côn vòng lưng",
+     "chu_thich": "Xoay côn qua lưng né đâm, đổi hướng phản đòn",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi, thân ngoảnh. Một tay ở sau vai, tay kia gần hông. Côn chéo sau thân từ cao trái xuống thấp phải.",
+     "do": "Chân trước gập, chân sau kéo dài, một tay vươn dao sang trái, tay kia co ra sau.",
+     "cham": "",
+     "hieu_ung": "XOẸT! Vòng gió quanh Xanh và vạch lao ngang sau Đỏ."
+    },
+    {
+     "ten": "Cuồng phong hất tung",
+     "chu_thich": "Quay thân 360 độ quét mạnh hất Đỏ xoay trên không",
+     "chieu": "",
+     "xanh": "Ở thấp bên trái, chân trước gập, chân sau duỗi. Hai tay ở hai độ cao trên côn chéo lên phải.",
+     "do": "Nổi trên lốc bên phải, thân ngửa, một chân gập cao và một tay giơ lên.",
+     "cham": "Vòng lốc quấn quanh chân Đỏ.",
+     "hieu_ung": "VÙ! Vệt cung lớn và lốc xoắn thu nhỏ sát nền."
+    },
+    {
+     "ten": "Tàn vân phá kích",
+     "chu_thich": "Quất ngang một côn cực mạnh hất Đỏ văng xa",
+     "chieu": "",
+     "xanh": "Hai chân so le, chân trước khuỵu, thân vươn phải. Hai tay giữ côn gần ngang.",
+     "do": "Văng ngửa sang phải, cả hai chân nhấc, một dao ở trên cao và một dao cạnh hông.",
+     "cham": "Đầu côn dừng ở cụm tia giữa hai hình.",
+     "hieu_ung": "OÀNH! Tia nổ, vệt quét ngang và bụi dưới chân."
+    },
+    {
+     "ten": "Gió lặng thu côn",
+     "chu_thich": "Gió lặng khói tan, Xanh gác côn lên vai định thế",
+     "chieu": "",
+     "xanh": "Đứng thẳng bên phải, hai chân hơi mở. Một tay giơ mở trước vai, một tay giữ côn tại hông. Côn nghiêng lên phải.",
+     "do": "Nằm ngửa bên trái, một gối gập và một tay duỗi. Dao nằm dưới đất.",
+     "cham": "Đỏ và dao nằm trên nền.",
+     "hieu_ung": "Lá rơi, nét gió nhẹ và khói đang tan."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_7",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ bảy: Bàn Long Hồi Thủ",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (1).png",
+   "khung": [
+    {
+     "ten": "Tàng côn dụ địch",
+     "chu_thich": "Xanh giấu côn sau lưng, cố ý lộ sơ hở dụ địch",
+     "chieu": "",
+     "xanh": "Đứng bên trái, hai chân mở, thân thẳng. Hai tay tụ thấp trước hông. Côn chéo từ dưới trái lên trên phải.",
+     "do": "Bên phải, thân hơi cúi, hai gối chùng. Hai tay cầm hai dao, một trước người, một sát hông.",
+     "cham": "Hai tay Xanh đặt trên côn.",
+     "hieu_ung": ""
+    },
+    {
+     "ten": "Đỏ trúng kế lao tới",
+     "chu_thich": "Đỏ tưởng cơ hội, lao vọt tới đâm lén sau lưng",
+     "chieu": "",
+     "xanh": "Hai chân so le, thân quay lưng về phía Đỏ. Một tay giữ côn thấp cạnh hông, tay kia khuất. Côn chéo lên phải qua sau thân.",
+     "do": "Lao từ phải sang trái, một gối co, chân kia duỗi ra sau. Một dao giơ cao, dao còn lại ở phía trước và thấp hơn.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vạch tốc độ và bụi kéo phía sau Đỏ."
+    },
+    {
+     "ten": "Hồi mã đâm ngược",
+     "chu_thich": "Xanh đột ngột (…)",
+     "chieu": "",
+     "xanh": "Chân trái trên hình duỗi chéo, chân phải khuỵu. Thân xoay về phía Đỏ, hai tay ở hai vị trí dọc theo côn. Côn nằm gần ngang.",
+     "do": "Thân ngửa ra sau, một chân nhấc khỏi đất. Một dao còn thấy cạnh hông.",
+     "cham": "Có nét lóe tại chỗ đầu côn gặp hình Đỏ.",
+     "hieu_ung": "BỤP! Tia hình sao, vạch ngang và dấu giật mình."
+    },
+    {
+     "ten": "Xoay trục gạt đao",
+     "chu_thich": "Xoay người gạt phăng song đao, đảo ngược thế trận",
+     "chieu": "",
+     "xanh": "Chân trái duỗi ra sau, chân phải gập. Thân xoay, một tay cao gần vai, một tay trước ngực. Côn chéo xuống phải.",
+     "do": "Ngả về phải, một gối nhấc, hai tay tách ra với hai dao.",
+     "cham": "Côn gặp vùng song đao trước mặt Đỏ.",
+     "hieu_ung": "KENG! Vòng cung quanh Xanh và tia lóe giữa hai người."
+    },
+    {
+     "ten": "Quấn côn khóa tay",
+     "chu_thich": "(…) khiến hắn mất thăng bằng",
+     "chieu": "",
+     "xanh": "Chân trước khuỵu, chân sau duỗi. Thân nghiêng phải, hai tay giữ côn chéo qua ngang vai.",
+     "do": "Thân nghiêng, một chân nhấc nhẹ. Một tay ở gần côn, tay kia vẫn cầm dao.",
+     "cham": "Côn và hình cánh tay Đỏ chồng nét.",
+     "hieu_ung": "XOẸT! Nét cong quanh côn và vạch rung cạnh Đỏ."
+    },
+    {
+     "ten": "Chỏ kích chấn ngực",
+     "chu_thich": "Áp sát (…)",
+     "chieu": "",
+     "xanh": "Chân sau duỗi, chân trước gập, thân nghiêng sát Đỏ. Hai tay co trước thân, côn chạy ngang và chếch lên phải.",
+     "do": "Thân oằn về sau, một chân nhấc, một tay cầm dao buông thấp.",
+     "cham": "Hai hình chồng nét tại cụm tia giữa khung.",
+     "hieu_ung": "BỐP! Tia va chạm, nét tô đỏ và các cụm bụi."
+    },
+    {
+     "ten": "Bàn long phản quét",
+     "chu_thich": "Vung đầu côn (…)",
+     "chieu": "",
+     "xanh": "Hai chân mở thành thế thấp, thân nghiêng phải. Một tay vươn ra, tay kia gần hông. Côn chếch từ thấp trái lên cao phải.",
+     "do": "Thân bật ngửa, một chân co nhấc, tay cầm dao rơi thấp.",
+     "cham": "Đầu côn gặp hình Đỏ tại điểm lóe.",
+     "hieu_ung": "VÙ! Nhiều vòng cung quét và tia hình sao."
+    },
+    {
+     "ten": "Đạp hông đẩy đà",
+     "chu_thich": "(…), tạo khoảng trống để vung côn",
+     "chieu": "chong_con_da",
+     "xanh": "Một chân trụ, chân kia vươn ngang trên hình. Thân hơi ngả, hai tay nâng côn trên đầu, côn nghiêng lên phải.",
+     "do": "Ngả ra sau, một gối nhấc, dao giữ thấp bên phải.",
+     "cham": "Bàn chân Xanh gặp đường viền hình Đỏ.",
+     "hieu_ung": "BỤP! Tia va chạm, nét tô đỏ và vạch rung."
+    },
+    {
+     "ten": "Hồi thủ giáng kích",
+     "chu_thich": "Bổ côn chéo dứt điểm đánh gục hoàn toàn đối thủ",
+     "chieu": "bo_con_lan_thoat",
+     "xanh": "Thân đổ về trước, chân trước gập, chân sau kéo dài về trái. Hai tay giữ côn, đầu bên phải hạ gần mặt đất.",
+     "do": "Ngã ngồi ra sau, hai chân bật lên, hai dao văng cao.",
+     "cham": "Đầu côn đi vào cụm tia và bụi cạnh hình Đỏ.",
+     "hieu_ung": "OÀNH! Tia lớn, vệt lao, mảnh vụn và nền nứt."
+    },
+    {
+     "ten": "Thu côn hồi thế",
+     "chu_thich": "Xanh thu côn sau lưng, giữ thế Bàn Long thanh thản",
+     "chieu": "",
+     "xanh": "Đứng thẳng bên phải, hai chân đặt so le. Một tay giơ mở trước vai, tay kia giữ côn tại hông. Côn chéo từ thấp trái lên cao phải.",
+     "do": "Nằm ngửa, một gối gập, một tay duỗi ngang. Dao nằm dưới đất.",
+     "cham": "Đỏ và dao nằm trên mặt đất.",
+     "hieu_ung": "Khói mảnh và bụi lắng."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_8",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ tám: Thái Sơn Áp Đỉnh",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (2).png",
+   "khung": [
+    {
+     "ten": "Tụ lực đại khai",
+     "chu_thich": "Xanh giơ cao trường côn, tụ kình lực nặng tựa núi",
+     "chieu": "",
+     "xanh": "Chân trái trên hình duỗi xa, chân phải gập. Thân thẳng, hai tay nâng cao và tách rộng. Côn gần ngang trên đầu, đầu phải hơi cao.",
+     "do": "Đứng bên phải, gối chùng, mỗi tay giữ một dao, thân hơi cúi.",
+     "cham": "Hai tay Xanh giữ côn.",
+     "hieu_ung": "Tia tỏa quanh Xanh, nét rung quanh tay và khói quanh Đỏ."
+    },
+    {
+     "ten": "Nhất côn áp đỉnh",
+     "chu_thich": "Bổ côn thứ nhất từ trên cao, ép Đỏ khuỵu gối đỡ",
+     "chieu": "khoa_dao_qua_dau",
+     "xanh": "Chân trước gập, chân sau duỗi. Thân nghiêng phải, hai tay trước ngực. Côn hướng chéo lên phải.",
+     "do": "Một gối quỳ, chân kia chống phía trước. Hai tay đưa dao lên gần đầu.",
+     "cham": "Côn gặp dao ở phía trên Đỏ.",
+     "hieu_ung": "RẦM! Vệt cung đi xuống, tia lóe và mảnh đất cạnh gối Đỏ."
+    },
+    {
+     "ten": "Nhị côn liên áp",
+     "chu_thich": "Côn thứ hai giáng liên tiếp, tia lửa bắn tung tóe",
+     "chieu": "",
+     "xanh": "Hai chân so le, chân trước khuỵu. Thân nghiêng, hai tay đưa ra trước, côn chếch lên phải.",
+     "do": "Đứng thấp, một tay dựng dao trước mặt, dao kia nằm thấp ngang hông.",
+     "cham": "Côn gặp lưỡi dao dựng.",
+     "hieu_ung": "KENGGG! Tia lửa, vệt cung và khói mảnh."
+    },
+    {
+     "ten": "Tam côn phá thủ",
+     "chu_thich": "Côn thứ ba phá toang thế đỡ song đao của Đỏ",
+     "chieu": "",
+     "xanh": "Chân sau duỗi, chân trước gập. Thân hướng phải, hai tay giữ côn chéo, đầu phải ở cao.",
+     "do": "Ngửa người, một chân nhấc, một tay mở, tay kia còn cầm dao thấp.",
+     "cham": "Đầu côn đi vào cụm tia trước Đỏ.",
+     "hieu_ung": "RẮC! KENG! Tia lóe, mảnh văng và vệt trượt dưới chân."
+    },
+    {
+     "ten": "Chấn địa lún sàn",
+     "chu_thich": "Sức nặng côn làm nứt toác mặt đất, hất Đỏ nảy lên",
+     "chieu": "dong_con",
+     "xanh": "Chân trái duỗi, chân phải gập, thân cúi. Một tay ở cao gần vai, tay kia phía trước. Côn chéo xuống nền bên phải.",
+     "do": "Bật lên trên vùng đất nứt, hai chân rời sàn, hai tay còn dao.",
+     "cham": "Đầu phải của côn chạm mặt đất.",
+     "hieu_ung": "OÀNH! Nền rạn, đá bay và bụi bốc hai bên."
+    },
+    {
+     "ten": "Tung người nâng côn",
+     "chu_thich": "Xanh bật nhảy cao lên không, vung côn tụ đại lực",
+     "chieu": "",
+     "xanh": "Ở bên phải trên không, một gối co cao, chân kia duỗi chéo xuống. Hai tay nâng côn trên đầu, đầu phải cao hơn.",
+     "do": "Ở bên trái, ngả ra sau, hai chân nhấc, một dao cao và một dao thấp.",
+     "cham": "",
+     "hieu_ung": "VÚT! Nét cong theo chiều bật nhảy và bóng dưới đất."
+    },
+    {
+     "ten": "Đỏ hoảng loạn đỡ",
+     "chu_thich": "Đỏ hốt hoảng dựng song đao chống đỡ phía dưới",
+     "chieu": "",
+     "xanh": "Bay từ phải vào, một gối co trước thân, chân kia kéo ra sau. Hai tay giữ côn cao, đầu trái chúi xuống.",
+     "do": "Thấp sát đất, hai chân duỗi chéo, một tay chống thấp cùng dao, tay kia giơ dao lên.",
+     "cham": "Đầu côn và dao giơ cao gặp nhau.",
+     "hieu_ung": "XOẸT! Vệt cung, tia lóe và bụi cạnh Đỏ."
+    },
+    {
+     "ten": "Thái Sơn giáng hạ",
+     "chu_thich": "Xanh đổ người giáng côn nặng tựa Thái Sơn đè đỉnh",
+     "chieu": "",
+     "xanh": "Thân lộn gần thẳng đứng, đầu ở dưới, một chân duỗi cao và chân kia gập. Hai tay chụm trên côn nằm ngang sát nền.",
+     "do": "Nằm ngửa ngay dưới Xanh, tay chân bật lên quanh côn.",
+     "cham": "Côn nằm ngang qua hình Đỏ tại tâm cụm tia sát đất.",
+     "hieu_ung": "BÙNG! Vạch rơi dọc, đất nứt, tia lớn và đá vụn."
+    },
+    {
+     "ten": "Địa liệt phục ma",
+     "chu_thich": "Mặt đất sụp lún, kình lực đè bẹp hoàn toàn Đỏ",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi, thân cúi sang phải. Hai tay giữ côn chéo xuống vùng nền nứt.",
+     "do": "Ngã ngửa sát nền, hai chân co bật lên, hai dao văng ở phía trên.",
+     "cham": "Đầu côn nằm trong vùng tia cạnh Đỏ và nền nứt.",
+     "hieu_ung": "OÀNH! RẦM! Tia dài, mảnh đất và các đường nứt tỏa ra."
+    },
+    {
+     "ten": "Đứng thẳng định tâm",
+     "chu_thich": "Xanh đứng thẳng chống côn, khí thế uy nghiêm",
+     "chieu": "",
+     "xanh": "Đứng bên phải, hai chân hơi mở. Một tay giữ côn dựng dọc, tay kia đặt trước ngực.",
+     "do": "Nằm ngửa bên trái, một gối co, tay duỗi ra. Dao nằm trên đất.",
+     "cham": "Đầu dưới của côn chạm đất.",
+     "hieu_ung": "Khói mảnh trên hình Đỏ."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_9",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ chín: Tiềm Long Xuất Uyên",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (3).png",
+   "khung": [
+    {
+     "ten": "Phác bộ ẩn thân",
+     "chu_thich": "Xanh hạ tấn Phác Bộ cực thấp, ép sát mặt đất",
+     "chieu": "",
+     "xanh": "Thân hạ thấp, chân trái trên hình duỗi sát nền, chân phải gập sâu. Một tay gần hông, một tay vươn ra trước. Côn chéo thoải xuống phải.",
+     "do": "Đứng bên phải, hai gối chùng, một dao hướng tới Xanh, một dao cạnh hông.",
+     "cham": "Hai tay Xanh giữ côn.",
+     "hieu_ung": "Nét bụi sát chân Xanh và khói quanh Đỏ."
+    },
+    {
+     "ten": "Đỏ chém tầm cao",
+     "chu_thich": "Đỏ lao tới chém ngang tầm cao, hụt qua đầu Xanh",
+     "chieu": "",
+     "xanh": "Thân gập sát đất, một chân duỗi trái, chân kia gập dưới người. Hai tay hạ sát nền, côn chéo thấp từ sau lưng sang phải.",
+     "do": "Lướt trên không, một chân co và một chân kéo ra sau. Hai tay dang với hai lưỡi dao.",
+     "cham": "Tay Xanh chạm nền.",
+     "hieu_ung": "XOẸT! Vòng cung đi qua trên Xanh và các nét khói."
+    },
+    {
+     "ten": "Trượt thấp luồn dưới",
+     "chu_thich": "Xanh trượt thấp luồn thẳng vào từ góc dưới thân Đỏ",
+     "chieu": "",
+     "xanh": "Thân gần ngang, một chân kéo dài về trái, một chân gập dưới hông. Hai tay giữ côn thấp, đầu phải sát nền.",
+     "do": "Đứng hai chân so le, gối chùng. Hai dao giữ trước người và bên hông.",
+     "cham": "",
+     "hieu_ung": "VÚT! Bụi kéo sau chân Xanh và các vạch ngang."
+    },
+    {
+     "ten": "Tiềm long thăng thiên",
+     "chu_thich": "Bật người hất ngược côn từ dưới lên cực mạnh",
+     "chieu": "choc_quet_hat",
+     "xanh": "Chân sau duỗi xa, chân trước gập. Thân vươn về phải, hai tay giữ côn chếch lên phải.",
+     "do": "Bị nhấc bổng, thân ngửa, một gối co và chân còn lại thõng. Một dao còn thấy ở tay thấp.",
+     "cham": "Đầu côn gặp hình Đỏ tại cụm lóe.",
+     "hieu_ung": "BỤP! Tia hình sao, vệt hướng lên và bụi dưới chân."
+    },
+    {
+     "ten": "Hất địch lên không",
+     "chu_thich": "Đỏ bị hất văng lộn ngược bay cao lên không trung",
+     "chieu": "choc_quet_hat",
+     "xanh": "Ở thấp bên trái, chân trước gập, chân sau duỗi. Một tay gần hông, một tay ở cao hơn phía trước. Côn chéo lên phía phải.",
+     "do": "Lộn ngược trên không, đầu thấp hơn hai chân co. Hai tay vẫn giữ dao ở hai phía.",
+     "cham": "",
+     "hieu_ung": "VÙ! Đường cong lớn và nét xoắn theo hình Đỏ."
+    },
+    {
+     "ten": "Liên côn truy kích",
+     "chu_thich": "Xanh vung côn đánh bồi hai nhịp đẩy Đỏ cao thêm",
+     "chieu": "",
+     "xanh": "Hai chân mở so le, thân nghiêng phải. Hai tay giữ côn chéo lên phải; có thêm nét nhòe quanh thân.",
+     "do": "Lơ lửng bên phải, một chân co, chân kia thõng. Một dao giơ lên, dao còn lại hạ thấp.",
+     "cham": "Côn và vệt côn gặp các cụm tia quanh hình Đỏ.",
+     "hieu_ung": "BỐP! BỐP! Hai cụm lóe, đường cung và khói."
+    },
+    {
+     "ten": "Đạp đất xoay người",
+     "chu_thich": "Đạp mạnh mặt đất bật nhảy xoáy theo lên trời",
+     "chieu": "",
+     "xanh": "Bật lên gần thẳng, một chân gập phía trước, chân kia kéo xuống. Hai tay giơ côn cao trên đầu, đầu phải cao hơn.",
+     "do": "Trên không bên phải, thân ngả, một chân co. Hai tay cầm dao, một cao một thấp.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vòng xoắn quanh Xanh, tia bụi tại điểm bật và vệt bay."
+    },
+    {
+     "ten": "Không trung kẹp côn",
+     "chu_thich": "Giữa không vung côn quật mạnh vào lưng đối thủ",
+     "chieu": "",
+     "xanh": "Bay nghiêng từ trái sang phải, một gối gập, chân kia duỗi lại. Hai tay giữ côn chéo xuống phải.",
+     "do": "Thân cong và thấp hơn Xanh, đầu lệch phải, tay chân rơi xuống.",
+     "cham": "Đầu côn gặp hình Đỏ ở cụm tia trên không.",
+     "hieu_ung": "BỤP! Tia lóe, vệt tiếp cận và nét rung cạnh Đỏ."
+    },
+    {
+     "ten": "Rơi đập mặt sàn",
+     "chu_thich": "Đỏ rơi thẳng cắm mặt xuống đất, bụi bốc mù mịt",
+     "chieu": "",
+     "xanh": "Còn lơ lửng bên phải, một gối co cao, chân kia thõng. Một tay gần vai, một tay thấp phía trước. Côn chéo lên phải.",
+     "do": "Chúi úp vào nền bên trái, hai chân vểnh lên, đầu sát đất.",
+     "cham": "Hình Đỏ chạm nền ở tâm đám bụi.",
+     "hieu_ung": "OÀNH! Đá tung, bụi dày, vệt rơi và đường nứt."
+    },
+    {
+     "ten": "Hạ bộ thu côn",
+     "chu_thich": "Xanh tiếp đất nhẹ tựa lông hồng, thu côn hoàn thế",
+     "chieu": "",
+     "xanh": "Đứng bằng một chân, gối kia nhấc. Thân thẳng, một tay giơ mở, tay còn lại giữ côn ở hông. Côn chéo lên phải.",
+     "do": "Nằm ngửa bên trái, một gối gập, một tay duỗi. Dao nằm bên dưới.",
+     "cham": "Chân trụ của Xanh và hình Đỏ chạm đất.",
+     "hieu_ung": "Khói mảnh và vệt bụi đang tan."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_10",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười: Nhị Long Hí Hải",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (4).png",
+   "khung": [
+    {
+     "ten": "Trung bình cầm côn",
+     "chu_thich": "Xanh nắm giữa thân côn, sẵn sàng đánh song đầu",
+     "chieu": "",
+     "xanh": "Hai chân mở rộng, gối chùng, thân gần thẳng. Một tay cao bên trái, tay còn lại thấp bên phải. Côn chéo từ trên trái xuống dưới phải.",
+     "do": "Đứng so le bên phải, hơi cúi, mỗi tay một dao.",
+     "cham": "Hai tay Xanh nắm côn.",
+     "hieu_ung": "Khói lượn quanh Đỏ."
+    },
+    {
+     "ten": "Thượng đầu điểm mặt",
+     "chu_thich": "Đầu côn trên đánh nhanh (…) ép Đỏ giơ đao đỡ",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi, thân nghiêng tới. Hai tay giữ côn chếch lên phía phải.",
+     "do": "Ngả ra sau, một chân nhấc, một dao giơ cao và dao kia còn ở hông.",
+     "cham": "Đầu côn tới gần vùng dao giơ cao.",
+     "hieu_ung": "VÚT! Đường cung vút lên và nét giật mình quanh Đỏ."
+    },
+    {
+     "ten": "Hạ đầu quét gối",
+     "chu_thich": "Đầu côn dưới bất ngờ (…)",
+     "chieu": "xoay_quet_nga",
+     "xanh": "Hai chân so le thấp, thân nghiêng sang phải. Hai tay ở trước thân, côn chéo thoải xuống phải.",
+     "do": "Một gối gập, thân nghiêng về sau, một tay mở và một tay giữ dao.",
+     "cham": "Côn gặp hình Đỏ ở cụm tia thấp.",
+     "hieu_ung": "BỐP! Tia nhọn sát đất và nét rung quanh Đỏ."
+    },
+    {
+     "ten": "Tả hữu liên hoàn",
+     "chu_thich": "Đánh luân phiên hai đầu côn (…) dồn dập",
+     "chieu": "",
+     "xanh": "Chân trước khuỵu, chân sau kéo dài. Hai tay giữ côn trước thân; các vị trí chồng hình tạo hai đường chéo cắt nhau.",
+     "do": "Thân ngả nhẹ, một dao dựng trước đầu, dao còn lại thấp hơn trước thân.",
+     "cham": "Các nét côn gặp vùng dao và hình Đỏ tại hai cụm tia.",
+     "hieu_ung": "BỤP! BỤP! Vòng cung chồng nhau và hai điểm lóe."
+    },
+    {
+     "ten": "Khóa đao phản kích",
+     "chu_thich": "Đỏ vừa đỡ đầu này liền dính đòn từ đầu côn kia",
+     "chieu": "",
+     "xanh": "Thân nghiêng phải, chân trước co, chân sau duỗi. Một tay gần hông và tay kia vươn ra. Côn chéo lên phải.",
+     "do": "Ngả nhẹ, một tay giơ dao trước mặt, tay còn lại giữ dao ở phía sau.",
+     "cham": "Côn gặp dao giơ cao. Có thêm một cụm tia trước thân Đỏ.",
+     "hieu_ung": "KENG! Vòng cung rộng và hai cụm lóe."
+    },
+    {
+     "ten": "Song đầu loạn ảnh",
+     "chu_thich": "Múa côn tạo dày đặc ảnh ảo ép Đỏ lùi liên tục",
+     "chieu": "",
+     "xanh": "Đứng thấp với hai chân so le. Hai tay tụ trước ngực, côn nét đậm chéo lên phải giữa nhiều ảnh côn tỏa tròn.",
+     "do": "Lùi ngửa ra, một chân nhấc, hai tay mở về phía vòng côn.",
+     "cham": "",
+     "hieu_ung": "VÙ VÙ! Nhiều bóng côn, vòng quay và vạch lùi."
+    },
+    {
+     "ten": "Đảo tay hất đao",
+     "chu_thich": "Đổi tay linh hoạt gạt bung hai đoản đao ra ngoài",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi. Hai tay ở trước thân. Bóng côn tạo hình chữ X.",
+     "do": "Lùi ra sau, một chân nhấc, hai dao tách về phía trên và phía dưới.",
+     "cham": "Cụm tia nằm giữa các vệt côn và hình Đỏ.",
+     "hieu_ung": "KENG! Nét côn chồng nhau và tia bật."
+    },
+    {
+     "ten": "Liên kích thượng hạ",
+     "chu_thich": "(…) liền mạch không một kẽ hở",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi trái, thân hướng phải. Hai tay giữ côn chếch lên phải, bên dưới có một vệt côn thứ hai.",
+     "do": "Ngửa ra sau, chân đứng so le, một tay thõng xuống. Có nét tô sẫm trên đầu.",
+     "cham": "Đầu côn gặp hình Đỏ ở cụm lóe trên.",
+     "hieu_ung": "BỐP! RẦM! Hai cụm tia và vệt côn chồng hình."
+    },
+    {
+     "ten": "Song long xuất kích",
+     "chu_thich": "Dồn lực phóng côn đánh văng Đỏ ngã lăn ra đất",
+     "chieu": "",
+     "xanh": "Dồn thân về phải, chân trước khuỵu, chân sau duỗi. Hai tay giữ côn gần ngang, đầu phải hơi hạ.",
+     "do": "Ngã ngửa sát nền, chân co hất lên, một tay vươn cao, tay kia phía sau.",
+     "cham": "Đầu côn đi vào vùng lóe trước hình Đỏ.",
+     "hieu_ung": "BÙNG! Tia lớn, đá vụn và đường nứt dưới Đỏ."
+    },
+    {
+     "ten": "Thu côn định tức",
+     "chu_thich": "Xanh xoay côn thu ngang trước bụng, điều hòa hơi thở",
+     "chieu": "",
+     "xanh": "Đứng bên trái, thân thẳng, hai chân gần nhau. Một tay giữ côn ngang hông, tay kia giơ mở.",
+     "do": "Nằm ngửa bên phải, một gối gập, tay duỗi. Dao nằm phía dưới.",
+     "cham": "Đỏ và dao nằm trên nền.",
+     "hieu_ung": "Nét bóng và vệt nền mảnh."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_11",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười một: Vạn Phật Triều Tông",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (5).png",
+   "khung": [
+    {
+     "ten": "Hóa Công hút lực",
+     "chu_thich": "Đỏ bám chặt thân côn, vận Hóa Công Đại Pháp hút lực",
+     "chieu": "hoa_cong",
+     "xanh": "Đứng bên trái, chân sau duỗi, chân trước gập, thân hơi nghiêng. Hai tay giữ côn nằm ngang trước hông.",
+     "do": "Đứng tấn thấp bên phải, thân cúi về côn, hai tay tụ quanh phần côn trước mặt.",
+     "cham": "Hai người cùng chạm thân côn.",
+     "hieu_ung": "XÈO XÈO! Dải khí tối quấn côn, khói cuộn quanh Đỏ."
+    },
+    {
+     "ten": "Dịch Cân vận khí",
+     "chu_thich": "Xanh vận nội công Dịch Cân Kinh truyền vào trường côn",
+     "chieu": "",
+     "xanh": "Hai chân mở, cả hai gối chùng. Hai tay giữ côn ngang trước bụng, khuỷu tay gập. Thân nằm giữa một vòng sáng.",
+     "do": "Chân trước gập, chân sau duỗi. Một tay giữ đầu côn, tay kia cầm dao sau hông.",
+     "cham": "Tay Đỏ và hai tay Xanh chạm côn.",
+     "hieu_ung": "ÙM! Vòng sáng quanh Xanh và tia vàng chạy dọc côn."
+    },
+    {
+     "ten": "Phật quang chấn độc",
+     "chu_thich": "Nội kình bùng nổ dọc thân côn đánh bật tay Đỏ",
+     "chieu": "",
+     "xanh": "Chân trái duỗi xa, chân phải khuỵu. Một tay giữ côn gần hông, tay kia trước ngực. Côn hơi chếch lên phải.",
+     "do": "Thân ngửa, một chân bật lên, bàn tay gần côn xòe ra. Tay còn lại giữ dao.",
+     "cham": "Tay Đỏ đã rời côn, có tia sáng giữa tay và đầu côn.",
+     "hieu_ung": "BÙNG! Quầng nổ lớn, tia vàng và các vạch tỏa hết khung."
+    },
+    {
+     "ten": "Độc khí phản phệ",
+     "chu_thich": "Độc công bị phản phệ khiến Đỏ choáng váng lùi bước",
+     "chieu": "",
+     "xanh": "Không xuất hiện trong khung.",
+     "do": "Ngả mạnh sang phải, một chân nhấc, hai tay giơ mở, miệng há.",
+     "cham": "Các dải khói bao quanh hai tay và thân Đỏ.",
+     "hieu_ung": "Á! Dải độc khí cuộn ngược, vạch rung và bụi dưới chân."
+    },
+    {
+     "ten": "Nhất côn hóa vạn",
+     "chu_thich": "Xanh đâm côn thần tốc, hóa thành vạn ảnh côn áp tới",
+     "chieu": "",
+     "xanh": "Chân trước gập, chân sau duỗi. Thân nghiêng phải, một tay giữ côn gần hông, tay kia ở phía trước. Côn chính gần ngang.",
+     "do": "Đứng choãi chân về phải, thân ngả nhẹ, mỗi tay một dao.",
+     "cham": "",
+     "hieu_ung": "VÙ VÙ! Bóng côn xòe hình quạt và vạch ngang."
+    },
+    {
+     "ten": "Tứ phía vây công",
+     "chu_thich": "Đỏ không kịp đỡ, trúng liên hoàn kình côn tứ phía",
+     "chieu": "",
+     "xanh": "Thân và chân không hiện. Chỉ thấy các ảnh côn và tay cầm từ rìa khung, hướng vào giữa.",
+     "do": "Ở giữa, thân vặn nghiêng, hai tay co tách ra, một chân nhấc và chân kia khuỵu.",
+     "cham": "Các ảnh côn kết thúc ở những cụm tia quanh Đỏ.",
+     "hieu_ung": "BỤP! BỤP! Ảnh côn từ nhiều hướng và các tia lóe."
+    },
+    {
+     "ten": "Tụ khí đỉnh côn",
+     "chu_thich": "Xanh thu toàn bộ kình lực tụ sáng rực tại đầu côn",
+     "chieu": "",
+     "xanh": "Một chân lùi chạm nền, một gối nhấc trước thân. Một tay gần hông, tay kia giữ đoạn trước. Côn chếch lên phải tới tâm sáng.",
+     "do": "Ngồi ngả bên phải, hai chân co, một tay che đầu, tay kia chống gần dao.",
+     "cham": "Đầu côn nằm ở tâm quầng sáng.",
+     "hieu_ung": "VÙ! Tia sáng tỏa tròn, vệt xoáy và các vòng đồng tâm."
+    },
+    {
+     "ten": "Vạn Phật xuất kích",
+     "chu_thich": "Đẩy thẳng trường côn phóng luồng Phật quang cuồn cuộn",
+     "chieu": "",
+     "xanh": "Đứng thấp bên trái, chân trước gập, chân sau duỗi. Hai tay giữ côn gần ngang, đầu phải nằm trong vùng sáng.",
+     "do": "Bên phải, thân lùi, hai gối chùng. Hai tay giơ song dao trước mặt.",
+     "cham": "Luồng sáng lan tới vùng song dao của Đỏ.",
+     "hieu_ung": "GẦM! Vòng sóng lớn, chùm tia và vạch sáng kéo ngang."
+    },
+    {
+     "ten": "Phá ma tịnh địa",
+     "chu_thich": "Kình khí đánh gục Đỏ, thanh tẩy sạch toàn bộ độc vụ",
+     "chieu": "",
+     "xanh": "Không xuất hiện trong khung.",
+     "do": "Bật ngửa sang phải, hai chân co nhấc, hai tay giơ lên. Một lưỡi dao dựng rõ.",
+     "cham": "Vụ nổ bao quanh hình Đỏ.",
+     "hieu_ung": "OÀNH! BÙNG! Quầng nổ, khói tan ra và mảnh vụn bay."
+    },
+    {
+     "ten": "Hợp chưởng niệm Phật",
+     "chu_thich": "Xanh chắp tay niệm Phật, khép lại thế Vạn Phật",
+     "chieu": "",
+     "xanh": "Đứng thẳng bên phải, hai chân hơi mở. Hai bàn tay chắp trước ngực. Côn tựa chéo sau thân, đầu trên nhô về phải.",
+     "do": "Nằm ngửa bên trái, một gối gập, một tay duỗi. Dao nằm dưới đất.",
+     "cham": "Hai bàn tay Xanh áp nhau. Đầu dưới côn tựa nền.",
+     "hieu_ung": "Khói mảnh và bụi thấp."
+    }
+   ]
+  },
+  {
+   "ma": "tl_phuc_ma_12",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười hai: Phục Ma Quy Nhất",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (6).png",
+   "khung": [
+    {
+     "ten": "Tử chiến bạo độc",
+     "chu_thich": "Đỏ dốc toàn lực Bích Lân Độc, liều mạng lao vào",
+     "chieu": "",
+     "xanh": "Đứng bên phải, chân trước gập, chân sau duỗi. Thân hướng trái, một tay ở trước hông và tay kia gần vai. Côn chéo lên phải.",
+     "do": "Lao từ trái sang, thân chúi, hai chân so le trên không. Hai tay cầm dao, một trước và một sau.",
+     "cham": "",
+     "hieu_ung": "BÙNG! Mây độc cuộn lớn phía sau Đỏ."
+    },
+    {
+     "ten": "Kim Chung bất hoại",
+     "chu_thich": "Xanh vận Kim Chung Tráo tối thượng, đỡ trọn sát chiêu",
+     "chieu": "kim_chung_trao",
+     "xanh": "Đứng chính diện trong chụp hình chuông, hai chân mở và hai gối khuỵu. Hai khuỷu gập, hai tay tách hai bên. Côn không hiện.",
+     "do": "Bên phải, một chân trước gập, một chân sau duỗi. Hai dao dồn về phía vòm.",
+     "cham": "Song dao gặp rìa vòm Kim Chung.",
+     "hieu_ung": "BOONG! Vòm chuông, các vệt cong bên trong và tia lóe tại mép."
+    },
+    {
+     "ten": "Sư Tử Hống phá khí",
+     "chu_thich": "Gầm vang Sư Tử Hống đánh tan toàn bộ tà khí",
+     "chieu": "su_tu_hong",
+     "xanh": "Chân trước gập, chân sau duỗi, thân cúi về phải. Hai tay co cạnh sườn, miệng mở. Côn không hiện.",
+     "do": "Ngửa lùi, một chân bật lên, hai tay che hai bên đầu.",
+     "cham": "Sóng vẽ lan đến vùng khói quanh Đỏ.",
+     "hieu_ung": "GẦM! Các vòng sóng, mảnh vụn và khói cuộn tản."
+    },
+    {
+     "ten": "Phá đao đoạt khí",
+     "chu_thich": "Vung côn cực mạnh hất bay cả song đao của Đỏ",
+     "chieu": "",
+     "xanh": "Chân trước chùng, chân sau kéo dài, thân nghiêng phải. Hai tay giữ côn chếch lên phải.",
+     "do": "Thân ngả, một chân bật lên, hai bàn tay đã mở. Hai dao văng trên cao.",
+     "cham": "Đầu côn nằm sát cụm lóe dưới hai dao đang văng.",
+     "hieu_ung": "KENG! Tia lóe, vệt quét và nét cong theo hai dao."
+    },
+    {
+     "ten": "Liên côn thăng không",
+     "chu_thich": "Đánh liên hoàn đẩy Đỏ vọt cao lên giữa bầu trời",
+     "chieu": "choc_quet_hat",
+     "xanh": "Hai chân so le thấp, thân vươn về phải. Một tay gần hông, một tay trước người. Côn chéo lên phải.",
+     "do": "Bay ngửa lên, hai tay dang cao, một gối co và một chân kéo xuống.",
+     "cham": "Đầu côn gặp cụm tia sát hình Đỏ.",
+     "hieu_ung": "BỤP! BỤP! Tia lóe, vệt côn hướng lên và bóng dưới đất."
+    },
+    {
+     "ten": "Chống côn phi thiên",
+     "chu_thich": "Xanh đạp gió bay vượt lên đỉnh đầu đối thủ",
+     "chieu": "",
+     "xanh": "Bay chéo lên phải, một gối co, chân kia kéo dài xuống trái. Một tay vươn cao, một tay co sau thân. Côn không hiện.",
+     "do": "Lơ lửng thấp hơn bên phải, thân ngửa, một chân co, một tay vươn lên.",
+     "cham": "",
+     "hieu_ung": "VÚT! Vệt bay dài và bụi ở điểm bật."
+    },
+    {
+     "ten": "Đỉnh không quy nhất",
+     "chu_thich": "Trên đỉnh không gom trọn tinh hoa thập nhị thức côn",
+     "chieu": "",
+     "xanh": "Lơ lửng cao hơn Đỏ, một gối nhấc, chân kia duỗi xuống trái. Hai tay nâng côn trên đầu, côn nghiêng lên phải.",
+     "do": "Ở thấp bên phải, thân ngửa, hai gối gập, một tay giơ cao và tay kia thõng.",
+     "cham": "",
+     "hieu_ung": "VÙ! Vòng xoáy quanh côn và vệt bay từ dưới lên."
+    },
+    {
+     "ten": "Lưu tinh phục ma",
+     "chu_thich": "Lao xuống tựa sao băng giáng đòn Phục Ma chung cực",
+     "chieu": "",
+     "xanh": "Chúi chéo từ cao trái xuống thấp phải, một chân duỗi sau và chân kia co. Hai tay ở hai độ cao trên côn chéo xuống.",
+     "do": "Ngã ngửa sát đất, hai chân co, hai tay bật lên.",
+     "cham": "Đầu côn gặp vùng hình Đỏ trong cụm tia sát nền.",
+     "hieu_ung": "VÚT! GẦM! Vệt lao dài và tia bật trên nền."
+    },
+    {
+     "ten": "Chấn thiên liệt địa",
+     "chu_thich": "Côn chạm đất rung chuyển trời đất, Đỏ đại bại hoàn toàn",
+     "chieu": "",
+     "xanh": "Không thấy Xanh. Các vệt dọc đổ xuống tâm khung.",
+     "do": "Ngã ngửa trong chỗ lõm, chân và tay bật lên, đầu hướng phải.",
+     "cham": "Đỏ chạm nền nứt. Chú thích ghi côn chạm đất.",
+     "hieu_ung": "OÀNH! BÙNG! Nền vỡ tỏa tia, bụi, đá bay và vệt chấn động dọc."
+    },
+    {
+     "ten": "Quy nhất viên mãn",
+     "chu_thich": "Xanh cắm côn lập chưởng, viên mãn bộ Phục Ma Côn",
+     "chieu": "lap_chuong",
+     "xanh": "Đứng bên phải, chân hơi mở. Một bàn tay giơ mở, tay kia giữ côn cạnh hông. Côn chéo từ dưới trái lên trên phải.",
+     "do": "Nằm ngửa bên trái, một gối co, một tay duỗi. Dao ở sát đất.",
+     "cham": "Đỏ và dao nằm trên nền.",
+     "hieu_ung": "Khói mảnh và bụi tan."
+    }
+   ]
+  }
+ ]
+}

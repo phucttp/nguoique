@@ -210,6 +210,7 @@ function render(w, alpha, debug, refl, cdebug) {
   if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
   ctx.drawImage(vignette, 0, 0);
   drawTitle(w.sc, w);
+  if (w.sc.flow?.intro) drawIntro(w);
   if (typeof drawKO === 'function') drawKO(w);
   if (w.sc.fadeAt != null && w.videoT > w.sc.fadeAt) {
     ctx.fillStyle = `rgba(0,0,0,${clamp01((w.videoT - w.sc.fadeAt) / .5)})`;

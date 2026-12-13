@@ -94,7 +94,9 @@
 - `flow.feel` tự cho nhún lấy đà khoảng 5 khung trước cú nhảy tự phát, tay và đầu trễ theo quán tính khi đang bay (tắt quanh điểm chạm).
 - Tương tác hai người: `flow.rides` (cưỡi, hông dính theo khớp đối thủ), `flow.grips` (tay chân bám khớp hay vũ khí đối thủ, không tính là đòn). Phim thử `films/soan/thu_leo_nguoi.py`: luồn côn, đạp gối, khóa côn, cưỡi vai bổ dao, đạp bật ra. Chờ duyệt.
 - Người dùng gửi bảng 30 kỹ thuật tương tác Đỏ và Xanh (13/12). Dùng làm kho chiêu cho giây 20–60, ưu tiên các chiêu hai người chạm nhau: khóa gậy, vật, kẹp cổ lộn, đu vai, trượt gạt ngã.
-- Phim thử `films/soan/thu_combo.py` (7,6 giây, chờ duyệt): nối combo 5 → 2 → 4 của bảng "Hệ thống combo liên hoàn" cộng chiêu chống côn đu người đá của bảng trường côn (khung 10–11). Có quật qua vai: hàm `quay()` viết mốc theo chỗ hông thật, `grips` giữ tay Đỏ ở cổ tay Xanh. Đòn K.O. đều cho hụt, chỉ kết liễu một lần ở cuối phim.
+- Giây 21–31: `films/soan/pha_cu_ly_3.py` → `films/pha_cu_ly_3.json`, nối combo 5 → 2 → 4 và chiêu chống côn đá. Người dùng đã chốt đưa vào phim. `quay()` viết mốc theo chỗ hông thật, `grips` giữ tay Đỏ ở cổ tay Xanh. Đòn K.O. đều cho hụt.
+- `films/soan/noi.py` ghép cả ba đoạn thành `films/pha_cu_ly_0_31.json` (một máy quay, không cắt). Đoạn 10–21 lấy từ giây .72, bỏ cú va giữa trời.
+- Thư viện động tác hai người: `films/soan/thu_vien.py`, 31 chiêu gọi bằng tên, lật trái phải được. Danh sách chiêu đã có và còn thiếu theo các bảng hình: [THU_VIEN_DONG_TAC.md](../guides/THU_VIEN_DONG_TAC.md).
 - Nguồn chiêu thêm (13/12): bảng 5 combo Đỏ và Xanh, "Bí tịch trường côn" 50 khung cho Xanh. Điểm chạm có thêm `low` để hạ từ cổ xuống ngực.
 - Người dùng dặn 13/12: tập trung kịch bản mới, không cần kiểm tra ảnh hưởng tới phim cũ.
 - `flow.tall.steady`: máy đi đúng đường đã làm mượt, không trễ theo lò xo, để người không lọt khỏi khung khi bị hất nhanh.
@@ -130,3 +132,11 @@
 | 3c | Điều khiển rối | Xong 13/12/2026, đã đặt điểm giây 10–30 |
 | 4 | Mixamo trước, Kimodo sau, thử 5 động tác | Chưa làm |
 | 5 | Cả phim Phá Cự Ly | Chưa làm |
+- **Tiêu chí chung** (13/12): [TIEU_CHI_FLOW.md](../guides/TIEU_CHI_FLOW.md), chấm bằng `tools/film/cham_tieu_chi.py`. Người dùng chê ba đoạn không đồng đều: mọi đoạn phải chấm cùng bảng, thêm luật mới thì chấm lại cả đoạn cũ.
+- **Mức chuẩn là giây 10–21**: người dùng nói 0–10 không bằng 10–21. Codex chấm ngược lại, nên không dùng điểm Codex để chọn hướng, chỉ dùng để tìm chỗ khó đọc.
+- Giây 0–10 bản 6 (chờ duyệt): soạn lại từ đầu vì người dùng chê các cú nhảy không có mục đích. Đánh dưới đất, một cú nhảy tự phát (tránh quét chân), một lần bị quăng. Mỗi nhịp có mục đích ghi trong `pha_cu_ly_1.py`.
+- `flow.feel` có thêm `turnEase` (côn sát sàn không lật bên) và `calm` (khớp không đổi vận tốc quá gắt). `tall.wide`: quãng cần khung rộng hơn.
+- **Bối cảnh** (người dùng chốt 13/12): võ hiệp Kim Dung. Đỏ là phái Tinh Túc (đoản đao, độc), Xanh là phái Thiếu Lâm (trường côn). Kho chiêu theo phái: `films/soan/kho_bang_phai.json`, trang đọc [KHO_CHIEU_BANG_PHAI.md](../guides/KHO_CHIEU_BANG_PHAI.md) sinh bằng `trang_kho.py`. Ảnh nguồn của người dùng ở `anh/ThieuLam` và `anh/TinhTuc`.
+- `js/render/sect.js`: màu và hiệu ứng phái (`flow.sect`, `cues.fx`, `flow.drain`), thẻ đấu mở màn (`flow.intro`). `flow.free`: tay sau rời côn.
+- Cảnh mở đầu `pha_cu_ly_0` (6,5 giây, chờ duyệt): thẻ đấu, đếm 3-2-1, mỗi người ra một thế, "CHIẾN!", nối thẳng vào giây 0 của phim. Dựa theo nhịp phim mẫu.
+- `noi.py` ghép mở đầu và ba đoạn thành `pha_cu_ly_0_31`. Năm chiêu phái nối nhau: `chieu_phai`.

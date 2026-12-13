@@ -9,12 +9,12 @@ Chạy: `python -X utf8 tools/film/cham_tieu_chi.py films/pha_cu_ly_1.json films
 | # | Tiêu chí | Ngưỡng đạt |
 |---|---|---|
 | 1 | Đòn chạm thật vào đối thủ hay vũ khí | hở tối đa 25 px, đòn dừng ở mép thân (`short`) tối đa 55 px |
-| 2 | Đá duỗi hết chân, đấm đâm vươn hết tay lúc chạm | chân từ 88%, tay cầm dao hay đấm từ 85%, tay trước cầm côn hai tay từ 65% |
+| 2 | Đá duỗi hết chân, đấm đâm vươn hết tay lúc chạm | chân từ 88%, tay cầm dao hay đấm từ 85%, tay trước cầm côn hai tay từ 65%. Giẫm lên côn lấy đà (`step`) không tính |
 | 3 | Đỡ bằng cả thân rồi thụng người | hông xuống dưới 140 px trong 0,15 giây sau khi đỡ |
 | 4 | Hai tay bám côn | tay sau rời côn 0 bước |
 | 5 | Nhảy có nhún lấy đà | hông hạ ít nhất 15% trước khi rời đất |
 | 6 | Đáp đất có sức nặng | hông xuống dưới 125 px sau khi chạm đất |
-| 7 | Không đứng hình | không quãng nào cả hai cùng gần như đứng yên quá 0,12 giây |
+| 7 | Không đứng hình | không quãng nào cả hai cùng gần như đứng yên quá 0,12 giây, không tính cảnh mở đầu trước chữ CHIẾN! |
 | 8 | Không giật khớp | không khớp nào đổi vận tốc quá 110 px trong một bước |
 | 9 | Người nằm trong khung | lọt ra ngoài tối đa 20 px |
 

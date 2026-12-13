@@ -286,6 +286,26 @@ const Flow = (() => {
     const p = weaponGeom(a).at(a._slip); bend(a,'handB',p);
   }
 
+  // Sàn đẩy côn lệch khỏi góc của mốc. Phần lệch chỉ được đổi dần, nếu không côn dựng đứng sát sàn sẽ lật bên trong một bước.
+  function turnEase(a,raw) {
+    const d = a.J.wDir, r0 = Math.atan2(raw.y,raw.x), want = Math.atan2(Math.sin(Math.atan2(d.y,d.x)-r0),Math.cos(Math.atan2(d.y,d.x)-r0));
+    const off = a._floorTurn = (a._floorTurn || 0)+clamp(want-(a._floorTurn || 0),-.16,.16);
+    a.J.wDir = {x:Math.cos(r0+off), y:Math.sin(r0+off)};
+  }
+  // Khớp không được đổi vận tốc quá gắt trong một bước. Không đụng bàn tay cầm vũ khí, tay bám côn và chi đang ra đòn.
+  const CALM = 92;
+  function calm(w,a) {
+    const M = a._calm ||= {}, busy = w.sc.flow.contacts.filter(c => c.by === a.id && c.part && Math.abs(w.t-c.t) < DT*3.5).map(c => c.part), two = weaponGeom(a).D.twoHand;
+    for (const k of ['footF','footB','kneeF','kneeB','handB']) {
+      const p = a.J[k], m = M[k];
+      if (m && !busy.includes(k) && !(k === 'handB' && two)) {
+        const ax = p.x-m.x-m.vx, ay = p.y-m.y-m.vy, d = Math.hypot(ax,ay);
+        if (d > CALM) { if (/knee/.test(k)) a.J[k] = {x:(m.x+p.x)/2, y:(m.y+p.y)/2}; else bend(a,k,{x:m.x+m.vx+ax*CALM/d, y:Math.min(a.ground,m.y+m.vy+ay*CALM/d)}); }
+      }
+      const q = a.J[k]; M[k] = {x:q.x, y:q.y, vx:m ? q.x-m.x : 0, vy:m ? q.y-m.y : 0};
+    }
+  }
+
   /* ---------- một bước ---------- */
   function step(w) {
     const T = w._flow ||= build(w), t = w.t;
@@ -343,7 +363,14 @@ const Flow = (() => {
       // Côn không đâm xuống sàn.
       const end = G.dir.y > 0 ? D.seg.to : D.seg.from, room = a.ground-6-G.grip.y;
       if (G.dir.y*end > room && room > 0) { const y = room/end; a.J.wDir = {x:(G.dir.x < 0 ? -1 : 1)*Math.sqrt(Math.max(0,1-y*y)), y}; }
-      if (D.twoHand && w.sc.flow.feel) gripStaff(a);
+      if (w.sc.flow.feel) turnEase(a,G.dir);
+      if (D.twoHand && w.sc.flow.feel) {
+        // `free`: tay sau rời côn để lập chưởng, đánh hay chụp. {by, t0, t1}
+        const e = Math.max(0,...(w.sc.flow.free || []).filter(q => q.by === a.id).map(q => clamp01(Math.min((w.t-q.t0)/.12,(q.t1-w.t)/.12))));
+        const own = {...a.J.handB}; a._free = e;
+        if (e < 1) gripStaff(a);
+        if (e > 0) bend(a,'handB',{x:lerp(a.J.handB.x,own.x,e), y:lerp(a.J.handB.y,own.y,e)});
+      }
       else if (D.twoHand) {
         // Tay sau trượt dọc thân côn tới chỗ với được.
         const H = weaponGeom(a), R = a.J.shoulderB, len = (DIM.upper+DIM.fore)*.97;
@@ -359,6 +386,7 @@ const Flow = (() => {
       trails(w,a);
     }
     if (w.sc.flow.grips) hold(w);
+    if (w.sc.flow.feel) for (const a of w.actors) calm(w,a);
     if (typeof smearTrack === 'function') smearTrack(w);
     strikeFx(w);
     if (w.sc.flow.throws) blades(w);
@@ -367,8 +395,11 @@ const Flow = (() => {
       if (c.sfx) w.sfx(c.sfx,a,c.k ?? .7);
       if (c.dust) w.dust(a,c.dust);
       if (c.land) w.land(a,c.land);
+      if (c.ring) w.ring(a.J[c.ring].x,a.J[c.ring].y,'#ffffff',620,.2,6);  // vòng sáng ở một khớp, để mắt nhìn vào tay nắm
+      if (c.fx) sectFx(w,a,c.fx);
       if (c.slow) { w.slowLeft = Math.round(c.slow[0]/DT); w.slowScale = c.slow[1]; w.slowAcc = 0; }
     }
+    if (w.sc.flow.sect) sectStep(w);
   }
   function trails(w,a) {
     const J = a.J, G = weaponGeom(a), H = a.wtr ||= [];
@@ -402,7 +433,8 @@ const Flow = (() => {
     for (let i = -8; i <= 8; i++) {
       const q = clamp(w.t+.1+i*.06,0,end), k = 9-Math.abs(i), p = at(T.a,'x',q), o = at(T.b,'x',q);
       const high = Math.max(0,at(T.a,'y',q),at(T.b,'y',q));
-      x += k*(p+o)/2; z += k*clamp(Math.min(W/(Math.abs(p-o)+c.side),(w.sc.ground-150)/(high+430)),c.min,c.max); n += k;
+      const more = (c.wide || []).reduce((s,e) => q >= e.t0 && q <= e.t1 ? s+e.add : s,0);   // wide: quãng cần khung rộng hơn
+      x += k*(p+o)/2; z += k*clamp(Math.min(W/(Math.abs(p-o)+c.side+more),(w.sc.ground-150)/(high+430)),c.min,c.max); n += k;
     }
     // Cú có `zoom`: máy nhích vào quanh lúc chạm rồi nhả ra, nên khung khựng nằm đúng lúc cận nhất.
     let near = 0;

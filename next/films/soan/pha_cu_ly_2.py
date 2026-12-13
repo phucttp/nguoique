@@ -44,7 +44,7 @@ A=noi(
  k(t=2.74,x=1090,y=20,H=70,l=-.5,hd=-.4,hF=[20,-90],w=-7.6,fF=[40,-130],fB=[10,-120],r=-N-1.2),
  k(t=2.86,x=1088,y=70,H=180,l=-.35,hF=[30,-110],w=-8.0,fF=[50,20],fB=[-10,30],r=-N-.35),
  # búng dậy là bước luôn: một chân trước cắm xuống, giậm hai bước nặng, đạp chặn
- k(t=2.96,x=1065,y=0,H=134,l=.4,hF=[-30,20],w=-8.6,fF=[130,0],fB=[-90,0],r=-N,face='angry'),
+ k(t=2.96,x=1065,y=0,H=118,l=.4,hF=[-30,20],w=-8.6,fF=[130,0],fB=[-90,0],r=-N,face='angry'),
  k(t=3.08,x=1025,H=194,l=.5,hd=-.1,hF=[40,-30],w=-8.5,fF=[100,100],fB=[-120,0]),
  k(t=3.20,x=980,H=172,l=.58,hF=[-60,20],w=-8.9,fF=[140,0],fB=[-110,90]),
  k(t=3.33,x=935,H=194,l=.5,hF=[40,-30],w=-8.6,fF=[-90,0],fB=[100,100]),
@@ -221,8 +221,8 @@ throws=[k(by='b',hand='handB',draw=4.84,t=5.15,hit=5.32,to='weapon',s=60,result=
  k(by='b',hand='handB',draw=5.26,t=5.46,hit=5.60,to='kneeF',result='cut',slow=[.12,.5])]
 plants=[k(by='a',part='weapon',t0=8.44+DT(7),t1=8.70+DT(7),x=390+DX(7)),k(by='b',part='handB',t0=6.40+DT(7),t1=6.53+DT(7),x=505+DX(7)),k(by='b',part='handF',t0=6.40+DT(7),t1=6.53+DT(7),x=545+DX(7))]
 # Độ dời B để chạm đúng chỗ: (giờ, ngang, cao)
-BUOU=[]
-keo(B,BUOU)
+BUOU=[(1.02,-38,0),(5.85,-41,0),(6.07,-10,0),(6.29,-42,0),(8.27,-63,0)]
+keo(B,BUOU,.16);keo(A,[(4,23,0),(8.63,-8,0),(9.2,37,0)],.16)
 for q in B:
     if q['t']<4 and 'r' in q: q['r']=round(q['r']+N,3)
     elif 4<=q['t']<=4.5 and 'r' in q: q['r']=round(q['r']+N,3)
@@ -232,7 +232,7 @@ cues=[c(4.82,'b',slow=[.13,.45]),c(.46,'b',land=.7),c(.56,'a',land=.9),c(.6,'b',
  c(4.55,'b',land=.9),c(4.6,'b',dust=1),c(4.61,'a',land=.8),c(3.2,'a',land=.5),c(5.16,'b',sfx='dash'),c(5.2,'b',dust=.9),c(5.45,'b',dust=.7),c(5.7,'a',land=.5),
  *doi(DT,0,c(5.18,'b',sfx='slash'),c(5.4,'b',sfx='slash',k=.5),c(5.62,'a',land=.8),c(5.7,'a',dust=.8),c(6.17,'a',sfx='slash',k=1.2),c(6.2,'b',dust=.8),
  c(6.67,'b',land=.6),c(6.8,'b',sfx='jump'),c(7.05,'b',sfx='slash',k=.6),c(7.32,'a',land=.6),c(7.42,'a',sfx='slash',k=.8),c(7.69,'a',sfx='slash',k=.9),c(7.99,'a',sfx='slash',k=1.2),c(8.44,'a',sfx='punch',k=.6),c(8.56,'a',sfx='jump'),c(8.56,'a',dust=1),c(8.45,'a',slow=[.15,.5]),c(6.4,'b',dust=.9),c(6.41,'b',slow=[.09,.55]),c(9.13,'b',land=1.3),c(9.17,'a',land=1.2),c(9.2,'b',dust=1.1))]
-tall=k(steady=True,side=590,min=.56,max=.86)
+tall=k(steady=True,side=590,min=.53,max=.86,wide=[k(t0=4.5,t1=5.7,add=260)])
 film=dict(title='',titleFor=0,duration=round(9.56+DT(9),3),fps=60,soft=True,scene='bamboo',landscape='court',combat='v2',pace='duel',physics='cinematic',open=True,
  actors=[k(id='a',weapon='staff',color='#459dff',x=560,y=1400,style='brawler'),k(id='b',weapon='knife',color='#ff4368',x=70,y=1400,style='blade')],
  events=[],flow=dict(a=A,b=B,contacts=contacts,cues=cues,throws=throws,plants=plants,tall=tall,softSpine=True,feel=True,footSpeed=85,bulk=k(a=1.24,b=.96)),music=dict(bpm=132,acts=[k(t=0,lvl=3)],end=15))

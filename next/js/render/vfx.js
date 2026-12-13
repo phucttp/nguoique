@@ -323,6 +323,7 @@ class WorldFX {
       if (p.type === 'spark') { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * DT; p.x += p.vx * DT; p.y += p.vy * DT; }
       else if (p.type === 'ember') { p.vx *= 0.92; p.vy = p.vy * 0.95 + p.g * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r *= 0.97; }
       else if (p.type === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx * DT; p.y += p.vy * DT; p.r += 50 * DT; }
+      else if (p.type === 'roar') { p.r += p.vr * DT; p.vr *= 0.97; }
       else if (p.type === 'ring') { p.r += p.vr * DT; p.vr *= 0.87; }
       else if (p.type === 'smoke') { p.vx *= 0.9; p.vy = p.vy * 0.9 - 40 * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r += p.gr * DT; }
       else if (p.type === 'boom') { p.r += (p.R - p.r) * 0.35; }
@@ -577,7 +578,9 @@ function drawParticles(w) {
       gr.addColorStop(0.97, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
-    } else if (p.type === 'rays') {            // tia sáng toả toàn màn hình
+    } else if (p.type === 'roar') drawRoar(p, k);
+    else if (p.type === 'bell') { ctx.save(); drawBell(p, k); ctx.restore(); }
+    else if (p.type === 'rays') {            // tia sáng toả toàn màn hình
       const R = mulberry32(p.seed); ctx.globalAlpha = Math.min(1, k * 1.6);
       for (let i = 0; i < p.n; i++) {
         const an = R() * TAU, L = (700 + R() * 900) * (1.15 - k * 0.5), w = lerp(8, 26, R()) * k;
