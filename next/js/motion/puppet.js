@@ -26,7 +26,7 @@ const Puppet = (() => {
     head:['đầu',J => J.head], brow:['trán',onHead(38,26)], face:['mặt',onHead(46,0)], chin:['cằm',onHead(28,-38)], nape:['gáy',onHead(-34,-32)],
     neck:['cổ',J => J.neck], shoulderF:['vai trước',J => J.shoulderF], shoulderB:['vai sau',J => J.shoulderB],
     chest:['ngực',along('neck','pelvis',.28)], back:['lưng',along('neck','pelvis',.45)], belly:['bụng',along('neck','pelvis',.72)], pelvis:['hông',J => J.pelvis],
-    elbowF:['khuỷu trước',J => J.elbowF], elbowB:['khuỷu sau',J => J.elbowB], wristF:['cổ tay trước',along('elbowF','handF',.86)], wristB:['cổ tay sau',along('elbowB','handB',.86)],
+    elbowF:['khuỷu trước',J => J.elbowF], elbowB:['khuỷu sau',J => J.elbowB], foreF:['cẳng tay trước',along('elbowF','handF',.45)], foreB:['cẳng tay sau',along('elbowB','handB',.45)], wristF:['cổ tay trước',along('elbowF','handF',.86)], wristB:['cổ tay sau',along('elbowB','handB',.86)],
     handF:['bàn tay trước',J => J.handF], handB:['bàn tay sau',J => J.handB], kneeF:['gối trước',J => J.kneeF], kneeB:['gối sau',J => J.kneeB],
     ankleF:['cổ chân trước',along('kneeF','footF',.88)], ankleB:['cổ chân sau',along('kneeB','footB',.88)], footF:['bàn chân trước',J => J.footF], footB:['bàn chân sau',J => J.footB],
     tip:['mũi',null], mid:['giữa',null], butt:['đuôi',null], shaft:['thân',null],
@@ -34,7 +34,7 @@ const Puppet = (() => {
   const WEAPON = new Set(['tip','mid','butt','shaft']);
   // Điểm nào kéo dây nào. Kéo đầu thì cổ quay, kéo ngực hay lưng thì thân nghiêng, kéo bụng hay hông thì cả người dời.
   const STRING = {head:'look', brow:'look', face:'look', chin:'look', nape:'look', neck:'torso', chest:'torso', back:'torso', belly:'hip', pelvis:'hip',
-    shoulderF:'shoulderF', shoulderB:'shoulderB', elbowF:'elbowF', elbowB:'elbowB', wristF:'handF', wristB:'handB', handF:'handF', handB:'handB',
+    shoulderF:'shoulderF', shoulderB:'shoulderB', elbowF:'elbowF', elbowB:'elbowB', foreF:'handF', foreB:'handB', wristF:'handF', wristB:'handB', handF:'handF', handB:'handB',
     kneeF:'kneeF', kneeB:'kneeB', ankleF:'footF', ankleB:'footB', footF:'footF', footB:'footB', tip:'handF', mid:'handF', butt:'handF', shaft:'handF'};
   const ENDS = ['footF','footB','handF','handB'], UPPER = ['neck','shoulder','head','shoulderF','shoulderB','elbowF','elbowB','handF','handB'];
   const MID = {kneeF:'footF', kneeB:'footB', elbowF:'handF', elbowB:'handB'};
@@ -135,7 +135,7 @@ const Puppet = (() => {
   function limbTarget(w,a,s) {
     const one = g => {
       const t = goal(w,a,g);
-      if (g.string.startsWith('hand') && WEAPON.has(g.name) || /^(wrist|ankle)/.test(g.name)) {   // kéo bằng mũi vũ khí hay cổ tay: quy về đầu chi
+      if (g.string.startsWith('hand') && WEAPON.has(g.name) || /^(wrist|fore|ankle)/.test(g.name)) {   // kéo bằng mũi vũ khí hay cổ tay: quy về đầu chi
         const here = where(a,g.name,t), end = a.J[g.string];
         return {x:t.x+end.x-here.x, y:t.y+end.y-here.y};
       }
@@ -169,7 +169,7 @@ const Puppet = (() => {
   }
 
   function pull(w,a,frame,log,frozen) {
-    const T = tracks(w)[a.id], S = {}, J = a.J, f = facing(a);
+    const T = tracks(w)[a.id], S = {}, J = a.J, f = facing(a), held = frozen ? null : Duet.grip(w,a);
     for (const string in T) { const s = sample(T[string],frame); if (s) { const m = s.p.exact || s.p.touch || s.q.touch ? 1 : MIX[string] || 1; S[string] = {...s, mix:m, full:s.k, k:s.k*m}; } }
     if (!Object.keys(S).length) return null;
 
@@ -193,6 +193,7 @@ const Puppet = (() => {
       const g = now+near(want-now)*S.angle.k+clamp(near(swung),-1.4,1.4)*Accent.pass(S.angle.p.ease,since(w,S.angle));
       J.wDir = {x:Math.cos(g)*f, y:Math.sin(g)};
     }
+    if (held && !S.handF) reachTo(a,'handF',{x:lerp(J.handF.x,held.x,held.k), y:lerp(J.handF.y,held.y,held.k)});   // thân đổi dáng, điểm hai vũ khí gặp nhau thì không
     // Với chưa tới thì nhoài cả thân theo, như người thật.
     for (const end of ENDS) if (S[end]) {
       const t = limbTarget(w,a,S[end]), [root,,l1,l2] = LIMB_CHAIN[end], R = J[root], d = Math.hypot(t.x-R.x,t.y-R.y), miss = d-(l1+l2)*.985;
@@ -212,6 +213,10 @@ const Puppet = (() => {
       const m = s.k < 1 && Math.min(e.y,t.y) < a.ground-30 ? Accent.arc(J[LIMB_CHAIN[end][0]],e,t,s.k) : {x:lerp(e.x,t.x,s.k), y:lerp(e.y,t.y,s.k)};
       const r = reachTo(a,end,{x:m.x, y:Math.min(floor,m.y)});
       if (s.k > .5) done.add(end);
+      if (log && s.hit && !s.p.felt && s.p.touch && end.startsWith('hand') && !WEAPON.has(s.p.name) && !WEAPON.has(s.p.point)) {
+        s.p.felt = true;                                         // tay chạm người: chỉ có tiếng, vòng sáng che mất chỗ chạm
+        w.sfx('punch',a,.3);
+      }
       if (log && s.hit) {
         const miss = Math.round(Math.hypot(r.at.x-m.x,r.at.y-Math.min(floor,m.y)));
         if (miss > SHORT) log(s.p,'“'+POINTS[s.p.name][0]+'” còn thiếu '+miss+' px mới tới điểm đặt.');

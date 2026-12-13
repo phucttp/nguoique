@@ -47,19 +47,19 @@ const Duet = (() => {
       {pelvisH:160,lean:.58,headTilt:-.34,hFx:168,hFy:-16,hBx:140,hBy:56,wAng:-1.2,fFx:166,fBx:-190},
       {root:{dx:80,t0:.34,t1:.6,ease:'easeOutCubic'}}),
     // Lăn vai: chúi người chống tay, rụt đầu, lăn qua vai và lưng rồi ngồi dậy. pelvisH là độ cao hông thật vì piv bằng 0.
-    shoulderRoll: {name:'Lăn qua vai', weapon:'', dur:1.1, noTrail:true, handsBusy:true, lockFacing:true, composed:true, impact:{hitstop:0,shake:0},
+    shoulderRoll: {name:'Lăn qua vai', weapon:'', dur:1.1, noTrail:true, plant:{hand:'handB', from:.1, to:.4, ramp:.08, ahead:185}, handsBusy:true, lockFacing:true, composed:true, impact:{hitstop:0,shake:0},
       root:{dx:240, t0:.1, t1:.8, ease:'easeInOutSine'},
       keys:[{t:0,pose:'idle'},
-        {t:0.15,ease:'easeInOutCubic',pose:{pelvisH:128,lean:1,headTilt:0.15,hFx:-13,hFy:134,hBx:7,hBy:174,fFx:70,fFy:0,fBx:-105,fBy:0,wAng:0.5,rot:0,piv:0}},
-        {t:0.27,ease:'easeInOutSine',pose:{pelvisH:150,lean:0.95,headTilt:0.75,hFx:57,hFy:115,hBx:78,hBy:93,fFx:94,fFy:-31,fBx:21,fBy:44,wAng:0.7,rot:0.8,piv:0}},
-        {t:0.37,ease:'linear',pose:{pelvisH:233,lean:0.8,headTilt:1.5,hFx:114,hFy:-2,hBx:107,hBy:-42,fFx:16,fFy:-130,fBx:183,fBy:-134,wAng:0.9,rot:1.75,piv:0}},
-        {t:0.46,ease:'linear',pose:{pelvisH:218,lean:0.7,headTilt:1.45,hFx:72,hFy:78,hBx:60,hBy:92,fFx:33,fFy:-125,fBx:5,fBy:-115,wAng:1.1,rot:2.65,piv:0}},
-        {t:0.55,ease:'linear',pose:{pelvisH:105,lean:0.7,headTilt:1.05,hFx:74,hFy:84,hBx:62,hBy:96,fFx:38,fFy:-14,fBx:16,fBy:-13,wAng:1.2,rot:3.5,piv:0}},
-        {t:0.64,ease:'linear',pose:{pelvisH:14,lean:0.7,headTilt:0.9,hFx:80,hFy:80,hBx:66,hBy:90,fFx:33,fFy:86,fBx:8,fBy:91,wAng:1.2,rot:4.45,piv:0}},
-        {t:0.74,ease:'linear',pose:{pelvisH:14,lean:0.8,headTilt:0.5,hFx:90,hFy:70,hBx:60,hBy:80,fFx:36,fFy:71,fBx:16,fBy:29,wAng:1.2,rot:5.2,piv:0}},
+        {t:0.15,ease:'easeInOutCubic',pose:{pelvisH:128,lean:1,headTilt:0.15,hFx:50,hFy:60,hBx:7,hBy:174,fFx:70,fFy:0,fBx:-105,fBy:0,wAng:2.4,rot:0,piv:0}},
+        {t:0.27,ease:'easeInOutSine',pose:{pelvisH:150,lean:0.95,headTilt:0.75,hFx:46,hFy:64,hBx:78,hBy:93,fFx:94,fFy:-31,fBx:21,fBy:44,wAng:2.4,rot:0.8,piv:0}},
+        {t:0.37,ease:'linear',pose:{pelvisH:233,lean:0.8,headTilt:1.5,hFx:55,hFy:72,hBx:107,hBy:-42,fFx:16,fFy:-130,fBx:183,fBy:-134,wAng:2.4,rot:1.75,piv:0}},
+        {t:0.46,ease:'linear',pose:{pelvisH:218,lean:0.7,headTilt:1.45,hFx:72,hFy:78,hBx:60,hBy:92,fFx:33,fFy:-125,fBx:5,fBy:-115,wAng:2.4,rot:2.65,piv:0}},
+        {t:0.55,ease:'linear',pose:{pelvisH:105,lean:0.7,headTilt:1.05,hFx:74,hFy:84,hBx:62,hBy:96,fFx:38,fFy:-14,fBx:16,fBy:-13,wAng:2.4,rot:3.5,piv:0}},
+        {t:0.64,ease:'linear',pose:{pelvisH:14,lean:0.7,headTilt:0.9,hFx:80,hFy:80,hBx:66,hBy:90,fFx:33,fFy:86,fBx:8,fBy:91,wAng:2.4,rot:4.45,piv:0}},
+        {t:0.74,ease:'linear',pose:{pelvisH:14,lean:0.8,headTilt:0.5,hFx:90,hFy:70,hBx:60,hBy:80,fFx:36,fFy:71,fBx:16,fBy:29,wAng:2.4,rot:5.2,piv:0}},
         {t:0.86,ease:'easeOutCubic',pose:{pelvisH:98,lean:0.75,headTilt:-0.1,hFx:85,hFy:66,hBx:-40,hBy:118,fFx:92,fFy:0,fBx:10,fBy:0,wAng:1.2,rot:6.28,piv:0}},
         {t:1,pose:{rot:TAU,pelvisH:170,fFx:92,fBx:-10}}],
-      face:'grit', cues:[{t:.12,do:'sfx',sfx:'dash',k:.5},{t:.3,do:'dust',k:.4},{t:.62,do:'dust',k:.5}]},
+      face:'grit', cues:[{t:.12,do:'sfx',sfx:'dash',k:.5},{t:.2,do:'dust',k:.4},{t:.62,do:'dust',k:.5}]},
     // Đá xoay trên không: co người xoay một vòng, mở hông duỗi chân vào đối thủ, đáp chùng gối.
     airSpinKick: {name:'Đá xoay trên không', weapon:'', dur:.9, handsBusy:true, composed:true, impact:{hitstop:0,shake:0},
       root:{dx:0,h:150,a0:.16,a1:.86}, yaw:[.2,.45],
@@ -130,16 +130,34 @@ const Duet = (() => {
     const J = d.a.J;
     return Math.abs(J.footF.x-d.o.x) < Math.abs(J.footB.x-d.o.x) ? J.footF : J.footB;
   }
+  const weight = dt => Ease.easeInOutCubic(clamp01(dt < 0 ? 1+dt/(MEET.before+1) : 1-Math.max(0,dt-1)/MEET.after));
+  // Nơi tay cầm vũ khí phải tới ở bước này, để rối cúi lưng hay hạ hông không kéo nó khỏi điểm hẹn.
+  const grip = (w,a) => a._meet?.tick === w.frame ? a._meet : null;
+  function hold(w,a,x,y,k) { reachTo(a,'handF',{x,y}); a._meet = {tick:w.frame, x, y, k:1-(1-k)**3}; }
+  // Lăn vai: tay trống chống xuống sàn phía trước, giữ nguyên chỗ cho tới khi vai qua khỏi tay.
+  function plant(w,pinned) {
+    for (const a of w.actors) {
+      const m = a.motion, P = m?.def?.plant;
+      if (!P || !a.J) continue;
+      const u = (w.t-m.start)/m.dur;
+      if (u < P.from || u > P.to) continue;
+      m.palm ??= a.J.pelvis.x+(a.fTarget < 0 ? -1 : 1)*P.ahead;
+      const k = Math.min(1,(u-P.from)/P.ramp,(P.to-u)/P.ramp), h = a.J[P.hand];
+      reachTo(a,P.hand,{x:lerp(h.x,m.palm,k), y:lerp(h.y,a.ground-4,k)});
+      if (k >= 1) pinned.add(a.id+':'+P.hand);
+    }
+  }
   function meet(w,pinned) {
+    plant(w,pinned);
     for (const d of w.duets || []) {
       const {a,o} = d, dt = w.frame-d.tick;
       if (dt < -MEET.before || dt > MEET.after || !a.J || !o.J) continue;
-      const e = Ease.easeInOutCubic(clamp01(dt < 0 ? 1+dt/(MEET.before+1) : 1-Math.max(0,dt-1)/MEET.after));
+      const e = weight(dt);
       const side = Math.sign(a.x-o.x) || 1, armed = weaponGeom(a);
       const C = {x:o.J.pelvis.x+side*FRONT[d.zone], y:o.ground-ZONES[d.zone]};
       if (!/Kick/.test(d.cue.do) && armed && !pinned.has(a.id+':handF')) {
         const p = strikePoint(d);
-        reachTo(a,'handF',{x:a.J.handF.x+(C.x-p.x)*e, y:a.J.handF.y+(C.y-p.y)*e});
+        hold(w,a,a.J.handF.x+(C.x-p.x)*e,a.J.handF.y+(C.y-p.y)*e,e);
       }
       // Chân đá duỗi tới đúng điểm hẹn, không để tia lửa nổ giữa khoảng không.
       if (d.cue.do === 'airSpinKick') {
@@ -150,7 +168,7 @@ const Duet = (() => {
       const G = weaponGeom(o);
       if (!G || !isGuarding(o) || pinned.has(o.id+':handF')) continue;
       const p = strikePoint(d), s = clamp((p.x-G.grip.x)*G.dir.x+(p.y-G.grip.y)*G.dir.y,G.D.seg.from*.7,G.D.seg.to*.85), q = G.at(s);
-      reachTo(o,'handF',{x:o.J.handF.x+clamp(p.x-q.x,-90,90)*e, y:o.J.handF.y+clamp(p.y-q.y,-90,90)*e});
+      hold(w,o,o.J.handF.x+clamp(p.x-q.x,-90,90)*e,o.J.handF.y+clamp(p.y-q.y,-90,90)*e,e);
     }
   }
 
@@ -177,6 +195,11 @@ const Duet = (() => {
     const d = (w.duets || []).find(x => x.cue === cue);
     if (!d || d.done || h.result !== 'block' && h.result !== 'parry') return;
     d.done = true;
+    for (const x of [d.a,d.o]) { x.hist.length = 0; if (x.lhist) x.lhist.length = 0; }   // hình sắp khựng: bỏ vệt cũ để thấy chỗ chạm
+    // Ép đẩy thì không có nét cào như chém, để thấy hai vũ khí tì vào nhau.
+    if (cue.do === 'sShove') w.particles = w.particles.filter((p,i) => p.life < p.max || p.type !== 'scratch' && (p.type !== 'spark' || i%3 === 0));
+    // Tia lửa vừa sinh ra còn dồn một cục, đẩy ra vòng ngoài trước khi hình khựng.
+    for (const p of w.particles) if (p.vx != null && p.life === p.max && Math.hypot(p.x-h.x,p.y-h.y) < 60) { p.x += p.vx*.045; p.y += p.vy*.045; }
     const k = POWER[cue.strength] || 1, {a,o} = d, dir = Math.sign(o.x-a.x) || 1;
     shock(w,o,TAKE,cue.zone,k);
     if (!/Kick/.test(cue.do)) shock(w,a,GIVE,cue.zone,cue.more ? k*.45 : k);      // còn đòn nối tiếp thì chỉ khựng nhẹ
@@ -203,5 +226,5 @@ const Duet = (() => {
   }));
   const spring = k => springs[k];
   const zoneOf = (name,air) => name === 'airSpinKick' && air > 1 ? 'high' : ZONE_OF[name] || 'mid';
-  return {STRIKES, GUARDS, PRE, begin, meet, landed, flow, spring, zoneOf, guardName, ZONES};
+  return {STRIKES, GUARDS, PRE, begin, meet, grip, landed, flow, spring, zoneOf, guardName, ZONES};
 })();

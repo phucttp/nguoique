@@ -15,7 +15,7 @@
 ## Bước tiếp theo
 
 1. Chậm nhịp, hòa rối với thư viện và cú lăn mới đã được người dùng duyệt (`out/So-sanh-Pha-Cu-Ly-cham-nhip.mp4`).
-2. Codex còn thấy ba chỗ khó đọc: cú ép côn F546 bị vệt sáng che, B chạm vai A lúc F345, và tay hai người chồng nhau khi B giữ cổ tay A ở cuối đoạn.
+2. Người dùng xem `out/So-sanh-Pha-Cu-Ly-ro-dong-tac.mp4` (sửa bốn chỗ khó đọc: chống tay khi lăn, chạm vai, ép côn, giữ tay). Người dùng đã duyệt. Bàn tay chỉ là đầu nét tròn, nên động tác nắm chỉ đọc được qua chỗ hai tay cắt nhau.
 3. Mixamo chỉ cần khi gặp động tác nền còn xấu. Cú lăn đã tự dựng xong. Muốn tải thì người dùng đọc điều khoản trong trình duyệt trước.
 
 ## Nhịp và độ trượt (giây 10–20 của Phá Cự Ly, sau khi giãn dài 13,9 giây)
@@ -34,6 +34,8 @@
 - Cú pháp ở [DIEU_KHIEN_ROI.md](../guides/DIEU_KHIEN_ROI.md). Mốc của Phá Cự Ly nằm cuối `films/pha_cu_ly_bang.txt`.
 - Chạy sau `Duet.meet`, trước phép đo va chạm, nên điểm đặt có thể đổi kết quả đòn. Xem bảng duyệt sau khi sửa.
 - `js/motion/accent.js` tự thêm lấy đà, vượt đà, đường cong, lệch nhịp giữa các khớp và nhịp thở. Số chỉnh ở đầu tệp.
+- Tay cầm vũ khí đang ở điểm hẹn thì được kéo lại đúng chỗ sau khi rối cúi lưng hay hạ hông (`Duet.grip`). Trước đây thân xoay kéo tay tụt hơn 100 px lúc chạm.
+- Đòn bị đỡ thì xóa vệt cũ trước khi khựng hình, nếu không vệt đứng yên che chỗ chạm.
 - Lúc khựng hình, `Puppet.hold` vẫn cho đổi dáng từng khung.
 - Hướng trước và sau lấy theo `fTarget`. Lấy theo `fx` thì lúc xoay người tay chân bị lật chỗ.
 - Vũ khí chúc xuống dưới sàn được tự xoay bớt (`aboveFloor`). Giữ dáng chạm thêm 3–5 khung, nếu không hai người bật ra ngay lúc đang khựng.

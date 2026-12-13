@@ -81,7 +81,7 @@ Tay chỉ với được khoảng 180 px từ vai. Khi lưng đã cúi hay ngử
 
 - **Đầu:** đầu, trán, mặt, cằm, gáy. Kéo điểm ở đầu nghĩa là **quay đầu nhìn về** nơi tới.
 - **Thân:** cổ, vai trước, vai sau, ngực, lưng, bụng, hông.
-- **Tay:** khuỷu, cổ tay, bàn tay, mỗi thứ có `trước` và `sau`. Vũ khí nằm ở tay trước.
+- **Tay:** khuỷu, cẳng tay, cổ tay, bàn tay, mỗi thứ có `trước` và `sau`. Vũ khí nằm ở tay trước.
 - **Chân:** gối, cổ chân, bàn chân, mỗi thứ có `trước` và `sau`.
 - **Vũ khí:** mũi (hoặc đầu), giữa, đuôi của côn, dao, kiếm. `thân côn` chỉ dùng làm nơi tới, lấy chỗ gần nhất trên thân.
 

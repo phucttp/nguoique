@@ -286,9 +286,9 @@ Chỉ dùng khi dựng theo câu đòn. Số khung tính theo cả phim. Cách v
 
 B chạm vai A, A giật mình rụt vai, ngả đầu ra sau:
 
-F353–355 B: bàn tay sau → vai trước A; lưng cúi 22; đầu cúi 6; ra 12
-F354–357 A: lưng ngửa 2; đầu ngửa 4; vào 2
-F361–364 A: hông sau 24; lưng ngửa 32; đầu ngửa 24; vai trước → vai trước sau 26 cao 30; nhịp nổ; ra 10
+F353 B: bàn tay sau → vai trước A; lưng cúi 22; đầu cúi 6; ra 12
+F353–354 A: lưng ngửa 2; đầu ngửa 4; vào 2
+F357–361 A: hông sau 24; lưng ngửa 32; đầu ngửa 24; vai trước → vai trước sau 26 cao 30; nhịp nổ; ra 10
 
 B đá xoay, co gối rồi mở hông duỗi chân vào thân côn, bị dội ngược:
 
@@ -311,8 +311,8 @@ F534 A: bàn chân trước → trước 10 cao 70; lưng cúi 12; đầu cúi 2
 A ép côn đẩy, B bật ngửa rồi gập lại giữ thăng bằng:
 
 F542 A: hông sau 46; lưng ngửa 20; hông cao 168; đầu cúi 14; nhịp lấy đà
-F546–550 A: côn góc 66; hông trước 40; lưng cúi 42; đầu ngửa 18; hông cao 156; nhịp nổ
-F547–549 B: bàn tay trước → thân côn A; dao góc 82; lưng cúi 6; đầu cúi 12
+F546–550 A: côn góc 84; hông trước 40; lưng cúi 42; đầu ngửa 18; hông cao 156; nhịp nổ
+F547–549 B: dao góc 82; lưng ngửa 10; đầu cúi 10
 F553 B: lưng ngửa 30; đầu ngửa 10; bàn tay sau → vai sau sau 140 cao 60; nhịp nổ
 F561 B: dáng loạng choạng; hông cao 166; lưng cúi 44; bàn tay sau → vai sau sau 130 cao 20; nhịp mềm; ra 12
 
@@ -333,11 +333,7 @@ A trượt lùi sau cú đá, B đáp đất chùng gối:
 
 F394 A: lưng ngửa 26; đầu cúi 16; nhịp nổ
 F401 A: lưng cúi 20; đầu ngửa 10; hông cao 176; ra 8
-F396–397 B: dáng đáp đất; bàn tay sau → (-0.42, 0.34); nhịp nổ; ra 6
-
-B chúi vai lăn qua:
-
-F401 B: hông cao 150; lưng cúi 40; ra 2
+F393–394 B: dáng đáp đất; bàn tay sau → (-0.42, 0.34); nhịp nổ; ra 3
 
 A quét côn vòng lớn, B ngửa người bật khỏi đường côn:
 
@@ -397,5 +393,6 @@ F577 A: bàn tay trước → (0.6, 0.3); côn góc -24; lưng cúi 24; nhịp n
 
 A thu côn sát thân hạ tấn, B với tay khóa cổ tay cầm côn:
 
-F586–599 A: hông cao 162; lưng ngửa 6; đầu → đầu B; bàn tay trước → (0.36, 0.5); côn góc 76
-F592–599 B: bàn tay sau → cổ tay trước A trước 8; lưng cúi 36; đầu ngửa 16; nhịp nổ
+F586–590 A: hông cao 162; lưng ngửa 6; đầu → đầu B; bàn tay trước → (0.36, 0.5); côn góc 76
+F595–599 A: hông cao 166; lưng ngửa 14; đầu → đầu B; bàn tay trước → (0.5, 0.95); côn góc 84; nhịp nổ
+F592–599 B: bàn tay sau → cẳng tay trước A trước 12; bàn tay trước → (-0.22, -0.02); dao góc -115; lưng cúi 24; đầu ngửa 10; nhịp nổ
