@@ -1,6 +1,6 @@
 # Bộ nhớ dự án Stickman Shorts Engine
 
-Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong dự án là kinh nghiệm và bộ nhớ qua các phiên. Dự án có 23 tệp Markdown gồm [hướng dẫn đầu phiên](../AGENTS.md), tệp này và 21 tài liệu ở bảng cuối. Khi có thêm tệp, bổ sung mục lục cùng bài học và phạm vi áp dụng. Đọc lại tài liệu gốc trước khi đổi thuật toán.
+Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong dự án là kinh nghiệm và bộ nhớ qua các phiên. Dự án có 27 tệp Markdown gồm [hướng dẫn đầu phiên](../AGENTS.md), `CLAUDE.md` trỏ tới hướng dẫn đó, tệp này và 24 tài liệu ở bảng cuối. Khi có thêm tệp, bổ sung mục lục cùng bài học và phạm vi áp dụng. Đọc lại tài liệu gốc trước khi đổi thuật toán.
 
 ## Kinh nghiệm dùng lại từ những phiên trước
 
@@ -55,6 +55,9 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 
 | Tài liệu | Nội dung cần dùng |
 | --- | --- |
+| [Trạng thái](docs/memory/TRANG_THAI.md) | Bước hiện tại, bước tiếp theo, số nền và bảng tiến độ |
+| [Quyết định đã chốt](docs/memory/QUYET_DINH.md) | Lựa chọn theo ngày, lý do và nguyên nhân Phá Cự Ly dở |
+| [Plan chuyển động](docs/PLAN_CHUYEN_DONG.md) | Cấu trúc thư mục mới, các bước và điều kiện đạt |
 | [Biên kịch gốc](../BIENKICH.md) | Gu kiếm hiệp, phim tham chiếu, khối nhịp, góp ý về camera, cao trào và nhịp 60 giây |
 | [Đạo diễn gốc](../DAODIEN.md) | Tọa độ, timeline, nhịp đối diễn, Combat V2, camera, vật lý và audit |
 | [Kịch bản đạo diễn gốc](../KICHBAN.md) | Định dạng JSON `beats[].type`, seed và luồng Legacy Director Script |

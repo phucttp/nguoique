@@ -1,0 +1,20 @@
+# Quyết định đã chốt
+
+Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi đổi ý, thêm mục mới và ghi rõ mục cũ bị thay.
+
+## 13/12/2026
+
+- **Thử 10 giây trước khi làm cả phim.** Dùng giây 10–20 của Phá Cự Ly, đặt cạnh bản cũ. Người dùng thấy hơn hẳn mới làm tiếp. *Người dùng chốt.*
+- **Chia mã theo thư mục module, có thư mục tài liệu và bộ nhớ** để phiên sau đọc là biết dự án đang ở đâu. *Người dùng yêu cầu.*
+- **Giữ `<script>` thường, chưa dùng ES module.** Engine mở thẳng bằng `file://`, trình duyệt chặn ES module ở đó. Thứ tự nạp chỉ khai báo trong `index.html`. *Đề xuất.*
+- **Kimodo là luồng sinh động tác đầu tiên để thử.** Nhận câu tả, dáng chốt và đường đi, repo ghi dưới 3 GB VRAM khi bộ đọc chữ chạy CPU. Chưa cài, chưa thử. *Người dùng chốt hướng.*
+- **HY-Motion để dự phòng.** Các nguồn ghi 24–26 GB VRAM, máy này có 4 GB. *Đề xuất.*
+
+## Nguyên nhân Phá Cự Ly dở
+
+Đọc mã `7dd084f` và so khung hình với *Lệch một nhịp*, *Hồi quang*:
+
+- `frameboard.js` tạo đòn đánh không có `target` và `hit`, nên bỏ qua canh tầm và phản ứng của Combat V2. Mọi đòn đặt `hitstop: 0, shake: 0`.
+- Mỗi hàng là một động tác riêng dài 0,5 giây. Đòn dài hơn bị ép ngắn.
+- Nhiều câu tả động tác côn chỉ chọn dáng đứng thế.
+- Trong các đoạn đã xem, nhân vật nhỏ, đứng sát nhau, máy ít di chuyển.
