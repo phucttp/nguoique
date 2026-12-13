@@ -39,6 +39,10 @@ CHIEU={
  'su_tu_hong':      (PH,2.93,4.25,'a','THIẾU LÂM. Hít sâu rồi Sư Tử Hống, sóng âm đẩy Đỏ ôm tai cày lùi'),
  'xuyen_tam_lien_con':(PH,4.33,6.04,'a','THIẾU LÂM. Đâm ba mũi côn, mũi cuối hất Đỏ bay lên'),
  'hoa_cong':        (PH,6.04,8.33,'b','TINH TÚC. Chui dưới côn, áp chưởng hút công lực, Xanh quỵ dần rồi bị tống ra'),
+ # thức 8 Thiếu Lâm, Thái Sơn Áp Đỉnh
+ 'tam_con_ap_dinh': ('tl_phuc_ma_8',.40,2.60,'a','THIẾU LÂM. Bổ ba côn ba kiểu, Đỏ đỡ lùi dần rồi vỡ thế'),
+ 'chan_dia':        ('tl_phuc_ma_8',2.50,3.50,'a','THIẾU LÂM. Nện côn nứt sàn, hất Đỏ nảy lên'),
+ 'thai_son_giang':  ('tl_phuc_ma_8',3.10,4.95,'a','THIẾU LÂM. Nhảy cao giáng cả người, ép Đỏ sập lưng xuống sàn'),
  # từ giây 0–10
  'chui_con_dam_bung':(P1,1.10,2.14,'b','Đỏ chui dưới cú đâm, đâm bụng; Xanh dựng côn che rồi hất đuôi côn đẩy ra'),
  'quat_quet_nhay_bo':(P1,2.08,3.12,'a','Xanh quật đầu rồi quét chân; Đỏ hụp, nhảy tránh và bổ dao trên đường rơi'),

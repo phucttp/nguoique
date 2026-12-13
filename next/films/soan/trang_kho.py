@@ -15,7 +15,7 @@ o+=["","Bật màu và hiệu ứng phái trong phim bằng `flow.sect = {a:'thi
 tong=co=0
 for t in K['thuc']:
     n=sum(1 for q in t['khung'] if q['chieu']);tong+=len(t['khung']);co+=n
-    o+=[f"### {t['ten']}","",f"Mã `{t['ma']}`, {n}/{len(t['khung'])} khung có chiêu."+(f" Nguồn: `{t['nguon']}`." if t.get('nguon') else ''),"","| # | Khung | Nội dung | Chiêu dựng được |","|---|---|---|---|"]
+    o+=[f"### {t['ten']}","",f"Mã `{t['ma']}`, {n}/{len(t['khung'])} khung có chiêu."+(f" Nguồn: `{t['nguon']}`." if t.get('nguon') else '')+(f" Phim trọn thức: `{t['phim']}`." if t.get('phim') else ''),"","| # | Khung | Nội dung | Chiêu dựng được |","|---|---|---|---|"]
     for i,q in enumerate(t['khung'],1):o.append(f"| {i} | {q['ten']} | {q['chu_thich']} | {'`'+q['chieu']+'`' if q['chieu'] else ''} |")
     o.append("")
 open(G+'/docs/guides/KHO_CHIEU_BANG_PHAI.md','w',encoding='utf8',newline='\n').write('\n'.join(o))

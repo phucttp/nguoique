@@ -62,8 +62,9 @@ function sectFx(w, a, kind) {
   } else if (kind === 'nutDat') {                 // đầu côn nện sàn: nứt đất, đá văng
     const p = G.tip, segs = [];
     for (let i = 0; i < 16; i++) { const n = -Math.PI/2+(R()-.5)*2.2, v = 500+R()*800, q = .5+R()*.4; w.particles.push({type:'debris', x:p.x, y:g-6, vx:Math.cos(n)*v, vy:Math.sin(n)*v, rot:R()*TAU, vr:(R()-.5)*30, s:6+R()*11, life:q, max:q}); }
-    for (const d of [-1,1]) { let x = p.x, y = g; for (let i = 0; i < 6; i++) { const nx = x+d*(25+R()*34), ny = g+(R()-.5)*16; segs.push([x,y,nx,ny]); x = nx; y = ny; } }
-    w.particles.push({type:'crack', segs, life:1.4, max:1.4}, {type:'shock', x:p.x, y:g, r:20, vr:1700, life:.4, max:.4, color:L.main});
+    // nứt tỏa hình quạt xuống mặt cắt của sàn, mỗi đường rẽ thêm một nhánh
+    for (const n of [.04,.3,.75,1.3,1.85,2.4,2.84,3.1]) { let x = p.x, y = g; const flat = Math.abs(Math.cos(n)); for (let i = 0; i < 6; i++) { const q = n+(R()-.5)*.8, v = (22+R()*26)*(.6+flat*.8), nx = x+Math.cos(q)*v, ny = Math.max(g+2,y+Math.sin(q)*v*.6); segs.push([x,y,nx,ny]); if (i === 2) segs.push([nx,ny,nx+Math.cos(n+.7)*40,ny+20+R()*18]); x = nx; y = ny; } }
+    w.particles.push({type:'crack', segs, life:2.6, max:2.6, color:L.main}, {type:'shock', x:p.x, y:g, r:20, vr:1700, life:.4, max:.4, color:L.main});
     w.burst(p.x,g-10,-Math.PI/2,2.4,22,['#ffffff',L.main,L.pale],400,1400,.45,5);
   }
 }

@@ -1778,7 +1778,7 @@
     {
      "ten": "Tụ lực đại khai",
      "chu_thich": "Xanh giơ cao trường côn, tụ kình lực nặng tựa núi",
-     "chieu": "",
+     "chieu": "tam_con_ap_dinh",
      "xanh": "Chân trái trên hình duỗi xa, chân phải gập. Thân thẳng, hai tay nâng cao và tách rộng. Côn gần ngang trên đầu, đầu phải hơi cao.",
      "do": "Đứng bên phải, gối chùng, mỗi tay giữ một dao, thân hơi cúi.",
      "cham": "Hai tay Xanh giữ côn.",
@@ -1787,7 +1787,7 @@
     {
      "ten": "Nhất côn áp đỉnh",
      "chu_thich": "Bổ côn thứ nhất từ trên cao, ép Đỏ khuỵu gối đỡ",
-     "chieu": "khoa_dao_qua_dau",
+     "chieu": "tam_con_ap_dinh",
      "xanh": "Chân trước gập, chân sau duỗi. Thân nghiêng phải, hai tay trước ngực. Côn hướng chéo lên phải.",
      "do": "Một gối quỳ, chân kia chống phía trước. Hai tay đưa dao lên gần đầu.",
      "cham": "Côn gặp dao ở phía trên Đỏ.",
@@ -1796,7 +1796,7 @@
     {
      "ten": "Nhị côn liên áp",
      "chu_thich": "Côn thứ hai giáng liên tiếp, tia lửa bắn tung tóe",
-     "chieu": "",
+     "chieu": "tam_con_ap_dinh",
      "xanh": "Hai chân so le, chân trước khuỵu. Thân nghiêng, hai tay đưa ra trước, côn chếch lên phải.",
      "do": "Đứng thấp, một tay dựng dao trước mặt, dao kia nằm thấp ngang hông.",
      "cham": "Côn gặp lưỡi dao dựng.",
@@ -1805,7 +1805,7 @@
     {
      "ten": "Tam côn phá thủ",
      "chu_thich": "Côn thứ ba phá toang thế đỡ song đao của Đỏ",
-     "chieu": "",
+     "chieu": "tam_con_ap_dinh",
      "xanh": "Chân sau duỗi, chân trước gập. Thân hướng phải, hai tay giữ côn chéo, đầu phải ở cao.",
      "do": "Ngửa người, một chân nhấc, một tay mở, tay kia còn cầm dao thấp.",
      "cham": "Đầu côn đi vào cụm tia trước Đỏ.",
@@ -1814,7 +1814,7 @@
     {
      "ten": "Chấn địa lún sàn",
      "chu_thich": "Sức nặng côn làm nứt toác mặt đất, hất Đỏ nảy lên",
-     "chieu": "dong_con",
+     "chieu": "chan_dia",
      "xanh": "Chân trái duỗi, chân phải gập, thân cúi. Một tay ở cao gần vai, tay kia phía trước. Côn chéo xuống nền bên phải.",
      "do": "Bật lên trên vùng đất nứt, hai chân rời sàn, hai tay còn dao.",
      "cham": "Đầu phải của côn chạm mặt đất.",
@@ -1823,7 +1823,7 @@
     {
      "ten": "Tung người nâng côn",
      "chu_thich": "Xanh bật nhảy cao lên không, vung côn tụ đại lực",
-     "chieu": "",
+     "chieu": "thai_son_giang",
      "xanh": "Ở bên phải trên không, một gối co cao, chân kia duỗi chéo xuống. Hai tay nâng côn trên đầu, đầu phải cao hơn.",
      "do": "Ở bên trái, ngả ra sau, hai chân nhấc, một dao cao và một dao thấp.",
      "cham": "",
@@ -1832,7 +1832,7 @@
     {
      "ten": "Đỏ hoảng loạn đỡ",
      "chu_thich": "Đỏ hốt hoảng dựng song đao chống đỡ phía dưới",
-     "chieu": "",
+     "chieu": "thai_son_giang",
      "xanh": "Bay từ phải vào, một gối co trước thân, chân kia kéo ra sau. Hai tay giữ côn cao, đầu trái chúi xuống.",
      "do": "Thấp sát đất, hai chân duỗi chéo, một tay chống thấp cùng dao, tay kia giơ dao lên.",
      "cham": "Đầu côn và dao giơ cao gặp nhau.",
@@ -1841,7 +1841,7 @@
     {
      "ten": "Thái Sơn giáng hạ",
      "chu_thich": "Xanh đổ người giáng côn nặng tựa Thái Sơn đè đỉnh",
-     "chieu": "",
+     "chieu": "thai_son_giang",
      "xanh": "Thân lộn gần thẳng đứng, đầu ở dưới, một chân duỗi cao và chân kia gập. Hai tay chụm trên côn nằm ngang sát nền.",
      "do": "Nằm ngửa ngay dưới Xanh, tay chân bật lên quanh côn.",
      "cham": "Côn nằm ngang qua hình Đỏ tại tâm cụm tia sát đất.",
@@ -1850,7 +1850,7 @@
     {
      "ten": "Địa liệt phục ma",
      "chu_thich": "Mặt đất sụp lún, kình lực đè bẹp hoàn toàn Đỏ",
-     "chieu": "",
+     "chieu": "thai_son_giang",
      "xanh": "Chân trước gập, chân sau duỗi, thân cúi sang phải. Hai tay giữ côn chéo xuống vùng nền nứt.",
      "do": "Ngã ngửa sát nền, hai chân co bật lên, hai dao văng ở phía trên.",
      "cham": "Đầu côn nằm trong vùng tia cạnh Đỏ và nền nứt.",
@@ -1859,13 +1859,14 @@
     {
      "ten": "Đứng thẳng định tâm",
      "chu_thich": "Xanh đứng thẳng chống côn, khí thế uy nghiêm",
-     "chieu": "",
+     "chieu": "lap_chuong",
      "xanh": "Đứng bên phải, hai chân hơi mở. Một tay giữ côn dựng dọc, tay kia đặt trước ngực.",
      "do": "Nằm ngửa bên trái, một gối co, tay duỗi ra. Dao nằm trên đất.",
      "cham": "Đầu dưới của côn chạm đất.",
      "hieu_ung": "Khói mảnh trên hình Đỏ."
     }
-   ]
+   ],
+   "phim": "films/tl_phuc_ma_8.json"
   },
   {
    "ma": "tl_phuc_ma_9",

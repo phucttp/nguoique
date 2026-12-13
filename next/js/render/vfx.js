@@ -605,7 +605,9 @@ function drawParticles(w) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore();
     } else if (p.type === 'crack') {
       ctx.globalAlpha = Math.min(1, k * 2) * 0.85; ctx.strokeStyle = '#05060c'; ctx.lineWidth = 5;
-      ctx.beginPath(); for (const [x0, y0, x1, y1] of p.segs) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); } ctx.stroke();
+      ctx.beginPath(); for (const [x0, y0, x1, y1] of p.segs) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }
+      if (p.color) { ctx.strokeStyle = p.color; ctx.lineWidth = 6 + 8 * k; ctx.globalAlpha = Math.min(1, k * 1.6); ctx.stroke(); ctx.strokeStyle = '#05060c'; ctx.lineWidth = 4; }   // ánh sáng hắt từ khe nứt
+      ctx.stroke();
     }
   }
   ctx.restore();

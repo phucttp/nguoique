@@ -376,20 +376,20 @@ Mã `tl_phuc_ma_7`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generat
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ tám: Thái Sơn Áp Đỉnh
 
-Mã `tl_phuc_ma_8`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (2).png`.
+Mã `tl_phuc_ma_8`, 10/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (2).png`. Phim trọn thức: `films/tl_phuc_ma_8.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
-| 1 | Tụ lực đại khai | Xanh giơ cao trường côn, tụ kình lực nặng tựa núi |  |
-| 2 | Nhất côn áp đỉnh | Bổ côn thứ nhất từ trên cao, ép Đỏ khuỵu gối đỡ | `khoa_dao_qua_dau` |
-| 3 | Nhị côn liên áp | Côn thứ hai giáng liên tiếp, tia lửa bắn tung tóe |  |
-| 4 | Tam côn phá thủ | Côn thứ ba phá toang thế đỡ song đao của Đỏ |  |
-| 5 | Chấn địa lún sàn | Sức nặng côn làm nứt toác mặt đất, hất Đỏ nảy lên | `dong_con` |
-| 6 | Tung người nâng côn | Xanh bật nhảy cao lên không, vung côn tụ đại lực |  |
-| 7 | Đỏ hoảng loạn đỡ | Đỏ hốt hoảng dựng song đao chống đỡ phía dưới |  |
-| 8 | Thái Sơn giáng hạ | Xanh đổ người giáng côn nặng tựa Thái Sơn đè đỉnh |  |
-| 9 | Địa liệt phục ma | Mặt đất sụp lún, kình lực đè bẹp hoàn toàn Đỏ |  |
-| 10 | Đứng thẳng định tâm | Xanh đứng thẳng chống côn, khí thế uy nghiêm |  |
+| 1 | Tụ lực đại khai | Xanh giơ cao trường côn, tụ kình lực nặng tựa núi | `tam_con_ap_dinh` |
+| 2 | Nhất côn áp đỉnh | Bổ côn thứ nhất từ trên cao, ép Đỏ khuỵu gối đỡ | `tam_con_ap_dinh` |
+| 3 | Nhị côn liên áp | Côn thứ hai giáng liên tiếp, tia lửa bắn tung tóe | `tam_con_ap_dinh` |
+| 4 | Tam côn phá thủ | Côn thứ ba phá toang thế đỡ song đao của Đỏ | `tam_con_ap_dinh` |
+| 5 | Chấn địa lún sàn | Sức nặng côn làm nứt toác mặt đất, hất Đỏ nảy lên | `chan_dia` |
+| 6 | Tung người nâng côn | Xanh bật nhảy cao lên không, vung côn tụ đại lực | `thai_son_giang` |
+| 7 | Đỏ hoảng loạn đỡ | Đỏ hốt hoảng dựng song đao chống đỡ phía dưới | `thai_son_giang` |
+| 8 | Thái Sơn giáng hạ | Xanh đổ người giáng côn nặng tựa Thái Sơn đè đỉnh | `thai_son_giang` |
+| 9 | Địa liệt phục ma | Mặt đất sụp lún, kình lực đè bẹp hoàn toàn Đỏ | `thai_son_giang` |
+| 10 | Đứng thẳng định tâm | Xanh đứng thẳng chống côn, khí thế uy nghiêm | `lap_chuong` |
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ chín: Tiềm Long Xuất Uyên
 

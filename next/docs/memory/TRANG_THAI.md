@@ -96,7 +96,7 @@
 - Người dùng gửi bảng 30 kỹ thuật tương tác Đỏ và Xanh (13/12). Dùng làm kho chiêu cho giây 20–60, ưu tiên các chiêu hai người chạm nhau: khóa gậy, vật, kẹp cổ lộn, đu vai, trượt gạt ngã.
 - Giây 21–31: `films/soan/pha_cu_ly_3.py` → `films/pha_cu_ly_3.json`, nối combo 5 → 2 → 4 và chiêu chống côn đá. Người dùng đã chốt đưa vào phim. `quay()` viết mốc theo chỗ hông thật, `grips` giữ tay Đỏ ở cổ tay Xanh. Đòn K.O. đều cho hụt.
 - `films/soan/noi.py` ghép cả ba đoạn thành `films/pha_cu_ly_0_31.json` (một máy quay, không cắt). Đoạn 10–21 lấy từ giây .72, bỏ cú va giữa trời.
-- Thư viện động tác hai người: `films/soan/thu_vien.py`, 31 chiêu gọi bằng tên, lật trái phải được. Danh sách chiêu đã có và còn thiếu theo các bảng hình: [THU_VIEN_DONG_TAC.md](../guides/THU_VIEN_DONG_TAC.md).
+- Thư viện động tác hai người: `films/soan/thu_vien.py`, 34 chiêu gọi bằng tên, lật trái phải được. Danh sách chiêu đã có và còn thiếu theo các bảng hình: [THU_VIEN_DONG_TAC.md](../guides/THU_VIEN_DONG_TAC.md).
 - Nguồn chiêu thêm (13/12): bảng 5 combo Đỏ và Xanh, "Bí tịch trường côn" 50 khung cho Xanh. Điểm chạm có thêm `low` để hạ từ cổ xuống ngực.
 - Người dùng dặn 13/12: tập trung kịch bản mới, không cần kiểm tra ảnh hưởng tới phim cũ.
 - `flow.tall.steady`: máy đi đúng đường đã làm mượt, không trễ theo lò xo, để người không lọt khỏi khung khi bị hất nhanh.
@@ -140,3 +140,5 @@
 - `js/render/sect.js`: màu và hiệu ứng phái (`flow.sect`, `cues.fx`, `flow.drain`), thẻ đấu mở màn (`flow.intro`). `flow.free`: tay sau rời côn.
 - Cảnh mở đầu `pha_cu_ly_0` (6,5 giây, chờ duyệt): thẻ đấu, đếm 3-2-1, mỗi người ra một thế, "CHIẾN!", nối thẳng vào giây 0 của phim. Dựa theo nhịp phim mẫu.
 - `noi.py` ghép mở đầu và ba đoạn thành `pha_cu_ly_0_31`. Năm chiêu phái nối nhau: `chieu_phai`.
+- Thức đầu tiên dựng trọn: `tl_phuc_ma_8` Thái Sơn Áp Đỉnh (7,2 giây, 9/9 tiêu chí đo, chờ duyệt). Duyệt kiểu này rồi mới làm tiếp các thức khác, dự kiến thức 9 rồi thức 6.
+- **Góc 2.5D và đổi góc nhìn** (người dùng gợi ý 13/12 từ khung 8 bảng Thái Sơn Áp Đỉnh): `js/render/orbit.js`. `flow.depth={yaw,pitch}` nghiêng nhẹ cả phim, `flow.views` cho máy xoay liền ra chính diện rồi trở về, không cắt cảnh. Chỉ đổi cách chiếu hình, động tác vẫn tính ở mặt ngang. Mới bật cho `tl_phuc_ma_8`. Ám khí (`throws`) chưa vẽ đúng trong góc này.

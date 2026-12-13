@@ -154,7 +154,8 @@ function render(w, alpha, debug, refl, cdebug) {
   if (!w) return;
   renderFrame = w.frame;
   if (w.sc.inkSilhouette) { drawInkProof(w, alpha); return; }
-  if (w.landscape) drawLandscape(w);
+  const orbit = w.sc.flow?.views || w.sc.flow?.depth ? Orbit.view(w) : null;     // đang đổi góc nhìn: nền trượt ngang theo vòng xoay
+  if (w.landscape) { const fx = w.cam.fx; if (orbit) w.cam.fx = fx+orbit.yaw*420; drawLandscape(w); w.cam.fx = fx; }
   else {
     ctx.drawImage(bgCanvas, -40 + w.cam.x * 0.5 + clamp((W / 2 - w.cam.fx) * 0.08, -38, 38), -40 + w.cam.y * 0.5);
     drawSky(w);
@@ -183,6 +184,8 @@ function render(w, alpha, debug, refl, cdebug) {
   if (typeof drawSceneTint === 'function') drawSceneTint(w);   // tông màu khu (hoàng hôn / đêm / sương)
   if (typeof drawFocus === 'function') drawFocus(w);           // dừng tập trung khi tung chiêu đặc biệt (duel.js)
   if (w.scene.inkStage) drawInkSteps(w);
+  if (orbit) Orbit.draw(w, orbit, Js);
+  else {
   w.actors.forEach((a, i) => {
     if (!w.sc.inkStage || a.yOff > -10 || a.ground === w.sc.ground) drawShadow(a, Js[i]);
   });
@@ -197,6 +200,7 @@ function render(w, alpha, debug, refl, cdebug) {
   if (typeof drawBlades === 'function') drawBlades(w);       // luân / phi tiêu bay vòng (duel.js)
   drawReleasedKnife(w);
   drawParticles(w);
+  }
   drawSceneFront(w);                                         // cỏ + lá phía trước nhân vật
   if (debug) w.actors.forEach((a, i) => drawDebug(a, Js[i], w));
   if (cdebug && typeof drawCombatDebug === 'function') drawCombatDebug(w, Js);
