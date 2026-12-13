@@ -114,8 +114,12 @@ next/
 - Bật riêng cho luồng mới, phim cũ giữ nguyên cách chạy.
 - **Đạt khi:** trượt chân và giật khớp giảm so với Bước 2, audit phim cũ không đổi.
 
-### Bước 4. Kimodo, thử 5 động tác
+### Bước 4. Mixamo trước, Kimodo sau, thử 5 động tác
 Chạy tách biệt được với Bước 3.
+
+**Phần A, Mixamo:** đọc điều khoản hiện hành, người dùng tải FBX bằng tài khoản Adobe của mình, đổi FBX sang BVH rồi nhập bằng `bvh2stick.py`. Tệp gốc để ngoài Git. Chọn cùng 5 động tác ghi ở mục 3 bên dưới.
+
+**Phần B, Kimodo:** chỉ làm cho động tác mà Mixamo không có.
 1. Đọc giấy phép mô hình và bộ đọc chữ. Không hợp kênh kiếm tiền thì dừng.
 2. Cài vào môi trường Python riêng ngoài repo. Đo VRAM, RAM, dung lượng và thời gian thật.
 3. Sinh nhiều bản cho mỗi động tác: quét côn, luồn thấp, đá xoay trên không, trúng đòn loạng choạng, lăn đáp.

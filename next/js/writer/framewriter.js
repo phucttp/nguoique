@@ -116,7 +116,14 @@ const FrameWriter = (() => {
     }
     for(const c of cast)delete c.kneeling;
     return {format:'stickman-next/1',mode:'frames',title,source:text,fps,frames,cast,sections,
-      landscape:/san da/.test(meta)?'court':'grove'};
+      landscape:/san da/.test(meta)?'court':'grove',...(/kieu dung\s*:\s*cau don/.test(meta)?{staging:'phrases'}:{})};
   }
-  return {read,validate,plain};
+  // Cắt một đoạn bảng để dựng thử, khung đầu của đoạn thành khung 0.
+  function slice(story,from,to) {
+    const part=story.sections.filter(r=>r.start>=from&&r.end<=to);
+    if(!part.length||part[0].start!==from||part.at(-1).end!==to)throw Error('Đoạn F'+from+'–'+to+' cần trùng mốc của các hàng.');
+    const sections=part.map(r=>({...r,start:r.start-from,end:r.end-from}));
+    return {...story,sections,frames:to-from+1};
+  }
+  return {read,validate,slice,plain};
 })();

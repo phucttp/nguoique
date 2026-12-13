@@ -94,6 +94,7 @@ const FrameBoard = (() => {
   function compile(story) {
     const {cast,fps}=story;
     const frames=FrameWriter.validate(story.sections,fps,story.frames);
+    if(story.staging==='phrases')return PhraseBoard.compile(story,frames);
     if(cast?.length!==2||!roles.every((id,i)=>cast[i].id===id&&WEAPONS.includes(cast[i].weapon)))
       throw Error('Bảng cần hai vai a và b với đạo cụ hợp lệ.');
     const rows=story.sections.map(s=>{
@@ -162,6 +163,7 @@ const FrameBoard = (() => {
   const tickAt=(frame,fps)=>Math.floor(frame*60/fps);
   const frameAt=w=>Math.ceil((w.frame-1)*w.sc.fps/60);
   function prepare(w) {
+    if(w.sc.board.cues)return PhraseBoard.prepare(w);
     const {rows}=w.sc.board, tick=w.frame-1,fps=w.sc.fps;
     while(w.boardIndex<rows.length && tickAt(rows[w.boardIndex].start,fps)<=tick) {
       const r=rows[w.boardIndex++];
@@ -217,6 +219,7 @@ const FrameBoard = (() => {
     }
   }
   function observe(w) {
+    if(w.sc.board.cues)return PhraseBoard.observe(w);
     const r=w.sc.board.rows[w.boardIndex-1],log=w.boardLog[w.boardIndex-1];
     if(!r)return;
     const [a,b]=w.actors;
@@ -245,6 +248,7 @@ const FrameBoard = (() => {
   }
 
   function report(w) {
+    if(w.sc.board?.cues)return PhraseBoard.report(w);
     const rows=(w.sc.board?.rows||[]).map((r,i)=>{
       const log=w.boardLog[i],warnings=[...r.warnings,...(log?.warnings||[])];
       if(!log||log.frame>r.start)warnings.push('Nhịp bắt đầu muộn hoặc chưa chạy.');

@@ -4,6 +4,7 @@
 const staffLoad = {pelvisH:200, lean:-.23, headTilt:.12, hFx:25, hFy:48, hBx:4, hBy:44, wAng:-.45, fFx:76, fBx:-125};
 const staffWind = {...staffLoad, lean:-.32, hFx:-38, hFy:12, hBx:22, hBy:75, wAng:-2.23};
 const staffReach = {pelvisH:187, lean:.39, headTilt:-.16, hFx:152, hFy:34, hBx:82, hBy:52, wAng:.04, fFx:139, fBx:-127};
+const staffOver = {...staffReach, pelvisH:212, lean:.22, hFx:135, hFy:-22, hBx:62, hBy:-2, wAng:-.2};
 const staffFollow = {...staffReach, hFx:102, hFy:90, hBx:60, hBy:90, wAng:.76};
 const lowKnife = {pelvisH:117, lean:.77, headTilt:-.32, hFx:54, hFy:81, hBx:-79, hBy:90, wAng:-.18, fFx:119, fBx:-142};
 
@@ -21,6 +22,20 @@ Object.assign(MOVES, {
       {t:1,pose:'idle'}
     ],
     cues:[{t:.40,do:'sfx',sfx:'slash',k:1.1},{t:.55,do:'strike',main:true},{t:.7,do:'dust',k:.5}]
+  },
+  staffHighSweep: {
+    key:'staffHighSweep', name:'Côn quét ngang trên đầu', dur:1.05, weapon:'staff', handsBusy:true, lockFacing:true,
+    root:{dx:0}, slashing:[.28,.6], impact:{hitstop:3,shake:10},
+    keys:[
+      {t:0,pose:'idle'},
+      {t:.16,pose:staffLoad},
+      {t:.36,pose:staffWind},
+      {t:.5,ease:'easeInCubic',pose:staffOver},
+      {t:.74,ease:'easeOutCubic',pose:{...staffOver,lean:.3,wAng:-.12}},
+      {t:.9,pose:{...staffLoad,lean:.05,hFx:60}},
+      {t:1,pose:'idle'}
+    ],
+    cues:[{t:.36,do:'sfx',sfx:'slash',k:1.1},{t:.5,do:'strike',main:true},{t:.66,do:'dust',k:.4}]
   },
   knifeSlipIn: {
     key:'knifeSlipIn', name:'Dao nhử rồi lướt thấp', dur:.81, handsBusy:true, lockFacing:true,
@@ -64,6 +79,7 @@ Object.assign(MOVES, {
   }
 });
 ATTACK_LIMB_OVERRIDE.staffHeavySweep = 'handF';
+ATTACK_LIMB_OVERRIDE.staffHighSweep = 'handF';
 
 function startAirStaffClash(w, staff, knife, beat, exchange) {
   if (staff.weapon !== 'staff' || knife.weapon !== 'knife') {

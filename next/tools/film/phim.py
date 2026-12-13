@@ -122,6 +122,17 @@ def treat_pass(F, fixes, fb, A):
         if D.treat(key(F), fixes, fb, b, kind, g[3] if kind == 'whiff' else None): n += 1
     return n
 
+def board_text(phrases, span):
+    """Dựng bảng theo khung. span là (đầu, cuối) khi chỉ cần một đoạn."""
+    return lambda page, text: page.evaluate("""({text,phrases,span})=>{
+      let story=NextWriter.write(text);
+      if(story.mode!=='frames')throw Error('Tùy chọn này chỉ dùng cho bảng theo khung.');
+      if(span)story=FrameWriter.slice(story,...span);
+      if(phrases)story.staging='phrases';
+      return NextDirector.compile(story);
+    }""", dict(text=text, phrases=phrases, span=span))
+
+
 def direct_text(page, text):
     """Dùng ACTS và bác sĩ phim trong bộ nhớ, không ghi lời kể vào scripts.js."""
     film = page.evaluate('text=>Screenplay.compile(text)', text)
@@ -156,6 +167,8 @@ def main():
     parser = argparse.ArgumentParser(description='Kịch bản tiếng Việt, JSON hoặc phim Python → video dọc')
     parser.add_argument('source', type=Path)
     parser.add_argument('--mp4', type=Path, help='Đường dẫn MP4 đầu ra')
+    parser.add_argument('--cau-don', action='store_true', help='Dựng bảng theo khung bằng câu đòn')
+    parser.add_argument('--khung', help='Chỉ dựng một đoạn của bảng, ví dụ 300-599')
     parser.add_argument('--no-open', action='store_true')
     parser.add_argument('--reset', action='store_true')
     args = parser.parse_args()
@@ -172,7 +185,9 @@ def main():
         if output.exists() or output.suffix.lower() != '.mp4':
             parser.error(f'Cần đường dẫn MP4 mới. Kiểm tra {output}')
         if path.suffix.lower() != '.py':
-            renderer.render(path, output, direct_text=direct_text)
+            span = [int(n) for n in args.khung.split('-')] if args.khung else None
+            director = board_text(args.cau_don, span) if args.cau_don or span else direct_text
+            renderer.render(path, output, direct_text=director)
             return
     F = load_film(str(path)); name = F['NAME']; src_name = path.name
     fixes = G.load_fixes()
