@@ -100,7 +100,7 @@ const Flow = (() => {
       const d = w.t-c.t, hold = c.hold || 0, far = d < 0 ? -d : Math.max(0,d-hold);
       if (far > REACH) continue;
       const a = w.byId[c.by], o = w.actors.find(x => x !== a), e = .5+.5*Math.cos(Math.PI*far/REACH);
-      const p = striking(a,c), q = c.to === 'weapon' ? near(weaponGeom(o),p) : c.short ? {x:o.J[c.to].x+Math.sign(a.x-o.x)*c.short, y:o.J[c.to].y} : o.J[c.to];  // short: dừng ở mép thân, không xuyên vào giữa
+      const p = striking(a,c), q = c.to === 'weapon' ? near(weaponGeom(o),p) : c.short ? {x:o.J[c.to].x+Math.sign(a.x-o.x)*c.short, y:o.J[c.to].y+(c.low || 0)} : o.J[c.to];  // short: dừng ở mép thân, không xuyên vào giữa; low: hạ điểm chạm xuống, từ cổ 45 là ngực
       if (Math.abs(d) < DT*.6) (w.flowLog ||= []).push({t:c.t, gap:Math.round(Math.hypot(p.x-q.x,p.y-q.y)), dx:Math.round(q.x-p.x), dy:Math.round(q.y-p.y)});
       const k = c.to === 'weapon' ? .5 : 1, end = c.part && c.part !== 'weapon' ? c.part : 'handF';
       const C = {x:p.x+(q.x-p.x)*k, y:p.y+(q.y-p.y)*k};
@@ -143,6 +143,26 @@ const Flow = (() => {
       const q = {x:lerp(G.dir.x,P.x-J.handF.x,e), y:lerp(G.dir.y,P.y-J.handF.y,e)};
       if (e === 1) { const m = Math.hypot(q.x,q.y) || 1; J.wDir = {x:q.x/m, y:q.y/m}; }
       else { const m = Math.hypot(P.x-J.handF.x,P.y-J.handF.y) || 1, x = lerp(G.dir.x,(P.x-J.handF.x)/m,e), y = lerp(G.dir.y,(P.y-J.handF.y)/m,e), l = Math.hypot(x,y) || 1; J.wDir = {x:x/l, y:y/l}; }
+    }
+  }
+
+  /* ---------- bám và cưỡi lên người ---------- */
+  // `rides`: hông của `by` dính theo một khớp của đối thủ trong t0..t1, vào và ra trong `ease` giây. {by, to, t0, t1, dx, dy, ease}. dx tính về trước mặt đối thủ, dy lên trên.
+  function ride(w,a,H) {
+    for (const c of w.sc.flow.rides || []) if (c.by === a.id) {
+      const IN = c.ease || .1, u = clamp01(Math.min((w.t-c.t0)/IN+1,(c.t1-w.t)/IN+1)), e = u*u*(3-2*u);
+      if (e <= 0) continue;
+      const o = w.actors.find(x => x !== a), p = o.J[c.to];
+      a.x = lerp(a.x,p.x+(c.dx || 0)*(Math.sign(o.fx) || 1),e); a.yOff = -lerp(-a.yOff,Math.max(0,a.ground-p.y+(c.dy || 0)-H),e);
+    }
+  }
+  // `grips`: bàn tay hay bàn chân của `by` bám vào khớp hoặc vũ khí đối thủ. {by, part, to, s, t0, t1}. Không tính là đòn.
+  function hold(w) {
+    for (const c of w.sc.flow.grips || []) {
+      const IN = .06, e = clamp01(Math.min((w.t-c.t0)/IN+1,(c.t1-w.t)/IN+1));
+      if (e <= 0) continue;
+      const a = w.byId[c.by], o = w.actors.find(x => x !== a), q = c.to === 'weapon' ? weaponGeom(o).at(c.s || 0) : o.J[c.to], h = a.J[c.part];
+      bend(a,c.part,{x:lerp(h.x,q.x,e), y:lerp(h.y,q.y,e)});
     }
   }
 
@@ -248,9 +268,11 @@ const Flow = (() => {
   }
   // Côn đi trước, hai tay bám theo: tay sau trượt dọc thân côn nhưng không rời khỏi nó. Với không tới thì kéo cả côn về phía vai.
   function gripStaff(a) {
-    const J = a.J, R = J.shoulderB, len = (DIM.upper+DIM.fore)*.98;
+    const J = a.J, R = J.shoulderB, len = (DIM.upper+DIM.fore)*.98, home = -weaponGeom(a).D.spacing;
+    // Mỗi bước trượt dần về chỗ nắm gốc. Không có đoạn này thì chỗ nắm phụ thuộc cả trận trước đó.
+    let want = a._slip ?? home; want += clamp(home-want,-5,5); if (Math.abs(want) < 26) want = -26;
     for (let pass = 0; pass < 3; pass++) {
-      const G = weaponGeom(a), D = G.D, want = a._slip ?? -D.spacing; let best = null, cost = 1e9, near = null, far = 1e9;
+      const G = weaponGeom(a), D = G.D; let best = null, cost = 1e9, near = null, far = 1e9;
       for (let s = D.seg.from+8; s <= D.seg.to*.7; s += 4) {
         if (Math.abs(s) < 26) continue;
         const p = G.at(s), d = Math.hypot(p.x-R.x,p.y-R.y), c = Math.abs(s-want)+Math.abs(s+D.spacing)*.25;
@@ -279,6 +301,7 @@ const Flow = (() => {
         const n = t-j.t, e = j.k*Math.min(1,n/.034)*Math.exp(-n/.09)*Math.cos(n*16)*j.dir*a.fTarget;
         lean += e*.2; head += e*.26; hFx += e*24; hBx += e*30;
       }
+      if (w.sc.flow.rides) ride(w,a,get('H'));
       const r = get('r'), rot = Math.atan2(Math.sin(r),Math.cos(r));
       a.pose = {pelvisH:get('H'), lean, headTilt:head, hFx, hFy:get('hF1'), hBx, hBy:get('hB1'), fFx:get('fF0'), fFy:-get('fF1'), fBx:get('fB0'), fBy:-get('fB1'),
         wAng:get('w'), rot, piv:60, aura:0};
@@ -335,6 +358,7 @@ const Flow = (() => {
       for (const k of ['handF','handB']) if (a.J[k].y > a.ground-4 && !(D.twoHand && w.sc.flow.feel)) bend(a,k,{x:a.J[k].x, y:a.ground-4});
       trails(w,a);
     }
+    if (w.sc.flow.grips) hold(w);
     if (typeof smearTrack === 'function') smearTrack(w);
     strikeFx(w);
     if (w.sc.flow.throws) blades(w);
