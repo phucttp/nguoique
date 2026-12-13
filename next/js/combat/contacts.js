@@ -275,8 +275,9 @@ function combatPostUpdate(w) {
   separateV2(w);
   const pinned = applyContacts(w);
   const flow = Blend.on(w);
-  if (flow) Blend.feet(w, pinned); else footLock(w, pinned);
-  if (flow) { Duet.meet(w, pinned); Puppet.apply(w, pinned); }
+  if (!flow) footLock(w, pinned);
+  else if (!Puppet.on(w)) { Blend.feet(w, pinned); Duet.meet(w, pinned); }
+  else { Duet.meet(w, pinned); Puppet.apply(w, pinned); Blend.feet(w, pinned); }   // rối dời hông và chân, nên ghim chân trụ sau cùng
   if (typeof weaponGrip === 'function') weaponGrip(w, pinned);        // vũ khí 2 tay: tay phụ nắm cán + vệt chém
   resolveAttacks(w);
   limbPenetration(w, pinned);

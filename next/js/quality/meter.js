@@ -12,7 +12,7 @@ const MotionMeter = (() => {
     snap: 95,        // một khớp đổi vận tốc quá mức này trong một bước là giật
   };
   const JOINTS = ['pelvis','neck','head','handF','handB','kneeF','kneeB','footF','footB'];
-  const cutsOnPurpose = new Set(['knifeSlipIn','slideLow','skidStop','floatBack','roll','sweep','spinSweep']);
+  const cutsOnPurpose = new Set(['knifeSlipIn','slideLow','skidStop','floatBack','roll','shoulderRoll','sweep','spinSweep']);
   const round = (x,n=1) => +x.toFixed(n);
 
   function strikeInfo(m) {

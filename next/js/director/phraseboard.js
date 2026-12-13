@@ -125,7 +125,7 @@ const PhraseBoard = (() => {
       }
       case 'doubleVeer': return go('doubleVeer',gap-want,Math.min(room,full));
       case 'knifeSlipIn': return go('knifeSlipIn',Math.max(40,gap-(cue.gap || Staging.GAP.close)),cue.len || Math.min(Math.max(room,.5),.8),deepSlide());
-      case 'roll': return go('roll',Math.min(150,gap-want),Math.min(Math.max(room,.36),full));
+      case 'roll': return go('shoulderRoll',Math.min(240,gap-want),Math.min(Math.max(room,.7),MOVES.shoulderRoll.dur));
       case 'backstep': return go('backstep',-110,full);
       case 'backLeap': return go('backLeap',-210,full);
       case 'skidStop': return go('skidStop',-90,Math.min(room,full));
@@ -139,8 +139,9 @@ const PhraseBoard = (() => {
   function throwSpark(w,cue,a,o) {
     w.fire(normEvent(w,{t:w.t, actor:a.id, action:'bladeThrow', duration:.5, hitstop:0, shake:0}));
     const dir = Math.sign(o.x-a.x) || 1, count = cue.do === 'twoSparks' ? 2 : 1;
-    for (let j=0; j<count; j++) w.bladeQ.push({at:w.t+.19, me:a, other:o, dir,
-      beat:{spark:true, arc:j ? 1040 : 245, speed:j ? 720 : 1120, highPath:!!j, sourceLine:cue.line}});
+    const k = w.sc.board.tempo || 1;                          // ám khí bay chậm theo nhịp phim, đường cong giữ nguyên
+    for (let j=0; j<count; j++) w.bladeQ.push({at:w.t+.19/k, me:a, other:o, dir,
+      beat:{spark:true, arc:(j ? 1040 : 245)*k, speed:(j ? 720 : 1120)*k, highPath:!!j, sourceLine:cue.line}});
   }
 
   function prepare(w) {
@@ -226,17 +227,40 @@ const PhraseBoard = (() => {
     return best;
   }
 
-  function compile(story,frames) {
+  // “Nhịp phim: 75%” giãn cả bảng, “Nhịp F394–412: 45%” giãn riêng một đoạn. Kịch bản giữ nguyên số khung, phim dài ra.
+  function stretch(story,frames) {
+    const k = 1/(story.tempo || 1), paces = story.paces || [];
+    // Đoạn có nhịp riêng cộng thêm phần chênh so với nhịp chung.
+    const at = n => Math.round(paces.reduce((t,p) => t+clamp(n-p.start,0,p.end+1-p.start)*(1/p.tempo-k),n*k));
+    if (k === 1 && !paces.length) return {story, frames, at:n => n};
+    return {frames:at(frames), at, story:{...story, frames:at(frames),
+      sections:story.sections.map(s => ({...s, start:at(s.start), end:at(s.end+1)-1})),
+      ...(story.puppet ? {puppet:story.puppet.map(p => ({...p, label:p.frame, frame:at(p.frame), end:at(p.end),
+        ...(p.in != null ? {in:p.in*k} : {}), ...(p.out != null ? {out:p.out*k} : {})}))} : {})}};
+  }
+
+  function compile(source,length) {
+    const {story,frames,at} = stretch(source,length);
     const {cast,fps} = story;
     const rows = story.sections.map(s => ({start:s.start, end:s.end, line:s.line, a:s.a, b:s.b, camera:s.camera, moves:s.moves.slice(),
       goal:s.goal, act:s.act, stop:Number(FrameWriter.plain(s.camera).match(/hit\s*stop\s*(\d+)/)?.[1] || 0), warnings:[]}));
-    const plan = Phrases.plan(rows,cast), {cues,dropped} = schedule(plan,fps,frames,{a:cast[0].weapon, b:cast[1].weapon});
+    // Xếp đòn theo khung gốc của kịch bản rồi mới giãn, để điểm chạm khớp với mốc đặt điểm.
+    const plan = Phrases.plan(rows.map((r,i) => ({...r, start:source.sections[i].start, end:source.sections[i].end})),cast);
+    for (const p of plan.phrases) for (const s of p.strikes) s.contact = at(s.contact);
+    for (const m of plan.moves) { m.at = at(m.at); m.until = at(m.until); }
+    const {cues,dropped} = schedule(plan,fps,frames,{a:cast[0].weapon, b:cast[1].weapon});
     for (const m of dropped) rows[m.row].warnings.push(m.by.toUpperCase()+' · “'+rows[m.row][m.by]+'” gộp vào câu đòn bên cạnh.');
+    // Ám khí rời tay là đối thủ đã giơ đỡ, không đợi tới lúc nó chạm người.
+    for (const s of cues.filter(c => c.kind === 'spark')) {
+      const g = cues.find(c => c.kind === 'guard' && c.by !== s.by && c.at > s.at && c.at < s.at+60);
+      if (g) g.at = Math.min(g.at,s.at+Math.round(12/(story.tempo || 1)));
+    }
+    cues.sort((x,y) => x.at-y.at);
     const start = Staging.rest(cast[0].weapon,cast[1].weapon)/2 + 30;
     const acts = [{t:0, lvl:2}], seconds = frames/fps;
     const script = {title:story.title, titleFor:0, events:[], fps, duration:seconds, scene:'bamboo', landscape:story.landscape || 'grove',
       actors:cast.map((c,i) => ({id:c.id, weapon:c.weapon, color:c.color, x:540+(i ? start : -start), y:1400, style:i ? 'blade' : 'brawler'})),
-      board:{rows, frames, cues, shots:Staging.shots(plan.phrases,rows,fps), ...(story.puppet?.length ? {puppet:story.puppet} : {})}, combat:'v2', pace:'duel', physics:'cinematic', soft:true,
+      board:{rows, frames, cues, ...(story.tempo ? {tempo:story.tempo} : {}), shots:Staging.shots(plan.phrases,rows,fps), ...(story.puppet?.length ? {puppet:story.puppet} : {})}, combat:'v2', pace:'duel', physics:'cinematic', soft:true,
       music:{bpm:132, acts, end:seconds}};
     const tuned = rehearse(script);
     const shots = plan.phrases.map(p => ({time:p.strikes[0].contact/fps, line:p.line, actor:'F'+p.strikes[0].contact,
@@ -251,7 +275,7 @@ const PhraseBoard = (() => {
       if (!ok) rows[cue.row].warnings.push('Đòn '+cue.do+' cần '+cue.expect+', thực tế '+result+'.');
       else if (Math.abs(off) > TOLERANCE) rows[cue.row].warnings.push('Đòn '+cue.do+' chạm lệch '+off+' khung.');
     }
-    for (const {frame,text} of Puppet.report(w)) rows.findLast(r => r.start <= frame)?.warnings.push('F'+frame+' '+text);
+    for (const {frame,text} of Puppet.report(w)) rows.findLast(r => r.start <= frame)?.warnings.push(text);
     return rows;
   }
   return {compile, prepare, observe, report, outcomes};

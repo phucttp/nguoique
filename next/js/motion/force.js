@@ -2,7 +2,7 @@
 
 // Lực của đòn trong luồng câu đòn. Điểm chạm đứng yên, chỉ phân bố lại thời gian quanh nó.
 const Force = (() => {
-  const HOLD = {light:.25, medium:.55, heavy:.9};    // càng lớn thì ghìm lấy đà càng lâu và bung càng nhanh
+  const HOLD = {light:.15, medium:.35, heavy:.6};    // càng lớn thì ghìm lấy đà càng lâu và bung càng nhanh
   const LEAD = .07;                                   // giây hông và chân đi trước tay, vũ khí
   const HIPS = ['pelvisH','lean','fFx','fFy','fBx','fBy'];
 

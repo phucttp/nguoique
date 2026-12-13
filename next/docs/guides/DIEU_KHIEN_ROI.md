@@ -34,7 +34,7 @@ Lệnh ghi sau đè lệnh trước trong cùng một dòng, nên cứ chọn d�
 | Hông | `hông cao 170`, `hông trước 30` (px, đứng thẳng là 226) |
 | Góc vũ khí | `côn góc 45` (0 là chĩa thẳng trước, dương là chĩa lên) |
 | Nhịp đi tới mốc | `nhịp mềm`, `nhịp đều`, `nhịp lấy đà`, `nhịp nổ`, `nhịp dội` |
-| Số khung vào và ra | `vào 4`, `ra 10` (mặc định 6 và 8) |
+| Số khung vào và ra | `vào 4`, `ra 10` (mặc định 10 và 14) |
 
 **Tọa độ `(x, y)`** tính theo chiều cao người, gốc ở hông. x dương là trước mặt. y bằng 1 là đỉnh đầu, 0 là ngang hông, −1 là mặt đất.
 
@@ -43,6 +43,23 @@ Lệnh ghi sau đè lệnh trước trong cùng một dòng, nên cứ chọn d�
 Phần bù sau nơi tới (`trước 20 cao 10`) tính theo hướng mặt của người đang được đặt, đơn vị px.
 
 Hai mốc của cùng một điểm cách nhau không quá 24 khung thì nối với nhau: người giữ dáng cũ, gần tới mốc mới bung đi. Xa hơn, hoặc mốc trước có ghi `ra N` và còn đủ chỗ, thì về thế thủ nền ở giữa.
+
+## Chỉnh nhịp cho dễ nhìn
+
+Ghi ngay dưới tiêu đề `# ĐIỂM ĐẶT`, mỗi dòng một lệnh, từ 40% đến 150%:
+
+```
+Nhịp phim: 75%
+Nhịp F394–412: 45%
+```
+
+- `Nhịp phim` áp cho cả bảng. 75% nghĩa là phim dài ra 1,33 lần, đòn, điểm đặt và ám khí giãn theo.
+- `Nhịp F…` đặt nhịp riêng cho một đoạn, thay cho nhịp chung. Dùng khi một động tác bị kẹt giữa hai đòn, ví dụ cú lăn.
+- Số khung trong kịch bản giữ nguyên, không phải viết lại. Cảnh báo cũng ghi theo số khung gốc.
+
+## Rối hòa với động tác có sẵn
+
+Hông, lưng, đầu, hai tay và góc vũ khí chỉ theo điểm đặt khoảng 70–85%, phần còn lại lấy từ động tác nền, để người không cứng. Điểm chạm vào đối thủ và đoạn đặt từng khung vẫn theo đúng 100%.
 
 ## Engine tự thêm
 

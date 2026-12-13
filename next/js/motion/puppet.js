@@ -4,8 +4,11 @@
 // Động tác có sẵn là nền, điểm đặt đè lên. Chỉ chạy trong luồng câu đòn. Cú pháp ở docs/guides/DIEU_KHIEN_ROI.md.
 const Puppet = (() => {
   const LINK = 24;          // khung, hai mốc cùng một điểm gần hơn mức này thì nối thẳng với nhau
-  const EASE = {in:6, out:8};   // khung, vào và ra khỏi điểm đặt khi kịch bản không ghi
+  const EASE = {in:10, out:14};   // khung, vào và ra khỏi điểm đặt khi kịch bản không ghi
   const ASSIST = 70;        // px, thân được nhoài theo khi tay chân với chưa tới
+  // Rối chỉ kéo chừng này, phần còn lại để động tác thư viện thở và chuyển trọng tâm. Điểm chạm và chân trụ luôn kéo đủ.
+  const MIX = {hip:.85, hipUp:.85, hipFwd:.85, lean:.8, torso:.8, headTilt:.75, look:.75, handF:.8, handB:.72, angle:.85};
+  const DIP = 12;           // px, hông nhún qua giữa đường khi đổi dáng
   const SHORT = 14;         // px, thiếu hơn mức này thì báo trong bảng duyệt
   const TURN = Math.PI/180;
   // Nhịp của đoạn đi tới mốc: lấy đà chậm rồi nhanh dần, nổ là bật ra ngay rồi ghìm lại, dội là vọt quá một chút.
@@ -63,7 +66,7 @@ const Puppet = (() => {
     if (w._strings) return w._strings;
     const T = w._strings = {a:{}, b:{}};
     for (const k of w.sc.board.puppet) for (const s of k.set)
-      (T[k.by][s.string] ||= []).push({...s, at:k.frame, end:k.end, in:k.in ?? EASE.in, out:k.out ?? EASE.out, free:k.out != null, ease:k.ease, line:k.line});
+      (T[k.by][s.string] ||= []).push({...s, at:k.frame, end:k.end, in:k.in ?? EASE.in, out:k.out ?? EASE.out, free:k.out != null, ease:k.ease, label:k.label ?? k.frame, line:k.line});
     for (const by of ['a','b']) for (const list of Object.values(T[by])) list.sort((x,y) => x.at-y.at);
     for (const by of ['a','b']) for (const list of Object.values(T[by])) for (const [i,s] of list.entries()) {
       const before = list[i-1], after = list[i+1];
@@ -95,7 +98,7 @@ const Puppet = (() => {
   }
   // Số khung mô phỏng kể từ lúc tới mốc. Lúc khựng hình bước mô phỏng đứng lại nên phần vượt đà chờ hết khựng mới chạy.
   function since(w,s) {
-    if (s.q !== s.p || s.k < 1 || s.p.exact) return 0;
+    if (s.q !== s.p || s.full < 1 || s.p.exact) return 0;
     s.p.step ??= w.step;
     return (w.step-s.p.step)/2;
   }
@@ -103,7 +106,7 @@ const Puppet = (() => {
   // Giá trị của dây nhận số. base là giá trị của động tác nền, để biết vừa đi được bao xa.
   function number(w,a,s,base) {
     const n = since(w,s), v = lerp(s.p.value,s.q.value,s.u);
-    if (!n) return v;
+    if (!n) return s.p.string === 'hipUp' && s.u > 0 && s.u < 1 ? v-DIP*Math.sin(Math.PI*s.u) : v;
     const still = Math.min(1,n/6), calm = SWAY[s.p.string] || 0;
     return v+(v-(s.p.prev ? s.p.prev.value : base ?? v))*Accent.pass(s.p.ease,n)+sway(w,a,calm)*still;
   }
@@ -167,7 +170,7 @@ const Puppet = (() => {
 
   function pull(w,a,frame,log,frozen) {
     const T = tracks(w)[a.id], S = {}, J = a.J, f = facing(a);
-    for (const string in T) { const s = sample(T[string],frame); if (s) S[string] = s; }
+    for (const string in T) { const s = sample(T[string],frame); if (s) { const m = s.p.exact || s.p.touch || s.q.touch ? 1 : MIX[string] || 1; S[string] = {...s, mix:m, full:s.k, k:s.k*m}; } }
     if (!Object.keys(S).length) return null;
 
     if (S.hip) {
@@ -210,7 +213,7 @@ const Puppet = (() => {
       const r = reachTo(a,end,{x:m.x, y:Math.min(floor,m.y)});
       if (s.k > .5) done.add(end);
       if (log && s.hit) {
-        const miss = Math.round(Math.hypot(r.at.x-t.x,r.at.y-Math.min(floor,t.y)));
+        const miss = Math.round(Math.hypot(r.at.x-m.x,r.at.y-Math.min(floor,m.y)));
         if (miss > SHORT) log(s.p,'“'+POINTS[s.p.name][0]+'” còn thiếu '+miss+' px mới tới điểm đặt.');
       }
     };
@@ -259,7 +262,7 @@ const Puppet = (() => {
   const note = (w,a) => (key,text) => {
     const log = w.puppetLog ||= new Map();
     const id = a.id+key.at+key.string, old = log.get(id), miss = Number(text.match(/(\d+) px/)[1]);
-    if (!old || miss > old.miss) log.set(id,{miss, line:key.line, frame:key.at, text:a.id.toUpperCase()+' · '+text});
+    if (!old || miss > old.miss) log.set(id,{miss, line:key.line, frame:key.at, text:'F'+key.label+' '+a.id.toUpperCase()+' · '+text});
   };
   const report = w => [...(w.puppetLog?.values() || [])];
   return {POINTS, BEATS, STRING, WEAPON, on, apply, hold, report, where};

@@ -3,7 +3,7 @@
 // Bốn mốc của một cú bung: lấy đà ngược hướng, chạm, vượt đà, thu về. Dùng chung cho rối và đòn soạn sẵn.
 const Accent = (() => {
   const WIND = {part:.3, deep:.13};          // phần thời gian đầu dùng để nhún ngược, và nhún sâu bao nhiêu quãng đường
-  const SPAN = {easeOutCubic:6, easeOutBack:8, easeInCubic:10, easeInOutCubic:12};   // khung, thời gian đi tối đa. Còn dư thì giữ dáng rồi mới bung
+  const SPAN = {easeOutCubic:10, easeOutBack:13, easeInCubic:15, easeInOutCubic:18};   // khung, thời gian đi tối đa. Còn dư thì giữ dáng rồi mới bung
   const PASS = {easeOutCubic:.17, easeOutBack:.22, easeInOutCubic:.06};              // vượt đích bao nhiêu quãng đường
   const TOUCH = {part:.08, max:11};          // điểm đang chạm đối thủ chỉ lún thêm chừng này, px
   // Khung, sớm (âm) hay trễ so với mốc: hông đi trước, lưng theo, đầu và tay thả tới sau.
@@ -16,7 +16,7 @@ const Accent = (() => {
     return Ease[ease === 'easeOutBack' ? 'easeOutCubic' : ease || 'easeInOutCubic'](u);      // phần vọt do pass lo
   }
   // Phần vượt đích sau n khung: lố qua trong 1–2 khung, kéo lại, dội nhỏ rồi tắt.
-  const pass = (ease,n) => n <= 0 ? 0 : (PASS[ease] || 0)*1.5*Math.sin(n*.85)*Math.exp(-n/3.2);
+  const pass = (ease,n) => n <= 0 ? 0 : (PASS[ease] || 0)*1.5*Math.sin(n*.55)*Math.exp(-n/4.8);
   // Đi vòng quanh khớp gốc thay vì cắt thẳng.
   function arc(c,a,b,u) {
     const ra = Math.hypot(a.x-c.x,a.y-c.y), rb = Math.hypot(b.x-c.x,b.y-c.y);

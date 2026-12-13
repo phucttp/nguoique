@@ -4,6 +4,9 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
+- **Làm chậm nhịp bằng lệnh trong kịch bản, không viết lại số khung.** *Người dùng thấy động tác nhanh quá khó nhìn.* `Nhịp phim` giãn cả bảng, `Nhịp F…` giãn riêng một đoạn. Phim dài ra theo.
+- **Trong đòn, rối chỉ kéo khoảng 70–85%, phần còn lại là động tác thư viện.** *Người dùng chốt kết hợp hai bên.* Điểm chạm vẫn theo đúng 100%.
+- **Cú lăn dựng lại bằng cách tính, chưa cần Mixamo.** Thân cuộn, điểm thấp nhất luôn tựa sàn, 8 mốc dáng. Bản cũ đầu chui dưới sàn và chân duỗi như trồng chuối.
 - **Mỗi đòn có bốn mốc: lấy đà, chạm, vượt đà, thu thế.** *Người dùng đưa góp ý.* Engine tự thêm để biên kịch không phải viết. Đòn bị đỡ chỉ lún tối đa 11 px thay vì 10–20%, lún nhiều hơn thì xuyên qua vũ khí.
 - **Rối lo đòn, đỡ, chạm và tạo dáng. Thư viện chỉ làm nền và lo đi, chạy, lăn, té.** *Người dùng chốt.* Chưa tải Mixamo. Làm rối hết giây 10–20 rồi mới xem còn thiếu động tác nền nào.
 - **Biên kịch đặt được từng điểm trên người, kiểu điều khiển rối.** *Người dùng chốt.* Động tác có sẵn là nền, điểm đặt đè lên, vì chỉ kéo điểm thì người cứng và mất trọng lượng.

@@ -279,6 +279,9 @@ Gi
 
 # V. ĐIỂM ĐẶT
 
+Nhịp phim: 75%
+Nhịp F394–412: 45%
+
 Chỉ dùng khi dựng theo câu đòn. Số khung tính theo cả phim. Cách viết ở docs/guides/DIEU_KHIEN_ROI.md.
 
 B chạm vai A, A giật mình rụt vai, ngả đầu ra sau:
@@ -300,7 +303,7 @@ F387 A: hông cao 150; lưng ngửa 30; đầu ngửa 24; nhịp nổ; ra 12
 B luồn thấp hất dao, A chúc côn chặn và rút chân trước:
 
 F526 B: hông cao 132; lưng cúi 50; đầu ngửa 30; nhịp lấy đà
-F530–531 B: hông cao 122; mũi dao → thân côn A trước 14; lưng cúi 52; đầu ngửa 34; bàn tay sau → vai sau sau 130 cao 30; nhịp nổ
+F530–531 B: hông trước 24; hông cao 122; mũi dao → thân côn A trước 14; lưng cúi 52; đầu ngửa 34; bàn tay sau → vai sau sau 130 cao 30; nhịp nổ
 F526 A: bàn tay trước → (0.56, 0.2)
 F530–531 A: lưng cúi 30; đầu cúi 22
 F534 A: bàn chân trước → trước 10 cao 70; lưng cúi 12; đầu cúi 26; nhịp nổ
@@ -334,8 +337,7 @@ F396–397 B: dáng đáp đất; bàn tay sau → (-0.42, 0.34); nhịp nổ; r
 
 B chúi vai lăn qua:
 
-F402–403 B: hông cao 120; lưng cúi 62; đầu cúi 34; bàn tay trước → trước 110 cao 10; bàn tay sau → trước 80 cao 10; nhịp lấy đà; ra 3
-F407–408 B: hông cao 96; vào 3; ra 4
+F401 B: hông cao 150; lưng cúi 40; ra 2
 
 A quét côn vòng lớn, B ngửa người bật khỏi đường côn:
 

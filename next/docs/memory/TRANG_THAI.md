@@ -14,8 +14,20 @@
 
 ## Bước tiếp theo
 
-1. Người dùng xem `out/So-sanh-Pha-Cu-Ly-bon-moc-v2.mp4`. Giây 10–20 đã đặt điểm hết và có bốn mốc. Đồng ý thì commit phần này.
-2. Cú lăn của B (F402–408) vẫn chưa đọc ra dù đã đặt điểm, vì động tác nền yếu. Đây là tệp Mixamo đáng tải đầu tiên. Cần người dùng đọc điều khoản trong trình duyệt và tải 5 tệp FBX vào `tools/motion/mixamo/` (Git bỏ qua thư mục này). Blender 5.3 đã cài. Chưa thử đổi FBX trên tệp thật.
+1. Chậm nhịp, hòa rối với thư viện và cú lăn mới đã được người dùng duyệt (`out/So-sanh-Pha-Cu-Ly-cham-nhip.mp4`).
+2. Codex còn thấy ba chỗ khó đọc: cú ép côn F546 bị vệt sáng che, B chạm vai A lúc F345, và tay hai người chồng nhau khi B giữ cổ tay A ở cuối đoạn.
+3. Mixamo chỉ cần khi gặp động tác nền còn xấu. Cú lăn đã tự dựng xong. Muốn tải thì người dùng đọc điều khoản trong trình duyệt trước.
+
+## Nhịp và độ trượt (giây 10–20 của Phá Cự Ly, sau khi giãn dài 13,9 giây)
+
+| Số đo, A / B | Bốn mốc | Chậm nhịp |
+| --- | --- | --- |
+| Chân trụ trượt | 5,8 / 9,7% | 3,3 / 5,3% |
+| Giật khớp mỗi giây | 0,43 / 0,98 | 0,15 / 0,23 |
+| Đứng yên | 4,9 / 1,1% | 11,6 / 2,3% |
+
+- Phần trượt còn lại của B chủ yếu là cú lướt thấp và cú bị đẩy lùi, đều có chủ ý.
+- `tempo` và `paces` đọc ở `framewriter.js`, giãn ở `PhraseBoard.stretch`. Đòn xếp theo khung gốc rồi mới giãn, để điểm chạm khớp điểm đặt.
 
 ## Điều khiển rối
 

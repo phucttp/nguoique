@@ -952,6 +952,17 @@ const COMBAT_TESTS = [
       return id === 'ROI-01' ? [seen > 5 && (worst < 15 || told > 0), `lệch ${r0(worst)} px · báo ${told}`] : [told === 1, `báo ${told}`];
     },
   })),
+  { id: 'ROI-03', name: 'Nhịp phim và nhịp từng đoạn kéo dài phim mà đòn vẫn ra đúng ý; nhịp chồng nhau thì báo lỗi',
+    script: { duration: 0.2, actors: [T_ACT('A', 300, BLUE), T_ACT('B', 900, RED)], events: [] },
+    end: () => {
+      const read = tempo => { const s = FrameWriter.read(['FPS: 30',...tempo,'','| Frame | A cầm côn | B cầm dao | Camera |','|---|---|---|---|',
+        '| 0–29 | A đứng thủ. | B bước tới. | Giữ khung. |','| 30–59 | A nâng côn đỡ. | B vung dao chém ngang. | Giữ khung. |'].join('\n')); s.staging = 'phrases'; return s; };
+      const w = new World(parseScript(JSON.stringify(FrameBoard.compile(read(['Nhịp phim: 75%','Nhịp F0–9: 50%'])).script)));
+      while (!w.done) w.tick();
+      const all = PhraseBoard.outcomes(w), good = all.filter(r => r.ok).length;
+      let error = ''; try { read(['Nhịp F0–9: 50%','Nhịp F5–20: 60%']); } catch (e) { error = e.message; }
+      return [w.sc.board.frames === 87 && all.length > 0 && good === all.length && /chồng/.test(error), `${w.sc.board.frames} khung · ${good}/${all.length} đòn · ${error}`];
+    } },
   ...[['FILM-01', 'Cuồng chiến – Rừng tre', 60], ['FILM-02', 'Combo Overdrive', 60],
       ['FILM-03', 'Liên hoàn cước (v2)', 45], ['FILM-04', 'Lệch một nhịp', 30]].map(([id, nm, VL]) => ({
     id, name: `Phim "${nm}": đủ mọi nhịp, video ${VL}s ±10s, không giật, không dịch chuyển`,

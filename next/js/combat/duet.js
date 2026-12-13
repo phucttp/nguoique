@@ -46,6 +46,20 @@ const Duet = (() => {
       {pelvisH:164,lean:.46,headTilt:-.3,hFx:128,hFy:-14,hBx:104,hBy:58,wAng:-1.25,fFx:160,fBx:-186},
       {pelvisH:160,lean:.58,headTilt:-.34,hFx:168,hFy:-16,hBx:140,hBy:56,wAng:-1.2,fFx:166,fBx:-190},
       {root:{dx:80,t0:.34,t1:.6,ease:'easeOutCubic'}}),
+    // Lăn vai: chúi người chống tay, rụt đầu, lăn qua vai và lưng rồi ngồi dậy. pelvisH là độ cao hông thật vì piv bằng 0.
+    shoulderRoll: {name:'Lăn qua vai', weapon:'', dur:1.1, noTrail:true, handsBusy:true, lockFacing:true, composed:true, impact:{hitstop:0,shake:0},
+      root:{dx:240, t0:.1, t1:.8, ease:'easeInOutSine'},
+      keys:[{t:0,pose:'idle'},
+        {t:0.15,ease:'easeInOutCubic',pose:{pelvisH:128,lean:1,headTilt:0.15,hFx:-13,hFy:134,hBx:7,hBy:174,fFx:70,fFy:0,fBx:-105,fBy:0,wAng:0.5,rot:0,piv:0}},
+        {t:0.27,ease:'easeInOutSine',pose:{pelvisH:150,lean:0.95,headTilt:0.75,hFx:57,hFy:115,hBx:78,hBy:93,fFx:94,fFy:-31,fBx:21,fBy:44,wAng:0.7,rot:0.8,piv:0}},
+        {t:0.37,ease:'linear',pose:{pelvisH:233,lean:0.8,headTilt:1.5,hFx:114,hFy:-2,hBx:107,hBy:-42,fFx:16,fFy:-130,fBx:183,fBy:-134,wAng:0.9,rot:1.75,piv:0}},
+        {t:0.46,ease:'linear',pose:{pelvisH:218,lean:0.7,headTilt:1.45,hFx:72,hFy:78,hBx:60,hBy:92,fFx:33,fFy:-125,fBx:5,fBy:-115,wAng:1.1,rot:2.65,piv:0}},
+        {t:0.55,ease:'linear',pose:{pelvisH:105,lean:0.7,headTilt:1.05,hFx:74,hFy:84,hBx:62,hBy:96,fFx:38,fFy:-14,fBx:16,fBy:-13,wAng:1.2,rot:3.5,piv:0}},
+        {t:0.64,ease:'linear',pose:{pelvisH:14,lean:0.7,headTilt:0.9,hFx:80,hFy:80,hBx:66,hBy:90,fFx:33,fFy:86,fBx:8,fBy:91,wAng:1.2,rot:4.45,piv:0}},
+        {t:0.74,ease:'linear',pose:{pelvisH:14,lean:0.8,headTilt:0.5,hFx:90,hFy:70,hBx:60,hBy:80,fFx:36,fFy:71,fBx:16,fBy:29,wAng:1.2,rot:5.2,piv:0}},
+        {t:0.86,ease:'easeOutCubic',pose:{pelvisH:98,lean:0.75,headTilt:-0.1,hFx:85,hFy:66,hBx:-40,hBy:118,fFx:92,fFy:0,fBx:10,fBy:0,wAng:1.2,rot:6.28,piv:0}},
+        {t:1,pose:{rot:TAU,pelvisH:170,fFx:92,fBx:-10}}],
+      face:'grit', cues:[{t:.12,do:'sfx',sfx:'dash',k:.5},{t:.3,do:'dust',k:.4},{t:.62,do:'dust',k:.5}]},
     // Đá xoay trên không: co người xoay một vòng, mở hông duỗi chân vào đối thủ, đáp chùng gối.
     airSpinKick: {name:'Đá xoay trên không', weapon:'', dur:.9, handsBusy:true, composed:true, impact:{hitstop:0,shake:0},
       root:{dx:0,h:150,a0:.16,a1:.86}, yaw:[.2,.45],
@@ -100,7 +114,7 @@ const Duet = (() => {
       keys:[{t:0,pose:'idle'}, {t:c*.45,ease:'easeOutCubic',pose:see}, {t:c*.92,ease:'easeInCubic',pose:meet},
         {t:c+(1-c)*.55,pose:meet}, {t:1,ease:'easeInOutCubic',pose:'idle'}]};
   }
-  for (const [k,d] of Object.entries(STRIKES)) { MOVES[k] = {...d, key:k}; ATTACK_LIMB_OVERRIDE[k] = k === 'airSpinKick' ? 'footF' : 'handF'; }
+  for (const [k,d] of Object.entries(STRIKES)) { MOVES[k] = {...d, key:k}; if (k !== 'shoulderRoll') ATTACK_LIMB_OVERRIDE[k] = k === 'airSpinKick' ? 'footF' : 'handF'; }
 
   /* ---------- gặp nhau tại điểm hẹn ---------- */
   function begin(w,cue,a,o) {

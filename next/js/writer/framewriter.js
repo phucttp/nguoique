@@ -115,9 +115,20 @@ const FrameWriter = (() => {
       }
     }
     for(const c of cast)delete c.kneeling;
+    const tempo=Number(meta.match(/nhip phim\s*:\s*(\d+)\s*%/)?.[1]||0)/100;
+    if(tempo&&(tempo<.4||tempo>1.5))throw Error('Nhịp phim cần từ 40% đến 150%.');
+    // “Nhịp F394–412: 45%” làm chậm riêng một đoạn.
+    const paces=[...text.matchAll(/^[ \t]*Nhịp F(\d+)\s*[–-]\s*F?(\d+)\s*:\s*(\d+)\s*%/gim)].map(m=>({start:+m[1],end:+m[2],tempo:m[3]/100}))
+      .sort((x,y)=>x.start-y.start);
+    for(const [i,p] of paces.entries()) {
+      const name='Nhịp F'+p.start+'–'+p.end;
+      if(p.tempo<.4||p.tempo>1.5)throw Error(name+' cần từ 40% đến 150%.');
+      if(p.end<p.start||p.end>=frames)throw Error(name+' nằm ngoài bảng hoặc đảo đầu đuôi.');
+      if(paces[i-1]?.end>=p.start)throw Error(name+' chồng lên đoạn nhịp trước đó.');
+    }
     const puppet=PuppetScript.read(text,{a:cast[0].weapon,b:cast[1].weapon},frames);
     return {format:'stickman-next/1',mode:'frames',title,source:text,fps,frames,cast,sections,
-      landscape:/san da/.test(meta)?'court':'grove',...(/kieu dung\s*:\s*cau don/.test(meta)?{staging:'phrases'}:{}),...(puppet.length?{puppet}:{})};
+      landscape:/san da/.test(meta)?'court':'grove',...(/kieu dung\s*:\s*cau don/.test(meta)?{staging:'phrases'}:{}),...(puppet.length?{puppet}:{}),...(tempo?{tempo}:{}),...(paces.length?{paces}:{})};
   }
   // Cắt một đoạn bảng để dựng thử, khung đầu của đoạn thành khung 0.
   function slice(story,from,to) {
@@ -125,7 +136,8 @@ const FrameWriter = (() => {
     if(!part.length||part[0].start!==from||part.at(-1).end!==to)throw Error('Đoạn F'+from+'–'+to+' cần trùng mốc của các hàng.');
     const sections=part.map(r=>({...r,start:r.start-from,end:r.end-from}));
     const puppet=story.puppet?.filter(k=>k.frame>=from&&k.end<=to).map(k=>({...k,frame:k.frame-from,end:k.end-from}));
-    return {...story,sections,frames:to-from+1,...(puppet?{puppet}:{})};
+    const paces=story.paces?.filter(p=>p.end>=from&&p.start<=to).map(p=>({...p,start:Math.max(p.start,from)-from,end:Math.min(p.end,to)-from}));
+    return {...story,sections,frames:to-from+1,...(puppet?{puppet}:{}),...(paces?{paces}:{})};
   }
   return {read,validate,slice,plain};
 })();

@@ -411,7 +411,10 @@ class Actor {
     /* --- spring physics: pose blending (2 substeps, semi-implicit Euler) --- */
     const h = DT / 2, firm = flow && !!this.motion?.def?.composed;
     for (const k of KEYS) {
-      const s = this.sp[k], tg = target[k];
+      const s = this.sp[k];
+      let tg = target[k];
+      // Khung cuối của vòng lộn: góc đã về 0 thì đích cũng về cùng vòng.
+      if (k === 'rot' && !this.motion && Blend.on(w)) tg -= Math.round((tg-s.x)/TAU)*TAU;
       if (this.ink) {
         // Kết thúc một vòng lộn ở góc tương đương, không để lò xo quay ngược lại.
         s.x = this.pose[k] = k === 'rot' && !this.motion ? wrapAngle(tg) : tg;
@@ -485,6 +488,7 @@ class Actor {
     this.vx = this.x + (this.sepX || 0) - (this._px ?? this.x); this._px = this.x + (this.sepX || 0);
     (this.lhist || (this.lhist = [])).push({ hF: { ...J0.handF }, hB: { ...J0.handB }, fF: { ...J0.footF }, fB: { ...J0.footB } });
     if (this.lhist.length > 7) this.lhist.shift();
+    if (this.motion?.def?.noTrail) this.hist.length = 0;      // vũ khí ôm sát người, vệt sẽ đè lên mặt
     this.hist.push(this.weaponSample(J0));
     if (this.hist.length > TRAIL_FRAMES + 1) this.hist.shift();
     for (const g of this.ghosts) g.life -= 0.09;
