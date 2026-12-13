@@ -626,7 +626,27 @@ function drawShuriken(pr, w) {
   }
   ctx.restore();
 }
+/* phi đao của `flow.throws`: thấy rõ lúc còn trong tay, lúc bay có vệt, lúc văng và lúc cắm sàn */
+function drawThrown(w) {
+  for (const b of w.flowBlades) {
+    if (b.mode === 'hide' || b.mode === 'gone') continue;
+    const n = b.hist.length;
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = 1; i < n; i++) {
+      const A = b.hist[i-1], B = b.hist[i], k = i/n;
+      ctx.strokeStyle = rgba(b.owner.rgb, .6*k); ctx.lineWidth = 2+10*k;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    ctx.translate(b.x, b.y); ctx.rotate(b.ang); ctx.scale(1.5, 1.5);
+    ctx.shadowColor = b.owner.color; ctx.shadowBlur = 18; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(46, 0); ctx.lineTo(8, -10); ctx.lineTo(-8, 0); ctx.lineTo(8, 10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = b.owner.color; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-28, 0); ctx.stroke();
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-35, 0, 7, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+}
 function drawProjectiles(w) {
+  if (w.flowBlades) drawThrown(w);
   for (const pr of w.projectiles) {
     if (pr.kind === 'shuriken') { drawShuriken(pr, w); continue; }
     const a = pr.owner, n = pr.hist.length;
