@@ -4,7 +4,7 @@
 const Staging = (() => {
   const GAP = {
     rest: {staff:400, knife:400, katana:380, none:330},   // lúc dò nhau
-    close: 215,                                            // áp sát tay chạm được vai
+    close: 285,                                            // áp sát tay chạm được vai
     min: 190, max: 560,
   };
   // Máy ổn định, mỗi cỡ giữ tối thiểu HOLD giây trừ khi có người rời sân.

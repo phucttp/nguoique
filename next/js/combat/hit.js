@@ -94,7 +94,7 @@ function registerAttack(w, a, T, ev, time, P) {
   const key = ev.action === 'mocap' ? ev.src : ev.action;
   const spec = getAttackSpec(key) || { limb: 'handF' };
   const D = ev.duration || 0.4;
-  const pre = Math.max(0.05, 0.12 * D), post = Math.max(0.06, 0.18 * D);   // khung tiếp xúc: hơi trước → sau lúc ra đòn (đòn đang duỗi)
+  const pre = ev.window ? ev.window[0] : Math.max(0.05, 0.12 * D), post = ev.window ? ev.window[1] : Math.max(0.06, 0.18 * D);   // khung tiếp xúc: hơi trước → sau lúc ra đòn (đòn đang duỗi)
   const intended = REGIONS_SET.has(ev.hit) ? ev.hit : null;
   (w.attacks || (w.attacks = [])).push({
     a, T, ev, limb: spec.limb, t0: time - pre, t1: time + post, time,

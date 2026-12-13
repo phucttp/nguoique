@@ -399,6 +399,7 @@ function smearStretch(a, J, w) {
       if (dy) k = Math.min(k, ((dy > 0 ? H - 52 : 52) - y) / (dy * c.zoom * c.sy));
       k = Math.max(0, k);
     }
+    if (a.crisp && L > 1 && dy > 0) k = clamp((a.ground - 2 - out[t].y) / dy, 0, k);   // câu đòn: chân kéo dài dừng ở mặt sàn
     out[t] = { x: out[t].x + dx * k, y: out[t].y + dy * k };
   }
   return out || J;
@@ -508,7 +509,7 @@ function commitInfo(key, d, M) {
 }
 function duelCommit(a, w, m, p, P) {
   if (!w.sc || w.sc.pace !== 'duel' || !m.ev || !m.ev.target || (a.phys && a.phys.air)) return;
-  const d = m.def; if (!d || d.guard) return;
+  const d = m.def; if (!d || d.guard || d.composed) return;
   const M = d.mocap, key = M ? (m.ev.src || d.key) : d.key;
   const C = commitInfo(key, d, M); if (!C) return;
   const pp = M ? (M.from + p * (M.to - M.from)) / (M.tr.meta.duration || 1) : p;    // mocap: tiến độ theo clip gốc

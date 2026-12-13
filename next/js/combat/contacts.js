@@ -276,6 +276,7 @@ function combatPostUpdate(w) {
   const pinned = applyContacts(w);
   const flow = Blend.on(w);
   if (flow) Blend.feet(w, pinned); else footLock(w, pinned);
+  if (flow) Duet.meet(w, pinned);
   if (typeof weaponGrip === 'function') weaponGrip(w, pinned);        // vũ khí 2 tay: tay phụ nắm cán + vệt chém
   resolveAttacks(w);
   limbPenetration(w, pinned);

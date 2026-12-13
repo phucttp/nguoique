@@ -8,9 +8,11 @@ const PhraseBoard = (() => {
   const NUDGE = [0,-45,45,-90,90,-135];   // px thử thêm vào tầm đòn khi kết quả sai ý
   const NUDGE_DODGE = [0,-150,-250,-300,-350];   // đòn phải hụt thì chỉ đánh xa hơn
   const SLIDE = {before:23, len:.8};      // nhịp mô phỏng trước lúc côn qua đầu, giây
+  const TOUCH_GAP = 205;                  // px giữa hai gốc chân để tay chạm được vai
+  const DODGE_LEAD = 14;                  // nhịp mô phỏng từ lúc bật lùi tới lúc đòn qua
   const SLOW = {before:.05, sim:.16, scale:.38};
 
-  const AERIAL = new Set(['tornadoKick','butterflyKick','flyingKick']);
+  const AERIAL = new Set(['airSpinKick','tornadoKick','butterflyKick','flyingKick']);
   // Cách né thay thế khi cách biên kịch chọn không tránh được đòn.
   const DODGES = {slip:['slip','backstep'], jump:['jump','backstep']};
   // Lướt dưới đường côn cần hạ người sâu và giữ thấp suốt lúc côn đi qua đầu.
@@ -38,7 +40,7 @@ const PhraseBoard = (() => {
     return {lead:total*part*scale, total:total*scale};
   }
 
-  function schedule(plan,fps,frames) {
+  function schedule(plan,fps,frames,weapons) {
     const cues = [], busy = {a:[], b:[]};
     const last = {a:-99, b:-99};
     for (const [n,p] of plan.phrases.entries()) for (const [k,s] of p.strikes.entries()) {
@@ -46,8 +48,10 @@ const PhraseBoard = (() => {
       const t = timing(s.name,room), at = Math.max(0,Math.round(contact-t.lead*60));
       const id = 'cau:'+n+'.'+k;
       cues.push({id, at, contact, kind:'strike', by:p.by, to:p.to, do:s.name, strength:s.strength, hit:p.hit, expect:p.expect,
-        react:p.react, row:p.row, line:p.line, bias:0, total:t.total, stop:k === p.strikes.length-1 ? p.stop : 0,
+        react:p.react, zone:Duet.zoneOf(s.name,p.air && plan.phrases.slice(0,n).some(q => q.air) ? 2 : 1), more:k < p.strikes.length-1, row:p.row, line:p.line, bias:0, total:t.total, stop:k === p.strikes.length-1 ? p.stop : 0,
         ...(t.clip ? {src:t.clip.src, from:t.clip.meta.hit-t.pre, end:t.clip.meta.hit+t.post} : {})});
+      if (p.expect === 'block' && Duet.guardName(weapons[p.to],cues.at(-1).zone))
+        cues.push({id:id+'g', at:Math.max(0,contact-Duet.PRE), after:id, kind:'brace', by:p.to, to:p.by, do:Duet.guardName(weapons[p.to],cues.at(-1).zone), row:p.row, line:p.line});
       if (p.slow && k === p.strikes.length-1)
         cues.push({id:id+'s', at:contact-Math.round(SLOW.before*60), after:id, kind:'slow', by:p.by, row:p.row, line:p.line});
       const air = AERIAL.has(s.name), slow = p.slow && k === p.strikes.length-1;
@@ -79,11 +83,21 @@ const PhraseBoard = (() => {
   }
 
   function strike(w,cue,a,o) {
-    const base = {t:w.t, actor:a.id, target:o.id, hit:cue.hit, strength:cue.strength, react:cue.react || undefined,
+    const paired = cue.expect === 'block' && !!Duet.guardName(o.weapon,cue.zone);
+    // Nhảy lùi được canh để người còn trên không đúng lúc vũ khí quét qua.
+    const leap = cue.expect === 'dodged' && cue.hit === 'backstep';
+    if (leap) w.injected.push({...normEvent(w,{t:Math.max(w.t,w.t+(cue.contact-w.frame+1-DODGE_LEAD)/60), actor:o.id, action:'backstep', duration:.42,
+      to:[o.x+(Math.sign(o.x-a.x) || 1)*150,o.ground], hitstop:0, shake:0}), _auto:true});
+    const base = {t:w.t, actor:a.id, target:o.id, hit:paired || leap ? 'miss' : cue.hit, strength:cue.strength, react:cue.react || undefined,
       duration:cue.total, physics:'cinematic'};
     const ev = normEvent(w, cue.src ? {...base, action:'mocap', src:cue.src, from:cue.from, to:cue.end, travel:1} : {...base, action:cue.do});
     ev._beat = cue.id;
-    ev.verifyMiss = cue.expect === 'miss';
+    ev.verifyMiss = paired || leap || cue.expect === 'miss';
+    if (paired) {
+      ev.window = [.034,.1];
+      if (cue.zone === 'high' && cue.do === 'airSpinKick') ev.hScale = 1.7;
+      Duet.begin(w,cue,a,o);
+    }
     w.fire(ev);
     const m = a.motion;
     // Vài đòn côn chưa khai tầm nên engine không canh khoảng cách. Canh theo bảng STRIKE.
@@ -145,9 +159,14 @@ const PhraseBoard = (() => {
       log.played.push(cue.by+' '+(cue.do || cue.kind));
       if (cue.kind === 'slow') { w.fire({t:w.t, actor:a.id, action:'slowmo', duration:SLOW.sim, scale:SLOW.scale}); continue; }
       if (a.phys?.air) { log.warnings.push(cue.by.toUpperCase()+' còn đang bay khi tới '+cue.do+'.'); continue; }
+      if (cue.kind === 'brace') { w.fire(normEvent(w,{t:w.t, actor:a.id, action:cue.do, duration:MOVES[cue.do].dur, hitstop:0, shake:0})); continue; }
       if (cue.kind === 'strike') strike(w,cue,a,o);
       else if (cue.kind === 'spark') throwSpark(w,cue,a,o);
-      else if (cue.kind === 'touch') w.fire(normEvent(w,{t:w.t, actor:a.id, action:'hold', target:o.id, part:'shoulder', hand:'handB', duration:.3}));
+      else if (cue.kind === 'touch') {                        // áp vào tầm tay rồi mới đặt tay lên vai
+        const gap = Math.abs(o.x-a.x), dir = Math.sign(o.x-a.x) || 1;
+        w.fire(normEvent(w,{t:w.t, actor:a.id, action:'step', to:[a.x+dir*Math.max(0,gap-TOUCH_GAP),a.ground], duration:.22, hitstop:0, shake:0}));
+        w.injected.push({...normEvent(w,{t:w.t+.2, actor:a.id, action:'hold', target:o.id, part:'shoulder', hand:'handB', duration:.4}), _auto:true});
+      }
       else travel(w,cue,a,o);
     }
   }
@@ -158,6 +177,7 @@ const PhraseBoard = (() => {
     for (; w.hitSeen < w.hitLog.length; w.hitSeen++) {
       const h = w.hitLog[w.hitSeen], cue = h.beat && w.sc.board.cues.find(c => c.id === h.beat);
       h.tick = w.frame;
+      if (cue) Duet.landed(w,cue,h);
       if (!cue || ['whiff','dodged'].includes(h.result)) continue;
       const min = cue.strength === 'heavy' ? 6 : cue.strength === 'medium' ? 4 : 2;
       w.freeze = Math.max(w.freeze, cue.stop ? Math.round(cue.stop*60/w.sc.fps) : min);
@@ -210,7 +230,7 @@ const PhraseBoard = (() => {
     const {cast,fps} = story;
     const rows = story.sections.map(s => ({start:s.start, end:s.end, line:s.line, a:s.a, b:s.b, camera:s.camera, moves:s.moves.slice(),
       goal:s.goal, act:s.act, stop:Number(FrameWriter.plain(s.camera).match(/hit\s*stop\s*(\d+)/)?.[1] || 0), warnings:[]}));
-    const plan = Phrases.plan(rows,cast), {cues,dropped} = schedule(plan,fps,frames);
+    const plan = Phrases.plan(rows,cast), {cues,dropped} = schedule(plan,fps,frames,{a:cast[0].weapon, b:cast[1].weapon});
     for (const m of dropped) rows[m.row].warnings.push(m.by.toUpperCase()+' · “'+rows[m.row][m.by]+'” gộp vào câu đòn bên cạnh.');
     const start = Staging.rest(cast[0].weapon,cast[1].weapon)/2 + 30;
     const acts = [{t:0, lvl:2}], seconds = frames/fps;

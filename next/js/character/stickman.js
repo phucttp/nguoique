@@ -179,7 +179,7 @@ class Actor {
     this.prevJ = this.J;
     const flow = Blend.on(w);
     if (flow) Blend.begin(this);
-    const I = flow ? Blend.ready(this.basePose(t), this) : this.basePose(t);
+    const I = flow ? Blend.ready(this.basePose(t), this, w) : this.basePose(t);
     const target = { ...I };
     let mp = null, up = null, slashing = false, yaw = null;
     const downish = this.stance === 'down' || /Pain|lie/.test(this.stance);
@@ -358,6 +358,9 @@ class Actor {
       if (lb > 0 && !hurt) { target.hFx += lb * 90; target.hBx += lb * 80; target.hFy -= lb * 60; }
     }
 
+    if (flow) Duet.flow(this, w, target);
+    this.crisp = flow;
+
     /* --- ghép đôi: lăn giằng co / chụp chân --- */
     this.grab = null; this.footGrab = null;
     if (this.grabTarget && t < this.grabUntil && this.grabTarget.J) {
@@ -406,7 +409,7 @@ class Actor {
     }
 
     /* --- spring physics: pose blending (2 substeps, semi-implicit Euler) --- */
-    const h = DT / 2;
+    const h = DT / 2, firm = flow && !!this.motion?.def?.composed;
     for (const k of KEYS) {
       const s = this.sp[k], tg = target[k];
       if (this.ink) {
@@ -421,7 +424,7 @@ class Actor {
         s.v=0;
         continue;
       }
-      const [K, , C] = raw ? RAW_SPRING : SPRING[k];
+      const [K, , C] = raw ? RAW_SPRING : firm ? Duet.spring(k) : SPRING[k];
       for (let i = 0; i < 2; i++) { s.v += (K * (tg - s.x) - C * s.v) * h; s.x += s.v * h; }
       this.pose[k] = s.x;
     }
@@ -660,6 +663,15 @@ function limb(A, M, B, w, col) {
   ctx.strokeStyle = col; ctx.lineWidth = w;
   ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(cx, cy, B.x, B.y); ctx.stroke();
 }
+// Khớp rõ hơn cho luồng câu đòn: hai đoạn thẳng, bo tròn ở khuỷu và gối.
+function crispLimb(A, M, B, w, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = w;
+  const ax = A.x - M.x, ay = A.y - M.y, bx = B.x - M.x, by = B.y - M.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  // Chi gập gắt thì bán kính phải nhỏ lại, nếu không arcTo vẽ gai vượt ra ngoài chi.
+  const fold = Math.acos(clamp((ax * bx + ay * by) / (la * lb || 1), -1, 1));
+  const r = Math.min(la, lb) * 0.42 * Math.min(1, Math.tan(fold / 2));
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.arcTo(M.x, M.y, B.x, B.y, r); ctx.lineTo(B.x, B.y); ctx.stroke();
+}
 function poly(pts, w, col) {
   ctx.strokeStyle = col; ctx.lineWidth = w;
   ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
@@ -756,7 +768,7 @@ function drawAura(a, J) {
 
 function drawActor(a, J) {
   const col = a.color, dark = a.darkCss;
-  const joint = a.ink ? inkLimb : limb;
+  const joint = a.ink ? inkLimb : a.crisp ? crispLimb : limb;
   drawAura(a, J);
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';

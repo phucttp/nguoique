@@ -14,15 +14,24 @@ const Blend = (() => {
   const FADE = .74;       // phần lệch còn lại sau mỗi bước khi hòa dần
   const BEND = .2;        // độ gập gối, khuỷu đổi tối đa mỗi bước
   const READY = {pelvisH:-24, lean:.1, fFx:24, fBx:-26};
+  const CLOSE = {from:500, to:350, ahead:12, pose:{hFx:66,hFy:6,hBx:40,hBy:72,wAng:-1.3}};
   const SLIDES = new Set(['knifeSlipIn','skidStop','floatBack','slideLow','sweep','spinSweep']);
   const FEET = ['footF','footB'], ENDS = ['footF','footB','handF','handB'];
 
   const on = w => !!w.sc.board?.cues && w.sc.board.flow !== false;
 
   // Thế thủ hạ trọng tâm. Động tác nào kết thúc ở "idle" cũng về thế này.
-  function ready(I,a) {
+  function ready(I,a,w) {
     if (a.stance !== 'stand' || a.phys) return I;
     for (const k in READY) I[k] += READY[k];
+    // Đối thủ vào sát thì dựng côn lên trước ngực, không để côn nằm ngang xuyên người.
+    if (a.weapon === 'staff') {
+      const gap = Math.min(...w.actors.filter(o => o !== a).map(o => Math.abs(o.x-a.x)));
+      const rush = Math.min(0,gap-(a._gap ?? gap))*CLOSE.ahead;       // đối thủ lao vào thì dựng côn từ trước
+      a._gap = gap;
+      const k = clamp01((CLOSE.from-gap-rush)/(CLOSE.from-CLOSE.to));
+      for (const q in CLOSE.pose) I[q] = lerp(I[q],CLOSE.pose[q],k);
+    }
     return I;
   }
 
@@ -105,6 +114,7 @@ const Blend = (() => {
           const g = Math.abs(h)*s.bend;
           J[mid] = {x:R.x+ux*along-uy*g, y:R.y+uy*along+ux*g};
         }
+        if (J[k].y > a.ground-2) reachTo(a,k,{x:J[k].x,y:a.ground-2});
       }
     }
   }

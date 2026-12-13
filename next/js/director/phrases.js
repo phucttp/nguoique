@@ -32,6 +32,12 @@ const Phrases = (() => {
     nRising:         {pre:.2,  post:.3,  speed:1.1,  reach:200},
     roundKick:       {pre:.5,  post:.4,  speed:1.2,  reach:270},
     sideKick:        {pre:.5,  post:.4,  speed:1.2,  reach:290},
+    nHigh:           {speed:1, reach:350},
+    nMid:            {speed:1, reach:350},
+    nRise:           {speed:1, reach:340},
+    sLunge:          {speed:1, reach:430},
+    sShove:          {speed:1, reach:330},
+    airSpinKick:     {speed:1, reach:335},
     tornadoKick:     {speed:1, reach:340},
     butterflyKick:   {speed:1, reach:320},
     flyingKick:      {speed:.95, reach:430},
@@ -47,7 +53,7 @@ const Phrases = (() => {
     const other = ROLE[r.moves[1-i]];
     // “Đẩy côn” khi người kia bị lùi là một đòn, dù ô chỉ chọn được dáng đứng.
     if (['hold','spin'].includes(kind) && /day (manh |con |dau con )/.test(text) && other === 'react')
-      return {kind:'attack', move:cast[i].weapon === 'staff' ? 'sThrust' : 'pushKick', text};
+      return {kind:'attack', move:cast[i].weapon === 'staff' ? 'sShove' : 'pushKick', text};
     // Vòng xoay côn mà người kia phải né hoặc văng ra là đòn quét.
     if (kind === 'spin' && cast[i].weapon === 'staff' && (other === 'react' || /ne |qua duong quet/.test(plain(r[ids[1-i]])+' ')))
       return {kind:'attack', move:'staffHeavySweep', text};
@@ -56,15 +62,17 @@ const Phrases = (() => {
 
   function strikesFor(move,mine,foe,foeMove,airborne) {
     const low = /thap/.test(mine.text);
-    if (move === 'ribbonFlurry') return ['nBackSlash','nSlash','nBackSlash'];
-    if (move === 'doubleRibbon') return ['nBackSlash','nSlash'];
-    // Đá bướm vừa lộn vừa xoay ngang nên thân lật bên trong một khung. Đá xoáy giữ được dáng.
-    if (airborne) return ['tornadoKick'];
+    if (move === 'ribbonFlurry') return ['nHigh','nMid','nRise'];
+    if (move === 'doubleRibbon') return ['nHigh','nMid'];
+    // Đá bướm lật thân trong một khung, đá xoáy cũ duỗi chân ra xa đối thủ. Dùng cú soạn riêng.
+    if (airborne) return ['airSpinKick'];
     if (move === 'sideKick' && /vong/.test(mine.text)) return ['roundKick'];
     if (move === 'staffHeavySweep') {
       if (foeMove === 'knifeSlipIn') return ['staffHighSweep'];     // quét ngang đầu để người kia chui dưới
       if (foeMove === 'jump' || low) return ['sSweepLow'];
     }
+    if (move === 'nSlash') return [/ngang/.test(mine.text) ? 'nMid' : 'nHigh'];
+    if (move === 'sThrust') return ['sLunge'];
     return [move];
   }
 
