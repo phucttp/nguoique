@@ -74,6 +74,15 @@ const Flow = (() => {
     J[mid] = {x:lerp(q.j.x,p.j.x,k), y:lerp(q.j.y,p.j.y,k)}; J[end] = p.e;
   }
 
+  // Lưng cong theo độ cúi và theo đà, cổ đi tiếp hướng của lưng trên. Đầu nhỏ hơn và tách khỏi vai để đọc được dáng.
+  const NECK = 32, HEAD = .84;
+  function spine(a,before,lean,tilt,rot) {
+    const J = a.J, s = Math.sign(a.fx) || 1, c = clamp(lean*.62+(lean-before)*.8,-.85,.85);
+    a.softSpine = true; a.headK = HEAD; a.spine = c;
+    const up = lean+c*.38, way = clamp(up*.8+tilt*.6+.1,up-.55,up+.55)+rot, len = NECK+DIM.headR*HEAD;
+    J.head = {x:J.neck.x+Math.sin(way)*len*a.fx+Math.sin(rot)*len*(s-a.fx)*.5, y:J.neck.y-Math.cos(way)*len};
+  }
+
   /* ---------- điểm chạm ---------- */
   const near = (G,p,lo,hi) => G.at(clamp((p.x-G.grip.x)*G.dir.x+(p.y-G.grip.y)*G.dir.y,lo ?? G.D.seg.from*.85,hi ?? G.D.seg.to*.9));
   function striking(a,c) { return c.part && c.part !== 'weapon' ? a.J[c.part] : weaponGeom(a).at(c.s); }
@@ -83,7 +92,7 @@ const Flow = (() => {
       if (far > REACH) continue;
       const a = w.byId[c.by], o = w.actors.find(x => x !== a), e = .5+.5*Math.cos(Math.PI*far/REACH);
       const p = striking(a,c), q = c.to === 'weapon' ? near(weaponGeom(o),p) : o.J[c.to];
-      if (Math.abs(d) < DT*.6) (w.flowLog ||= []).push({t:c.t, gap:Math.round(Math.hypot(p.x-q.x,p.y-q.y))});
+      if (Math.abs(d) < DT*.6) (w.flowLog ||= []).push({t:c.t, gap:Math.round(Math.hypot(p.x-q.x,p.y-q.y)), dx:Math.round(q.x-p.x), dy:Math.round(q.y-p.y)});
       const k = c.to === 'weapon' ? .5 : 1, end = c.part && c.part !== 'weapon' ? c.part : 'handF';
       const C = {x:p.x+(q.x-p.x)*k, y:p.y+(q.y-p.y)*k};
       bend(a,end,{x:a.J[end].x+(C.x-p.x)*e, y:a.J[end].y+(C.y-p.y)*e});
@@ -129,6 +138,7 @@ const Flow = (() => {
         wAng:get('w'), rot, piv:60, aura:0};
       for (const k of KEYS) { a.sp[k].x = a.pose[k]; a.sp[k].v = 0; }
       a.sepX = 0; a.solve(false); a.vx = a.x-x0;
+      if (w.sc.flow.softSpine) spine(a,at(K,'l',t-.07),lean,head,rot);
       const face = K.faces.findLast(q => q.t <= t); a.face = face ? face.face : 'angry';
       // chân
       const flying = a.yOff < -6 || Math.abs(rot) > .25, f = a.fTarget;
@@ -139,7 +149,7 @@ const Flow = (() => {
         foot(w,a,K,side,wish,ahead,free);
         const s = K.feet[side];
         // Lúc vừa rời hay chạm đất thì trộn dần, không nhảy chỗ.
-        const v = K.v[side] ||= {x:s.x, y:s.y}, gap = Math.hypot(s.x-v.x,s.y-v.y), max = 44+Math.abs(a.vx);
+        const v = K.v[side] ||= {x:s.x, y:s.y}, gap = Math.hypot(s.x-v.x,s.y-v.y), max = 44+Math.abs(a.vx)+(w.sc.flow.softSpine ? Math.abs(r-at(K,'r',t-DT))*330 : 0);
         const m = gap > max ? max/gap : 1; v.x += (s.x-v.x)*m; v.y += (s.y-v.y)*m;
         bend(a,'foot'+side,{x:v.x, y:Math.min(v.y,a.ground)});
       }
@@ -192,10 +202,49 @@ const Flow = (() => {
     for (const a of w.actors) for (const k of ['head','handF','handB','footF','footB']) { const p = a.J[k]; left = Math.min(left,p.x-30); right = Math.max(right,p.x+30); top = Math.min(top,p.y-60); }
     for (const a of w.actors) { const p = weaponGeom(a).at(weaponGeom(a).D.seg.to*.75); left = Math.min(left,p.x); right = Math.max(right,p.x); }
     const z = clamp(W/(Math.abs(x[0]-x[1])+380),.8,1.55), lift = Math.max(...y);
+    if (w.sc.flow.tall) return tall(w,T);
     const c = (w.sc.flow.cam || []).findLast(k => k.t <= w.t) || {};
+    if (c.shot) return shoot(w,T,c,{x,y,left,right,top,z});
     const zoom = Math.min(1.75,z*(c.zoom || 1));
     // Đưa người vào giữa khung dọc: mặt sàn nằm thấp, đầu không lên quá nửa trên.
     return {x:(x[0]+x[1])/2, z:zoom, y:-lift*.35+(c.y || 0), rot:c.rot || 0, bounds:{left,right,top}};
+  }
+  // Khung dọc: một máy liền, người nhỏ, chừa khoảng trời để bay. Tâm và cỡ máy là trung bình của cả quãng trước sau nên không giật theo tay chân.
+  function tall(w,T) {
+    const c = w.sc.flow.tall, end = w.sc.duration; let x = 0, z = 0, n = 0;
+    for (let i = -8; i <= 8; i++) {
+      const q = clamp(w.t+.1+i*.06,0,end), k = 9-Math.abs(i), p = at(T.a,'x',q), o = at(T.b,'x',q);
+      const high = Math.max(0,at(T.a,'y',q),at(T.b,'y',q));
+      x += k*(p+o)/2; z += k*clamp(Math.min(W/(Math.abs(p-o)+c.side),(w.sc.ground-150)/(high+430)),c.min,c.max); n += k;
+    }
+    const cut = !w._camShot; w._camShot = c;
+    return {x:x/n, z:z/n, y:0, rot:0, cut};
+  }
+  // Cỡ cảnh theo tên của `duelShot`. Đổi mục là cắt cứng sang bố cục mới, trong một cảnh thì máy vẫn bám người.
+  function shoot(w,T,c,B) {
+    const g = w.sc.ground, cut = w._camShot !== c; w._camShot = c;
+    const next = w.sc.flow.cam.find(k => k.t > c.t)?.t ?? w.sc.duration;
+    const u = clamp01((w.t-c.t)/Math.max(.1,next-c.t)), mid = (B.x[0]+B.x[1])/2, lift = Math.max(...B.y), rot = (c.rot || 0)*(1-.35*u);
+    const all = {left:B.left, right:B.right, top:B.top}, k = c.zoom || 1;
+    // Điểm giữa khung: đưa điểm cao h trên sàn lên dòng y của màn hình.
+    const aim = (h,y,z) => (g-y)/z-h;
+    if (c.shot === 'follow' || c.shot === 'close') {
+      const a = w.byId[c.on], i = w.actors.indexOf(a), dir = Math.sign(a.fx) || 1, near = c.shot === 'close';
+      const z = (near ? 1.95+.2*u : 1.5)*k, h = B.y[i]+(near ? 250 : 190), J = a.J;
+      const pad = near ? 20 : 45, xs = [J.head.x,J.handF.x,J.handB.x,J.pelvis.x];
+      if (!near) xs.push(J.footF.x,J.footB.x);
+      return {x:B.x[i]+dir*(near ? 60 : 70), z, y:aim(h,near ? 880 : 960,z), rot, cut, bounds:{left:Math.min(...xs)-pad, right:Math.max(...xs)+pad, top:J.head.y-60}};
+    }
+    if (c.shot === 'clash') {
+      const z = clamp(W/(Math.abs(B.x[0]-B.x[1])+170),1.3,2.2)*k*(1+.08*u), xs = [], ys = [];
+      for (const a of w.actors) for (const q of ['head','handF','pelvis']) { xs.push(a.J[q].x); ys.push(a.J[q].y); }
+      return {x:mid, z, y:aim(lift*.6+230,930,z), rot, cut, bounds:{left:Math.min(...xs)-30, right:Math.max(...xs)+30, top:Math.min(...ys)-60}};
+    }
+    const z = B.z*k*(1+(c.push || 0)*.5*u);
+    if (c.shot === 'wide') return {x:mid, z:Math.max(.62,z*.74), y:-lift*.3-60, rot, cut, bounds:all};
+    if (c.shot === 'high') return {x:mid, z:z*.92, y:-lift*.35-170, rot, sy:.8, cut, bounds:all};
+    if (c.shot === 'low') return {x:mid, z:z*1.06, y:-lift*.35+70, rot, sy:1.12, cut, bounds:all};
+    return {x:mid, z:Math.min(1.75,z), y:-lift*.35, rot, cut, bounds:all};
   }
   return {step, camera, track, THICK};
 })();

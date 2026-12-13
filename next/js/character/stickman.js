@@ -791,9 +791,13 @@ function drawActor(a, J) {
     const c = a.spine || 0, dx = J.neck.x - J.pelvis.x, dy = J.neck.y - J.pelvis.y, L = Math.hypot(dx, dy) || 1, f = Math.sign(a.fx) || 1;
     const px = dy / L * f, py = -dx / L * f;                         // pháp tuyến hướng ra lưng
     const mid = { x: (J.pelvis.x + J.neck.x) / 2 + px * c * L * 0.28, y: (J.pelvis.y + J.neck.y) / 2 + py * c * L * 0.28 };
-    limb(J.pelvis, mid, J.neck, 23 * thick, col); poly([J.neck, J.head], 23 * thick, col);
+    if (a.softSpine) {                                               // lưng là một đường cong, cổ mảnh hơn thân
+      const q = { x: 2*mid.x - (J.pelvis.x+J.neck.x)/2, y: 2*mid.y - (J.pelvis.y+J.neck.y)/2 };
+      ctx.strokeStyle = col; ctx.lineWidth = 24 * thick; ctx.beginPath(); ctx.moveTo(J.pelvis.x, J.pelvis.y); ctx.quadraticCurveTo(q.x, q.y, J.neck.x, J.neck.y); ctx.stroke();
+      poly([J.neck, J.head], 15 * thick, col);
+    } else { limb(J.pelvis, mid, J.neck, 23 * thick, col); poly([J.neck, J.head], 23 * thick, col); }
   }
-  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, DIM.headR, 0, TAU); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, DIM.headR * (a.headK || 1), 0, TAU); ctx.fill();
   // chân trước
   joint(J.pelvis, J.kneeF, J.footF, 21, col);
   if (a.boots) drawBoots(a, J);
@@ -803,7 +807,10 @@ function drawActor(a, J) {
   else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) drawWeaponV2(a, J);   // vũ khí v2
   ctx.shadowColor = col; ctx.shadowBlur = glow;
   joint(J.shoulderF || J.shoulder, J.elbowF, J.handF, 19, col);
-  if (!a.proof) drawFace(a, J);
+  if (!a.proof) {
+    if (a.headK) { ctx.translate(J.head.x, J.head.y); ctx.scale(a.headK, a.headK); ctx.translate(-J.head.x, -J.head.y); }
+    drawFace(a, J);
+  }
   ctx.restore();
 }
 

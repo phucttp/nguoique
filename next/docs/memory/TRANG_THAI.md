@@ -79,12 +79,16 @@
 - Đứng yên A / B: 22,6 / 13,5% còn khoảng 11 / 3%. Giật khớp khoảng 0,4 / 0,5 mỗi giây.
 - Còn yếu: cú quét thấp trúng chân B chưa đủ lực, B còn trượt chân nhiều hơn A.
 
-## Thử kiểu liền mạch, 5 giây (13/12/2026, chờ người dùng duyệt)
+## Kiểu đánh liền mạch (13/12/2026, người dùng đã duyệt bản thử 5 giây)
 
 - Người dùng chê Phá Cự Ly không mượt như video mẫu. Tạm dừng giây 30–40, thử kiểu mới.
 - `js/motion/flow.js` chạy khi kịch bản JSON có `flow`: mỗi phần thân là một đường cong liên tục qua các mốc, chân tự bám sàn và bước theo, vũ khí tự gặp nhau ở điểm chạm. Không dùng động tác thư viện, không về thế thủ giữa các đòn.
 - Phim thử: `films/thu_lien_mach.json`. Nhịp 100%, chỉ quay chậm ở cú quyết định, người to và nét đậm hơn, máy lia theo.
-- Chưa nối với bảng phân cảnh tiếng Việt. Chuỗi đòn đang soạn tay.
+- Chưa nối với bảng phân cảnh tiếng Việt. Chuỗi đòn soạn tay trong `films/soan/*.py`, sinh ra JSON. Sửa file Python, không sửa JSON.
+- Đang soạn lại Phá Cự Ly theo kiểu này. Giây 0–10: `films/soan/pha_cu_ly_1.py` → `films/pha_cu_ly_1.json`, bản 4, người dùng đã duyệt. Cuối đoạn A ở trái, B ở phải, cả hai trên không và va vũ khí.
+- Bài học: A đứng đỡ một chỗ thì cả phim đơ, hai người phải cùng di chuyển. Không lặp đòn trong một đoạn. Khựng hình và quay chậm nhiều cũng gây đơ.
+- Máy quay: người dùng chê bản 3 cắt 12 lần là loạn mắt, người quá to. Bản 4 dùng `flow.tall`: một máy liền, không cắt, không nghiêng, cỡ 0,66–0,86, đánh lên cao nhiều tầng. `cam` có `shot` vẫn còn trong engine nhưng chưa dùng cho phim nào.
+- Dáng: `flow.softSpine` vẽ lưng cong, cổ dài 32 px, đầu bằng 84%. Dùng vì người dùng chê đầu dính lưng và rụt vào vai. Phim thử 5 giây chưa bật.
 
 ## Số nền (đo 13/12/2026, trên `7dd084f`)
 

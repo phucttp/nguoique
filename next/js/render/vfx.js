@@ -383,7 +383,7 @@ class WorldFX {
       const Ky = K * 0.9;
       c.fyv += (Ky * Ky * ((t.y || 0) - c.fy) - 2 * Ky * c.fyv) * DT; c.fy += c.fyv * DT;
       c.rotv += (K * K * ((t.rot || 0) - c.rot) - 2 * K * c.rotv) * DT; c.rot += c.rotv * DT;
-      c.sy = (c.sy || 1) + ((t.sy || 1) - (c.sy || 1)) * 0.12;
+      c.sy = t.cut && this.sc.flow ? t.sy || 1 : (c.sy || 1) + ((t.sy || 1) - (c.sy || 1)) * 0.12;
       if (t.bounds) {
         // Khi nhân vật di chuyển nhanh hơn máy, giới hạn độ trễ để đầu và chân còn trong hình.
         const { left, right, top } = t.bounds;
