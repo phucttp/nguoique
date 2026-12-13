@@ -6,16 +6,16 @@
      yaw   : góc xoay, 1.57 là nhìn thẳng mặt người đang hướng sang phải, âm là người hướng sang trái
      pitch : máy cao bao nhiêu, 0 là ngang sàn
      x     : tâm xoay trên sàn; up: nâng hình lên bấy nhiêu px; zoom: phóng thêm
-     flow.depth = {yaw, pitch}: góc nền cho cả phim, kiểu 2.5D. Có nó thì sàn và người luôn vẽ theo phối cảnh, views xoay tiếp từ góc này.
+     flow.depth = {yaw, pitch}: góc nền 2.5D cho cả phim, views xoay tiếp từ góc này. Không ghi thì dùng BASE, ghi false thì về 2D như cũ.
      cross : id người xoay côn nằm ngang khung hình; reach: đẩy côn thêm về phía trước
    Động tác vẫn tính ở mặt phẳng ngang như cũ. Ở đây chỉ cho mỗi khớp một độ sâu rồi chiếu lại, nên điểm chạm và tiêu chí đo không đổi. */
 const Orbit = (() => {
-  const LENS = 1500;
+  const LENS = 1500, BASE = {yaw:.3, pitch:.17};
   const SIDE = {shoulder:36, elbow:66, hand:46, hip:15, knee:46, foot:42};   // độ lệch ngang thân của từng khớp
   const smooth = u => u*u*(3-2*u);
 
   function view(w) {
-    const t = w.t, B = w.sc.flow?.depth, c = (w.sc.flow?.views || []).find(q => t > q.t0 && t < q.t1) || (B && {x:w.cam.fx, zoom:1, yaw:B.yaw});
+    const t = w.t, B = w.sc.flow.depth === false ? null : w.sc.flow.depth || BASE, c = (w.sc.flow.views || []).find(q => t > q.t0 && t < q.t1) || (B && {x:w.cam.fx, zoom:1, yaw:B.yaw});
     if (!c) return null;
     const e = c.t0 == null ? 0 : smooth(clamp01(Math.min((t-c.t0)/(c.in || .2),(c.t1-t)/(c.out || .25))));
     if (e < .002 && !B) return null;
@@ -142,6 +142,12 @@ const Orbit = (() => {
     }
     drawParticles(Object.create(w,{particles:{value:L}}));
   }
+  // phi đao bay: cùng độ sâu với bàn tay ném, hướng lưỡi lấy lại theo hình đã chiếu
+  function blades(w,V) {
+    if (!w.flowBlades) return;
+    const z = SIDE.hand, on = (x,y) => V.at(x,V.g-y,z), L = w.flowBlades.map(b => { const p = on(b.x,b.y), q = on(b.x+Math.cos(b.ang)*30,b.y+Math.sin(b.ang)*30); return {...b, x:p.x, y:p.y, ang:Math.atan2(q.y-p.y,q.x-p.x), hist:b.hist.map(h => on(h.x,h.y))}; });
+    drawThrown(Object.create(w,{flowBlades:{value:L}}));
+  }
   // vệt tốc độ hút về điểm giáng xuống
   function rush(w,V) {
     const m = V.at(V.cx,120,0), R = mulberry32((w.step>>1)*7+3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -169,7 +175,7 @@ const Orbit = (() => {
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     for (const o of M) for (const q of o.L = parts(V,o)) q.a = o.a;
     for (const q of M.flatMap(o => o.L).sort((x,y) => x.d-y.d)) { ctx.shadowColor = q.a.color; ctx.shadowBlur = 14; q.fn(); }
-    ctx.restore(); bits(w,V);
+    ctx.restore(); blades(w,V); bits(w,V);
   }
   return {view, draw};
 })();

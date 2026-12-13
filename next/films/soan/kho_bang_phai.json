@@ -1877,7 +1877,7 @@
     {
      "ten": "Phác bộ ẩn thân",
      "chu_thich": "Xanh hạ tấn Phác Bộ cực thấp, ép sát mặt đất",
-     "chieu": "",
+     "chieu": "tiem_long_thang",
      "xanh": "Thân hạ thấp, chân trái trên hình duỗi sát nền, chân phải gập sâu. Một tay gần hông, một tay vươn ra trước. Côn chéo thoải xuống phải.",
      "do": "Đứng bên phải, hai gối chùng, một dao hướng tới Xanh, một dao cạnh hông.",
      "cham": "Hai tay Xanh giữ côn.",
@@ -1886,7 +1886,7 @@
     {
      "ten": "Đỏ chém tầm cao",
      "chu_thich": "Đỏ lao tới chém ngang tầm cao, hụt qua đầu Xanh",
-     "chieu": "",
+     "chieu": "tiem_long_thang",
      "xanh": "Thân gập sát đất, một chân duỗi trái, chân kia gập dưới người. Hai tay hạ sát nền, côn chéo thấp từ sau lưng sang phải.",
      "do": "Lướt trên không, một chân co và một chân kéo ra sau. Hai tay dang với hai lưỡi dao.",
      "cham": "Tay Xanh chạm nền.",
@@ -1895,7 +1895,7 @@
     {
      "ten": "Trượt thấp luồn dưới",
      "chu_thich": "Xanh trượt thấp luồn thẳng vào từ góc dưới thân Đỏ",
-     "chieu": "",
+     "chieu": "tiem_long_thang",
      "xanh": "Thân gần ngang, một chân kéo dài về trái, một chân gập dưới hông. Hai tay giữ côn thấp, đầu phải sát nền.",
      "do": "Đứng hai chân so le, gối chùng. Hai dao giữ trước người và bên hông.",
      "cham": "",
@@ -1904,7 +1904,7 @@
     {
      "ten": "Tiềm long thăng thiên",
      "chu_thich": "Bật người hất ngược côn từ dưới lên cực mạnh",
-     "chieu": "choc_quet_hat",
+     "chieu": "tiem_long_thang",
      "xanh": "Chân sau duỗi xa, chân trước gập. Thân vươn về phải, hai tay giữ côn chếch lên phải.",
      "do": "Bị nhấc bổng, thân ngửa, một gối co và chân còn lại thõng. Một dao còn thấy ở tay thấp.",
      "cham": "Đầu côn gặp hình Đỏ tại cụm lóe.",
@@ -1913,7 +1913,7 @@
     {
      "ten": "Hất địch lên không",
      "chu_thich": "Đỏ bị hất văng lộn ngược bay cao lên không trung",
-     "chieu": "choc_quet_hat",
+     "chieu": "tiem_long_thang",
      "xanh": "Ở thấp bên trái, chân trước gập, chân sau duỗi. Một tay gần hông, một tay ở cao hơn phía trước. Côn chéo lên phía phải.",
      "do": "Lộn ngược trên không, đầu thấp hơn hai chân co. Hai tay vẫn giữ dao ở hai phía.",
      "cham": "",
@@ -1922,7 +1922,7 @@
     {
      "ten": "Liên côn truy kích",
      "chu_thich": "Xanh vung côn đánh bồi hai nhịp đẩy Đỏ cao thêm",
-     "chieu": "",
+     "chieu": "lien_con_truy_kich",
      "xanh": "Hai chân mở so le, thân nghiêng phải. Hai tay giữ côn chéo lên phải; có thêm nét nhòe quanh thân.",
      "do": "Lơ lửng bên phải, một chân co, chân kia thõng. Một dao giơ lên, dao còn lại hạ thấp.",
      "cham": "Côn và vệt côn gặp các cụm tia quanh hình Đỏ.",
@@ -1931,7 +1931,7 @@
     {
      "ten": "Đạp đất xoay người",
      "chu_thich": "Đạp mạnh mặt đất bật nhảy xoáy theo lên trời",
-     "chieu": "",
+     "chieu": "khong_trung_quat",
      "xanh": "Bật lên gần thẳng, một chân gập phía trước, chân kia kéo xuống. Hai tay giơ côn cao trên đầu, đầu phải cao hơn.",
      "do": "Trên không bên phải, thân ngả, một chân co. Hai tay cầm dao, một cao một thấp.",
      "cham": "",
@@ -1940,7 +1940,7 @@
     {
      "ten": "Không trung kẹp côn",
      "chu_thich": "Giữa không vung côn quật mạnh vào lưng đối thủ",
-     "chieu": "",
+     "chieu": "khong_trung_quat",
      "xanh": "Bay nghiêng từ trái sang phải, một gối gập, chân kia duỗi lại. Hai tay giữ côn chéo xuống phải.",
      "do": "Thân cong và thấp hơn Xanh, đầu lệch phải, tay chân rơi xuống.",
      "cham": "Đầu côn gặp hình Đỏ ở cụm tia trên không.",
@@ -1949,7 +1949,7 @@
     {
      "ten": "Rơi đập mặt sàn",
      "chu_thich": "Đỏ rơi thẳng cắm mặt xuống đất, bụi bốc mù mịt",
-     "chieu": "",
+     "chieu": "khong_trung_quat",
      "xanh": "Còn lơ lửng bên phải, một gối co cao, chân kia thõng. Một tay gần vai, một tay thấp phía trước. Côn chéo lên phải.",
      "do": "Chúi úp vào nền bên trái, hai chân vểnh lên, đầu sát đất.",
      "cham": "Hình Đỏ chạm nền ở tâm đám bụi.",
@@ -1964,7 +1964,8 @@
      "cham": "Chân trụ của Xanh và hình Đỏ chạm đất.",
      "hieu_ung": "Khói mảnh và vệt bụi đang tan."
     }
-   ]
+   ],
+   "phim": "films/tl_phuc_ma_9.json"
   },
   {
    "ma": "tl_phuc_ma_10",

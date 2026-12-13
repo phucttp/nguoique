@@ -396,7 +396,7 @@ const Flow = (() => {
       if (c.dust) w.dust(a,c.dust);
       if (c.land) w.land(a,c.land);
       if (c.ring) w.ring(a.J[c.ring].x,a.J[c.ring].y,'#ffffff',620,.2,6);  // vòng sáng ở một khớp, để mắt nhìn vào tay nắm
-      if (c.fx) sectFx(w,a,c.fx);
+      if (c.fx) sectFx(w,a,c.fx,c.part);
       if (c.slow) { w.slowLeft = Math.round(c.slow[0]/DT); w.slowScale = c.slow[1]; w.slowAcc = 0; }
     }
     if (w.sc.flow.sect) sectStep(w);

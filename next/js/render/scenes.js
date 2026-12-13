@@ -154,7 +154,7 @@ function render(w, alpha, debug, refl, cdebug) {
   if (!w) return;
   renderFrame = w.frame;
   if (w.sc.inkSilhouette) { drawInkProof(w, alpha); return; }
-  const orbit = w.sc.flow?.views || w.sc.flow?.depth ? Orbit.view(w) : null;     // đang đổi góc nhìn: nền trượt ngang theo vòng xoay
+  const orbit = w.sc.flow ? Orbit.view(w) : null;     // đang đổi góc nhìn: nền trượt ngang theo vòng xoay
   if (w.landscape) { const fx = w.cam.fx; if (orbit) w.cam.fx = fx+orbit.yaw*420; drawLandscape(w); w.cam.fx = fx; }
   else {
     ctx.drawImage(bgCanvas, -40 + w.cam.x * 0.5 + clamp((W / 2 - w.cam.fx) * 0.08, -38, 38), -40 + w.cam.y * 0.5);

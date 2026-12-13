@@ -393,19 +393,19 @@ Mã `tl_phuc_ma_8`, 10/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Genera
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ chín: Tiềm Long Xuất Uyên
 
-Mã `tl_phuc_ma_9`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (3).png`.
+Mã `tl_phuc_ma_9`, 9/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (3).png`. Phim trọn thức: `films/tl_phuc_ma_9.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
-| 1 | Phác bộ ẩn thân | Xanh hạ tấn Phác Bộ cực thấp, ép sát mặt đất |  |
-| 2 | Đỏ chém tầm cao | Đỏ lao tới chém ngang tầm cao, hụt qua đầu Xanh |  |
-| 3 | Trượt thấp luồn dưới | Xanh trượt thấp luồn thẳng vào từ góc dưới thân Đỏ |  |
-| 4 | Tiềm long thăng thiên | Bật người hất ngược côn từ dưới lên cực mạnh | `choc_quet_hat` |
-| 5 | Hất địch lên không | Đỏ bị hất văng lộn ngược bay cao lên không trung | `choc_quet_hat` |
-| 6 | Liên côn truy kích | Xanh vung côn đánh bồi hai nhịp đẩy Đỏ cao thêm |  |
-| 7 | Đạp đất xoay người | Đạp mạnh mặt đất bật nhảy xoáy theo lên trời |  |
-| 8 | Không trung kẹp côn | Giữa không vung côn quật mạnh vào lưng đối thủ |  |
-| 9 | Rơi đập mặt sàn | Đỏ rơi thẳng cắm mặt xuống đất, bụi bốc mù mịt |  |
+| 1 | Phác bộ ẩn thân | Xanh hạ tấn Phác Bộ cực thấp, ép sát mặt đất | `tiem_long_thang` |
+| 2 | Đỏ chém tầm cao | Đỏ lao tới chém ngang tầm cao, hụt qua đầu Xanh | `tiem_long_thang` |
+| 3 | Trượt thấp luồn dưới | Xanh trượt thấp luồn thẳng vào từ góc dưới thân Đỏ | `tiem_long_thang` |
+| 4 | Tiềm long thăng thiên | Bật người hất ngược côn từ dưới lên cực mạnh | `tiem_long_thang` |
+| 5 | Hất địch lên không | Đỏ bị hất văng lộn ngược bay cao lên không trung | `tiem_long_thang` |
+| 6 | Liên côn truy kích | Xanh vung côn đánh bồi hai nhịp đẩy Đỏ cao thêm | `lien_con_truy_kich` |
+| 7 | Đạp đất xoay người | Đạp mạnh mặt đất bật nhảy xoáy theo lên trời | `khong_trung_quat` |
+| 8 | Không trung kẹp côn | Giữa không vung côn quật mạnh vào lưng đối thủ | `khong_trung_quat` |
+| 9 | Rơi đập mặt sàn | Đỏ rơi thẳng cắm mặt xuống đất, bụi bốc mù mịt | `khong_trung_quat` |
 | 10 | Hạ bộ thu côn | Xanh tiếp đất nhẹ tựa lông hồng, thu côn hoàn thế |  |
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ mười: Nhị Long Hí Hải

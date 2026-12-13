@@ -39,7 +39,7 @@ function sectStep(w) {
   }
 }
 
-function sectFx(w, a, kind) {
+function sectFx(w, a, kind, part) {
   const R = w.rng, J = a.J, g = a.ground, G = weaponGeom(a), T = SECTS.tinhtuc, L = SECTS.thieulam;
   if (kind === 'docKhi') {                        // khói độc lan sát đất
     for (let i = 0; i < 26; i++) { const d = R() < .5 ? -1 : 1; sectPuff(w,a.x+d*(30+R()*90),g+6-R()*14,d*(160+R()*640),-R()*16,16,52,.3,1.2+R()*.8,i%3 ? T.smoke : '#8fe08a'); }
@@ -60,7 +60,7 @@ function sectFx(w, a, kind) {
     const f = Math.sign(a.fx) || 1; for (let i = 0; i < 4; i++) w.particles.push({type:'roar', x:J.head.x+f*40, y:J.head.y, f, r:-i*70, vr:1500, life:.7, max:.7, color:L.pale});
     w.shake = Math.max(w.shake,18); w.sfx('slam',a,1);
   } else if (kind === 'nutDat') {                 // đầu côn nện sàn: nứt đất, đá văng
-    const p = G.tip, segs = [];
+    const p = part ? J[part] : G.tip, segs = [];     // part: nứt dưới chỗ thân người đập xuống
     for (let i = 0; i < 16; i++) { const n = -Math.PI/2+(R()-.5)*2.2, v = 500+R()*800, q = .5+R()*.4; w.particles.push({type:'debris', x:p.x, y:g-6, vx:Math.cos(n)*v, vy:Math.sin(n)*v, rot:R()*TAU, vr:(R()-.5)*30, s:6+R()*11, life:q, max:q}); }
     // nứt tỏa hình quạt xuống mặt cắt của sàn, mỗi đường rẽ thêm một nhánh
     for (const n of [.04,.3,.75,1.3,1.85,2.4,2.84,3.1]) { let x = p.x, y = g; const flat = Math.abs(Math.cos(n)); for (let i = 0; i < 6; i++) { const q = n+(R()-.5)*.8, v = (22+R()*26)*(.6+flat*.8), nx = x+Math.cos(q)*v, ny = Math.max(g+2,y+Math.sin(q)*v*.6); segs.push([x,y,nx,ny]); if (i === 2) segs.push([nx,ny,nx+Math.cos(n+.7)*40,ny+20+R()*18]); x = nx; y = ny; } }

@@ -29,3 +29,4 @@ Chạy: `python -X utf8 tools/film/cham_tieu_chi.py films/pha_cu_ly_1.json films
 - **Xoay người:** thấy được dáng quay lưng, không lướt qua thành một nét.
 - **Máy quay:** một máy liền, không cắt, không nghiêng, người nhỏ trong khung dọc.
 - **Đòn chí mạng:** chỉ một lần ở cuối phim, các lần khác hụt sát nút.
+- **Góc nhìn:** mặc định 2.5D nghiêng nhẹ. Mỗi thức một đến hai lần đổi góc ở đòn đắt nhất, máy xoay liền rồi trở về, không cắt. Góc mới phải cho thấy điều góc ngang không thấy được.

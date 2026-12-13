@@ -43,6 +43,10 @@ CHIEU={
  'tam_con_ap_dinh': ('tl_phuc_ma_8',.40,2.60,'a','THIẾU LÂM. Bổ ba côn ba kiểu, Đỏ đỡ lùi dần rồi vỡ thế'),
  'chan_dia':        ('tl_phuc_ma_8',2.50,3.50,'a','THIẾU LÂM. Nện côn nứt sàn, hất Đỏ nảy lên'),
  'thai_son_giang':  ('tl_phuc_ma_8',3.10,4.95,'a','THIẾU LÂM. Nhảy cao giáng cả người, ép Đỏ sập lưng xuống sàn'),
+ # thức 9 Thiếu Lâm, Tiềm Long Xuất Uyên
+ 'tiem_long_thang': ('tl_phuc_ma_9',0,1.30,'a','THIẾU LÂM. Nằm rạp né nhát chém cao, luồn tới, hất Đỏ lên trời'),
+ 'lien_con_truy_kich': ('tl_phuc_ma_9',1.02,2.04,'a','THIẾU LÂM. Hất Đỏ bổng rồi bồi hai côn giữ trên không'),
+ 'khong_trung_quat': ('tl_phuc_ma_9',2.04,3.62,'a','THIẾU LÂM. Bật theo, vượt lên trên, quật Đỏ rơi sấp xuống sàn'),
  # từ giây 0–10
  'chui_con_dam_bung':(P1,1.10,2.14,'b','Đỏ chui dưới cú đâm, đâm bụng; Xanh dựng côn che rồi hất đuôi côn đẩy ra'),
  'quat_quet_nhay_bo':(P1,2.08,3.12,'a','Xanh quật đầu rồi quét chân; Đỏ hụp, nhảy tránh và bổ dao trên đường rơi'),
