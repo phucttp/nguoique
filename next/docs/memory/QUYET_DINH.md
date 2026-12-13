@@ -4,6 +4,7 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
+- **Mỗi đòn có bốn mốc: lấy đà, chạm, vượt đà, thu thế.** *Người dùng đưa góp ý.* Engine tự thêm để biên kịch không phải viết. Đòn bị đỡ chỉ lún tối đa 11 px thay vì 10–20%, lún nhiều hơn thì xuyên qua vũ khí.
 - **Rối lo đòn, đỡ, chạm và tạo dáng. Thư viện chỉ làm nền và lo đi, chạy, lăn, té.** *Người dùng chốt.* Chưa tải Mixamo. Làm rối hết giây 10–20 rồi mới xem còn thiếu động tác nền nào.
 - **Biên kịch đặt được từng điểm trên người, kiểu điều khiển rối.** *Người dùng chốt.* Động tác có sẵn là nền, điểm đặt đè lên, vì chỉ kéo điểm thì người cứng và mất trọng lượng.
 - **AI viết 3–4 dáng chốt, engine nối mượt.** *Người dùng đưa góp ý.* Sáu dây chính là hông, đầu, hai tay, hai chân. Tọa độ theo chiều cao người, gốc ở hông. Vẫn cho đặt từng khung khi cần.

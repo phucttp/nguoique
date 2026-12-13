@@ -23,6 +23,7 @@ const Force = (() => {
     if (!active(w,m) || m.def.ink) return;
     const early = sampleKeys(m.def.keys,Math.min(1,p+LEAD/m.dur),I);
     for (const k of HIPS) P[k] = early[k];
+    if (m.def.composed) Accent.swing(m.def.keys,p,I,P);
   }
   return {time, lead};
 })();

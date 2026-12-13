@@ -14,16 +14,17 @@
 
 ## Bước tiếp theo
 
-1. Đặt điểm cho các chỗ còn lại của giây 10–20, đang làm. Hiện mới có 4 chỗ: F352, F369, F530, F542.
-2. Xem còn động tác nền nào xấu rồi mới chọn tệp Mixamo cần tải, ưu tiên lăn, trượt thấp, loạng choạng. Cần người dùng đọc điều khoản trong trình duyệt và tải 5 tệp FBX vào `tools/motion/mixamo/` (Git bỏ qua thư mục này). Blender 5.3 đã cài. Chưa thử đổi FBX trên tệp thật.
+1. Người dùng xem `out/So-sanh-Pha-Cu-Ly-bon-moc-v2.mp4`. Giây 10–20 đã đặt điểm hết và có bốn mốc. Đồng ý thì commit phần này.
+2. Cú lăn của B (F402–408) vẫn chưa đọc ra dù đã đặt điểm, vì động tác nền yếu. Đây là tệp Mixamo đáng tải đầu tiên. Cần người dùng đọc điều khoản trong trình duyệt và tải 5 tệp FBX vào `tools/motion/mixamo/` (Git bỏ qua thư mục này). Blender 5.3 đã cài. Chưa thử đổi FBX trên tệp thật.
 
 ## Điều khiển rối
 
 - Cú pháp ở [DIEU_KHIEN_ROI.md](../guides/DIEU_KHIEN_ROI.md). Mốc của Phá Cự Ly nằm cuối `films/pha_cu_ly_bang.txt`.
 - Chạy sau `Duet.meet`, trước phép đo va chạm, nên điểm đặt có thể đổi kết quả đòn. Xem bảng duyệt sau khi sửa.
+- `js/motion/accent.js` tự thêm lấy đà, vượt đà, đường cong, lệch nhịp giữa các khớp và nhịp thở. Số chỉnh ở đầu tệp.
 - Lúc khựng hình, `Puppet.hold` vẫn cho đổi dáng từng khung.
 - Hướng trước và sau lấy theo `fTarget`. Lấy theo `fx` thì lúc xoay người tay chân bị lật chỗ.
-- Chân trụ trượt A / B 6,4 / 8,5%, đối đòn là 5,3 / 4,8%. Giật khớp 0,43 / 0,54 mỗi giây, đối đòn là 0 / 0. Kiểm thử 211/212.
+- Vũ khí chúc xuống dưới sàn được tự xoay bớt (`aboveFloor`). Giữ dáng chạm thêm 3–5 khung, nếu không hai người bật ra ngay lúc đang khựng.
 
 ## Kết quả Bước 3 (giây 10–20 của Phá Cự Ly)
 

@@ -42,7 +42,23 @@ Lệnh ghi sau đè lệnh trước trong cùng một dòng, nên cứ chọn d�
 
 Phần bù sau nơi tới (`trước 20 cao 10`) tính theo hướng mặt của người đang được đặt, đơn vị px.
 
-Hai mốc của cùng một điểm cách nhau không quá 24 khung thì nối thẳng với nhau. Xa hơn thì trả về động tác nền ở giữa.
+Hai mốc của cùng một điểm cách nhau không quá 24 khung thì nối với nhau: người giữ dáng cũ, gần tới mốc mới bung đi. Xa hơn, hoặc mốc trước có ghi `ra N` và còn đủ chỗ, thì về thế thủ nền ở giữa.
+
+## Engine tự thêm
+
+Biên kịch chỉ ghi dáng chốt, các phần dưới đây tự có. Số chỉnh nằm ở đầu `js/motion/accent.js`.
+
+- **Lấy đà:** `nhịp nổ` tự nhún ngược hướng một chút trước khi bung. Mốc trước đã là `nhịp lấy đà` thì không nhún thêm.
+- **Vượt đà:** qua đích khoảng 10–20% quãng đường trong 1–2 khung rồi kéo lại. Điểm đang chạm đối thủ chỉ lún tối đa 11 px.
+- **Đường cong:** tay và chân đi vòng quanh vai, hông, không cắt thẳng.
+- **Lệch nhịp:** hông tới trước, lưng theo sau, đầu và tay sau tới muộn hơn. Điểm chạm vẫn đúng khung đã ghi.
+- **Giữ dáng vẫn thở:** lưng, hông và tay đung đưa rất nhẹ.
+
+Đặt các mốc cách nhau không quá 3 khung (trừ `nhịp nổ`) thì engine coi là đặt từng khung và không tự thêm gì.
+
+**Giữ dáng chạm thêm 3–5 khung** (`F376–381`) ở đòn nặng. Engine khựng hình ngay sau va chạm, đổi dáng trong lúc đó thì mất lực.
+
+Tay chỉ với được khoảng 180 px từ vai. Khi lưng đã cúi hay ngửa nhiều, ghi `bàn tay sau → vai sau sau 130 cao 30` chắc ăn hơn tọa độ tính từ hông.
 
 ## Các điểm
 

@@ -9,8 +9,9 @@ const Puppet = (() => {
   const SHORT = 14;         // px, thiếu hơn mức này thì báo trong bảng duyệt
   const TURN = Math.PI/180;
   // Nhịp của đoạn đi tới mốc: lấy đà chậm rồi nhanh dần, nổ là bật ra ngay rồi ghìm lại, dội là vọt quá một chút.
-  const BEATS = {'mềm':'easeInOutCubic', 'đều':'linear', 'lấy đà':'easeInCubic', 'nổ':'easeOutExpo', 'dội':'easeOutBack'};
-  const beat = s => Ease[s.ease || 'easeInOutCubic'];
+  const BEATS = {'mềm':'easeInOutCubic', 'đều':'linear', 'lấy đà':'easeInCubic', 'nổ':'easeOutCubic', 'dội':'easeOutBack'};
+  const DENSE = 3;          // khung, hai mốc gần hơn mức này là biên kịch đang đặt từng khung, engine không tự thêm gì
+  const SWAY = {lean:.9, hipUp:2.5, hand:3.5};   // độ, px, px: giữ dáng vẫn thở, không đứng tượng
 
   // tên trong mã: [tên trong kịch bản, đọc vị trí, chi bị kéo]
   const along = (p,q,u) => J => ({x:lerp(J[p].x,J[q].x,u), y:lerp(J[p].y,J[q].y,u)});
@@ -62,22 +63,50 @@ const Puppet = (() => {
     if (w._strings) return w._strings;
     const T = w._strings = {a:{}, b:{}};
     for (const k of w.sc.board.puppet) for (const s of k.set)
-      (T[k.by][s.string] ||= []).push({...s, at:k.frame, end:k.end, in:k.in ?? EASE.in, out:k.out ?? EASE.out, ease:k.ease, line:k.line});
+      (T[k.by][s.string] ||= []).push({...s, at:k.frame, end:k.end, in:k.in ?? EASE.in, out:k.out ?? EASE.out, free:k.out != null, ease:k.ease, line:k.line});
     for (const by of ['a','b']) for (const list of Object.values(T[by])) list.sort((x,y) => x.at-y.at);
+    for (const by of ['a','b']) for (const list of Object.values(T[by])) for (const [i,s] of list.entries()) {
+      const before = list[i-1], after = list[i+1];
+      s.ease ||= 'easeInOutCubic';
+      s.exact = !!before && s.at-before.end <= DENSE && s.ease !== 'easeOutCubic' || !!after && after.at-s.end <= DENSE && after.ease !== 'easeOutCubic';
+      s.touch = s.ref === 'other';
+      s.lag = s.exact || s.touch ? 0 : Accent.ORDER[s.string] || 0;
+      s.wind = !s.exact && before?.ease !== 'easeInCubic';
+      s.prev = before && linked(before,s) ? before : null;
+    }
+    for (const by of ['a','b']) for (const list of Object.values(T[by])) for (const s of list) { s.at += s.lag; s.end += s.lag; }
     return T;
   }
+  // Ghi rõ “ra N” mà còn đủ chỗ thì thả về thế thủ nền rồi mới vào mốc sau.
+  const linked = (p,q) => q.at-p.end <= LINK && !(p.free && q.at-p.end > p.out+q.in);
   // Trả {p, q, u, k}: từ mốc p sang mốc q theo u, đè lên nền với trọng số k.
   function sample(list,frame) {
     let i = -1;
     while (i+1 < list.length && list[i+1].at <= frame) i++;
     const p = list[i], q = list[i+1];
     if (p && frame <= p.end) return {p, q:p, u:0, k:1, hit:true};
-    if (p && q && q.at-p.end <= LINK) return {p, q, u:beat(q)((frame-p.end)/(q.at-p.end)), k:1};
+    if (p && q && linked(p,q)) {                          // giữ dáng cũ cho tới lúc phải đi, rồi đi một mạch
+      const room = Accent.span(q.ease,q.at-p.end), u = 1-(q.at-frame)/room;
+      return u <= 0 ? {p, q:p, u:0, k:1} : {p, q, u:Accent.go(q.ease,u,q.wind && room > 4), k:1};
+    }
     const fade = p ? 1-(frame-p.end)/Math.max(.5,p.out) : 0, rise = q ? 1-(q.at-frame)/Math.max(.5,q.in) : 0;
-    if (rise > 0 && rise >= fade) return {p:q, q, u:0, k:beat(q)(clamp01(rise))};
+    if (rise > 0 && rise >= fade) return {p:q, q, u:0, k:Accent.go(q.ease,clamp01(rise),q.wind && q.in > 4)};
     return fade > 0 ? {p, q:p, u:0, k:Ease.easeInOutCubic(clamp01(fade))} : null;
   }
-  const number = (s,key='value') => lerp(s.p[key],s.q[key],s.u);
+  // Số khung mô phỏng kể từ lúc tới mốc. Lúc khựng hình bước mô phỏng đứng lại nên phần vượt đà chờ hết khựng mới chạy.
+  function since(w,s) {
+    if (s.q !== s.p || s.k < 1 || s.p.exact) return 0;
+    s.p.step ??= w.step;
+    return (w.step-s.p.step)/2;
+  }
+  const sway = (w,a,size,shift=0) => size*Math.sin(w.step*.075+(a.phase || 0)+shift);
+  // Giá trị của dây nhận số. base là giá trị của động tác nền, để biết vừa đi được bao xa.
+  function number(w,a,s,base) {
+    const n = since(w,s), v = lerp(s.p.value,s.q.value,s.u);
+    if (!n) return v;
+    const still = Math.min(1,n/6), calm = SWAY[s.p.string] || 0;
+    return v+(v-(s.p.prev ? s.p.prev.value : base ?? v))*Accent.pass(s.p.ease,n)+sway(w,a,calm)*still;
+  }
 
   /* ---------- giật dây ---------- */
   function shiftBody(a,dx,dy,feet=false) {
@@ -109,13 +138,31 @@ const Puppet = (() => {
       }
       return t;
     };
-    const p = one(s.p), q = s.q === s.p ? p : one(s.q), t = {x:lerp(p.x,q.x,s.u), y:lerp(p.y,q.y,s.u)};
+    const p = one(s.p), q = s.q === s.p ? p : one(s.q), chain = LIMB_CHAIN[s.p.string], low = a.ground-30;
+    const t = chain && q !== p && Math.min(p.y,q.y) < low ? Accent.arc(a.J[chain[0]],p,q,s.u) : {x:lerp(p.x,q.x,s.u), y:lerp(p.y,q.y,s.u)};
+    const n = chain && t.y < low ? since(w,s) : 0;
+    if (n) {                                                     // vượt đà theo hướng vừa đi tới
+      const from = s.p.prev ? one(s.p.prev) : a.J[s.p.string], dx = t.x-from.x, dy = t.y-from.y, d = Math.hypot(dx,dy) || 1;
+      let m = Math.min(d,170)*Accent.pass(s.p.ease,n)/d;
+      if (s.p.touch) m = clamp(m*Accent.TOUCH.part/.17,-Accent.TOUCH.max/d,Accent.TOUCH.max/d);
+      else if (s.p.string.startsWith('hand')) { const k = Math.min(1,n/6); t.x += sway(w,a,SWAY.hand,1)*k; t.y += sway(w,a,SWAY.hand,2.4)*k; }
+      t.x += dx*m; t.y += dy*m;
+    }
     // Đổi chỗ đứng thì nhấc chân lên mà bước, không kéo lê trên sàn.
     if (s.p.string.startsWith('foot')) {
       const e = a.J[s.p.string], far = s.q === s.p ? Math.abs(t.x-e.x) : Math.abs(q.x-p.x), u = s.q === s.p ? s.k : s.u;
       if (far > 24 && u > 0 && u < 1 && t.y > a.ground-30) t.y = a.ground-2-Math.sin(Math.PI*u)*Math.min(46,far*.35)/Math.max(.35,s.k);
     }
     return t;
+  }
+
+  // Vũ khí chúc quá thấp thì xoay bớt quanh tay cho đầu dưới vừa chạm sàn.
+  function aboveFloor(a) {
+    const G = weaponGeom(a); if (!G) return;
+    const {from,to} = G.D.seg, room = Math.max(0,a.ground-6-G.grip.y), end = G.dir.y > 0 ? to : from;
+    if (G.dir.y*end <= room) return;
+    const y = room/end;
+    a.J.wDir = {x:(G.dir.x < 0 ? -1 : 1)*Math.sqrt(Math.max(0,1-y*y)), y};
   }
 
   function pull(w,a,frame,log,frozen) {
@@ -127,11 +174,11 @@ const Puppet = (() => {
       const t = limbTarget(w,a,S.hip), here = where(a,S.hip.p.name);
       shiftBody(a,(t.x-here.x)*S.hip.k,(t.y-here.y)*S.hip.k);
     }
-    if (S.hipUp) shiftBody(a,0,(a.ground+a.yOff-number(S.hipUp)-J.pelvis.y)*S.hipUp.k);
-    if (S.hipFwd && !frozen) shiftBody(a,f*number(S.hipFwd)*S.hipFwd.k,0);
-    if (S.lean) bendTo(a,UPPER,'pelvis','neck',number(S.lean)*TURN,S.lean.k);
+    if (S.hipUp) shiftBody(a,0,(a.ground+a.yOff-number(w,a,S.hipUp,a.ground+a.yOff-J.pelvis.y)-J.pelvis.y)*S.hipUp.k);
+    if (S.hipFwd && !frozen) shiftBody(a,f*number(w,a,S.hipFwd,0)*S.hipFwd.k,0);
+    if (S.lean) bendTo(a,UPPER,'pelvis','neck',number(w,a,S.lean,tilt(J.pelvis,J.neck,f)/TURN)*TURN,S.lean.k);
     else if (S.torso) { const t = limbTarget(w,a,S.torso); bendTo(a,UPPER,'pelvis','neck',tilt(J.pelvis,t,f),S.torso.k); }
-    if (S.curve) a.spine = lerp(a.spine || 0,number(S.curve)/100,S.curve.k);
+    if (S.curve) a.spine = lerp(a.spine || 0,number(w,a,S.curve)/100,S.curve.k);
     for (const side of ['F','B']) {
       const s = S['shoulder'+side]; if (!s) continue;
       const t = limbTarget(w,a,s), q = J['shoulder'+side], d = Math.hypot(t.x-q.x,t.y-q.y) || 1, m = Math.min(1,36/d)*s.k;
@@ -139,7 +186,8 @@ const Puppet = (() => {
     }
     if (S.angle && J.wDir) {
       const now = Math.atan2(J.wDir.y,J.wDir.x*f), want = -(S.angle.p.value+near((S.angle.q.value-S.angle.p.value)*TURN)/TURN*S.angle.u)*TURN;
-      const g = now+near(want-now)*S.angle.k;
+      const swung = S.angle.p.prev ? (S.angle.p.prev.value-S.angle.p.value)*TURN : near(want-now);
+      const g = now+near(want-now)*S.angle.k+clamp(near(swung),-1.4,1.4)*Accent.pass(S.angle.p.ease,since(w,S.angle));
       J.wDir = {x:Math.cos(g)*f, y:Math.sin(g)};
     }
     // Với chưa tới thì nhoài cả thân theo, như người thật.
@@ -150,7 +198,7 @@ const Puppet = (() => {
         shiftBody(a,(t.x-R.x)*m,air ? (t.y-R.y)*m : 0,air);
       }
     }
-    if (S.headTilt) bendTo(a,['head'],'neck','head',tilt(J.pelvis,J.neck,f)+number(S.headTilt)*TURN,S.headTilt.k);
+    if (S.headTilt) bendTo(a,['head'],'neck','head',tilt(J.pelvis,J.neck,f)+number(w,a,S.headTilt)*TURN,S.headTilt.k);
     else if (S.look) {                                           // đầu quay về điểm cần nhìn, cổ chỉ gập được chừng 40 độ
       const t = limbTarget(w,a,S.look), body = tilt(J.pelvis,J.neck,f), gaze = Math.atan2(t.y-J.head.y,Math.max(30,(t.x-J.head.x)*f));
       bendTo(a,['head'],'neck','head',body+clamp(gaze-body*.5,-.7,.7),S.look.k);
@@ -158,7 +206,8 @@ const Puppet = (() => {
     const D = WEAPON_DEFS[a.weapon], done = new Set();
     const reach = end => {
       const s = S[end], t = limbTarget(w,a,s), e = J[end], floor = a.ground-2;
-      const r = reachTo(a,end,{x:lerp(e.x,t.x,s.k), y:Math.min(floor,lerp(e.y,t.y,s.k))});
+      const m = s.k < 1 && Math.min(e.y,t.y) < a.ground-30 ? Accent.arc(J[LIMB_CHAIN[end][0]],e,t,s.k) : {x:lerp(e.x,t.x,s.k), y:lerp(e.y,t.y,s.k)};
+      const r = reachTo(a,end,{x:m.x, y:Math.min(floor,m.y)});
       if (s.k > .5) done.add(end);
       if (log && s.hit) {
         const miss = Math.round(Math.hypot(r.at.x-t.x,r.at.y-Math.min(floor,t.y)));
@@ -166,6 +215,7 @@ const Puppet = (() => {
       }
     };
     for (const end of ENDS) if (S[end]) reach(end);
+    if (a.yOff > -8) aboveFloor(a);
     if (D?.twoHand && !S.handB && (S.handF || S.angle || S.lean || S.hip || S.hipUp)) {
       const t = weaponGeom(a).at(-D.spacing), R = J.shoulderB;
       if (Math.hypot(t.x-R.x,t.y-R.y) <= (DIM.upper+DIM.fore)*1.02) reachTo(a,'handB',t);
@@ -196,6 +246,7 @@ const Puppet = (() => {
       if (!a.J) return;
       if (last) { a.J = copy(base[i]); a.spine = spine[i]; }
       const done = pull(w,a,frame,last ? note(w,a) : null);
+      if (last && a.yOff > -8) aboveFloor(a);
       if (last && done) for (const end of done) pinned?.add(a.id+':'+end);
     });
   }
@@ -203,7 +254,7 @@ const Puppet = (() => {
   function hold(w) {
     if (!on(w)) return;
     for (const a of w.actors) if (a.J) a.J = copy(a.J);
-    for (const a of w.actors) if (a.J) pull(w,a,frameOf(w),note(w,a),true);   // dời tương đối không được cộng dồn
+    for (const a of w.actors) if (a.J) { pull(w,a,frameOf(w),note(w,a),true); a.prevJ = a.J; }   // dời tương đối không được cộng dồn
   }
   const note = (w,a) => (key,text) => {
     const log = w.puppetLog ||= new Map();

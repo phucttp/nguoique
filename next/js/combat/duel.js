@@ -399,7 +399,7 @@ function smearStretch(a, J, w) {
       if (dy) k = Math.min(k, ((dy > 0 ? H - 52 : 52) - y) / (dy * c.zoom * c.sy));
       k = Math.max(0, k);
     }
-    if (a.crisp && L > 1 && dy > 0) k = clamp((a.ground - 2 - out[t].y) / dy, 0, k);   // câu đòn: chân kéo dài dừng ở mặt sàn
+    if (a.crisp && dy > 0) k = clamp((a.ground - 2 - out[t].y) / dy, 0, k);   // câu đòn: chi kéo dài dừng ở mặt sàn
     out[t] = { x: out[t].x + dx * k, y: out[t].y + dy * k };
   }
   return out || J;
