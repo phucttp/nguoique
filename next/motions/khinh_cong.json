@@ -1,0 +1,35 @@
+[
+  {
+    "id": "water",
+    "auto": "counter",
+    "phrases": ["đạp nước", "bật nhẹ"],
+    "tracks": ["hop_soft", "hop_high"],
+    "camera": "rise"
+  },
+  {
+    "id": "cloud",
+    "auto": "pressure",
+    "phrases": ["khinh công", "lướt mây"],
+    "tracks": ["cmu_run_leap", "cmu_sideflip", "cmu_handspring_front"],
+    "camera": "rise"
+  },
+  {
+    "id": "echo",
+    "phrases": ["thoát ảnh", "tan bóng"],
+    "tracks": ["cmu_dodge_side", "cmu_duck_run", "cmu_hit_stumblewalk"],
+    "camera": "pair"
+  },
+  {
+    "id": "wheel",
+    "auto": "counter",
+    "phrases": ["vòng trăng", "lộn vòng cung"],
+    "tracks": ["cmu_cartwheel_backflip", "cmu_handspring_back", "cmu_backflip"],
+    "camera": "stage"
+  },
+  {
+    "id": "return",
+    "phrases": ["hồi thân", "gượng dậy"],
+    "tracks": ["cmu_laydown_getup", "cmu_getup_floor2", "cmu_getup_floor"],
+    "camera": "pair"
+  }
+]

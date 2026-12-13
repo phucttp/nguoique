@@ -1,0 +1,276 @@
+# KỊCH BẢN ANIME COMBAT 60S – CÔN VS DAO
+## Tên trận: PHÁ CỰ LY – THIẾT CÔN ĐỊNH THẮNG
+
+**Thời lượng:** 60 giây  
+**FPS:** 30  
+**Tổng frame:** 1.800  
+**Phong cách:** Anime kiếm hiệp hành động, tốc độ cao, hiệu ứng nguyên tố, va chạm có trọng lượng, slow motion điện ảnh.
+
+---
+
+# I. THIẾT KẾ NHÂN VẬT VÀ SÂN ĐẤU
+
+## Nhân vật A – Người dùng côn
+
+- Trang phục xanh đậm, dáng người chắc, trọng tâm thấp.
+- Vũ khí: côn dài, hai tay cầm, chiều dài khoảng 1,5 lần chiều cao nhân vật.
+- Tay phải giữ gần cuối côn, tay trái giữ ở khoảng 1/3 thân côn.
+- Phong cách: ít động tác thừa, đòn nặng, xoay hông và vai để truyền lực.
+- Sở trường: đá giữ cự ly, quét chân, xoay côn, phá thế áp sát, đẩy đối phương ra xa.
+- Hiệu ứng: ánh sáng xanh lam trắng, luồng khí xoáy quanh thân côn, vệt sáng dày và nặng.
+
+## Nhân vật B – Người dùng dao
+
+- Trang phục đỏ đen, dáng người nhẹ và linh hoạt.
+- Vũ khí: dao ngắn, cầm tay phải, lưỡi dao hướng chếch về phía trước.
+- Tay trái tự do để giữ thăng bằng, che chắn và hỗ trợ các động tác áp sát.
+- Phong cách: đổi hướng nhanh, hạ thấp trọng tâm, di chuyển ziczac, bật nhảy, xoay người.
+- Sở trường: áp sát, né côn, đâm nhanh trong các khoảng trống, khóa tay và đánh lừa hướng nhìn.
+- Hiệu ứng: ánh đỏ tím, vệt chuyển động mảnh, phân thân dư ảnh ngắn.
+
+**Lưu ý đạo diễn:** Đây là chiến đấu giả tưởng. Các động tác đâm, chém và khóa được thể hiện bằng hoạt hình cách điệu, không cần mô phỏng kỹ thuật gây thương tích ngoài đời.
+
+## Bố cục sân đấu
+
+- Sân đá cổ rộng, nền có bụi và lá khô.
+- Hai nhân vật đứng cách nhau khoảng 4,5 mét.
+- Nhân vật A ở bên trái khung hình, nhân vật B ở bên phải.
+- Camera ngang tầm hông, khung hình dọc 9:16.
+- Không đổi trục trái/phải tùy tiện, để khán giả luôn nhận biết được vị trí hai nhân vật.
+
+---
+
+# II. KỊCH BẢN THEO FRAME
+
+## PHẦN 1 – THĂM DÒ VÀ ĐOẠN ĐẦU ÁP SÁT
+### Frame 000–299 | 0–10 giây
+
+**Mục tiêu:** Giới thiệu hai phong cách đối lập. Dao chủ động áp sát, côn giữ khoảng cách và thử phản ứng.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 000–014 | Đứng chân trái trước, chân phải sau. Hai tay giữ côn ngang bụng, đầu côn hướng về B. | Đứng chân phải trước, đầu gối hơi chùng. Dao tay phải đặt sát hông, tay trái mở phía trước. | Camera từ từ tiến gần. Lá khô bay ngang. |
+| 015–029 | Hạ thấp trọng tâm, đầu côn hơi hạ xuống. Mắt nhìn thẳng B. | Nghiêng vai trái về trước, dao chuyển từ ngang hông lên trước ngực. | Cận cảnh hai vũ khí. |
+| 030–044 | Dịch chân trái sang trái, côn vẫn giữ ngang. | B bất ngờ lao chéo sang trái khung hình, thân người nghiêng thấp. | Camera tracking B, có dư ảnh đỏ. |
+| 045–059 | Xoay hông, đẩy đầu côn sang phải để chặn đường tiến. | B cúi đầu, thu vai, dao tay phải đưa ra trước theo đường chém giả lập. | Vệt sáng xanh và đỏ giao nhau. |
+| 060–074 | Lùi chân phải nửa bước, xoay cổ tay đưa côn về vị trí phòng thủ. | B lướt qua phía trước A, chân trái đặt xuống, xoay người chuẩn bị đổi hướng. | Camera pan theo hướng lướt. |
+| 075–089 | Dùng chân phải làm trụ, xoay thân, côn quét ngang trước bụng. | B nhảy lùi, co hai gối, dao thu sát ngực. | Vệt côn xanh rộng, gió cuốn lá. |
+| 090–104 | Kết thúc vòng quét, chân trái bước lên, đầu côn hướng về B. | B tiếp đất bằng chân phải trước, chân trái sau, lập tức hạ thấp người. | Camera rung nhẹ khi côn kết thúc đòn. |
+| 105–119 | Đẩy côn thẳng về phía trước, hai tay duỗi không khóa cứng khuỷu. | B nghiêng người né sang phải, vai trái hạ thấp. | Vệt sáng thẳng màu xanh. |
+| 120–134 | Thu côn về trước ngực, chuyển trọng tâm về chân sau. | B bật lên, xoay ngang người, chân phải co, chân trái duỗi. | Camera slow motion 0,2 giây. |
+| 135–149 | Xoay côn chéo lên trên để tạo hàng rào phòng thủ. | B bay ngang qua phía trước A, dao tay phải thu sát thân. | Lá cây bị luồng gió cuốn lên. |
+| 150–164 | Xoay vai, dùng thân côn chặn đường tiếp cận. | B đáp xuống chân trái, chân phải quét thấp trong một động tác giả lập. | Impact flash tại điểm côn và dao giao nhau. |
+| 165–179 | Nhấc chân trái né động tác thấp, côn giữ ngang. | B lập tức thu chân, xoay người đổi hướng, lao vào phía bên phải A. | Camera pan nhanh. |
+| 180–194 | Xoay hông, côn đánh vòng từ trái sang phải trước thân. | B cúi thấp, lướt dưới đường côn, tay trái chống nhẹ xuống đất để đổi hướng. | Motion blur mạnh. |
+| 195–209 | Bước lùi chân phải, đầu côn hướng xuống để chuẩn bị đòn kế. | B bật dậy ở bên hông A, dao tay phải đưa lên ngang vai. | Camera chuyển sang góc 3/4. |
+| 210–224 | Nâng côn đỡ đòn từ trên xuống. | B vung dao theo đường chém giả lập từ trên xuống. | Tia sáng đỏ xanh tóe ra. |
+| 225–239 | Hai tay giữ côn chắc, khuỷu tay hơi cong, thân người nghiêng chịu lực. | B tiếp tục xoay cổ tay, kết thúc động tác và rút dao về. | Slow motion tại điểm giao nhau. |
+| 240–254 | Đẩy côn bật vũ khí B ra khỏi vùng tiếp xúc, bước chân trái lên. | B bị đẩy lệch vai, lùi một bước, chân phải trượt trên nền. | Âm thanh kim loại vang. |
+| 255–269 | Giữ đầu côn ở giữa hai người, không đuổi theo. | B xoay dao một vòng nhỏ, hạ trọng tâm, chuẩn bị lao vào lần nữa. | Camera giữ khoảng cách rộng. |
+| 270–284 | Đưa chân phải lên trước, côn xoay ngang ở tầm ngực. | B chạy ziczac, thân người đổi hướng hai lần. | Dư ảnh đỏ ở hai vị trí. |
+| 285–299 | A xoay thân chuẩn bị cú quét rộng. | B lao thẳng vào, đầu thấp, dao thu sát người. | Cắt sang góc máy thấp. |
+
+## PHẦN 2 – DAO ÁP SÁT, CÔN BỊ ÉP PHÒNG THỦ
+### Frame 300–599 | 10–20 giây
+
+**Mục tiêu:** Cho B thể hiện tốc độ và sự nguy hiểm khi vào được bên trong tầm côn. A phải liên tục xoay côn để không bị bao vây.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 300–314 | Côn quét ngang từ phải sang trái. Chân trái làm trụ. | B hạ thấp đầu, trượt vào phía trong đường quét. | Vệt côn xanh lớn quét qua phía trên B. |
+| 315–329 | Thu côn về sát thân, xoay đầu côn xuống dưới. | B lướt sát bên hông A, dao tay phải đưa ngang trước người. | Camera xoay nhẹ theo B. |
+| 330–344 | Xoay vai trái ra sau, dùng thân côn chắn trước ngực. | B đổi chân trụ, xoay người thực hiện động tác chém giả lập ngang. | Tia sáng đỏ kéo thành đường cong. |
+| 345–359 | Lùi một bước, côn chặn ngang trước thân. | B tiếp tục đổi hướng, tay trái chạm vai A trong động tác khóa vị trí. | Camera cận cảnh thân trên. |
+| 360–374 | A xoay người, đưa côn lên cao tạo thế phòng thủ. | B bật nhảy, co gối, xoay người trên không. | Camera tilt lên. |
+| 375–389 | Côn dựng chéo trước mặt, hai tay tách rộng. | B tung cú đá ngang trên không, dao giữ sát thân. | Slow motion khi chân và côn giao nhau. |
+| 390–404 | A lùi chân phải, côn rung mạnh vì va chạm. | B tiếp đất chân phải, lăn vai qua trước để tiếp tục áp sát. | Bụi đất bùng nhẹ. |
+| 405–419 | A xoay côn quanh thân, đầu côn đi thành vòng cung. | B né vòng cung bằng cách nghiêng người và lùi chéo. | Vệt côn tạo vòng tròn xanh. |
+| 420–434 | A chuyển côn sang thế ngang trước ngực. | B giả vờ lao vào, sau đó đột ngột lùi nửa bước. | Camera giữ cả hai trong khung. |
+| 435–449 | A tiến một bước, côn đâm thẳng về phía trước theo kiểu hoạt hình. | B nghiêng thân né, đưa dao qua đường côn để tạo áp lực. | Motion trail đối nghịch. |
+| 450–464 | A thu côn nhanh, chân trái bước chéo ra ngoài. | B xoay cổ tay, đổi hướng dao và áp sát lần nữa. | Camera whip-pan. |
+| 465–479 | A nâng côn chắn trước vai phải. | B nhảy qua phần côn thấp, xoay người trên không. | Dư ảnh đỏ kép. |
+| 480–494 | A xoay hông, đưa đầu côn lên cao. | B thực hiện cú đá vòng ngang, sau đó thu chân lại. | Vệt chân màu đỏ tím. |
+| 495–509 | A đỡ bằng thân côn, lùi nửa bước. | B đáp xuống gần A hơn, dao tay phải thu sát hông. | Camera rung khi tiếp xúc. |
+| 510–524 | A bị ép lùi, côn giữ ngang trước ngực. | B tung chuỗi ba nhịp chém giả lập nhanh, mỗi nhịp đổi hướng cơ thể. | Ba vệt đỏ xuất hiện liên tiếp. |
+| 525–539 | A xoay côn liên tục tạo vòng chắn, hai chân giữ vững. | B đổi hướng tấn công nhưng không tìm được khoảng trống, phải bật lùi. | Slow motion 0,3 giây. |
+| 540–554 | A đẩy mạnh đầu côn về phía trước, chiếm lại không gian. | B bị ép lùi, chân trượt trên nền đá. | Shockwave xanh đẩy bụi về phía B. |
+| 555–569 | A bước lên, côn giữ chéo trước người. | B ném một ám khí phát sáng nhỏ theo đường cong hoạt hình. | Camera bắt vật thể bay. |
+| 570–584 | A xoay côn gạt vật thể sang bên. | B tận dụng khoảnh khắc đó lao thấp vào. | Ám khí phát sáng và nổ bụi nhỏ ở xa. |
+| 585–599 | A nhận ra B đã vào quá gần, thu côn sát thân và hạ trọng tâm. | B lao tới với ý định khóa vị trí cánh tay cầm côn. | Cắt cận cảnh hai nhân vật. |
+
+## PHẦN 3 – CÔN PHÁ THẾ, GIÀNH LẠI CỰ LY
+### Frame 600–899 | 20–30 giây
+
+**Mục tiêu:** A bắt đầu thay đổi chiến thuật. Không chỉ dùng côn để chặn, mà kết hợp bước chân, đá giữ khoảng cách và xoay côn để ép B rời khỏi vùng áp sát.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 600–614 | A xoay vai phải ra sau, côn dựng chéo sát thân. | B lao vào, thân người nghiêng thấp, tay trái đưa về trước. | Camera cận hai tay. |
+| 615–629 | A xoay hông, dùng thân côn tạo khoảng chắn trước ngực. | B đổi hướng sang trái, cố lách qua đầu côn. | Vệt xanh xoáy quanh côn. |
+| 630–644 | A bước chân phải sang ngang, giữ trục cơ thể ổn định. | B lướt ngang, dao tay phải đưa ra trước. | Camera tracking ngang. |
+| 645–659 | A đưa chân trái lên, thực hiện cú đá đẩy giả tưởng vào vùng thân giữa để tạo khoảng cách. | B bị đẩy lùi, thân ngả ra sau, chân rời đất trong khoảnh khắc. | Impact flash lớn. |
+| 660–674 | A thu chân về, lập tức đưa côn ngang trước ngực. | B bay lùi, xoay người để tiếp đất bằng hai chân. | Slow motion ở khoảnh khắc B rời đất. |
+| 675–689 | A tiến một bước, đầu côn hướng vào khoảng trống trước B. | B tiếp đất, trượt lùi hai bước. | Bụi đá trượt thành vệt. |
+| 690–704 | A xoay côn vòng thấp, kết thúc bằng thế ngang. | B nhảy lên né, co gối và xoay hông. | Camera tilt theo cú nhảy. |
+| 705–719 | A chuyển trọng tâm sang chân sau, côn hướng chéo lên. | B đang trên không, tung cú đá xuống theo đường chéo. | Vệt chân đỏ. |
+| 720–734 | A nâng côn đỡ, khuỷu tay cong, thân nghiêng chịu lực. | B chạm vào vùng côn, bị bật lệch sang bên. | Hit stop 3 frame. |
+| 735–749 | A xoay côn ra ngoài, tạo động tác phá thế. | B xoay ngang người, hai tay mở để giữ thăng bằng. | Camera xoay nhẹ. |
+| 750–764 | A xoay người, côn quét thành vòng rộng trước thân. | B bật lùi, đáp xuống ngoài tầm côn. | Vòng sáng xanh lan rộng. |
+| 765–779 | A tiến lên, hai tay giữ côn ở vị trí cân bằng. | B chạy vòng quanh A, đổi hướng liên tục. | Camera orbit khoảng 20 độ. |
+| 780–794 | A xoay thân theo hướng B, không để lộ lưng. | B ném hai ám khí sáng theo hai đường bay khác nhau. | Hai đường sáng đỏ xuất hiện. |
+| 795–809 | A xoay côn gạt vật thể thứ nhất, cúi người tránh vật thể thứ hai. | B lao theo sau ám khí, tận dụng màn bụi. | Vệt sáng và bụi che một phần khung. |
+| 810–824 | A bước lùi, đưa côn ngang chặn đường áp sát. | B xuất hiện từ màn bụi, đổi hướng lao sang bên phải A. | Camera whip-pan. |
+| 825–839 | A xoay côn theo hướng B, đầu côn đi sát trước thân. | B nhảy ngang, dao thu sát người, chân trái co. | Slow motion 0,2 giây. |
+| 840–854 | A chuyển côn xuống thấp, thực hiện động tác quét phá thế giả tưởng. | B mất điểm tựa trong khoảnh khắc, thân người nghiêng về trước. | Bụi bật khỏi nền đá. |
+| 855–869 | A lập tức xoay côn về ngang, chiếm lại khoảng trống. | B bật ngược ra xa, lộn một vòng trên không. | Camera follow B. |
+| 870–884 | A đứng vững, chân trái trước, côn hướng thẳng về B. | B tiếp đất bằng một chân, chống tay xuống đất rồi đứng lên. | Camera zoom out. |
+| 885–899 | A xoay côn một vòng, vào thế chuẩn bị đòn lớn. | B đứng xa, hạ thấp trọng tâm và chuẩn bị lao vào lần cuối. | Âm thanh trầm dần, nhạc tăng cao. |
+
+## PHẦN 4 – CAO TRÀO: DAO TẤN CÔNG LIÊN HOÀN
+### Frame 900–1199 | 30–40 giây
+
+**Mục tiêu:** B tung hết tốc độ, kết hợp dao, đá, nhảy và ám khí. A phải chịu áp lực lớn nhưng bắt đầu đọc được nhịp.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 900–914 | A đứng chân trái trước, côn chéo trước ngực. | B cúi thấp, chân sau đạp mạnh xuống đất. | Camera thấp, nhấn lực xuất phát. |
+| 915–929 | A đưa côn ngang sang phải. | B lao tới theo đường ziczac, đổi hướng hai lần. | Dư ảnh đỏ liên tục. |
+| 930–944 | A xoay thân theo B, đầu côn giữ trước mặt. | B giả vờ lao thẳng, bất ngờ nhảy chéo sang trái. | Camera whip-pan. |
+| 945–959 | A nâng côn đỡ đường chém giả lập. | B xoay người trên không, dao tạo vệt sáng vòng cung. | Vệt đỏ bao quanh nhân vật. |
+| 960–974 | A lùi chân phải, côn bị ép lệch. | B tiếp đất và lập tức chuyển sang động tác đá ngang. | Camera rung nhẹ. |
+| 975–989 | A xoay côn chặn cú đá, thân người nghiêng sang trái. | B thu chân, bật ngược lên, thực hiện động tác xoay trên không. | Slow motion 0,25 giây. |
+| 990–1004 | A hạ côn xuống thấp để giữ vùng trước thân. | B ném ám khí thứ ba, đồng thời lao sang bên còn lại. | Camera chuyển nét giữa vật thể và nhân vật. |
+| 1005–1019 | A xoay côn gạt ám khí, đầu côn vẽ đường sáng xanh. | B lướt vào từ góc khuất bên phải. | Vật thể phát sáng văng khỏi khung. |
+| 1020–1034 | A quay người, côn chắn trước vai. | B dừng đột ngột, hạ thấp thân và đổi hướng. | Hiệu ứng dư ảnh bị đứt đoạn. |
+| 1035–1049 | A dùng chân phải làm trụ, xoay toàn thân. | B tung cú đá vòng từ phía sau sang. | Camera orbit nhanh. |
+| 1050–1064 | A đỡ bằng thân côn, đầu côn rung mạnh. | B bị phản lực làm lệch hướng, xoay người lùi ra. | Hit stop 4 frame, ánh sáng bùng lên. |
+| 1065–1079 | A bước lên một bước lớn, côn hướng về B. | B lộn ngược ra sau, đáp xuống ở khoảng cách trung bình. | Camera zoom out. |
+| 1080–1094 | A xoay côn ngang một vòng rộng. | B nhảy cao qua đường quét, dao tay phải thu sát vai. | Vệt côn xanh cắt ngang khung. |
+| 1095–1109 | A nâng côn đón hướng đáp xuống. | B xoay người trên không, chân duỗi về trước. | Camera tilt lên rồi xuống. |
+| 1110–1124 | A đẩy côn ra trước, tạo lực đẩy giả tưởng. | B bị hất lệch, xoay người trên không. | Shockwave xanh lan ra. |
+| 1125–1139 | A thu côn về, hạ thấp trọng tâm. | B ném ám khí cuối cùng khi đang lùi. | Ám khí sáng đỏ bay qua tiền cảnh. |
+| 1140–1154 | A dùng côn gạt vật thể sang bên, mắt vẫn hướng về B. | B lao thẳng vào từ phía sau vật thể. | Camera chuyển từ ám khí về B. |
+| 1155–1169 | A xoay côn ngang, giữ khoảng cách. | B lách qua đầu côn, tiến vào gần hơn. | Motion blur. |
+| 1170–1184 | A bị ép lùi, chân phải trượt trên đá. | B tung cú đá mạnh, sau đó thu chân để tiếp tục áp sát. | Camera rung, bụi đá bắn lên. |
+| 1185–1199 | A chống chân trái, côn dựng chéo trước thân, giữ vững. | B dừng ở tư thế thấp, dao hướng xuống, chuẩn bị đòn quyết định. | Nhạc ngắt đột ngột. |
+
+## PHẦN 5 – CÔN ĐỌC NHỊP, PHÁ THẾ QUYẾT ĐỊNH
+### Frame 1200–1499 | 40–50 giây
+
+**Mục tiêu:** A không còn đuổi theo B. A giữ nguyên cự ly, chờ B tự tiến vào khoảng kiểm soát. Đây là bước chuyển từ bị động sang chủ động.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 1200–1214 | A đứng thấp, côn ngang bụng, mắt theo dõi vai và hông B. | B hạ đầu, chân sau đạp mạnh, lao vào. | Camera cận mắt A. |
+| 1215–1229 | A không ra đòn, chỉ lùi nửa bước và xoay côn theo thân. | B tung chuỗi hai động tác chém giả lập liên tiếp. | Hai vệt đỏ liên tiếp. |
+| 1230–1244 | A nghiêng người né, côn vẫn nằm giữa hai người. | B đổi tay giữ thăng bằng, chân trái bước chéo. | Camera tracking ngang. |
+| 1245–1259 | A xoay côn lên cao, tạo khoảng chắn. | B bật nhảy, thực hiện cú đá ngang. | Slow motion khi chân tiếp xúc côn. |
+| 1260–1274 | A dùng thân côn đẩy chân B lệch khỏi hướng tiến. | B xoay người mất thăng bằng trong không trung. | Vòng sáng xanh. |
+| 1275–1289 | A bước chân phải lên, côn hạ thấp. | B tiếp đất một chân, thân nghiêng và tay trái chạm đất. | Bụi nhỏ. |
+| 1290–1304 | A xoay côn thấp theo một vòng ngang. | B bật nhảy tránh, co gối. | Camera tilt xuống rồi lên. |
+| 1305–1319 | A kết thúc vòng xoay, đưa côn lên ngang ngực. | B đang trên không, cố đổi hướng lao vào lần nữa. | Dư ảnh đỏ. |
+| 1320–1334 | A tiến nửa bước, đầu côn hướng vào vùng trống trước B. | B bị chặn đường tiến, phải xoay người sang bên. | Camera giữ cả hai. |
+| 1335–1349 | A xoay hông, thực hiện cú đá đẩy mạnh bằng chân trước. | B bị hất lùi, hai chân rời đất. | Impact flash trắng xanh. |
+| 1350–1364 | A thu chân, côn đưa về tư thế cân bằng. | B bay lùi, lưng hướng xuống, tay mở để giữ thăng bằng. | Slow motion 0,3 giây. |
+| 1365–1379 | A bước lên, xoay côn một vòng lớn. | B xoay ngang người, cố đáp xuống bằng chân. | Camera orbit nhẹ. |
+| 1380–1394 | A đưa côn ngang, giữ đường tiến của B. | B tiếp đất, lao vào bằng cú lướt cuối cùng. | Vệt đỏ kéo dài. |
+| 1395–1409 | A xoay côn dọc, đầu côn hướng lên. | B giả đòn cao rồi đổi hướng thấp. | Camera cận chân. |
+| 1410–1424 | A xoay côn xuống thấp, phá nhịp chuyển động của B. | B bị chệch trục, thân người nghiêng sang phải. | Hiệu ứng đường chuyển động đột ngột gãy. |
+| 1425–1439 | A xoay người, côn quét ngang thành vòng cung rộng. | B bị đẩy bật ra xa khỏi vùng cự ly gần. | Shockwave xanh đẩy lá và bụi. |
+| 1440–1454 | A giữ côn ngang trước thân, chân trước bước lên. | B xoay người trên không, đáp xuống xa hơn. | Camera zoom out. |
+| 1455–1469 | A hạ đầu côn xuống, tạo thế chuẩn bị đòn kết thúc. | B chống một tay xuống nền, đứng dậy khó khăn. | Nhạc tăng cao. |
+| 1470–1484 | A xoay côn một vòng chậm, ánh sáng xanh bắt đầu tích tụ. | B nắm dao, chạy thẳng về phía A. | Camera tiến gần hai nhân vật. |
+| 1485–1499 | A đứng vững, hai chân mở rộng, côn giữ ngang trước ngực. | B lao tới hết tốc lực, thân nghiêng về trước. | Slow motion bắt đầu. |
+
+## PHẦN 6 – FINAL STRIKE: CÔN THẮNG
+### Frame 1500–1799 | 50–60 giây
+
+**Mục tiêu:** Đòn kết thúc phải có cảm giác A đã đọc được toàn bộ nhịp đánh của B. Không phải thắng nhờ sức mạnh đơn thuần, mà nhờ giữ cự ly, phá thế và tung đúng thời điểm.
+
+| Frame | Nhân vật A – Côn | Nhân vật B – Dao | Camera / hiệu ứng |
+|---|---|---|---|
+| 1500–1514 | A đứng yên, chỉ xoay nhẹ đầu côn, mắt theo hướng lao tới. | B lao thẳng vào, chân phải trước, dao tay phải đưa ra trước. | Camera slow motion 50%. |
+| 1515–1529 | A xoay thân sang trái, côn đưa chéo xuống. | B đổi hướng chém giả lập từ trên xuống. | Vệt đỏ kéo dài. |
+| 1530–1544 | A dùng thân côn đỡ và chuyển hướng đường chém sang bên. | B bị lệch vai, bước chân phải vượt quá trọng tâm. | Hit stop 3 frame. |
+| 1545–1559 | A xoay cổ tay, đầu côn chuyển ngang trước thân. | B cố thu người, đổi hướng tiếp cận lần nữa. | Camera close-up vũ khí. |
+| 1560–1574 | A dùng chân trái làm trụ, xoay hông, thực hiện cú quét côn rộng. | B bị đẩy bật ra khỏi tầm gần. | Vòng sáng xanh lan mạnh. |
+| 1575–1589 | A bước lên, côn kéo về sau, toàn thân vào thế chuẩn bị. | B bay lùi, xoay người trên không. | Camera tracking B. |
+| 1590–1604 | A bật nhảy lên, côn giữ chéo phía sau vai. | B cố xoay người lấy lại tư thế giữa không trung. | Camera tilt lên. |
+| 1605–1619 | A xoay người trên không, côn tạo vòng sáng xanh lớn. | B đưa dao lên chắn theo phản xạ. | Slow motion, nền tối nhẹ. |
+| 1620–1634 | A đưa côn xuống theo một đường chéo lớn, dừng tại vùng va chạm giả tưởng. | B bị đẩy bật ra, dao phát sáng rồi biến mất khỏi tay trong hiệu ứng hoạt hình. | Flash trắng xanh, hit stop 5 frame. |
+| 1635–1649 | A tiếp tục xoay người, chân phải chuẩn bị tiếp đất. | B bay về phía sau, cơ thể xoay theo quỹ đạo rộng. | Camera follow B, motion blur. |
+| 1650–1664 | A đáp xuống nền đá, một chân trước một chân sau, côn chống chéo xuống đất. | B va xuống nền ở khoảng cách xa, bụi đá bùng lên. | Shockwave tròn, camera rung mạnh. |
+| 1665–1679 | A giữ tư thế, không đuổi theo, ánh sáng xanh quanh côn dần tắt. | B nằm trong vùng bụi, chuyển động nhẹ rồi chống tay ngồi dậy. | Nhạc giảm, âm thanh bụi rơi. |
+| 1680–1694 | A từ từ nâng côn khỏi mặt đất, đầu côn hướng xuống. | B cố đứng lên nhưng khuỵu một gối, dao nằm cách xa. | Camera cận B. |
+| 1695–1709 | A xoay côn một vòng nhỏ rồi thu về bên phải thân. | B nhìn A, nhận ra không thể tiếp tục áp sát. | Camera chuyển sang góc rộng. |
+| 1710–1724 | A bước một bước về trước, côn giữ ngang, tư thế vững. | B cúi đầu, một tay chống nền, tay còn lại buông lỏng. | Lá khô rơi chậm. |
+| 1725–1739 | A hạ côn, đứng thẳng người. | B ngồi xuống, trận đấu kết thúc. | Ánh sáng xanh tắt dần. |
+| 1740–1754 | A quay lưng nhẹ, côn đặt dọc bên hông. | B vẫn ở phía sau trong tư thế kiệt sức. | Camera dolly out. |
+| 1755–1769 | A bước về phía trước, bóng đổ dài trên nền đá. | B không còn đuổi theo. | Gió thổi lá trúc qua sân. |
+| 1770–1784 | A dừng lại, côn đặt ngang sau vai. | B cúi đầu, khung hình giữ khoảng cách hai người. | Nhạc kết thúc cao trào. |
+| 1785–1799 | A đứng ở tiền cảnh, côn phát sáng nhẹ một lần rồi tắt. | B ở hậu cảnh, không còn tư thế chiến đấu. | Camera zoom out, fade to black. |
+
+---
+
+# III. ĐẠO DIỄN HIỆU ỨNG ANIME
+
+## 1. Hiệu ứng vũ khí
+
+**Côn – màu xanh lam trắng**
+- Vệt sáng dày, kéo dài theo quỹ đạo đầu côn.
+- Khi xoay côn tạo thành vòng tròn hoặc cung tròn.
+- Đòn nặng tạo sóng khí ép bụi và lá bay ra ngoài.
+- Khi chặn đòn, ánh sáng tập trung tại điểm tiếp xúc.
+- Khi phá thế, đường sáng có cảm giác nặng, rộng, dứt khoát.
+
+**Dao – màu đỏ tím**
+- Vệt sáng mảnh, nhanh, sắc.
+- Các động tác đổi hướng để lại dư ảnh ngắn.
+- Khi bay tạo đường cong đỏ phía sau.
+- Ám khí có đuôi sáng, phát sáng nhẹ rồi tan khi va vào vật thể.
+- Khi đổi hướng đột ngột, dư ảnh bị kéo dài rồi biến mất.
+
+## 2. Slow motion và hit stop
+
+Không bật slow motion liên tục. Chỉ sử dụng ở các khoảnh khắc:
+
+| Frame | Hiệu ứng |
+|---|---|
+| 135–149 | B bay qua đường côn, slow motion ngắn. |
+| 375–389 | Cú đá trên không va vào thế côn. |
+| 525–539 | Côn xoay tạo vòng chắn, slow motion. |
+| 720–734 | Côn đỡ cú đá, hit stop 3 frame. |
+| 975–989 | B xoay người trên không, slow motion. |
+| 1050–1064 | Va chạm nặng giữa côn và chân B. |
+| 1260–1274 | B bị phá thế giữa không trung. |
+| 1350–1364 | Cú đá đẩy B bay lùi. |
+| 1500–1544 | Đoạn mở đầu đòn kết thúc. |
+| 1605–1634 | Đòn kết thúc trên không, slow motion và hit stop. |
+| 1650–1664 | B va đất, camera shake và shockwave. |
+
+## 3. Hiệu ứng môi trường
+
+- Côn quét ngang làm lá khô bay thành đường vòng cung.
+- Bước chân mạnh tạo bụi nhỏ dưới chân.
+- Cú đẩy mạnh làm bụi bay về phía đối thủ.
+- Ám khí bay qua tiền cảnh để tạo chiều sâu.
+- Các cú tiếp đất tạo vòng bụi lan ra.
+- Thân trúc hoặc cành cây rung khi luồng gió đi qua.
+- Đòn kết thúc làm các viên đá nhỏ bật lên, không cần phá hủy toàn bộ sân đấu.
+
+## 4. Âm thanh
+
+- Côn xoay: tiếng gió trầm, có độ nặng.
+- Dao vung: tiếng xé gió ngắn, cao.
+- Côn đỡ dao: tiếng kim loại va chạm.
+- Đá trúng thế côn: tiếng va đập trầm.
+- Ám khí: tiếng rít ngắn.
+- Đòn kết thúc: ngắt nhạc 0,1 giây trước va chạm, sau đó là tiếng nổ trầm và dư âm.
+
+---
+
+# IV. YÊU CẦU CHO CODEX VÀ HTML ENGINE
+
+## 1. Hệ thống chuyển động
+
+Gi

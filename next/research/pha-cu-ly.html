@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phá Cự Ly · Bàn duyệt phim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#303943;--muted:#aabac8;--mint:#91ebca}
+body{margin:0 auto;color:#ecf3fa;background:#0f141a;font:15px/1.5 system-ui,sans-serif;max-width:1480px;padding:20px 3vw}
+header,.bar,.filters,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)}
+strong,h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}h2{font-size:18px}
+small,footer,.quiet{color:var(--muted);font-size:13px}
+a{color:var(--mint);text-underline-offset:3px}
+button,input,select{font:inherit;border:1px solid #405061;border-radius:8px;background:#19212b;color:inherit;padding:8px 12px;cursor:pointer}
+input{min-width:130px;flex:1;cursor:text}
+button:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+button:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:minmax(270px,28%) minmax(300px,1fr) minmax(280px,29%);gap:22px;margin:22px 0}
+section,aside{min-width:0}
+video{background:#05080c;width:100%;max-height:58vh;display:block;border-radius:8px;margin:10px auto;aspect-ratio:9/16}
+#short{color:var(--mint);width:100%;margin-top:12px}
+#list{overflow:auto;height:63vh;border-block:1px solid var(--line);margin-top:12px;scrollbar-width:thin}
+#list button{width:100%;display:block;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:11px;background:none}
+#list button[aria-pressed=true]{background:#213033;box-shadow:inset 3px 0 var(--mint)}
+#list small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
+#list b{font:13px ui-monospace,monospace;display:inline-block;min-width:62px}
+[data-kind=X],#issues{color:#ffa195}
+[data-kind=M]{color:#a7c4fb}
+[data-kind=T]{color:#ffd484}
+[data-kind=D]{color:#d2bcff}
+[data-kind=Y],#count{color:var(--mint)}
+#info{overflow-wrap:anywhere}
+#info p{margin:.4em 0 .9em}
+#info article{background:#19222c;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+#info article p:last-child{margin-bottom:0}
+#info label{display:block;font-size:13px;font-weight:650;color:var(--muted)}
+#info .blue{color:#83bdff}#info .red{color:#ff93a3}
+#issues{white-space:pre-line;font-size:14px}
+#events,#poses,#clock{font:13px/1.65 ui-monospace,monospace;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1020px){main{grid-template-columns:minmax(260px,36%) 1fr}aside{grid-column:1/-1}#list{height:38vh}}
+@media(max-width:660px){main{display:block;margin:14px 0}#info,aside{margin-top:18px}video{max-height:40vh}body{padding:15px}.bar{gap:6px}button,select{padding:7px 9px}}
+</style>
+<header>
+<div><small>STICKMAN NEXT　/　DUYỆT KỊCH BẢN</small><h1>Phá Cự Ly</h1></div>
+<nav><a href="PHA_CU_LY.md">Tổng hợp</a><a href="PHA_CU_LY_BIEN_KICH.md">Biên kịch</a><a href="PHA_CU_LY_DAO_DIEN.md">Đạo diễn</a></nav>
+</header>
+<main>
+<section>
+<div class="bar"><strong id="cut">Bản dài · 60 giây</strong><span id="clock"></span></div>
+<video id="movie" playsinline controls preload="auto" src="../out/Pha-Cu-Ly.mp4"></video>
+<p id="missing" class="quiet" hidden>Chưa mở được MP4 trong next/out. Bảng đối chiếu vẫn dùng được.</p>
+<div class="bar">
+<button id="back" aria-label="Lùi một khung">−1</button><button id="play">Xem đoạn</button><button id="forward" aria-label="Tiến một khung">+1</button>
+<select id="speed" aria-label="Tốc độ phát"><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option></select>
+</div>
+<button id="short" hidden></button>
+</section>
+<section id="info">
+<div class="bar"><button id="prev" aria-label="Mốc trước">‹</button><h2 id="range"></h2><button id="next" aria-label="Mốc sau">›</button></div>
+<p id="act" class="quiet"></p>
+<article>
+<label class="blue">A · Côn</label><p id="roleA"></p>
+<label class="red">B · Dao</label><p id="roleB"></p>
+<label>Máy quay và hiệu ứng gốc</label><p id="camera"></p>
+</article>
+<strong id="kind"></strong><p id="note"></p>
+<p id="issues"></p>
+<details open><summary>Nhật ký bản dài</summary><p id="events"></p><p id="poses"></p><small>Dáng thân chính A/B và khoảng cách hai gốc, tính bằng px. Lớp tay và nét mặt có thể diễn riêng.</small></details>
+</section>
+<aside>
+<div class="filters">
+<select id="part" aria-label="Hồi"><option value="">Cả sáu hồi</option></select>
+<select id="filter" aria-label="Phân loại"><option value="">Mọi nhận xét</option></select>
+<input id="search" type="search" aria-label="Tìm kiếm" placeholder="Khung, động tác, từ khóa…">
+<span id="count" aria-live="polite"></span>
+</div>
+<div id="list" aria-label="Mốc kịch bản"></div>
+</aside>
+</main>
+<footer>Ngày duyệt 13/12/2026 · 30 hình/giây · Mỗi hàng dài 0,5 giây. Phân loại theo tình tiết chính của bản dài. Nút xem bản thử mở cảnh tương ứng trên đồng hồ riêng, phần nhận xét vẫn nói về bản dài. Dấu ⚠ chỉ kết quả mô phỏng khác lệnh JSON. Chọn “Xem đoạn” để xem cả ngữ cảnh trước và sau mốc.</footer>
+<script src="pha-cu-ly-data.js"></script>
+<script src="pha-cu-ly.js"></script>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickman Next · Sinh phim từ kịch bản</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="left">
+    <div class="brand">
+      <div class="logo"><b>STICKMAN</b> <i>SHORTS</i> ENGINE</div>
+      <div class="ver">NEXT · 9:16</div>
+    </div>
+
+    <details class="help" id="writer">
+      <summary>Biên kịch &amp; đạo diễn · Next</summary>
+      <label class="lbl" for="story">Kịch bản tiếng Việt</label>
+      <textarea id="story" spellcheck="false" rows="11" placeholder="Nhập kịch bản hoặc mở tệp .txt"></textarea>
+      <div class="row">
+        <input type="file" id="storyFile" accept=".txt,.md,.json" hidden>
+        <button id="storyOpen" title="Kịch bản TXT, bảng Markdown hoặc JSON">Mở tệp</button>
+        <button id="storyPlay">Xem thử</button>
+        <button id="storyRender" class="primary">Sinh phim MP4</button>
+      </div>
+      <div id="storyResult" class="status" role="status"></div>
+      <details id="reviewPanel" hidden><summary id="reviewTitle">Duyệt kịch bản</summary>
+        <div class="row"><button id="reviewOnly">Chỉ cảnh cần xem</button><button id="reviewSave">Lưu báo cáo</button></div>
+        <div id="reviewRows"></div>
+      </details>
+      <details><summary>Nhịp phim và góc máy</summary>
+        <button id="storySave">Lưu JSON</button>
+        <ol id="shotList"></ol>
+      </details>
+      <details><summary>Động tác mở rộng</summary><ul id="motionList"></ul></details>
+    </details>
+
+    <section id="library">
+      <span class="lbl">Phim đã dựng</span>
+      <div class="presets" id="myScripts"></div>
+    </section>
+
+    <div class="row">
+      <button id="btnPause" class="primary">⏸ Pause</button>
+      <button id="btnRestart" title="Về 0s">⟲ Từ đầu</button>
+    </div>
+
+    <section class="timeline">
+      <div class="time"><span id="tCur">0.00s</span><span id="tTot">/ 0.00s</span></div>
+      <input type="range" id="scrub" min="0" max="6" step="0.0166667" value="0">
+    </section>
+
+    <div class="row opts">
+      <label><input type="checkbox" id="optLoop" checked> Lặp</label>
+      <label>Tốc độ
+        <select id="optSpeed">
+          <option value="0.1">0.1×</option>
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optSound" checked> 🔊</label>
+      <input type="range" id="optVol" min="0" max="1" step="0.05" value="0.8" class="vol" title="Âm lượng">
+    </div>
+
+    <div id="status" class="status"></div>
+    <details class="help" id="manual"><summary>Dựng thủ công · Studio</summary><section id="studio"></section></details>
+
+    <details class="help tools" id="inkPanel">
+      <summary>Diễn hoạt 2D · Dáng và đạo cụ</summary>
+      <div class="tools-body">
+        <select id="inkClip" aria-label="Động tác 2D"></select>
+        <label class="mini">Độ phóng đại <input id="inkAmount" type="range" min="0" max="125" value="100" step="5"><output id="inkValue">100%</output></label>
+        <div class="row">
+          <select id="inkRelic" aria-label="Đạo cụ ánh sáng" class="move-sel">
+            <option value="auto">Theo động tác</option>
+            <option value="moon">Trăng non</option>
+            <option value="star">Tinh cầu</option>
+            <option value="plain">Tay không</option>
+          </select>
+          <label class="mini"><input type="checkbox" id="inkProof"> Bóng đen</label>
+        </div>
+        <div class="row">
+          <button id="inkPlay" class="primary">▶ Xem</button>
+          <button id="inkPeak">Dáng chính</button>
+          <button id="inkMovie">Cả phim</button>
+        </div>
+      </div>
+    </details>
+
+    <section class="export">
+      <span class="lbl">Xuất video</span>
+      <div class="row">
+        <button id="btnExport" class="export-btn">⬇ Xuất MP4</button>
+        <select id="optBitrate" title="Chất lượng">
+          <option value="8000000">8 Mbps</option>
+          <option value="16000000" selected>16 Mbps</option>
+          <option value="30000000">30 Mbps</option>
+        </select>
+        <label class="mini" title="Vừa xuất vừa nghe qua loa"><input type="checkbox" id="optMonitor" checked> nghe khi xuất</label>
+      </div>
+      <div class="progress"><div id="expBar"></div></div>
+      <div id="expInfo" class="status"></div>
+    </section>
+
+    <details class="help tools">
+      <summary>Công cụ nâng cao</summary>
+      <div class="tools-body">
+        <span class="lbl">Thử 1 chiêu</span>
+        <div class="row">
+          <select id="moveSel" class="move-sel"></select>
+          <button id="btnTry">▶ Thử</button>
+        </div>
+        <span class="lbl">Mocap (video gốc / CMU) · <a href="tools/motion-browser.html" target="_blank" style="color:var(--accent)">mở Motion Browser ↗</a></span>
+        <div class="row">
+          <select id="mcSrc"><option value="both">Cả hai</option><option value="blue">Xanh</option><option value="orange">Cam</option></select>
+          <label class="mini">từ <input id="mcFrom" type="number" step="0.1" value="0" class="num"></label>
+          <label class="mini">đến <input id="mcTo" type="number" step="0.1" value="6" class="num"></label>
+          <button id="btnMocap">▶ Xem</button>
+        </div>
+        <span class="lbl">Kịch bản JSON (dán / sửa tay)</span>
+        <textarea id="script" spellcheck="false" class="json"></textarea>
+        <div class="row">
+          <button id="btnLoad">▶ Chạy JSON</button>
+          <label class="mini"><input type="checkbox" id="optDebug"> khung xương</label>
+          <label class="mini"><input type="checkbox" id="optCDebug"> va chạm</label>
+          <label class="mini"><input type="checkbox" id="optRefl" checked> phản chiếu</label>
+        </div>
+        <div class="hint">Phím: Space dừng/chạy · ←/→ từng frame khi dừng</div>
+      </div>
+    </details>
+  </aside>
+
+  <main class="right" id="stage">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="badge">1080×1920 · 60 FPS fixed</div>
+  </main>
+</div>
+
+<script src="js/math.js"></script>
+<script src="js/stickman.js"></script>
+<script src="js/mocap.js"></script>
+<script src="js/mocap_bvh.js"></script>
+<script src="js/motion_packs.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/landscape.js"></script>
+<script src="js/audio_samples.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/director.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/scripts.js"></script>
+<script src="js/combat/spatial.js"></script>
+<script src="js/combat/hit.js"></script>
+<script src="js/combat/contacts.js"></script>
+<script src="js/combat/grapple.js"></script>
+<script src="js/combat/physics.js"></script>
+<script src="js/combat/timeline.js"></script>
+<script src="js/combat/library.js"></script>
+<script src="js/combat/takedowns.js"></script>
+<script src="js/combat/weapons.js"></script>
+<script src="js/combat/duel.js"></script>
+<script src="js/combat/choreography.js"></script>
+<script src="js/acting.js"></script>
+<script src="js/combat/techlib.js"></script>
+<script src="js/combat/tests.js"></script>
+<script src="js/combat/acceptance.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/motioncast.js"></script>
+<script src="js/filmblocks.js"></script>
+<script src="js/framewriter.js"></script>
+<script src="js/frameboard.js"></script>
+<script src="js/screenwriter.js"></script>
+<script src="js/duelstory.js"></script>
+<script src="js/screenplay.js"></script>
+<script src="js/main.js"></script>
+<script src="js/studiopanel.js"></script>
+<script src="js/storyinput.js"></script>
+<script src="js/inkpanel.js"></script>
+<script src="js/techbrowser.js"></script>
+</body>
+</html>

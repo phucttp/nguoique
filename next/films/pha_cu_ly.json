@@ -1,0 +1,150 @@
+{
+  "title": "PHÁ CỰ LY",
+  "subtitle": "THIẾT CÔN ĐỊNH THẮNG",
+  "duration": 56.183333333,
+  "fps": 30,
+  "titleFor": 1.15,
+  "scene": "bamboo",
+  "landscape": "court",
+  "combat": "v2",
+  "physics": "cinematic",
+  "pace": "duel",
+  "soft": true,
+  "fadeAt": 59.46,
+  "music": {
+    "bpm": 132,
+    "acts": [
+      {
+        "t": 0,
+        "lvl": 0
+      },
+      {
+        "t": 1,
+        "lvl": 1
+      },
+      {
+        "t": 10,
+        "lvl": 2
+      },
+      {
+        "t": 30,
+        "lvl": 3
+      },
+      {
+        "t": 40,
+        "lvl": 2
+      },
+      {
+        "t": 50,
+        "lvl": 3
+      },
+      {
+        "t": 53.96,
+        "lvl": 0
+      },
+      {
+        "t": 54.45,
+        "lvl": 3
+      },
+      {
+        "t": 56.5,
+        "lvl": 1
+      },
+      {
+        "t": 59.35,
+        "lvl": 0
+      }
+    ],
+    "end": 60
+  },
+  "actors": [
+    {
+      "id": "a",
+      "x": 184,
+      "y": 1400,
+      "weapon": "staff",
+      "color": "#459dff",
+      "style": "brawler"
+    },
+    {
+      "id": "b",
+      "x": 896,
+      "y": 1400,
+      "weapon": "knife",
+      "color": "#ff4368",
+      "style": "blade"
+    }
+  ],
+  "events": [
+    {"t":0,"actor":"a","with":"b","action":"exchange","beats":[
+      {"by":"a","do":"idle","atVideo":0.08,"cam":"stage","music":0,"after":"land"},
+      {"by":"b","do":"run","gap":320,"atVideo":1,"cam":"pair","music":1},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium","after":"end"},
+      {"by":"a","do":"sSwing","hit":"jump","strength":"medium","cam":"stage"},
+      {"by":"a","do":"sThrust","hit":"slip","strength":"medium"},
+      {"by":"b","do":"crossOver","height":260,"cam":"rise","atVideo":4},
+      {"by":"b","do":"slowmo","with":true,"duration":0.12,"scale":0.5},
+      {"by":"b","do":"nRising","hit":"block","strength":"medium","after":"land","cam":"pair"},
+      {"by":"a","do":"sSwing","hit":"block","strength":"medium","atVideo":7.2},
+      {"by":"b","do":"nBackSlash","hit":"block","strength":"medium","atVideo":8.35},
+
+      {"by":"b","do":"idle","atVideo":10,"cam":"pair","music":2,"after":"land"},
+      {"by":"b","do":"nRising","hit":"body","strength":"medium"},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium"},
+      {"by":"b","do":"nStab","hit":"backstep","strength":"medium"},
+      {"by":"b","do":"flyingKick","after":"land","hit":"block","cam":"rise","atVideo":12.5},
+      {"by":"b","do":"slowmo","with":true,"duration":0.12,"scale":0.5},
+      {"by":"b","do":"nBackSlash","hit":"block","strength":"medium","after":"land"},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium"},
+      {"by":"b","do":"nRising","hit":"block","strength":"medium"},
+      {"by":"b","do":"throwBlade","spark":true,"after":"contact","cam":"stage","atVideo":17.4},
+      {"by":"a","do":"sGuard","with":true,"duration":1},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium","atVideo":19},
+
+      {"by":"a","do":"idle","atVideo":20,"cam":"pair","music":2,"after":"land"},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium"},
+      {"by":"a","do":"sideKick","hit":"chest","strength":"heavy","react":"airKnockback","cam":"stage","atVideo":21.5},
+      {"by":"a","do":"slowmo","with":true,"duration":0.12,"scale":0.5},
+      {"by":"a","do":"sSweepLow","hit":"jump","strength":"medium","after":"land","atVideo":23.3},
+      {"by":"b","do":"flyingKick","hit":"block","strength":"medium","after":"land","cam":"rise","atVideo":24.25,"hitstop":6},
+      {"by":"b","do":"throwBlade","spark":true,"after":"free","cam":"stage","atVideo":26},
+      {"by":"b","do":"throwBlade","spark":true,"after":"free","cam":"stage","with":true,"arc":670,"speed":1100},
+      {"by":"a","do":"sGuard","with":true,"duration":1},
+      {"by":"b","do":"crossOver","height":305,"cam":"rise","atVideo":27.45},
+      {"by":"a","do":"sSwing","hit":"backstep","strength":"medium","after":"land","atVideo":28.7},
+
+      {"by":"b","do":"idle","atVideo":30,"cam":"stage","music":3,"after":"land"},
+      {"by":"b","do":"run","gap":300},
+      {"by":"b","do":"nRising","hit":"block","strength":"medium","after":"end","cam":"pair"},
+      {"by":"b","do":"roundKick","hit":"block","strength":"medium"},
+      {"by":"b","do":"throwBlade","spark":true,"after":"free","cam":"stage","atVideo":33},
+      {"by":"a","do":"sGuard","with":true,"duration":1.05},
+      {"by":"b","do":"spinHeelKick","hit":"block","strength":"medium","atVideo":34.4},
+      {"by":"b","do":"cmu_backflip","after":"free","cam":"rise","travel":0.23,"atVideo":35.1},
+      {"by":"a","do":"sSwing","hit":"jump","strength":"medium","after":"end","atVideo":36.5},
+      {"by":"b","do":"throwBlade","spark":true,"after":"free","cam":"stage","atVideo":37.65},
+      {"by":"a","do":"sGuard","with":true,"duration":0.85},
+      {"by":"b","do":"sideKick","hit":"chest","strength":"medium","atVideo":39},
+
+      {"by":"a","do":"idle","atVideo":40,"cam":"stage","music":2,"after":"land"},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium"},
+      {"by":"b","do":"nBackSlash","hit":"slip","strength":"medium"},
+      {"by":"b","do":"flyingKick","hit":"block","strength":"medium","atVideo":41.55,"cam":"rise","after":"land"},
+      {"by":"a","do":"sSweepLow","hit":"jump","strength":"medium","after":"land","atVideo":43},
+      {"by":"a","do":"sideKick","hit":"chest","strength":"heavy","atVideo":44.5,"react":"airKnockback","cam":"stage"},
+      {"by":"a","do":"slowmo","with":true,"duration":0.12,"scale":0.5},
+      {"by":"b","do":"nStab","hit":"block","strength":"medium","atVideo":46,"after":"land","cam":"pair"},
+      {"by":"a","do":"sSwing","hit":"backstep","strength":"medium","atVideo":47.2},
+      {"by":"a","do":"idle","atVideo":49,"cam":"stage","music":1,"after":"land"},
+
+      {"by":"b","do":"run","gap":300,"atVideo":50,"cam":"stage","music":3},
+      {"by":"b","do":"slowmo","with":true,"duration":0.28,"scale":0.5},
+      {"by":"b","do":"nSlash","hit":"block","strength":"medium","after":"end","hitstop":6,"cam":"pair"},
+      {"by":"a","do":"sSwing","hit":"backstep","strength":"medium","atVideo":52,"cam":"stage"},
+      {"by":"b","do":"jump","height":320,"duration":0.68,"cam":"rise","after":"free","atVideo":53.1},
+      {"by":"a","do":"sStrikeOver","hit":"chest","expect":"hit","strength":"heavy","atVideo":54.05,"after":"land","cam":"pair","down":true,"big":true,"special":true,"hitstop":10},
+      {"by":"a","do":"slowmo","with":true,"duration":0.25,"scale":0.5},
+      {"by":"a","do":"ko","atVideo":56.5,"after":"land","quiet":true,"music":0,"maxWait":4}
+    ]}
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "title": "PHÁ CỰ LY",
+  "subtitle": "BA ĐOẠN THỬ VŨ ĐẠO",
+  "duration": 14.700000000,
+  "fps": 30,
+  "titleFor": 1.15,
+  "scene": "bamboo",
+  "landscape": "court",
+  "combat": "v2",
+  "physics": "cinematic",
+  "pace": "duel",
+  "soft": true,
+  "fadeAt": 15.45,
+  "music": {
+    "bpm": 132,
+    "acts": [
+      {
+        "t": 0,
+        "lvl": 1
+      },
+      {
+        "t": 5,
+        "lvl": 2
+      },
+      {
+        "t": 10,
+        "lvl": 3
+      },
+      {
+        "t": 11.61,
+        "lvl": 0
+      },
+      {
+        "t": 12.1,
+        "lvl": 1
+      },
+      {
+        "t": 14.15,
+        "lvl": 0
+      }
+    ],
+    "end": 16
+  },
+  "actors": [
+    {
+      "id": "a",
+      "x": 265,
+      "y": 1400,
+      "weapon": "staff",
+      "color": "#459dff",
+      "style": "brawler"
+    },
+    {
+      "id": "b",
+      "x": 855,
+      "y": 1400,
+      "weapon": "knife",
+      "color": "#ff4368",
+      "style": "blade"
+    }
+  ],
+  "events": [
+    {"t":0,"actor":"a","with":"b","action":"exchange","beats":[
+      {"by":"a","do":"idle","atVideo":0.08,"cam":"stage"},
+      {"by":"b","do":"run","gap":506,"atVideo":0.62,"cam":"pair"},
+      {"by":"a","do":"staffHeavySweep","atVideo":1.18,"after":"end","cam":"stage"},
+      {"by":"b","do":"knifeSlipIn","with":true,"to":[537,1400],"duration":0.93},
+      {"by":"b","do":"nSlash","after":"end","hit":"block","strength":"light","atVideo":2.53,"cam":"pair","expect":"block"},
+      {"by":"b","do":"backLeap","after":"land","atVideo":3.63,"cam":"stage"},
+      {"by":"a","do":"idle","after":"land","atVideo":5,"cam":"stage"},
+      {"by":"b","do":"knifeSlipIn","after":"land","atVideo":5.53,"cam":"pair"},
+      {"by":"a","do":"staffHeavySweep","after":"end","atVideo":6.35,"cam":"pair","duration":1.18,"hit":"block","strength":"light","expect":"block"},
+      {"by":"a","do":"sideKick","after":"end","atVideo":7.6,"cam":"stage","hit":"chest","expect":"hit","strength":"heavy","react":"airKnockback"},
+      {"by":"a","do":"idle","after":"land","atVideo":9.5,"cam":"stage"},
+      {"by":"b","do":"knifeSlipIn","after":"land","atVideo":10.43,"cam":"pair"},
+      {"by":"a","do":"airStaffClash","after":"end","atVideo":11.06,"cam":"rise","gap":390,"expect":"hit"},
+      {"by":"a","do":"ko","after":"land","atVideo":13.5,"cam":"stage","quiet":true,"maxWait":4}
+    ]}
+  ]
+}
