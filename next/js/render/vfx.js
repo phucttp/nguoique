@@ -332,6 +332,7 @@ class WorldFX {
   }
   /* camera tự bám: giữ mọi nhân vật trong khung, lùi ra khi xa nhau / bay cao; chân luôn nằm trên mặt sàn */
   camTarget() {
+    if (this.sc.flow) return Flow.camera(this);
     if (this.sc.inkStage) return inkCamera(this);
     if (this.sc.camera === 'fixed' || !this.actors.length) return { x: W / 2, z: 1 };
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity;

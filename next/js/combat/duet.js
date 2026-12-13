@@ -59,7 +59,7 @@ const Duet = (() => {
         {t:0.74,ease:'linear',pose:{pelvisH:14,lean:0.8,headTilt:0.5,hFx:90,hFy:70,hBx:60,hBy:80,fFx:36,fFy:71,fBx:16,fBy:29,wAng:2.4,rot:5.2,piv:0}},
         {t:0.86,ease:'easeOutCubic',pose:{pelvisH:98,lean:0.75,headTilt:-0.1,hFx:85,hFy:66,hBx:-40,hBy:118,fFx:92,fFy:0,fBx:10,fBy:0,wAng:1.2,rot:6.28,piv:0}},
         {t:1,pose:{rot:TAU,pelvisH:170,fFx:92,fBx:-10}}],
-      face:'grit', cues:[{t:.12,do:'sfx',sfx:'dash',k:.5},{t:.2,do:'dust',k:.4},{t:.62,do:'dust',k:.5}]},
+      face:'grit', cues:[{t:.12,do:'sfx',sfx:'dash',k:.5},{t:.42,do:'dust',k:.4},{t:.62,do:'dust',k:.5}]},
     // Đá xoay trên không: co người xoay một vòng, mở hông duỗi chân vào đối thủ, đáp chùng gối.
     airSpinKick: {name:'Đá xoay trên không', weapon:'', dur:.9, handsBusy:true, composed:true, impact:{hitstop:0,shake:0},
       root:{dx:0,h:150,a0:.16,a1:.86}, yaw:[.2,.45],
@@ -195,7 +195,7 @@ const Duet = (() => {
     const d = (w.duets || []).find(x => x.cue === cue);
     if (!d || d.done || h.result !== 'block' && h.result !== 'parry') return;
     d.done = true;
-    for (const x of [d.a,d.o]) { x.hist.length = 0; if (x.lhist) x.lhist.length = 0; }   // hình sắp khựng: bỏ vệt cũ để thấy chỗ chạm
+    for (const x of [d.a,d.o]) { x.hist.length = 0; for (const k of ['lhist','wtr']) if (x[k]) x[k].length = 0; }   // hình sắp khựng: bỏ vệt cũ để thấy chỗ chạm
     // Ép đẩy thì không có nét cào như chém, để thấy hai vũ khí tì vào nhau.
     if (cue.do === 'sShove') w.particles = w.particles.filter((p,i) => p.life < p.max || p.type !== 'scratch' && (p.type !== 'spark' || i%3 === 0));
     // Tia lửa vừa sinh ra còn dồn một cục, đẩy ra vòng ngoài trước khi hình khựng.

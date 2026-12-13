@@ -6,7 +6,7 @@ const PhraseBoard = (() => {
   const PASSES = 20;       // số lượt diễn thử tối đa
   const TOLERANCE = 2;     // khung xuất, lệch quá mức này thì báo
   const NUDGE = [0,-45,45,-90,90,-135];   // px thử thêm vào tầm đòn khi kết quả sai ý
-  const NUDGE_DODGE = [0,-150,-250,-300,-350];   // đòn phải hụt thì chỉ đánh xa hơn
+  const NUDGE_DODGE = [0,-150,-200,-250,-300,-350];   // đòn phải hụt thì chỉ đánh xa hơn
   const SLIDE = {before:23, len:.8};      // nhịp mô phỏng trước lúc côn qua đầu, giây
   const TOUCH_GAP = 205;                  // px giữa hai gốc chân để tay chạm được vai
   const DODGE_LEAD = 14;                  // nhịp mô phỏng từ lúc bật lùi tới lúc đòn qua
@@ -48,7 +48,7 @@ const PhraseBoard = (() => {
       const t = timing(s.name,room), at = Math.max(0,Math.round(contact-t.lead*60));
       const id = 'cau:'+n+'.'+k;
       cues.push({id, at, contact, kind:'strike', by:p.by, to:p.to, do:s.name, strength:s.strength, hit:p.hit, expect:p.expect,
-        react:p.react, zone:Duet.zoneOf(s.name,p.air && plan.phrases.slice(0,n).some(q => q.air) ? 2 : 1), more:k < p.strikes.length-1, row:p.row, line:p.line, bias:0, total:t.total, stop:k === p.strikes.length-1 ? p.stop : 0,
+        react:p.react, zone:Duet.zoneOf(s.name,p.air && plan.phrases.slice(0,n).some(q => q.air) ? 2 : 1), more:k < p.strikes.length-1, row:p.row, line:p.line, bias:-(STRIKE[s.name]?.stay || 0), total:t.total, stop:k === p.strikes.length-1 ? p.stop : 0,
         ...(t.clip ? {src:t.clip.src, from:t.clip.meta.hit-t.pre, end:t.clip.meta.hit+t.post} : {})});
       if (p.expect === 'block' && Duet.guardName(weapons[p.to],cues.at(-1).zone))
         cues.push({id:id+'g', at:Math.max(0,contact-Duet.PRE), after:id, kind:'brace', by:p.to, to:p.by, do:Duet.guardName(weapons[p.to],cues.at(-1).zone), row:p.row, line:p.line});
@@ -112,7 +112,9 @@ const PhraseBoard = (() => {
   function travel(w,cue,a,o) {
     const dir = Math.sign(o.x-a.x) || 1, gap = Math.abs(o.x-a.x);
     const next = nextStrike(w,cue), room = Math.max(.16,(cue.end-cue.at)/60);
-    const want = next ? STRIKE[next.do]?.reach || Staging.rest(a.weapon,o.weapon) : Staging.rest(a.weapon,o.weapon);
+    // Sắp ném ám khí thì cả hai giữ xa nhau, dù sau đó còn đòn cận.
+    const toss = w.sc.board.cues.find(c => c.kind === 'spark' && c.at > cue.at && c.at < cue.at+90 && (!next || c.at < next.contact));
+    const want = toss ? Staging.GAP.throw+(toss.by === cue.by ? 0 : 70) : next ? STRIKE[next.do]?.reach || Staging.rest(a.weapon,o.weapon) : Staging.rest(a.weapon,o.weapon);
     const go = (action,distance,duration,poseKeys) => w.fire(Object.assign(normEvent(w,{t:w.t, actor:a.id, action, duration:Math.max(.16,duration),
       to:[a.x+dir*clamp(distance,gap-Staging.GAP.max,Math.max(0,gap-Staging.GAP.min)),a.ground], hitstop:0, shake:0}),poseKeys ? {poseKeys} : {}));
     const full = MOVES[cue.do]?.dur || .45;
@@ -140,8 +142,9 @@ const PhraseBoard = (() => {
     w.fire(normEvent(w,{t:w.t, actor:a.id, action:'bladeThrow', duration:.5, hitstop:0, shake:0}));
     const dir = Math.sign(o.x-a.x) || 1, count = cue.do === 'twoSparks' ? 2 : 1;
     const k = w.sc.board.tempo || 1;                          // ám khí bay chậm theo nhịp phim, đường cong giữ nguyên
-    for (let j=0; j<count; j++) w.bladeQ.push({at:w.t+.19/k, me:a, other:o, dir,
-      beat:{spark:true, arc:(j ? 1040 : 245)*k, speed:(j ? 720 : 1120)*k, highPath:!!j, sourceLine:cue.line}});
+    for (let j=0; j<count; j++) w.bladeQ.push({at:w.t+(.19+j*.16)/k, me:a, other:o, dir,
+      beat:{spark:true, arc:(j ? 900 : 245)*k, speed:(j ? 720 : 1120)*k, ...(j ? {aim:-60} : {}),   // viên sau bay vồng ngang tầm đầu, phải cúi mới tránh được
+      sourceLine:cue.line}});
   }
 
   function prepare(w) {

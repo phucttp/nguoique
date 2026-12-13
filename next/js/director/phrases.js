@@ -20,9 +20,10 @@ const Phrases = (() => {
   role('hold','standGuard standAlert standCrouch standRelax readPause');
 
   // Chi tiết từng đòn. pre và post là giây quanh điểm chạm của clip mocap, speed là tốc độ phát.
+  // stay là px đứng xa thêm, cho đòn mà cả thân chồm tới trước.
   const STRIKE = {
     sSwing:          {pre:.62, post:.42, speed:1.15, reach:300},
-    sSweepLow:       {pre:.58, post:.4,  speed:1.15, reach:250},
+    sSweepLow:       {pre:.58, post:.4,  speed:1.15, reach:420, stay:170},
     sStrikeOver:     {pre:.7,  post:.4,  speed:1.2,  reach:420},
     staffHeavySweep: {speed:1.15, reach:330},
     staffHighSweep:  {speed:1.1,  reach:340},
@@ -31,7 +32,7 @@ const Phrases = (() => {
     nBackSlash:      {pre:.2,  post:.16, speed:1.1,  reach:270},
     nRising:         {pre:.2,  post:.3,  speed:1.1,  reach:200},
     roundKick:       {pre:.5,  post:.4,  speed:1.2,  reach:270},
-    sideKick:        {pre:.5,  post:.4,  speed:1.2,  reach:290},
+    sideKick:        {pre:.5,  post:.4,  speed:1.2,  reach:235},
     nHigh:           {speed:0.8, reach:350},
     nMid:            {speed:0.78, reach:350},
     nRise:           {speed:0.8, reach:340},
@@ -107,6 +108,15 @@ const Phrases = (() => {
       const names = strikesFor(me.move, me, foe, foe.move, airborne);
       const reply = answer(foe, cast[1-i].weapon);
       const cam = plain(r.camera), next = rows[n+1];
+      // Bay lùi rồi đáp bằng chân: chỉ văng ngã khi biên kịch viết là ngã.
+      let flight = n+1;
+      if (reply.react === 'airKnockback') {
+        while (cells[flight]?.[1-i].move === 'floatBack') flight++;
+        const told = [...cells.slice(n,flight),cells[flight]].map(c => c?.[1-i].text || '').join(' ');
+        if (/tiep dat|dap (dat|xuong)|bang (hai )?chan/.test(told) && !/\bnga (xuong|lan|guc|quy|ngua|sap)|\bnam\b|lung cham/.test(told)) reply.react = 'floatBack';
+        else flight = n+1;
+      }
+      const flown = reply.react === 'floatBack';
       let contact = r.start ? mid(r) : r.end;                       // đầu phim chưa có hàng trước để lấy đà
       if (impactWords.test(cam)) contact = r.start + Math.min(7, r.end-r.start);
       // Máy rung hoặc đỡ đòn ghi ở hàng kế tiếp thì chạm ở ranh giới hai hàng.
@@ -119,18 +129,19 @@ const Phrases = (() => {
       else if (n && cells[n-1][1-i].move === 'roll') contact = r.end;
       const step = names.length > 1 ? Math.max(8, Math.round((r.end - r.start + 6) / names.length)) : 0;
       const first = names.length > 1 ? r.start + 4 : contact;
-      const heavy = airborne || impactWords.test(cam) || reply.react === 'airKnockback';
+      const heavy = airborne || impactWords.test(cam) || reply.react === 'airKnockback' || flown;
       phrases.push({
         row:n, line:r.line, by:ids[i], to:ids[1-i], act:r.act,
         strikes:names.map((name,k) => ({name, contact:first + k*step,
           strength:names.length > 1 ? 'light' : heavy ? 'heavy' : 'medium'})),
-        ...reply, slow:/slow.?mo|quay cham/.test(cam), stop:r.stop || 0, air:airborne,
+        ...reply, slow:/slow.?mo|quay cham/.test(cam) || flown && /slow.?mo|quay cham/.test(plain(next?.camera || '')), stop:r.stop || 0, air:airborne,
         lead:airborne || r.start === 0 ? n-1 : n,
       });
       used[n][i] = true;
       if (airborne) used[n-1][i] = true;
       if (cells[n+1]?.[i].move === 'airLand') used[n+1][i] = true;    // cú đá đã gồm lúc đáp đất
       if (!reply.own) used[n][1-i] = true;
+      for (let m = n+1; m < flight; m++) used[m][1-i] = true;         // các hàng bay đã nằm trong cú văng
     }
 
     // Phần còn lại là di chuyển, né và diễn. Ô đứng thế để nhân vật tự thở trong thế võ.

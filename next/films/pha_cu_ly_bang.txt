@@ -394,5 +394,113 @@ F577 A: bàn tay trước → (0.6, 0.3); côn góc -24; lưng cúi 24; nhịp n
 A thu côn sát thân hạ tấn, B với tay khóa cổ tay cầm côn:
 
 F586–590 A: hông cao 162; lưng ngửa 6; đầu → đầu B; bàn tay trước → (0.36, 0.5); côn góc 76
-F595–599 A: hông cao 166; lưng ngửa 14; đầu → đầu B; bàn tay trước → (0.5, 0.95); côn góc 84; nhịp nổ
+F595–599 A: hông cao 166; lưng ngửa 14; đầu → đầu B; bàn tay trước → (0.5, 0.95); côn góc 114; nhịp nổ
 F592–599 B: bàn tay sau → cẳng tay trước A trước 12; bàn tay trước → (-0.22, -0.02); dao góc -115; lưng cúi 24; đầu ngửa 10; nhịp nổ
+
+B chúi thấp lao vào, A xoay vai dựng côn chắn:
+
+F604 A: hông cao 178; lưng ngửa 12; đầu → đầu B; bàn tay trước → (0.24, 0.5); côn góc 74; nhịp lấy đà
+F606–607 B: hông cao 150; lưng cúi 42; đầu ngửa 26; bàn tay trước → (-0.24, 0.1); bàn tay sau → (0.6, 0.44); nhịp nổ
+F612 B: hông cao 160; lưng cúi 30; đầu ngửa 16; bàn tay sau → (0.3, 0.4)
+
+B chọc dao qua đầu côn, A đẩy côn ra cản lại:
+
+F617 B: bàn tay trước → (-0.3, 0.2); dao góc -20; lưng ngửa 2; hông cao 176; nhịp lấy đà
+F617 A: bàn tay trước → (0.24, 0.4); côn góc 70; lưng ngửa 8; nhịp lấy đà
+F621–624 A: bàn tay trước → (0.58, 0.46); côn góc 84; lưng cúi 12; hông cao 172; đầu → đầu B; nhịp nổ
+F621–624 B: mũi dao → thân côn A; lưng cúi 38; đầu ngửa 16; hông cao 152; bàn tay sau → vai sau sau 130 cao 40; nhịp nổ
+F628 B: bàn tay trước → (0.3, 0.75); lưng ngửa 12; đầu ngửa 8; hông cao 186; nhịp dội
+
+B hạ người đâm thấp, A quay đầu côn xuống gạt ra:
+
+F633 B: hông cao 136; lưng cúi 40; đầu ngửa 24; bàn tay trước → (-0.2, 0); nhịp lấy đà
+F632 A: côn góc 40; bàn tay trước → (0.3, 0.5); hông cao 184; lưng ngửa 4
+F637–639 A: bàn tay trước → (0.5, 0.34); côn góc -62; lưng cúi 20; hông cao 166; đầu → đầu B; nhịp nổ
+F637–639 B: mũi dao → thân côn A; hông cao 124; lưng cúi 46; đầu ngửa 30; bàn tay sau → vai sau sau 130 cao 50; nhịp nổ
+F644 B: bàn tay trước → (0.5, 0.1); dao góc -40; hông cao 160; lưng cúi 30; đầu ngửa 12; nhịp mềm
+
+A đạp vào bụng, B gập người rồi bay lùi:
+
+F652–654 A: bàn chân sau → bụng B; đầu → đầu B; nhịp nổ; vào 3; ra 5
+F652–654 B: lưng cúi 46; đầu cúi 24; hông sau 20; bàn tay trước → (0.6, 0.3); bàn tay sau → (0.5, 0.2); nhịp nổ; ra 6
+F662 B: lưng ngửa 34; đầu cúi 16; bàn tay trước → (0.5, 0.7); bàn tay sau → (-0.5, 0.8); nhịp mềm
+F666 A: bàn tay trước → (0.4, 0.46); côn góc 6; hông cao 176; lưng cúi 10; đầu → đầu B; nhịp nổ
+
+B đáp đất, chống tay trượt lùi. A chĩa côn bước theo:
+
+F675–683 B: hông cao 108; lưng cúi 78; đầu ngửa 50; bàn tay sau → trước 195 cao 6; bàn chân trước → trước 50; bàn chân sau → sau 120; bàn tay trước → vai trước sau 120 cao 50; nhịp nổ; ra 8
+F674 A: bàn tay trước → (0.26, 0.46); côn góc 50; nhịp mềm
+F684 A: bàn tay trước → (0.34, 0.5); côn góc 48; lưng cúi 20; hông cao 176; đầu → đầu B
+
+B nhún sâu rồi bật lên đá chéo xuống, A dựng côn đỡ rồi khuỵu:
+
+F694 A: bàn tay trước → (0.06, 0.24); côn góc -34; hông cao 164; lưng cúi 18; đầu → đầu B
+F696 B: hông cao 128; lưng cúi 46; đầu ngửa 24; bàn tay sau → (-0.5, 0.4); nhịp lấy đà
+F703 B: dáng bay co gối; nhịp nổ
+F703 A: hông cao 170; lưng cúi 14; đầu → đầu B; nhịp lấy đà
+F709–712 B: dáng đá ngang; bàn chân trước → thân côn A; lưng ngửa 40; đầu cúi 30; nhịp nổ
+F709–712 A: lưng cúi 8; đầu ngửa 8
+F715 A: hông cao 118; lưng ngửa 20; đầu ngửa 18; nhịp nổ
+F717 B: dáng bay co gối; bàn tay sau → (-0.5, 0.7); nhịp dội
+F721–722 B: hông cao 120; lưng cúi 44; đầu ngửa 24; bàn tay sau → vai sau sau 130 cao 60; nhịp nổ
+F725 A: hông cao 180; lưng cúi 14; đầu → đầu B
+
+A hất côn ra ngoài, B quay ngang dang tay giữ thăng bằng:
+
+F729 B: dáng loạng choạng; nhịp nổ
+F737 A: bàn tay trước → (0.1, 0.4); côn góc 60; lưng ngửa 12; hông cao 176; nhịp lấy đà
+F742–743 A: bàn tay trước → (0.72, 0.56); côn góc 16; lưng cúi 26; hông cao 168; nhịp nổ
+F743 B: lưng ngửa 22; đầu cúi 10; hông cao 178; bàn tay trước → (0.5, 0.86); bàn tay sau → (-0.6, 0.8); nhịp nổ
+
+A quét vòng rộng, B ngửa người bật khỏi đường côn:
+
+F751 A: hông cao 168; lưng ngửa 28; đầu → đầu B; nhịp lấy đà
+F758–759 A: lưng cúi 36; đầu ngửa 16; nhịp nổ
+F757–759 B: lưng ngửa 34; đầu cúi 18; bàn tay sau → (-0.6, 0.9); nhịp nổ
+F764 B: hông cao 148; lưng cúi 34; đầu ngửa 18; nhịp nổ; ra 6
+
+B đổi hướng hai lần, A xoay côn theo:
+
+F770 A: bàn tay trước → (0.3, 0.5); côn góc 34; đầu → đầu B; hông cao 184
+F777 A: bàn tay trước → (0.46, 0.4); côn góc 8; đầu → đầu B; hông cao 172; lưng cúi 14
+
+B phóng hai ám khí, A gạt viên đầu rồi cúi sâu né viên sau:
+
+F782 B: bàn tay sau → (-0.5, 0.8); lưng ngửa 16; hông cao 190; nhịp lấy đà
+F786–787 B: lưng cúi 38; đầu ngửa 20; bàn tay sau → vai sau sau 130 cao 70; nhịp nổ
+F787 A: hông cao 178; đầu → đầu B; bàn tay trước → (0.3, 0.4); côn góc 30; nhịp lấy đà
+F791–792 A: bàn tay trước → (0.5, 0.75); côn góc 72; lưng ngửa 10; nhịp nổ
+F795 A: bàn tay trước → (0.2, 0.7); côn góc 130; lưng cúi 10; nhịp nổ
+F799–804 A: hông cao 128; lưng cúi 50; đầu cúi 6; bàn tay trước → (0.1, 0.24); côn góc 176; nhịp nổ
+F808 A: hông cao 170; lưng cúi 20; đầu → đầu B; bàn tay trước → (0.36, 0.36); côn góc 50
+
+B bám theo ám khí áp sát chém xuống, A đưa côn ngang chặn:
+
+F801 B: hông cao 144; lưng cúi 44; đầu ngửa 26; bàn tay trước → (-0.3, 0.1); nhịp nổ
+F811 B: hông cao 206; lưng ngửa 16; bàn tay trước → (-0.1, 0.96); dao góc 110; nhịp lấy đà
+F815–818 B: mũi dao → thân côn A; lưng cúi 44; đầu ngửa 12; hông cao 166; bàn tay sau → vai sau sau 130 thấp 20; nhịp nổ
+F811 A: bàn tay trước → (0.3, 0.6); côn góc 60; nhịp lấy đà
+F815–818 A: bàn tay trước → (0.5, 0.86); côn góc 38; hông cao 168; lưng ngửa 6; nhịp nổ
+F821 A: hông cao 146; lưng ngửa 18; đầu ngửa 14; nhịp nổ; ra 8
+F821–822 B: hông cao 186; lưng ngửa 10; bàn tay trước → (0.1, 0.8); dao góc 100; nhịp dội
+
+B lộn ngang thoát ra, A xoay theo rồi quét thấp vào chân:
+
+F832 A: hông cao 176; đầu → đầu B; lưng cúi 8
+F840 A: hông cao 170; lưng ngửa 18; đầu → đầu B; nhịp lấy đà
+F848–849 A: hông cao 140; lưng cúi 12; đầu cúi 10; nhịp nổ
+F848–849 B: lưng cúi 24; đầu cúi 14; hông cao 168; nhịp nổ
+F850–853 B: hông cao 138; lưng cúi 62; đầu ngửa 20; bàn chân trước → sau 40 cao 70; nhịp nổ; vào 2; ra 6
+F851–853 B: bàn tay trước → vai trước trước 130 thấp 40; bàn tay sau → trước 170 cao 50; nhịp nổ; vào 5; ra 6
+
+A giành lại khoảng trống, B lộn ra xa, đáp một chân chống tay:
+
+F860–861 A: bàn tay trước → (0.7, 0.44); côn góc 2; lưng cúi 24; hông cao 166; nhịp nổ
+F871–879 B: hông cao 108; lưng cúi 78; đầu ngửa 50; bàn tay sau → trước 195 cao 4; bàn chân trước → trước 50; bàn chân sau → sau 120; bàn tay trước → vai trước sau 120 cao 50; nhịp nổ
+F874 A: bàn tay trước → (0.5, 0.5); côn góc 0; hông cao 186; lưng cúi 6; đầu → đầu B
+F883 B: hông cao 186; lưng cúi 14; đầu → đầu A; nhịp mềm
+
+Hai người hạ tấn, dồn lực cho lần va chạm cuối:
+
+F893–897 A: hông cao 158; lưng ngửa 6; đầu → đầu B; bàn tay trước → (0.1, 0.5); côn góc 14; bàn chân trước → trước 120; nhịp nổ
+F892–897 B: hông cao 136; lưng cúi 44; đầu ngửa 30; bàn tay trước → (-0.4, 0.16); bàn tay sau → (0.56, 0.3); nhịp nổ

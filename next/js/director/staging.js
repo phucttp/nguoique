@@ -5,6 +5,7 @@ const Staging = (() => {
   const GAP = {
     rest: {staff:400, knife:400, katana:380, none:330},   // lúc dò nhau
     close: 285,                                            // áp sát tay chạm được vai
+    throw: 560,                                            // ném ám khí: đủ xa để thấy đường bay
     min: 190, max: 560,
   };
   // Máy ổn định, mỗi cỡ giữ tối thiểu HOLD giây trừ khi có người rời sân.
@@ -26,7 +27,7 @@ const Staging = (() => {
       if (p.air || p.hit === 'jump') {
         add(first-14,'rise',p.by,true);
         add(last+14,'pair',p.by,true);
-      } else if (p.react === 'airKnockback') add(last+2,'stage',p.by,true);
+      } else if (p.react === 'airKnockback' || p.react === 'floatBack') add(last+2,'stage',p.by,true);
       else if (p.strikes.length > 1) add(first-8,'decision',p.to);
       else if (p.expect === 'miss' || p.expect === 'dodged') add(first-16,'stage',p.by);
       else add(first-12,'pair',p.by);

@@ -44,7 +44,7 @@ function throwBlade(w, me, other, beat) {
 }
 function spawnBlade(w, q) {
   const { me, other, beat, dir } = q, h = me.J ? me.J.handF : { x: me.x + dir * 80, y: me.ground - 300 };
-  const ty = other.J ? (beat.highPath ? other.J.head.y-280 : beat.hit === 'legs' ? other.J.kneeF.y : beat.hit === 'face' ? other.J.head.y : other.J.neck.y + 60) : h.y;
+  const ty = other.J ? (beat.aim != null ? other.J.head.y+beat.aim : beat.highPath ? other.J.head.y-280 : beat.hit === 'legs' ? other.J.kneeF.y : beat.hit === 'face' ? other.J.head.y : other.J.neck.y + 60) : h.y;
   const sp = beat.speed ?? 1500, dist = Math.abs(other.x - h.x) || 1, T = dist / sp;
   const arc = beat.spark ? (beat.arc ?? 300) : 0;
   (w.blades || (w.blades = [])).push({ x: h.x, y: h.y, vx: dir * sp, vy: (ty - h.y) / T - arc,

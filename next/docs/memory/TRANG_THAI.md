@@ -15,7 +15,7 @@
 ## Bước tiếp theo
 
 1. Chậm nhịp, hòa rối với thư viện và cú lăn mới đã được người dùng duyệt (`out/So-sanh-Pha-Cu-Ly-cham-nhip.mp4`).
-2. Người dùng xem `out/So-sanh-Pha-Cu-Ly-ro-dong-tac.mp4` (sửa bốn chỗ khó đọc: chống tay khi lăn, chạm vai, ép côn, giữ tay). Người dùng đã duyệt. Bàn tay chỉ là đầu nét tròn, nên động tác nắm chỉ đọc được qua chỗ hai tay cắt nhau.
+2. Bốn chỗ khó đọc (chống tay khi lăn, chạm vai, ép côn, giữ tay) đã sửa và được duyệt. Tay giữ kiểu đầu nét tròn, không vẽ bàn tay. Bản mới nhất: `out/Pha-Cu-Ly-khong-ban-tay-10-20s.mp4`.
 3. Mixamo chỉ cần khi gặp động tác nền còn xấu. Cú lăn đã tự dựng xong. Muốn tải thì người dùng đọc điều khoản trong trình duyệt trước.
 
 ## Nhịp và độ trượt (giây 10–20 của Phá Cự Ly, sau khi giãn dài 13,9 giây)
@@ -71,6 +71,21 @@
 - Xuất đoạn thử: `python -I -X utf8 tools/film/phim.py films/pha_cu_ly_bang.txt --cau-don --khung 300-599 --mp4 out/ten.mp4`. Trong tệp TXT có thể ghi `Kiểu dựng: câu đòn`. Không bật thì bảng chạy như cũ.
 - Còn thiếu: hai người đứng chờ khoảng nửa giây trước cú đá F180. Cú nghiêng người né đâm đang được thay bằng lùi né. Hàng F225 (B bật lùi) gộp vào cú đẩy côn.
 
+## Phá Cự Ly giây 20–30 (F600–899), làm 13/12/2026
+
+- Đã đặt điểm cả đoạn. 4/4 đòn đúng ý trong đoạn cắt, 31/31 khi chạy cả phim. Giây 10–20 giữ nguyên 10/10.
+- Người bị đá "bay lùi" mà kịch bản ghi tiếp đất bằng chân thì nay bay rồi đáp bằng chân, không ngã nằm. Viết "ngã" hoặc "nằm" thì vẫn văng ngã như cũ.
+- Trước khi ném ám khí, hai người tự giữ xa nhau (`Staging.GAP.throw`). Ném hai viên thì viên sau rời tay trễ một nhịp, bay ngang tầm đầu để phải cúi né.
+- Đứng yên A / B: 22,6 / 13,5% còn khoảng 11 / 3%. Giật khớp khoảng 0,4 / 0,5 mỗi giây.
+- Còn yếu: cú quét thấp trúng chân B chưa đủ lực, B còn trượt chân nhiều hơn A.
+
+## Thử kiểu liền mạch, 5 giây (13/12/2026, chờ người dùng duyệt)
+
+- Người dùng chê Phá Cự Ly không mượt như video mẫu. Tạm dừng giây 30–40, thử kiểu mới.
+- `js/motion/flow.js` chạy khi kịch bản JSON có `flow`: mỗi phần thân là một đường cong liên tục qua các mốc, chân tự bám sàn và bước theo, vũ khí tự gặp nhau ở điểm chạm. Không dùng động tác thư viện, không về thế thủ giữa các đòn.
+- Phim thử: `films/thu_lien_mach.json`. Nhịp 100%, chỉ quay chậm ở cú quyết định, người to và nét đậm hơn, máy lia theo.
+- Chưa nối với bảng phân cảnh tiếng Việt. Chuỗi đòn đang soạn tay.
+
 ## Số nền (đo 13/12/2026, trên `7dd084f`)
 
 | Mục | Kết quả |
@@ -95,6 +110,6 @@
 | 2 | Câu đòn, thử 10 giây | Xong 13/12/2026 |
 | 3 | Nối động tác và lực | Xong 13/12/2026 |
 | 3b | Đối đòn | Xong 13/12/2026 |
-| 3c | Điều khiển rối | Xong 13/12/2026, đang đặt điểm hết giây 10–20 |
+| 3c | Điều khiển rối | Xong 13/12/2026, đã đặt điểm giây 10–30 |
 | 4 | Mixamo trước, Kimodo sau, thử 5 động tác | Chưa làm |
 | 5 | Cả phim Phá Cự Ly | Chưa làm |

@@ -4,6 +4,7 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
+- **Không vẽ bàn tay có ngón, giữ đầu nét tròn.** *Người dùng xem bản thử rồi bỏ.* Động tác nắm và chống đọc qua dáng tay, không qua ngón.
 - **Làm chậm nhịp bằng lệnh trong kịch bản, không viết lại số khung.** *Người dùng thấy động tác nhanh quá khó nhìn.* `Nhịp phim` giãn cả bảng, `Nhịp F…` giãn riêng một đoạn. Phim dài ra theo.
 - **Trong đòn, rối chỉ kéo khoảng 70–85%, phần còn lại là động tác thư viện.** *Người dùng chốt kết hợp hai bên.* Điểm chạm vẫn theo đúng 100%.
 - **Cú lăn dựng lại bằng cách tính, chưa cần Mixamo.** Thân cuộn, điểm thấp nhất luôn tựa sàn, 8 mốc dáng. Bản cũ đầu chui dưới sàn và chân duỗi như trồng chuối.

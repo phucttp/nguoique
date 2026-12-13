@@ -772,7 +772,8 @@ function drawAura(a, J) {
 
 function drawActor(a, J) {
   const col = a.color, dark = a.darkCss;
-  const joint = a.ink ? inkLimb : a.crisp ? crispLimb : limb;
+  const thick = a.thick || 1, joint0 = a.ink ? inkLimb : a.crisp ? crispLimb : limb;
+  const joint = thick === 1 ? joint0 : (A, M, B, w, c) => joint0(A, M, B, w * thick, c);
   drawAura(a, J);
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -790,7 +791,7 @@ function drawActor(a, J) {
     const c = a.spine || 0, dx = J.neck.x - J.pelvis.x, dy = J.neck.y - J.pelvis.y, L = Math.hypot(dx, dy) || 1, f = Math.sign(a.fx) || 1;
     const px = dy / L * f, py = -dx / L * f;                         // pháp tuyến hướng ra lưng
     const mid = { x: (J.pelvis.x + J.neck.x) / 2 + px * c * L * 0.28, y: (J.pelvis.y + J.neck.y) / 2 + py * c * L * 0.28 };
-    limb(J.pelvis, mid, J.neck, 23, col); poly([J.neck, J.head], 23, col);
+    limb(J.pelvis, mid, J.neck, 23 * thick, col); poly([J.neck, J.head], 23 * thick, col);
   }
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, DIM.headR, 0, TAU); ctx.fill();
   // chân trước
