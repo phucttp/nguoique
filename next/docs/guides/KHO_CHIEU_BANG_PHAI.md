@@ -70,7 +70,7 @@ Mã `tt_doc_dao_2`, 7/10 khung có chiêu.
 
 ### Tinh Túc Độc Đao, thức thứ ba: Bích Lân Độc Vụ Phi Thiên
 
-Mã `tt_doc_dao_3`, 4/10 khung có chiêu.
+Mã `tt_doc_dao_3`, 4/10 khung có chiêu. Dựng gọn trong một nhịp: `tuyet_chieu.phi_thien()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Mã `tt_doc_dao_3`, 4/10 khung có chiêu.
 
 ### Tinh Túc Độc Đao, thức thứ tư: Trừu Tủy Đoạt Mệnh
 
-Mã `tt_doc_dao_4`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7.png`.
+Mã `tt_doc_dao_4`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7.png`. Dựng gọn trong một nhịp: `tuyet_chieu.truu_tuy()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Mã `tt_doc_dao_4`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generate
 
 ### Tinh Túc Độc Đao, thức thứ năm: Hủ Thi Độc Châm
 
-Mã `tt_doc_dao_5`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (1).png`.
+Mã `tt_doc_dao_5`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (1).png`. Dựng gọn trong một nhịp: `tuyet_chieu.doc_cham()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -121,7 +121,7 @@ Mã `tt_doc_dao_5`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generate
 
 ### Tinh Túc Độc Đao, thức thứ sáu: Hóa Công Phá Côn
 
-Mã `tt_doc_dao_6`, 4/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (2).png`.
+Mã `tt_doc_dao_6`, 4/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (2).png`. Dựng gọn trong một nhịp: `tuyet_chieu.kep_con()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -138,7 +138,7 @@ Mã `tt_doc_dao_6`, 4/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generate
 
 ### Tinh Túc Độc Đao, thức thứ bảy: Tam Tiếu Độc Vụ
 
-Mã `tt_doc_dao_7`, 1/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (3).png`.
+Mã `tt_doc_dao_7`, 1/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (3).png`. Dựng gọn trong một nhịp: `tuyet_chieu.tam_tieu()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -172,7 +172,7 @@ Mã `tt_doc_dao_8`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generate
 
 ### Tinh Túc Độc Đao, thức thứ chín: Bích Lân Liên Hoàn Trảm
 
-Mã `tt_doc_dao_9`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (5).png`.
+Mã `tt_doc_dao_9`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (5).png`. Dựng gọn trong một nhịp: `tuyet_chieu.lien_hoan_tram()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Mã `tt_doc_dao_9`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generate
 
 ### Tinh Túc Độc Đao, thức thứ mười: U Minh Ám Sát
 
-Mã `tt_doc_dao_10`, 1/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (6).png`.
+Mã `tt_doc_dao_10`, 1/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (6).png`. Dựng gọn trong một nhịp: `tuyet_chieu.u_minh()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -206,7 +206,7 @@ Mã `tt_doc_dao_10`, 1/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generat
 
 ### Tinh Túc Độc Đao, thức thứ mười một: Vạn Độc Xuyên Tâm
 
-Mã `tt_doc_dao_11`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (7).png`.
+Mã `tt_doc_dao_11`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (7).png`. Dựng gọn trong một nhịp: `tuyet_chieu.xuyen_tam()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -223,7 +223,7 @@ Mã `tt_doc_dao_11`, 2/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generat
 
 ### Tinh Túc Độc Đao, thức thứ mười hai: Tử Độc Phản Côn
 
-Mã `tt_doc_dao_12`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (8).png`.
+Mã `tt_doc_dao_12`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (8).png`. Dựng gọn trong một nhịp: `tuyet_chieu.phan_con()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Mã `tt_doc_dao_12`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generat
 
 ### Tinh Túc Độc Đao, thức thứ mười ba: Tinh Túc Độc Tôn
 
-Mã `tt_doc_dao_13`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (9).png`.
+Mã `tt_doc_dao_13`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_n5o715n5o715n5o7 (9).png`. Dựng gọn trong một nhịp: `tuyet_chieu.doc_long()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -254,6 +254,57 @@ Mã `tt_doc_dao_13`, 3/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generat
 | 8 | Độc Long giáng thế | Lao xuống như cuồng phong lửa độc giáng đòn chung cực |  |
 | 9 | Bích Lân diệt địa | Độc hỏa bùng nổ rung chuyển mặt đất, Xanh đại bại |  |
 | 10 | Tinh Túc độc tôn | Khói lửa dần tan, Đỏ ngạo nghễ hoàn tất bộ Độc Đao |  |
+
+### Tinh Túc Độc Đao, tuyệt thức 1: Hóa Cốt Mạn Độc
+
+Mã `tt_tuyet_1`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f.png`. Dựng gọn trong một nhịp: `tuyet_chieu.hoa_cot()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Tụ độc nhập đao | Đỏ dồn độc khí xanh tím phủ kín mũi song đao |  |
+| 2 | Quỷ ảnh lướt sàn | Lướt sát mặt sàn như bóng ma, kéo theo vệt độc khí |  |
+| 3 | Liếm đao đoạt thế | Vung đao chém ngang tầm thấp ép Xanh nhấc chân |  |
+| 4 | Xanh lùi côn thủ | Xanh lùi nửa bước, dựng ngang côn cản thế tiến công |  |
+| 5 | Độc kình lan sượt | Đỏ lướt sượt qua người, phóng luồng độc kình bám riết |  |
+| 6 | Mạn độc thấm kình | Độc khí âm ỉ lan theo thân côn, làm tê cứng cánh tay |  |
+| 7 | Thân pháp trễ nhịp | Độc tố phát tác khiến nhịp vung côn của Xanh chậm lại |  |
+| 8 | Độc chưởng bồi đòn | Đỏ nhân lúc đối thủ trễ nhịp, đánh chưởng độc trúng ngực |  |
+| 9 | Khói độc bùng phát | Luồng mạn độc bùng phát dữ dội, hất Xanh lùi bật ra |  |
+| 10 | Độc khí lảng vảng | Đỏ giữ thế áp chế, làn độc vụ lảng vảng khắp sàn đấu |  |
+
+### Tinh Túc Độc Đao, tuyệt thức 2: Thiên La Độc Chưởng
+
+Mã `tt_tuyet_2`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f (1).png`. Dựng gọn trong một nhịp: `tuyet_chieu.thien_la_chuong()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Tụ độc nhập chưởng | Đỏ dồn độc khí cuộn xoáy vào lòng bàn tay |  |
+| 2 | Phóng châm mở đường | Bắn ám khí độc châm thăm dò ép Xanh phải thủ |  |
+| 3 | Xanh xoay côn gạt châm | Xanh quay côn gạt bật toàn bộ độc châm |  |
+| 4 | Đỏ áp sát thừa cơ | Đỏ bám sát đường châm lướt nhanh áp sát tầm gần |  |
+| 5 | Thiên la độc chưởng | Đẩy chưởng độc cuồn cuộn như lưới trời phủ tới |  |
+| 6 | Chưởng kình chấn động | Lực chưởng độc đánh chấn vào thân côn rung chuyển |  |
+| 7 | Độc khí bao vây | Khói độc tỏa rộng quấn chặt tầm di chuyển của Xanh |  |
+| 8 | Đao chưởng song hành | Đỏ đánh nối tiếp song đao và độc chưởng không dứt (`VÚT!`, `BỐP!`) |  |
+| 9 | Hất lùi đối thủ | Xanh bị chấn lùi trượt dài trên mặt sàn |  |
+| 10 | Độc võng ngưng tụ | Đỏ thu thế giữ thế trận, độc khí giăng kín không gian |  |
+
+### Tinh Túc Độc Đao, tuyệt thức 3: Vạn Độc Quy Tông
+
+Mã `tt_tuyet_3`, 0/10 khung có chiêu. Nguồn: `anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f (2).png`. Dựng gọn trong một nhịp: `tuyet_chieu.doc_long()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Vạn độc hội tụ | Đỏ hút toàn bộ độc khí xung quanh hội tụ về thân |  |
+| 2 | Độc lốc cuộn thân | Khói độc cuộn xoáy thành lốc tối bao quanh người Đỏ |  |
+| 3 | Xanh ghìm côn nghênh chiến | Xanh hạ thấp trọng tâm, siết chặt côn đón cơn bão độc |  |
+| 4 | Bứt tốc hóa tàn ảnh | Đỏ lao vọt với tốc độ cực cao, để lại vệt tàn ảnh độc |  |
+| 5 | Vạn độc quy tông | Dồn toàn lực quy tông, tung đòn quét kèm sóng độc |  |
+| 6 | Sóng độc chấn địa | Sóng kình độc lan rộng làm rung chuyển mặt sàn |  |
+| 7 | Đòn đánh xuyên phá | Lực đánh dồn ép mạnh vào thân côn của Xanh |  |
+| 8 | Quét văng lùi xa | Xanh bị hất văng lùi xa khỏi tâm chấn độc |  |
+| 9 | Độc vụ bùng nổ | Màn khói độc bùng nổ phủ rộng khắp khu vực |  |
+| 10 | Quy tông thu độc | Đỏ thu độc khí về thân, kết thúc tuyệt thức Vạn Độc Quy Tông |  |
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ nhất: Vi Đà Giáng Ma
 
@@ -291,7 +342,7 @@ Mã `tl_phuc_ma_2`, 8/10 khung có chiêu.
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ ba: Đạt Ma Độ Giang
 
-Mã `tl_phuc_ma_3`, 5/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3.png`.
+Mã `tl_phuc_ma_3`, 5/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3.png`. Dựng gọn trong một nhịp: `tuyet_chieu.do_giang()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -325,7 +376,7 @@ Mã `tl_phuc_ma_4`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/jj.png`.
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ năm: Kim Cang Phục Hổ
 
-Mã `tl_phuc_ma_5`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/d.png`.
+Mã `tl_phuc_ma_5`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/d.png`. Dựng gọn trong một nhịp: `tuyet_chieu.phuc_ho()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -342,7 +393,7 @@ Mã `tl_phuc_ma_5`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/d.png`.
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ sáu: Phong Quyển Tàn Vân
 
-Mã `tl_phuc_ma_6`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3ffyyy.png`.
+Mã `tl_phuc_ma_6`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3ffyyy.png`. Dựng gọn trong một nhịp: `tuyet_chieu.phong_quyen()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -359,7 +410,7 @@ Mã `tl_phuc_ma_6`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generat
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ bảy: Bàn Long Hồi Thủ
 
-Mã `tl_phuc_ma_7`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (1).png`.
+Mã `tl_phuc_ma_7`, 2/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (1).png`. Dựng gọn trong một nhịp: `tuyet_chieu.hoi_thu()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -410,7 +461,7 @@ Mã `tl_phuc_ma_9`, 9/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generat
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ mười: Nhị Long Hí Hải
 
-Mã `tl_phuc_ma_10`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (4).png`.
+Mã `tl_phuc_ma_10`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (4).png`. Dựng gọn trong một nhịp: `tuyet_chieu.nhi_long()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -427,7 +478,7 @@ Mã `tl_phuc_ma_10`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Genera
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ mười một: Vạn Phật Triều Tông
 
-Mã `tl_phuc_ma_11`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (5).png`.
+Mã `tl_phuc_ma_11`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (5).png`. Dựng gọn trong một nhịp: `tuyet_chieu.van_phat()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -444,7 +495,7 @@ Mã `tl_phuc_ma_11`, 1/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Genera
 
 ### Thiếu Lâm Phục Ma Côn, thức thứ mười hai: Phục Ma Quy Nhất
 
-Mã `tl_phuc_ma_12`, 4/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (6).png`.
+Mã `tl_phuc_ma_12`, 4/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_5kw3155kw3155kw3 (6).png`. Dựng gọn trong một nhịp: `tuyet_chieu.quy_nhat()`, xem ở `films/dai_chien.json`.
 
 | # | Khung | Nội dung | Chiêu dựng được |
 |---|---|---|---|
@@ -458,3 +509,122 @@ Mã `tl_phuc_ma_12`, 4/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Genera
 | 8 | Lưu tinh phục ma | Lao xuống tựa sao băng giáng đòn Phục Ma chung cực |  |
 | 9 | Chấn thiên liệt địa | Côn chạm đất rung chuyển trời đất, Đỏ đại bại hoàn toàn |  |
 | 10 | Quy nhất viên mãn | Xanh cắm côn lập chưởng, viên mãn bộ Phục Ma Côn | `lap_chuong` |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười bốn: Đạt Ma Độ Giang
+
+Mã `tl_phuc_ma_14`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_gx1po4gx1po4gx1p.png`. Dựng gọn trong một nhịp: `tuyet_chieu.do_giang()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Ma khí tập kích | Đỏ tung tà khí bủa vây, phóng đao áp sát mãnh liệt |  |
+| 2 | Chống côn mượn lực | Xanh cắm mạnh đầu côn xuống đất, mượn thế chuẩn bị bật nhảy |  |
+| 3 | Đằng không phi độ | Đu côn bật vọt bổng lên không, né gọn sát chiêu của đối thủ |  |
+| 4 | Toàn phong chuyển thế | Xoay thân 360 độ trên không, xoay chuyển thế côn linh hoạt |  |
+| 5 | Đạp gió lướt mây | Lướt trên không trung tựa Đạt Ma lướt sóng, áp đảo từ trên cao |  |
+| 6 | Tụ kình đỉnh không | Hội tụ toàn bộ kình lực Đạt Ma trên đỉnh cao không trung |  |
+| 7 | Giáng côn trảm ma | Lao xuống như sao băng giáng đòn bổ hiểm từ trên trời |  |
+| 8 | Chấn phá song đao | Kình lực cực mạnh đánh văng song đao, phá tan thế thủ của Đỏ |  |
+| 9 | Đạt Ma bình chướng | Côn chấn xuống đất rung chuyển, Đỏ văng xa đại bại |  |
+| 10 | Độ giang viên mãn | Xanh thong dong thu thế bái phật, viên mãn thức Đạt Ma Độ Giang |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười lăm: Song Thủ Thôi Sơn
+
+Mã `tl_phuc_ma_15`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul.png`. Dựng gọn trong một nhịp: `tuyet_chieu.quy_nhat()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Ma ảnh xung kích | Đỏ dồn tà khí, cầm song đao lao thẳng vào đánh vỗ mặt |  |
+| 2 | Trầm tấn tụ kình | Xanh hạ thấp tấn, thu ngang côn sát ngực dồn nội lực |  |
+| 3 | Ngạnh kháng song đao | Đỏ chém tới, Xanh dùng thân côn đỡ cứng trực diện |  |
+| 4 | Xoay hông phát lực | Xanh đạp mạnh chân sau, xoay hông truyền kình ra hai tay |  |
+| 5 | Song thủ thôi sơn | Hai tay đẩy ngang côn phóng kình lực như dời núi |  |
+| 6 | Phá thủ chấn thương | Lực đẩy cực mạnh phá tan thế thủ, hất tung song đao |  |
+| 7 | Xung kích bật lùi | Đỏ trúng kình lực, cả người bị húc văng lùi về sau |  |
+| 8 | Trượt dài trên đất | Đỏ trượt dài trên mặt sàn, cày nát bụi đất mù mịt |  |
+| 9 | Va đập bại trận | Đỏ văng mạnh đập người xuống đất, nằm bẹp bất động |  |
+| 10 | Định tấn thu côn | Xanh thu côn đứng vững, kết thúc thức Song Thủ Thôi Sơn |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười sáu: Ô Long Bàn Trụ
+
+Mã `tl_phuc_ma_16`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (1).png`. Dựng gọn trong một nhịp: `tuyet_chieu.o_long()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Độc vụ tứ phía | Đỏ phun khói độc, phóng phi đao bao vây tứ phía |  |
+| 2 | Khởi thế bàn trụ | Xanh đứng vững trung tâm, bắt đầu xoay côn sát thân |  |
+| 3 | Toàn phong hộ thể | Thân côn quay tít như rồng đen quấn cột tạo thành lốc |  |
+| 4 | Đánh tan ám khí | Vòng côn kín kẽ gạt bay toàn bộ phi đao và khói độc |  |
+| 5 | Đỏ liều mạng áp sát | Đỏ thừa thế lao sát vào tầm gần định đâm lén |  |
+| 6 | Mượn đà quấn khóa | Xanh thuận chiều xoay côn, quấn chặt gạt lệch tay đao |  |
+| 7 | Long vĩ phản kích | Đuôi côn quất ngược cực nhanh đánh thẳng vào sườn Đỏ |  |
+| 8 | Liên hoàn chấn côn | Xanh bồi thêm một côn xoay hông hất tung đối thủ |  |
+| 9 | Độc khí tiêu tán | Đỏ văng ngã xuống đất, luồng tà khí hoàn toàn tan biến |  |
+| 10 | Thu côn tĩnh tâm | Xanh dừng vòng côn, đứng thẳng hoàn tất Ô Long Bàn Trụ |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười bảy: Trích Tinh Hoán Nguyệt
+
+Mã `tl_phuc_ma_17`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (2).png`. Dựng gọn trong một nhịp: `tuyet_chieu.trich_tinh()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Ưng kích trường không | Đỏ bật cao lên không trung, giơ song đao bổ chụp xuống |  |
+| 2 | Hạ tấn ẩn côn | Xanh hạ thấp trọng tâm, giấu côn sát đất tích lực |  |
+| 3 | Đằng không phản khởi | Xanh đạp đất bật vọt lên cao, co gối đón đầu đối thủ |  |
+| 4 | Vung côn móc ngược | Vung côn theo đường vòng cung móc ngược từ dưới lên |  |
+| 5 | Trích tinh phá đao | Mũi côn hất cực mạnh đánh bật song đao bay lên trời |  |
+| 6 | Hoán nguyệt đảo thế | Xanh xoay người trên không đổi thế, ép côn đè ngược lại |  |
+| 7 | Bổ côn không chiến | Đập mạnh thân côn trúng ngực đẩy Đỏ rơi thẳng xuống |  |
+| 8 | Rơi tự do đập sàn | Đỏ rơi mạnh đập lưng xuống sàn, khói bụi tung mù mịt |  |
+| 9 | Khinh công tiếp địa | Xanh nhẹ nhàng tiếp đất vững vàng, côn chống bên thân |  |
+| 10 | Lập côn định thế | Xanh thu côn bái thế, viên mãn thức Trích Tinh Hoán Nguyệt |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười tám: Khóa Côn Đột Kích
+
+Mã `tl_phuc_ma_18`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (3).png`. Dựng gọn trong một nhịp: `tuyet_chieu.khoa_con()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Song đao liên hoàn | Đỏ áp sát cực gần, chém song đao dồn dập vào mặt Xanh |  |
+| 2 | Tả hữu phong tỏa | Xanh cầm giữa thân côn, xoay tay đỡ gọn từng nhát chém |  |
+| 3 | Nhập nội khóa đao | Xanh tiến sát một bước, ép thân côn khóa chặt cổ tay Đỏ |  |
+| 4 | Giằng co cự ly gần | Hai bên ghìm lực sát mặt, tia lửa tóe lên dữ dội |  |
+| 5 | Đổi tay trượt côn | Xanh bất ngờ trượt tay đổi trục, xoay đầu côn còn lại |  |
+| 6 | Thốn kình đột kích | Đầu côn đâm chớp nhoáng ở cự ly ngắn trúng ngay bụng Đỏ |  |
+| 7 | Liên điểm phá thế | Tiếp đà gõ liên tiếp hai nhịp khiến Đỏ bật ngửa mất trụ |  |
+| 8 | Hất côn đoạt khí | Xanh hất mạnh thân côn làm song đao của Đỏ văng khỏi tay |  |
+| 9 | Chấn ngã đối thủ | Đỏ mất đà ngã ngửa ra sau, nằm gục trên mặt sàn |  |
+| 10 | Thu côn phòng thủ | Xanh kéo côn về thế thủ, hoàn thành Khóa Côn Đột Kích |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ mười chín: Thiên Vương Thác Tháp
+
+Mã `tl_phuc_ma_19`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (4).png`. Dựng gọn trong một nhịp: `tuyet_chieu.thac_thap()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Lôi đình áp đỉnh | Đỏ nhảy vọt lên cao, dồn toàn lực bổ song đao xuống đỉnh đầu |  |
+| 2 | Trụ tấn nghênh địch | Xanh đứng tấn vững như bàn thạch, hai tay nắm ngang côn |  |
+| 3 | Cử côn kình thiên | Nâng ngang côn lên đỉnh đầu đỡ trọn cú chém ngàn cân |  |
+| 4 | Lực áp chấn địa | Áp lực cực lớn khiến nền đất dưới chân Xanh nứt toác |  |
+| 5 | Vận khí thác tháp | Xanh gồng nội lực, hai tay đẩy căng côn như nâng bảo tháp |  |
+| 6 | Phản chấn xung thiên | Kình lực bùng nổ hất ngược toàn bộ sức ép trở lại |  |
+| 7 | Hất tung lên trời | Đỏ bị hất văng bay bổng ngược lên cao giữa không trung |  |
+| 8 | Song đao rơi rụng | Đỏ lộn nhào mất kiểm soát trên không, rơi cả song đao |  |
+| 9 | Trọng thương rơi xuống | Đỏ rơi phịch mạnh xuống mặt đất, bụi bặm bốc cao |  |
+| 10 | Uy nghi định thế | Xanh hạ côn đứng thẳng uy nghi, tròn thức Thiên Vương Thác Tháp |  |
+
+### Thiếu Lâm Phục Ma Côn, thức thứ hai mươi: Thu Thế Quy Nguyên
+
+Mã `tl_phuc_ma_20`, 0/10 khung có chiêu. Nguồn: `anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (5).png`. Dựng gọn trong một nhịp: `tuyet_chieu.quy_nhat()`, xem ở `films/dai_chien.json`.
+
+| # | Khung | Nội dung | Chiêu dựng được |
+|---|---|---|---|
+| 1 | Tàn khí phản phệ | Đỏ gượng dậy liều chết tung luồng tà khí cuối cùng |  |
+| 2 | Lập côn chấn địa | Xanh điềm tĩnh dựng thẳng côn, cắm mạnh xuống mặt sàn |  |
+| 3 | Phật quang chấn tà | Sóng kình lực lan tỏa thành vòng tròn đánh tan toàn bộ tà khí |  |
+| 4 | Tà khí tiêu vong | Đỏ bị chấn lùi ngã gục hẳn, ma khí tan biến sạch sẽ |  |
+| 5 | Chuyển côn hồi hoàn | Xanh nhấc nhẹ côn xoay một vòng gọn gàng trước ngực |  |
+| 6 | Ẩn côn sau lưng | Đưa côn giấu chéo gọn gàng ra phía sau lưng bằng tay trái |  |
+| 7 | Thu bộ điều tức | Thu hẹp bước chân đứng thẳng, thả lỏng vai và cánh tay |  |
+| 8 | Lập chưởng bái Phật | Tay phải dựng thẳng lập chưởng trước ngực, thần thái an nhiên |  |
+| 9 | Khí quy đan điền | Hơi thở điều hòa, bụi đất và kình lực quanh chân lắng dần |  |
+| 10 | Công đức viên mãn | Xanh đứng tĩnh tại giữa sàn, viên mãn trọn bộ Nhị Thập Phục Ma Côn |  |

@@ -15,23 +15,26 @@ const Orbit = (() => {
   const smooth = u => u*u*(3-2*u);
 
   function view(w) {
-    const t = w.t, B = w.sc.flow.depth === false ? null : w.sc.flow.depth || BASE, c = (w.sc.flow.views || []).find(q => t > q.t0 && t < q.t1) || (B && {x:w.cam.fx, zoom:1, yaw:B.yaw});
+    const t = w.viewT ?? w.t, N = AutoCam.lens(w,t), B = N || (w.sc.flow.depth === false ? null : w.sc.flow.depth || BASE), c = [...(w.sc.flow.views || []),...AutoCam.best(w)].find(q => t > q.t0 && t < q.t1) || (B && {x:w.cam.fx, zoom:1, yaw:B.yaw});
     if (!c) return null;
     const e = c.t0 == null ? 0 : smooth(clamp01(Math.min((t-c.t0)/(c.in || .2),(c.t1-t)/(c.out || .25))));
     if (e < .002 && !B) return null;
-    const n = lerp(B?.yaw || 0,c.yaw ?? 1.5,e), p = lerp(B?.pitch || 0,c.pitch ?? .35,e), deep = lerp(B ? .6 : 0,1,e), cn = Math.cos(n), sn = Math.sin(n), cp = Math.cos(p), sp = Math.sin(p);
+    const m = AutoCam.on(w) ? AutoCam.mood(w) : {turn:0, push:0};
+    // luôn đứng một phía của trục hai người: không bao giờ xoay quá 90 độ, Xanh và Đỏ không đổi bên vì máy
+    const n = clamp(lerp((B?.yaw || 0)+m.turn,c.yaw ?? 1.5,e),-1.5,1.5), p = lerp((B?.pitch || 0)-.09*m.push,c.pitch ?? .35,e), deep = lerp(B ? .6 : 0,1,e), cn = Math.cos(n), sn = Math.sin(n), cp = Math.cos(p), sp = Math.sin(p);
     const g = w.sc.ground, cx = lerp(w.cam.fx,c.x,B ? e : 1), z = 1+((c.zoom || 1)-1)*e, mid = w.cam.fx, up = (c.up || 0)*e;
     // điểm thật (x, cao h, ngang z) → điểm trên tranh cùng hệ với máy ngang, kèm cỡ s và độ gần d
     const at = (x,h,s) => {
       const X = (x-cx)*cn+s*sn, D = (x-cx)*sn-s*cn, Y = h*cp-D*sp, d = D*cp+h*sp, k = z/Math.max(.25,1-deep*d/LENS);
       return {x:mid+X*k, y:g-up-Y*k, s:k, d};
     };
-    return {c, e, base:!!B, yaw:n, at, g, cx, cn, sn, mid, up};
+    // soft: góc xoay vừa phải giữ nguyên sàn và nét vẽ của góc nền, chỉ đổi phép chiếu, nên không lộ chỗ chuyển kiểu vẽ
+    return {c, e:c.soft ? 0 : e, turn:n-(N ? (w.sc.flow.depth || BASE).yaw : B?.yaw || 0), base:!!B, yaw:n, at, g, cx, cn, sn, mid, up, lens:!!N};
   }
 
   /* ---------- người ---------- */
   function body(w,V,a,J) {
-    const P = {}, R = {}, put = (k,p,z) => { R[k] = {x:p.x, h:V.g-p.y, z}; };
+    const P = {}, R = {}, dep = a.dep || 0, put = (k,p,z) => { R[k] = {x:p.x, h:V.g-p.y, z}; };
     put('pelvis',J.pelvis,0); put('neck',J.neck,0); put('head',J.head,0);
     for (const [q,d] of [['F',-1],['B',1]]) {
       put('hip'+q,J.pelvis,d*SIDE.hip); put('knee'+q,J['knee'+q],d*SIDE.knee); put('foot'+q,J['foot'+q],d*SIDE.foot);
@@ -56,18 +59,49 @@ const Orbit = (() => {
         for (const [q,s] of [['F',-1],['B',1]]) { const A = R['shoulder'+q], B = R['hand'+q], E = R['elbow'+q]; R['elbow'+q] = {x:lerp(E.x,(A.x+B.x)/2-18,m), h:lerp(E.h,(A.h+B.h)/2+14,m), z:lerp(E.z,s*92,m)}; }
       }
     }
+    if (dep) for (const k in R) R[k].z += dep;
     for (const k in R) P[k] = V.at(R[k].x,R[k].h,R[k].z);
-    return {a, R, P, staff, J, lead:m > .5 ? 260*m : 0};   // lead: côn xoay ngang được vẽ đè lên người bên dưới
+    return {a, dep, R, P, staff, J, lead:m > .5 ? 260*m : 0};   // lead: côn xoay ngang được vẽ đè lên người bên dưới
   }
   // khúc chi thon dần theo xa gần: đầu gần máy to hơn
   function bone(A,B,wA,wB,col) {
     const n = Math.atan2(B.y-A.y,B.x-A.x), r = wA/2*A.s, q = wB/2*B.s; ctx.fillStyle = col;
     ctx.beginPath(); ctx.arc(A.x,A.y,r,n+Math.PI/2,n-Math.PI/2); ctx.arc(B.x,B.y,q,n-Math.PI/2,n+Math.PI/2); ctx.closePath(); ctx.fill();
   }
+  /* Góc nghiêng nền: người vẫn do drawActor của bản 2D vẽ, ở đây chỉ chiếu khớp, vệt và bóng mờ qua phối cảnh.
+     Nhờ vậy lưng cong, khớp bo mềm, chi kéo dài và dải vung giống hệt 2D. Chiều sâu từng khớp để nhỏ cho dáng không bị méo. */
+  const THIN = {shoulderF:-12, shoulderB:12, elbowF:-20, elbowB:20, kneeF:-16, kneeB:16, footF:-24, footB:24};
+  function flat(V,a,J) {
+    const two = weaponGeom(a,J)?.D.twoHand, dep = a.dep || 0, on = (p,z = 0) => { const q = V.at(p.x,V.g-p.y,z+dep); return {x:q.x, y:q.y}; };
+    const joints = K => {
+      const o = {...K}; for (const k in K) if (K[k] && typeof K[k] === 'object' && 'x' in K[k] && !/^[wv]Dir/.test(k)) o[k] = on(K[k],/^hand/.test(k) ? (two ? 0 : k === 'handF' ? -18 : 18) : THIN[k] || 0);
+      if (K.wDir) { const p = on({x:K.handF.x+K.wDir.x*100, y:K.handF.y+K.wDir.y*100},two ? 0 : -18), d = {x:p.x-o.handF.x, y:p.y-o.handF.y}, n = Math.hypot(d.x,d.y) || 1; o.wDir = {x:d.x/n, y:d.y/n}; }
+      if (V.lens && K.wDir) {                                             // vũ khí có hướng thật trong không gian: ngắn lại khi chĩa vào ống kính
+        const L = Math.hypot(K.wDir.x,K.wDir.y) || 1, q = two ? a._q || 0 : 0, c = Math.cos(q), d = {x:K.wDir.x/L*c, y:K.wDir.y/L*c, z:Math.sin(q)}, s = a._slip ?? -150, z0 = two ? -d.z*s/2 : -18;
+        const set = (h,d,z0,h3,wk) => { const A = on(K[h],z0), T = on({x:K[h].x+d.x*100, y:K[h].y+d.y*100},z0+(d.z || 0)*100), m = Math.hypot(T.x-A.x,T.y-A.y) || 1; o[h] = A; o[h3] = {x:(T.x-A.x)/m, y:(T.y-A.y)/m}; o[wk] = m/100; };
+        set('handF',d,z0,'wDir','wK');
+        if (two && q) { const B = on({x:K.handF.x+d.x*s, y:K.handF.y+d.y*s},z0+d.z*s), f = a._free || 0; o.handB = {x:lerp(B.x,o.handB.x,f), y:lerp(B.y,o.handB.y,f)}; }
+        if (K.vDir) set('handB',K.vDir,18,'vDir','vK');
+      }
+      else if (K.vDir) { const p = on({x:K.handB.x+K.vDir.x*100, y:K.handB.y+K.vDir.y*100},18), d = {x:p.x-o.handB.x, y:p.y-o.handB.y}, n = Math.hypot(d.x,d.y) || 1; o.vDir = {x:d.x/n, y:d.y/n}; }
+      return o;
+    };
+    const each = (L,f) => ({value:(L || []).map(f)});
+    return {J:joints(J), a:Object.create(a,{
+      tail:{value:.75},
+      wtr:each(a.wtr,q => ({tip:on(q.tip,q.tip.z), mid:on(q.mid,q.mid.z), g:q.g && on(q.g,q.g.z), lui:q.lui, dung:q.dung, toi:q.toi})), wtrB:each(a.wtrB,q => ({tip:on(q.tip,18), mid:on(q.mid,18)})), ghosts:each(a.ghosts,q => ({...q, J:joints(q.J)})),
+      lhist:each(a.lhist,q => ({hF:on(q.hF), hB:on(q.hB), fF:on(q.fF), fB:on(q.fB)})), smear:each(a.smear,q => q.map(s => ({t:on(s.t), m:on(s.m)}))),
+    })};
+  }
   // cả chi vẽ một lượt, viền tối nằm dưới nên tay đè lên đùi hay thân vẫn tách nét
   function limb3(A,M,B,a,b,c,col) {
-    const s = ctx.shadowBlur; bone(A,M,a+9,b+9,'rgba(6,10,20,.6)'); ctx.shadowBlur = 0; bone(M,B,b+9,c+9,'rgba(6,10,20,.6)'); ctx.shadowBlur = s;
-    bone(A,M,a,b,col); ctx.shadowBlur = 0; bone(M,B,b,c,col); ctx.shadowBlur = s;
+    const s = (A.s+M.s+B.s)/3; crispLimb(A,M,B,b*s+8,'rgba(6,10,20,.5)'); crispLimb(A,M,B,b*s,col);
+  }
+  // lưng là một đường cong như bản 2D, chiếu qua góc mới
+  function back(V,o,t,col) {
+    const {a,J,P} = o, c = a.spine || 0, dx = J.neck.x-J.pelvis.x, dy = J.neck.y-J.pelvis.y, f = Math.sign(a.fx) || 1;
+    const m = V.at((J.pelvis.x+J.neck.x)/2+dy*f*c*.56,V.g-((J.pelvis.y+J.neck.y)/2-dx*f*c*.56),0);
+    ctx.strokeStyle = col; ctx.lineWidth = 25*t*(P.pelvis.s+P.neck.s)/2; ctx.beginPath(); ctx.moveTo(P.pelvis.x,P.pelvis.y); ctx.quadraticCurveTo(m.x,m.y,P.neck.x,P.neck.y); ctx.stroke();
   }
   const mix = (a,b,k) => `rgb(${a.map((v,i) => Math.round(lerp(v,b[i],k))).join(',')})`;
   function face(V,o) {
@@ -91,19 +125,20 @@ const Orbit = (() => {
       add(far('hip'+q,'knee'+q,'foot'+q),() => limb3(P['hip'+q],P['knee'+q],P['foot'+q],21*t,20*t,18*t,c));
       add(far('shoulder'+q,'elbow'+q,'hand'+q)+14+(lead ? lead+30 : 0),() => limb3(P['shoulder'+q],P['elbow'+q],P['hand'+q],19*t,18*t,17*t,c));
     }
-    add(far('pelvis','neck'),() => { bone(P.shoulderF,P.shoulderB,19*t,19*t,col); bone(P.pelvis,P.neck,25*t,27*t,col); bone(P.hipF,P.hipB,20*t,20*t,col); });
+    add(far('pelvis','neck'),() => { bone(P.shoulderF,P.shoulderB,19*t,19*t,col); back(V,o,t,col); bone(P.hipF,P.hipB,20*t,20*t,col); });
     add(P.head.d,() => { bone(P.neck,P.head,15*t,15*t,col); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(P.head.x,P.head.y,DIM.headR*(a.headK || 1)*P.head.s,0,TAU); ctx.fill(); ctx.shadowBlur = 0; face(V,o); });
     if (staff) {
       const D = staff.D, q = s => { const p = staff.on(s); return V.at(p.x,p.h,p.z); }, A = q(D.seg.from), B = q(D.seg.to);
       if (D.twoHand) for (let i = 0; i < 6; i++) { const s0 = lerp(D.seg.from,D.seg.to,i/6), s1 = lerp(D.seg.from,D.seg.to,(i+1)/6), M = q(s0), N = q(s1);
-        add((M.d+N.d)/2+lead,() => { if (lead) bone(M,N,26,26,'rgba(6,10,20,.75)'); bone(M,N,16,16,i === 0 || i === 5 ? '#5d3c1d' : '#9a6632'); ctx.strokeStyle = 'rgba(255,220,170,.4)'; ctx.lineWidth = 4*M.s; ctx.beginPath(); ctx.moveTo(M.x,M.y); ctx.lineTo(N.x,N.y); ctx.stroke(); }); }
-      else add((A.d+B.d)/2,() => { const h0 = q(D.handle?.[0] ?? -14), h1 = q(D.handle?.[1] ?? 9); bone(h0,h1,11,11,'#3a2a1a'); bone(h1,B,14,2,'#e6ecf2'); });
+        add((M.d+N.d)/2+lead,() => { if (lead) bone(M,N,28,28,'rgba(6,10,20,.75)'); weaponArt(ctx,a.weapon,D,q,1,s0,s1); }); }
+      else add((A.d+B.d)/2,() => weaponArt(ctx,a.weapon,D,q,Math.sign(a.fx) || 1));
     }
+    if (staff && staff.D.twoHand && a._grip && (a._free || 0) < .5 && !lead) add(Math.max(P.handF.d,P.handB.d,P.neck.d,P.head.d)+40,() => gripFists(a,P.elbowF,P.handF,P.elbowB,P.handB,(P.handF.s+P.handB.s)/2,t));
     return L;
   }
 
   /* ---------- sàn ---------- */
-  function floor(w,V) {
+  function floor(w,V,feet = []) {
     const k = V.base ? 1 : clamp01(V.e/.18), far = -2600, g = ctx; ctx.save(); ctx.globalAlpha = k;
     // đường chân trời theo độ cao của máy
     const y0 = V.at(V.cx+far*V.sn,0,-far*V.cn).y, gr = g.createLinearGradient(0,y0,0,y0+1500);
@@ -111,19 +146,27 @@ const Orbit = (() => {
     g.fillStyle = gr; g.fillRect(V.mid-3000,y0,6000,4000);
     // ô đá theo phối cảnh, tỏa từ tâm xoay
     const N = 11, C = 230, i0 = Math.round(V.cx/C), p = (i,j) => V.at((i0+i)*C,0,j*C);
-    const tone = (i,j) => { const n = Math.sin((i0+i)*127.1+j*311.7)*43758.5; return n-Math.floor(n); }; g.lineWidth = 4; g.strokeStyle = 'rgba(8,17,23,.55)';
+    const tone = (i,j) => { const n = Math.sin((i0+i)*127.1+j*311.7)*43758.5; return n-Math.floor(n); }; g.lineWidth = 4;
     for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) {
       const n = tone(i,j), q = [p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)]; if (q.some(o => o.s > 3.5*(V.c.zoom || 1) || o.y < y0)) continue;
       g.beginPath(); q.forEach((o,m) => m ? g.lineTo(o.x,o.y) : g.moveTo(o.x,o.y)); g.closePath();
-      g.fillStyle = n > .5 ? `rgba(157,166,171,${(n-.5)*.2})` : `rgba(3,12,17,${n*.3})`; g.fill(); g.stroke();
+      g.fillStyle = n > .5 ? `rgba(157,166,171,${(n-.5)*.2})` : `rgba(3,12,17,${n*.3})`; g.fill();
+      // đường ron nhạt đi quanh chân trụ để thấy rõ chân nén và đạp
+      const c = p(i+.5,j+.5), near = feet.reduce((m,f) => Math.max(m,f.n*clamp01(1.5-Math.hypot(c.x-f.x,(c.y-f.y)*2)/260)),0); g.strokeStyle = `rgba(8,17,23,${.55*(1-.3*near)})`; g.stroke();
     }
     const haze = g.createLinearGradient(0,y0-70,0,y0+190); haze.addColorStop(0,'rgba(120,160,160,0)'); haze.addColorStop(.3,'rgba(90,125,128,.5)'); haze.addColorStop(1,'rgba(60,85,90,0)');
     g.fillStyle = haze; g.fillRect(V.mid-3000,y0-70,6000,260); ctx.restore();
   }
   function shadow(V,o) {
-    const q = o.R.pelvis, air = clamp01(q.h/700), p = V.at(q.x,0,0), r = lerp(120,70,air)*p.s;
-    ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.5*(1-air*.7)})`; ctx.beginPath(); ctx.ellipse(p.x,p.y+4,r,r*(.16+.3*V.e),0,0,TAU); ctx.fill();
-    for (const k of ['footF','footB']) { const f = o.R[k], n = clamp01(1-f.h/45); if (!n) continue; const b = V.at(f.x,0,f.z); ctx.fillStyle = `rgba(0,0,0,${.5*n})`; ctx.beginPath(); ctx.ellipse(b.x,b.y+5,30*b.s,(7+9*V.e)*b.s,0,0,TAU); ctx.fill(); }
+    // càng sát đất bóng càng gọn và đậm, càng lên cao càng nhạt. Độ cao lấy ở điểm thấp nhất của người.
+    const R = o.R, low = Math.max(0,Math.min(R.footF.h,R.footB.h,R.pelvis.h,R.head.h,R.handB.h)), air = clamp01(low/420), q = lerp(R.pelvis.x,(R.footF.x+R.footB.x)/2,.35), p = V.at(q,0,o.dep || 0), r = lerp(105,52,air)*p.s, flat = .17+.3*V.e;
+    ctx.save();
+    const blob = (x,y,rx,ry,k) => { const g = ctx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,`rgba(0,0,0,${k})`); g.addColorStop(.55,`rgba(0,0,0,${k*.7})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x,y); ctx.scale(rx,ry); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,1,0,TAU); ctx.fill(); ctx.restore(); };
+    // sàn tối sẵn: lót một vũng sáng nhạt quanh bóng thì lúc bay cao mới thấy bóng ở đâu
+    if (air > .05) { const R0 = r*2.1, g = ctx.createRadialGradient(0,0,0,0,0,1), k = .3*Math.min(1,air*2.5); g.addColorStop(0,`rgba(150,178,186,${k})`); g.addColorStop(1,'rgba(150,178,186,0)'); ctx.save(); ctx.translate(p.x,p.y+4); ctx.scale(R0,R0*flat*1.2); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,1,0,TAU); ctx.fill(); ctx.restore(); }
+    blob(p.x,p.y+4,r*1.25,r*1.25*flat,lerp(.72,.6,air));
+    // bóng tiếp xúc nằm đúng dưới bàn chân đang vẽ: góc nền dùng độ lệch THIN, góc cận dùng SIDE
+    for (const k of ['footF','footB']) { const f = R[k], n = clamp01(1-f.h/70); if (!n) continue; const b = V.at(f.x,0,lerp(THIN[k]+(o.dep || 0),f.z,clamp01(V.e/.12))); blob(b.x,b.y+3,lerp(58,36,n)*b.s,lerp(58,36,n)*(.24+.2*V.e)*b.s,.85*n*n); }
     ctx.restore();
   }
   // Vết nứt nằm trên mặt sàn: tỏa ra mọi phía quanh chỗ nện, không chỉ dọc một đường.
@@ -131,22 +174,28 @@ const Orbit = (() => {
     const k = p.life/p.max, x0 = p.segs[0][0], g = p.segs[0][1], open = clamp01((1-k)*14);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
     for (const m of [-1,1]) for (const s of p.segs) { const a = V.at(x0+(s[0]-x0)*1.5*open,0,m*(s[1]-g)*3.4*open), b = V.at(x0+(s[2]-x0)*1.5*open,0,m*(s[3]-g)*3.4*open); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+    if (p.da) { ctx.globalAlpha = Math.min(1,k*2)*.55; ctx.strokeStyle = '#8a929c'; ctx.lineWidth = (5+4*k)*(1-.45*V.e); ctx.stroke(); ctx.globalAlpha = Math.min(1,k*2)*.9; ctx.strokeStyle = '#0b0d11'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.restore(); return; }   // nứt đá: mép sáng nhạt, khe sẫm
     ctx.globalAlpha = Math.min(1,k*2); ctx.strokeStyle = p.color || '#ffc94d'; ctx.lineWidth = (9+12*k)*(1-.45*V.e); ctx.stroke(); ctx.strokeStyle = '#05060c'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore();
   }
   function bits(w,V) {
     const L = [];
     for (const p of w.particles) {
       if (p.type === 'crack' || V.e > .4 && (p.type === 'ring' || p.type === 'flash' || p.type === 'spark' && L.length%2)) { if (p.type === 'spark') L.push({...p, life:0, w:0}); continue; }   // góc cận: bớt lóe để thấy hai tay chống côn
-      const n = Math.sin(p.max*913.7+(p.r || p.w || 1)*57.3+(p.color ? p.color.length : 0)), z = n*130*Math.min(1,(1-p.life/p.max)*4+.15), q = V.at(p.x,V.g-p.y,z), v = Math.hypot(p.vx || 0,p.vy || 0)*n;
-      const o = {...p, x:q.x, y:q.y, vx:(p.vx || 0)*V.cn+v*V.sn}; if (p.r > 0) o.r = p.r*Math.min(1.6,q.s); L.push(o);
+      const n = V.lens && /ring|shock|flash/.test(p.type) || p.type === 'chemcong' || p.ro ? 0 :   // vệt chém, tia máu: đúng độ sâu điểm chạm, không lệch ngẫu nhiên (DC-36)
+        Math.sin(p.max*913.7+(p.r || p.w || 1)*57.3+(p.color ? p.color.length : 0)), z = (p.dep || 0)+n*130*Math.min(1,(1-p.life/p.max)*4+.15), q = V.at(p.x,V.g-p.y,z), v = Math.hypot(p.vx || 0,p.vy || 0)*n;
+      const o = {...p, x:q.x, y:q.y, vx:(p.vx || 0)*V.cn+v*V.sn}; if (p.r > 0) o.r = p.r*Math.min(1.6,q.s)*(p.type === 'ring' ? .8 : 1); L.push(o);
     }
     drawParticles(Object.create(w,{particles:{value:L}}));
   }
   // phi đao bay: cùng độ sâu với bàn tay ném, hướng lưỡi lấy lại theo hình đã chiếu
   function blades(w,V) {
     if (!w.flowBlades) return;
-    const z = SIDE.hand, on = (x,y) => V.at(x,V.g-y,z), L = w.flowBlades.map(b => { const p = on(b.x,b.y), q = on(b.x+Math.cos(b.ang)*30,b.y+Math.sin(b.ang)*30); return {...b, x:p.x, y:p.y, ang:Math.atan2(q.y-p.y,q.x-p.x), hist:b.hist.map(h => on(h.x,h.y))}; });
+    const L = w.flowBlades.map(b => { const z = SIDE.hand+(b.z || 0), on = (x,y) => V.at(x,V.g-y,z), p = on(b.x,b.y), q = on(b.x+Math.cos(b.ang)*30,b.y+Math.sin(b.ang)*30); return {...b, x:p.x, y:p.y, ang:Math.atan2(q.y-p.y,q.x-p.x), hist:b.hist.map(h => on(h.x,h.y))}; });
     drawThrown(Object.create(w,{flowBlades:{value:L}}));
+  }
+  // đao đã rời tay: vẽ theo đúng phép chiếu, nằm dưới lớp người
+  function lost(w,V) {
+    for (const b of w.flowLost) if (b.on) { ctx.save(); weaponArt(ctx,b.a.weapon,b.D,s => { const q = V.at(b.x+Math.cos(b.ang)*(s-50),V.g-b.y-Math.sin(b.ang)*(s-50),b.dep); return {x:q.x, y:q.y, s:q.s}; }); ctx.restore(); }
   }
   // vệt tốc độ hút về điểm giáng xuống
   function rush(w,V) {
@@ -155,22 +204,26 @@ const Orbit = (() => {
     ctx.restore();
   }
   // vệt vũ khí: dải lưỡi liềm như góc ngang, chiếu qua góc mới
-  function trail(V,a) {
-    const L = (a.wtr || []).map(q => [V.at(q.tip.x,V.g-q.tip.y,-18),V.at(q.mid.x,V.g-q.mid.y,-18)]), n = L.length; if (n < 3) return;
-    const v = Math.hypot(L[n-1][0].x-L[n-2][0].x,L[n-1][0].y-L[n-2][0].y), k = clamp01((v-10)/26)*(V.c.cross === a.id ? 1-V.e : 1); if (k <= 0) return;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (let i = 1; i < n; i++) {
-      const [p,q] = L[i-1], [r,s] = L[i]; ctx.globalAlpha = (i/n)**1.6*.55*k; ctx.fillStyle = a.color; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(r.x,r.y); ctx.lineTo(s.x,s.y); ctx.lineTo(q.x,q.y); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = (i/n)**1.3*.95*k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2+7*(i/n)*k; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(r.x,r.y); ctx.stroke();
-    }
-    ctx.restore();
+  function trail(V,a) {                            // vệt vũ khí: cung mượt quanh tay cầm, chiếu qua góc mới
+    const on = p => p && V.at(p.x,V.g-p.y,-18), L = (a.wtr || []).map(q => ({t:on(q.tip), m:on(q.mid), g:on(q.g), lui:q.lui, toi:q.toi})), n = L.length, lui = a.wtr?.[n-1]?.lui; if (n < 3) return;
+    const v = a.wtr[n-1].dung ? 0 : Math.hypot(L[n-1].t.x-L[n-2].t.x,L[n-1].t.y-L[n-2].t.y), k0 = WEAPON_DEFS[a.weapon]?.twoHand && lui ? 0 : Math.max(clamp01((v-10)/22), WEAPON_DEFS[a.weapon]?.twoHand ? (VET_K['o'+a.id] || 0)*.9 : 0), k = k0*(V.c.cross === a.id ? 1-V.e : 1); VET_K['o'+a.id] = k0;      // côn: vệt phai dần, như weapons.js
+    arcTrail(ctx,L,a.color,k,a.weapon === 'staff' ? '#fff4d0' : '#ffffff',a.weapon === 'staff' ? 2.6 : 1,a.weapon === 'staff' ? .5 : ARC.fill);
   }
   /* vẽ thay cho cả nhóm người, vệt và hạt khi đang ở góc mới; gọi sau applyCam */
   function draw(w,V,Js) {
-    floor(w,V);
+    const M = w.actors.map((a,i) => body(w,V,a,Js[i]));
+    floor(w,V,M.flatMap(o => ['footF','footB'].map(k => ({...V.at(o.R[k].x,0,o.dep || 0), n:clamp01(1-o.R[k].h/70)}))));
     for (const p of w.particles) if (p.type === 'crack') crack(V,p);
-    const M = w.actors.map((a,i) => body(w,V,a,Js[i])); M.forEach(o => shadow(V,o));
+    M.forEach(o => shadow(V,o));
+    if (w.sc.flow.sect) sectUnder(w,V);
     if (V.e > .05) rush(w,V);
+    const side = V.base && V.e < .12, F = w.actors.map((a,i) => flat(V,a,Js[i]));
+    ctx.save(); ctx.globalAlpha = 1-V.e;
+    F.forEach(o => drawGhosts(o.a)); F.forEach(o => drawSpeedLines(o.a,o.J)); ctx.restore();
+    if (V.e < .5) { F.forEach(o => drawLimbTrails(o.a)); drawSmears(Object.create(w,{actors:{value:F.map(o => o.a)}, tail:{value:.75}})); }
+    if (V.lens) F.sort((p,q) => (q.a.dep || 0)-(p.a.dep || 0));     // ai ở hậu cảnh thì vẽ trước
+    if (w.flowLost) lost(w,V);
+    if (side) { F.forEach(o => { const rung = w.freeze > 0 && w._nan === o.a.id ? (w.freeze%2 ? 3 : -3) : 0; ctx.save(); ctx.translate(rung,0); drawActor(o.a,o.J); ctx.restore(); }); blades(w,V); bits(w,V); if (AutoCam.on(w)) AutoCam.front(w,V); return; }
     for (const a of w.actors) trail(V,a);
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     for (const o of M) for (const q of o.L = parts(V,o)) q.a = o.a;

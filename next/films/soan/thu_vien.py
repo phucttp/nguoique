@@ -24,11 +24,11 @@ CHIEU={
  'chong_con_da':    (P3,5.88,6.44,'a','Xanh chống côn xuống sàn, đu cả người đá vào ngực'),
  'xoay_quet_nga':   (P3,6.50,7.08,'a','Xanh xoay trọn người, hạ thấp quét chân, Đỏ ngã ngửa'),
  'bo_con_lan_thoat':(P3,7.02,7.84,'a','Xanh giơ côn bổ xuống người đang nằm, Đỏ lộn ngược thoát sát nút'),
- 'dap_tu_duoi_dat': (P2,2.05,3.00,'a','Xanh ngã ngửa, Đỏ chồm tới, Xanh đạp hai chân hất Đỏ bay qua'),
- 'dap_bay':         (P2,3.60,4.70,'a','Xanh chạy đà đạp bay chặn cú vồ trên không, mượn ngực Đỏ lộn ra xa'),
- 'am_khi':          (P2,4.60,5.68,'b','Đỏ giả đau, rút phi đao phóng hai lưỡi, Xanh gạt lưỡi đầu, dính lưỡi sau vào gối'),
- 'da_xoay_khong':   (P2,7.95,8.50,'b','Đỏ dậm một chân xoay vòng trên không đá vào côn'),
- 'choc_quet_hat':   (P2,8.50,9.75,'a','Xanh chọc bụng, móc chân, hất Đỏ bay lên cao: ba đòn liền'),
+ 'dap_tu_duoi_dat': (P2,2.05,3.60,'a','Xanh ngã ngửa, Đỏ chồm tới, Xanh đạp hai chân hất Đỏ bay qua'),
+ 'dap_bay':         (P2,4.20,5.30,'a','Xanh chạy đà đạp bay chặn cú vồ trên không, mượn ngực Đỏ lộn ra xa'),
+ 'am_khi':          (P2,5.20,6.28,'b','Đỏ giả đau, rút phi đao phóng hai lưỡi, Xanh gạt lưỡi đầu, dính lưỡi sau vào gối'),
+ 'da_xoay_khong':   (P2,8.55,9.10,'b','Đỏ dậm một chân xoay vòng trên không đá vào côn'),
+ 'choc_quet_hat':   (P2,9.10,10.35,'a','Xanh chọc bụng, móc chân, hất Đỏ bay lên cao: ba đòn liền'),
  'leo_cuoi_vai':    (LEO,.40,3.05,'b','Đỏ đạp gối Xanh vọt lên, khóa côn, cưỡi vai, bổ dao rồi đạp bật ra'),
  # chiêu riêng của hai phái
  'tu_doc':          (P0,3.50,5.12,'b','TINH TÚC. Đỏ từ thế quỳ kéo đao, vuốt độc dọc lưỡi, hai nhát chém gió, hạ thế rắn'),
@@ -52,7 +52,7 @@ CHIEU={
  'quat_quet_nhay_bo':(P1,2.08,3.12,'a','Xanh quật đầu rồi quét chân; Đỏ hụp, nhảy tránh và bổ dao trên đường rơi'),
  'dam_co_cat_dui':  (P1,3.10,4.10,'b','Đỏ đâm cổ làm mồi rồi cắt đùi; Xanh tống thân côn vào ngực'),
  'chup_con_giang':  (P1,5.20,7.02,'b','Đỏ chụp côn, hai bên giằng; Xanh xốc cả người Đỏ quăng qua đầu'),
- 'gat_con_dam_mat': (P1,7.10,8.00,'b','Đỏ gạt mũi côn, trượt theo thân côn vào đấm mặt'),
+ 'gat_con_dam_mat': (P1,7.60,8.50,'b','Đỏ gạt mũi côn, trượt theo thân côn vào đấm mặt'),
 }
 # Kho theo bang phái: mỗi thức là mười khung, khung nào có `chieu` thì dựng được ngay.
 def kho(): return json.load(open(os.path.join(GOC,'soan','kho_bang_phai.json'),encoding='utf8'))

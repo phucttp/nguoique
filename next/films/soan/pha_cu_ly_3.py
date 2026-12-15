@@ -3,8 +3,9 @@
 # Đòn K.O. của bảng đều cho hụt sát nút: trận còn dài, chỉ kết liễu một lần ở cuối phim.
 import json,sys,os,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from nhay import bay,noi,doi,keo
+from nhay import bay,noi,doi,keo,tay_san,tu_the
 from da import da
+from thu_vien import phim
 from than import quay,giu
 k=dict;N=6.283
 # Từ cú quét chân trở đi viết theo giờ cũ, dời đi để chèn cú chống côn đu người đá.
@@ -13,19 +14,20 @@ DT,DX=.6,-260
 GIAN=[(2.38,2.62,1.65),(3.06,3.34,1.55),(3.66,3.90,1.9)]
 def g(t): return round(t+sum((min(max(t,a),b)-a)*(h-1) for a,b,h in GIAN),3)
 def gian(ds): return [{q:(g(v) if q in('t','t0','t1') else v) for q,v in d.items()} for d in ds]
+DAU=dict(phim('pha_cu_ly_2')['flow']['a'][-1],t=0,x=250,f=-1,r=0,face='angry');DAU['w']=round(DAU['w']-round(DAU['w']/N)*N,3)
 A=noi(
  # COMBO 5. Xoay côn quật thấp, Đỏ lộn qua đầu
- k(t=0,x=250,y=0,H=148,l=.61,hd=-.1,hF=[-70,30],hB=[50,0],w=-3.17,fF=[148,0],fB=[-146,0],f=-1,r=0,face='angry'),
- k(t=.18,x=255,H=210,l=-.3,hF=[-50,-120],w=-3.3,fF=[80,0],fB=[-120,0]),
- k(t=.29,x=250,H=116,l=.3,hd=-.3,hF=[-60,50],w=-2.95,fF=[150,0],fB=[-160,0]),
+ DAU,   # đang chạy tới, nối từ đoạn 2
+ k(t=.18,x=248,y=0,H=172,l=.36,hd=-.2,hF=[-50,-110],hB=[130,-40],w=-1.9,g='tu',fF=[140,0],fB=[-140,0]),   # chân trước đạp hãm, tay sau vẩy côn từ vai vòng qua đầu
+ k(t=.29,x=245,H=128,l=.46,hd=-.25,hF=[30,-120],w=-1.25,g='tu',fF=[155,0],fB=[-160,0],face='shout'),   # tay trước chộp thân côn
  k(t=.42,x=225,H=96,l=.72,hd=-.2,hF=[136,70],w=.3,fF=[170,0],fB=[-180,0],face='shout'),
  k(t=.54,x=218,H=112,l=.5,hd=-.35,hF=[90,70],w=1.1,fF=[160,0],fB=[-170,0]),
- k(t=.72,x=222,H=164,l=-.12,hd=-.5,hF=[70,0],w=.5,fF=[120,0],fB=[-130,0],face='angry'),
- k(t=.95,x=218,H=192,l=.02,hd=-.1,hF=[60,10],w=-.4,fF=[100,0],fB=[-100,0]),
- k(t=1.16,x=215,H=196,l=-.04,hd=-.2,hF=[60,-20],w=-.7,fF=[90,0],fB=[-100,0]),
+ k(t=.72,x=222,H=164,l=-.12,hd=-.5,hF=[90,30],w=.15,g='thu_danh',fF=[120,0],fB=[-130,0],face='angry'),
+ tu_the('thu_danh',.95,218,-.1,face='angry'),
+ tu_the('thu_danh',1.16,215,-.1,H=160,hd=-.15),
  # bị đá vào kheo chân, quỳ chúi tới
- k(t=1.30,x=212,H=188,l=-.1,hd=-.1,hF=[60,-30],w=-.8,fF=[90,0],fB=[-105,0],face='hurt'),
- k(t=1.37,x=190,H=150,l=-.4,hd=-.35,hF=[70,-110],w=-1.1,fF=[110,0],fB=[-120,0]),
+ k(t=1.30,x=212,H=188,l=-.1,hd=-.1,hF=[90,10],w=-.25,g='tu',fF=[90,0],fB=[-105,0],face='hurt'),
+ k(t=1.37,x=190,H=150,l=-.4,hd=-.35,hF=[70,-90],w=-.9,fF=[110,0],fB=[-120,0]),
  k(t=1.47,x=150,H=104,l=.35,hd=.25,hF=[70,20],w=-1.3,fF=[110,0],fB=[-150,0]),
  k(t=1.54,x=125,H=100,l=.3,hF=[50,-30],w=-1.57,fF=[70,0],fB=[-110,0],face='grit'),
  k(t=1.59,f=0,w=-1.57,fF=[60,0],fB=[-60,0]),
@@ -121,8 +123,8 @@ B=noi(
  k(t=1.79,x=512,H=146,l=.6,hF=[150,0],w=.0,fF=[180,0],fB=[-200,0]),
  # đưa dao lên quá đầu, tay kia đỡ sống dao, khóa côn
  k(t=2.0,x=590,H=150,l=.0,hd=-.2,hF=[60,-30],hB=[70,20],w=-.5,fF=[110,0],fB=[-130,0],face='grit'),
- k(t=2.20,x=605,H=150,l=.08,hd=-.15,hF=[64,-104],hB=[126,-98],w=-.12,fF=[130,0],fB=[-195,0]),
- k(t=2.34,x=612,H=112,l=.02,hF=[66,-104],hB=[126,-96],w=-.12,fF=[130,0],fB=[-185,0]),
+ k(t=2.20,x=605,H=104,l=.08,hd=-.15,hF=[58,-100],hB=[134,-96],w=-.65,fF=[130,0],fB=[-195,0]),
+ k(t=2.34,x=634,H=70,l=.02,hF=[58,-96],hB=[134,-92],w=-.65,fF=[130,0],fB=[-185,0]),
  # hất côn ra, xoay người đá ngang vào ngực
  k(t=2.40,x=608,H=160,l=.1,hF=[40,-120],hB=[60,-60],w=-1.3,fF=[60,0],fB=[-70,0],face='angry'),
  k(t=2.42,f=0,w=-1.57),k(t=2.45,f=1,w=-1.57),k(t=2.48,x=602,H=206,l=.12,hd=-.2,hF=[90,-60],hB=[-110,-30],w=-1.57,f=1,fF=[80,90],fB=[-20,0]),k(t=2.525,f=1,w=-1.57),k(t=2.55,f=0,w=-1.57),
@@ -173,6 +175,9 @@ B=noi(
  k(t=6.70,x=130,H=100,l=.6,hd=-.2,hF=[-90,10],hB=[70,70],w=2.4,fF=[150,0],fB=[-150,0]),
  k(t=7.0,x=140,H=128,l=.62,hd=-.25,hF=[-90,0],hB=[70,30],w=2.5,fF=[150,0],fB=[-160,0])),
 )
+# bị quật đập lưng: côn rạp sàn trong một tay (xem tay_san), không chắn ngang chân Đỏ
+for q in A:
+    if 3.74<q['t']<3.95:q.update(tay_san(N-q['r'],q['H']+q['y'],q['l'],-50,18,ngoc=3.1416))
 giu(A);giu(B)
 contacts=[
  k(t=1.30,by='b',part='footF',to='kneeB',freeze=4,ang=3.14,zoom=.12,slow=[.04,.5]),
@@ -181,17 +186,18 @@ contacts=[
  k(t=2.66,by='b',part='footF',to='neck',short=24,low=45,power='heavy',freeze=4,ang=3.14,slow=[.05,.5]),
  k(t=4.85,by='b',s=70,to='weapon',power='heavy',freeze=4,brace=.06,zoom=.1),
  k(t=5.20,by='a',s=180,to='pelvis',short=42,power='heavy',freeze=4,ang=3.14,slow=[.05,.5]),
- k(t=5.72,by='a',part='footF',to='neck',short=24,low=45,power='heavy',freeze=5,zoom=.14,ang=3.14,slow=[.05,.5]),
+ k(t=5.72,by='a',part='footF',to='neck',short=24,low=45,power='heavy',freeze=4,zoom=.14,ang=3.14,slow=[.05,.5]),
  k(t=5.69+DT,by='a',s=170,to='footF',freeze=4,ang=3.14),
 ]
+offhand=[k(by='b',t0=1.98,t1=2.42,ang=.65)]   # đỡ liều mạng: rút đao thứ hai bắt chéo chữ X
 grips=[k(by='b',part='handB',to='handF',t0=3.10,t1=3.66)]
 plants=[k(by='a',part='weapon',t0=6.33+DT,t1=6.5+DT,x=500+DX),k(by='a',part='weapon',t0=5.52,t1=5.80,x=745)]
 def c(t,by,**q): return dict(t=t,by=by,**q)
 cues=[c(.1,'b',sfx='dash'),c(.2,'b',dust=.7),c(.32,'a',sfx='slash',k=1.1),c(.36,'b',sfx='jump'),c(.36,'b',dust=.8),c(.42,'a',dust=.9),c(.66,'b',slow=[.06,.55]),c(1.02,'b',dust=.7),c(1.47,'a',land=.6),c(1.62,'b',sfx='slash',k=.6),
  c(2.1,'a',sfx='slash',k=1.2),c(2.34,'b',dust=.7),c(2.56,'b',sfx='slash',k=.6),c(3.02,'a',sfx='slash',k=1),c(3.11,'b',sfx='catch',k=1.2,ring='handB'),c(3.11,'b',slow=[.07,.35]),c(3.3,'b',sfx='jump'),c(3.54,'a',slow=[.07,.5]),c(3.72,'a',land=1.7),c(3.72,'a',slow=[.05,.35]),c(3.77,'a',dust=1),
  c(4.0,'b',sfx='slash',k=1),c(4.07,'b',sfx='punch',k=1,fx='bichLan'),c(4.07,'b',dust=1),c(4.46,'a',dust=.6),c(4.47,'b',sfx='jump'),c(5.14,'a',sfx='slash',k=.8),c(5.36,'b',dust=.8),c(5.52,'a',sfx='punch',k=.6),c(5.52,'a',dust=.8),c(5.86,'b',dust=.8),c(5.89,'a',dust=.6),*doi(DT,0,c(5.62,'a',sfx='slash',k=1),c(5.66,'a',dust=.9),
- c(5.94,'b',land=1.2),c(6.18,'a',slow=[.07,.5]),c(6.26,'a',sfx='slash',k=1.3),c(6.33,'a',land=1.7,fx='nutDat'),c(6.34,'a',slow=[.05,.4]),c(6.52,'b',dust=.7))]
+ c(5.94,'b',land=1.2),c(6.18,'a',slow=[.07,.5]),c(6.26,'a',sfx='slash',k=1.3),c(6.33,'a',land=1.7,fx='nutDat',stop=2),c(6.34,'a',slow=[.05,.4]),c(6.52,'b',dust=.7))]
 film=dict(title='',titleFor=0,duration=g(7.6),fps=60,soft=True,scene='bamboo',landscape='court',combat='v2',pace='duel',physics='cinematic',open=True,
  actors=[k(id='a',weapon='staff',color='#459dff',x=250,y=1400,style='brawler'),k(id='b',weapon='knife',color='#ff4368',x=-420,y=1400,style='blade')],
- events=[],flow=dict(a=keo(gian(A),[(6.246,25,0)],.16),b=keo(gian(B),[(1.3,-36,0),(1.7,35,0),(2.816,-26,0),(5.376,-80,0)],.16),contacts=gian(contacts),cues=gian(cues),plants=gian(plants),grips=gian(grips),tall=k(steady=True,side=560,min=.6,max=.92),softSpine=True,feel=True,footSpeed=85,bulk=k(a=1.24,b=.96)),music=dict(bpm=132,acts=[k(t=0,lvl=3)],end=12))
+ events=[],flow=dict(a=keo(gian(A),[(6.246,25,0)],.16),b=keo(gian(B),[(1.3,-36,0),(1.7,35,0),(2.816,-26,0),(5.376,-80,0)],.16),contacts=gian(contacts),cues=gian(cues),plants=gian(plants),grips=gian(grips),offhand=gian(offhand),tall=k(steady=True,side=560,min=.6,max=.92),softSpine=True,feel=True,footSpeed=85,bulk=k(a=1.24,b=.96)),music=dict(bpm=132,acts=[k(t=0,lvl=3)],end=12))
 json.dump(film,open(sys.argv[1],'w',encoding='utf8'),ensure_ascii=False,indent=1)

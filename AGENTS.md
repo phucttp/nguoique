@@ -9,3 +9,5 @@ Người dùng xác nhận các tệp Markdown là kinh nghiệm và bộ nhớ 
 Engine Next nằm trong `next/`. Dùng [README của Next](next/README.md) cho luồng nhập kịch bản và xuất phim hiện hành. Thư mục gốc là bản tham chiếu mà người dùng yêu cầu giữ ở Git `972f021`.
 
 Khi tiếp nhận chỉ đạo mới hoặc xác nhận được một khả năng mới của engine, cập nhật bộ nhớ dự án. Ghi khác biệt giữa kịch bản gốc và phim dựng, cùng tính năng còn thiếu trong [backlog của Next](next/docs/memory/ENGINE_BACKLOG.md).
+
+Mục tiêu là engine tốt hơn, phim chỉ là bài thử. Mọi lỗi chuyển động, máy quay, cách vẽ và cách xử lý đều ghi vào [sổ lỗi](next/docs/memory/NHAT_KY_LOI.md), kể cả lỗi chưa sửa.

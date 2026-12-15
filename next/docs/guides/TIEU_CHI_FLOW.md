@@ -17,6 +17,12 @@ Chạy: `python -X utf8 tools/film/cham_tieu_chi.py films/pha_cu_ly_1.json films
 | 7 | Không đứng hình | không quãng nào cả hai cùng gần như đứng yên quá 0,12 giây, không tính cảnh mở đầu trước chữ CHIẾN! |
 | 8 | Không giật khớp | không khớp nào đổi vận tốc quá 110 px trong một bước |
 | 9 | Người nằm trong khung | lọt ra ngoài tối đa 20 px |
+| 10 | Lề an toàn | đầu và hông cách mép ít nhất 12% bề ngang |
+| 11 | Tách đầu | lúc chạm, hai đầu cách nhau ít nhất 100 px |
+| 12 | Chân trụ | chân đang trụ không trôi quá 45 px, hai chân không cùng rời sàn quá 0,07 giây khi không nhảy |
+| 13 | Thấy khựng | trong lúc khựng, máy không dịch quá 1,5 px mỗi khung |
+| 14 | Có phản lực | người trúng đòn vào thân dời ít nhất 35 px trong 0,17 giây |
+| 15 | Ngã và dậy | nằm trên sàn thì tay sau rời côn; từ lúc ngồi lên tới khi đứng mất ít nhất 0,28 giây, trừ khi lăn thoát |
 
 ## Phần phải nhìn
 
@@ -28,5 +34,6 @@ Chạy: `python -X utf8 tools/film/cham_tieu_chi.py films/pha_cu_ly_1.json films
 - **Khóa và vật:** thấy được bàn tay nắm, hai đầu tách nhau. Lúc ngã thấy rõ lưng chạm đất.
 - **Xoay người:** thấy được dáng quay lưng, không lướt qua thành một nét.
 - **Máy quay:** một máy liền, không cắt, không nghiêng, người nhỏ trong khung dọc.
+- **Luật đầy đủ:** [RANG_BUOC_PHIM.md](RANG_BUOC_PHIM.md).
 - **Đòn chí mạng:** chỉ một lần ở cuối phim, các lần khác hụt sát nút.
 - **Góc nhìn:** mặc định 2.5D nghiêng nhẹ. Mỗi thức một đến hai lần đổi góc ở đòn đắt nhất, máy xoay liền rồi trở về, không cắt. Góc mới phải cho thấy điều góc ngang không thấy được.

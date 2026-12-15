@@ -328,6 +328,14 @@ class WorldFX {
       else if (p.type === 'smoke') { p.vx *= 0.9; p.vy = p.vy * 0.9 - 40 * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r += p.gr * DT; }
       else if (p.type === 'boom') { p.r += (p.R - p.r) * 0.35; }
     }
+    const moi = [];
+    for (const p of this.particles) {
+      if (p.type === 'giot') { p.vy += 1500 * DT; p.x += p.vx * DT; p.y += p.vy * DT; if (p.y > this.sc.ground - 3) { p.y = this.sc.ground - 3; p.vx = p.vy = 0; } }
+      else if (p.type === 'thuong' && p.sac && p.max - p.life < 1.1 && this.rng() < .3) {      // vết chém rỉ giọt trong 1,1 giây đầu
+        const J = this.byId?.[p.id]?.J?.[p.part]; if (J) moi.push({type:'giot', x:J.x + (this.rng() - .5) * 18, y:J.y + 6, vx:(this.rng() - .5) * 70, vy:60 + this.rng() * 80, r:2.5 + this.rng() * 2.5, life:.7, max:.7});
+      }
+    }
+    this.particles.push(...moi);
     this.particles = this.particles.filter(p => p.life > 0);
     if (this.particles.length > 900) this.particles.splice(0, this.particles.length - 900);
   }
@@ -375,7 +383,9 @@ class WorldFX {
     this.shake *= frozen ? 0.93 : 0.86;
     this.cam.x = (this.rng() * 2 - 1) * this.shake;
     this.cam.y = (this.rng() * 2 - 1) * this.shake;
+    if (this.sc.flow && AutoCam.on(this)) AutoCam.shake(this);      // rung có hướng thay cho rung loạn
     if (!frozen) {
+      if (this.sc.flow) this.camWas = {fx:this.cam.fx, fy:this.cam.fy, fz:this.cam.fz};   // để nội suy máy khi quay chậm
       this.punch *= 0.86; this.flash *= 0.8;
       const t = this.camTarget(), K = this.sc.pace === 'duel' && !t.bounds ? 5 : 7, c = this.cam;
       c.fxv += (K * K * (t.x - c.fx) - 2 * K * c.fxv) * DT; c.fx += c.fxv * DT;
@@ -542,14 +552,46 @@ function drawParticles(w) {
         ctx.lineWidth = 10 * k + 2;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(an) * L, p.y + Math.sin(an) * L); ctx.stroke();
       }
+    } else if (p.type === 'thuong') {          // vết thương bám theo khớp: đao là vạch đỏ sẫm viền sáng, côn là quầng bầm tím; mờ dần
+      const A = w.byId?.[p.id], J = A?.J?.[p.part]; if (J) {
+        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 2.5) * .85;
+        if (p.sac) { const r = p.L * .32 * Math.min(1, (1 - k) * 6 + .4);      // vết loang méo, không phải vạch thẳng
+          for (const [dx, dy, s, col] of [[0, 0, 1, '#7a0014'], [r * .5, r * .35, .7, '#a3001c'], [-r * .4, r * .5, .55, '#7a0014'], [r * .1, -r * .3, .45, '#c4102c']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(J.x + dx, J.y + dy, r * s, 0, TAU); ctx.fill(); } }
+        else { const G = ctx.createRadialGradient(J.x, J.y, 0, J.x, J.y, p.L * 1.6); G.addColorStop(0, 'rgba(110,40,140,.8)'); G.addColorStop(1, 'rgba(110,40,140,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(J.x, J.y, p.L * 1.6, 0, TAU); ctx.fill(); }
+        ctx.restore();
+      }
+    } else if (p.type === 'chemcong') {        // vệt chém: cung mảnh dài, kim nhọn hai đầu; lóe trắng, quét về đầu thoát đao, đứt sợi rồi tắt (DC-32)
+      ctx.save(); ctx.globalCompositeOperation = 'source-over';   // màu đỏ thật, cộng sáng thì cháy thành trắng vàng như tóe lửa kim loại
+      const u = 1 - k, d = { x: Math.cos(p.vg), y: Math.sin(p.vg) }, tien = 18 * u;
+      const cx = p.x - Math.sin(p.vg) * p.ben * p.R + d.x * tien, cy = p.y + Math.cos(p.vg) * p.ben * p.R + d.y * tien;
+      const f0 = Math.atan2(p.y - cy + d.y * tien, p.x - cx + d.x * tien), dir = Math.sign(-Math.sin(f0) * d.x + Math.cos(f0) * d.y) || 1;
+      const cat = clamp01((u - .2) / .4) * .7, day = p.day * (u < .2 ? 1 : u < .6 ? 1 - .5 * (u - .2) / .4 : .5 * (1 - (u - .6) / .4)), N = 22;
+      const fa = v => f0 + dir * p.mo * (v - .5), soi = u > .6;
+      for (const [sc, col, al] of (p.thep ? (u < .45 ? [[1, '#ff9a1f', .95], [.4, '#ffffff', 1]] : [[1, '#ffd9a0', .85], [.2, '#ffffff', .8]]) : u < .45 ? [[1, '#b80f0f', .95], [.36, '#fff2c0', 1]] : [[1, '#c01010', .95], [.18, '#ff8a6a', .9]])) {   // thep: màu thép trắng cam   // lõi trắng chỉ 1-2 khung đầu
+        const segs = soi ? [[cat, cat + (1 - cat) * .45], [cat + (1 - cat) * .58, 1]] : [[cat, 1]];
+        ctx.globalAlpha = Math.min(1, k * 3) * al; ctx.fillStyle = col;
+        for (const [v0, v1] of segs) {
+          ctx.beginPath();
+          for (let i = 0; i <= N; i++) { const v = v0 + (v1 - v0) * i / N, e = Math.min(1, Math.sin(Math.PI * i / N) / .45), r = p.R + day * sc * e * .5, a = fa(v); i ? ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+          for (let i = N; i >= 0; i--) { const v = v0 + (v1 - v0) * i / N, e = Math.min(1, Math.sin(Math.PI * i / N) / .45), r = p.R - day * sc * e * .5, a = fa(v); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+
+    } else if (p.type === 'giot') {           // giọt đỏ nhỏ xuống từ vết chém, kéo vệt ngắn theo hướng rơi
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, k * 3) * .9; ctx.strokeStyle = p.mau || '#b3001e'; ctx.lineCap = 'round'; ctx.lineWidth = p.r * 2;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .025, p.y - Math.max(6, p.vy * .025)); ctx.stroke(); ctx.restore();
     } else if (p.type === 'cut') {             // vết chém vũ khí: dải sáng mảnh vụt dài ra rồi mỏng dần (kiểu anime / game 2D)
-      const g = 1 - k, L = p.L * Math.min(1, g * 5 + 0.25), wd = 22 * k * Math.min(1, g * 6 + 0.3);
+      const g = 1 - k, L = p.L * Math.min(1, g * 5 + 0.25), wd = (p.wd || 22) * k * Math.min(1, g * 6 + 0.3);
+      if (p.ro) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; }   // ro: tia đỏ thật (máu), không cộng sáng
       const cx = Math.cos(p.ang), cy = Math.sin(p.ang), nx = -cy, ny = cx;
-      for (const [sc, col, al] of [[1, p.color, 0.8], [0.45, '#ffffff', 1]]) {
+      for (const [sc, col, al] of (p.ro ? [[1, p.color, .9]] : [[1, p.color, 0.8], [0.45, '#ffffff', 1]])) {
         ctx.globalAlpha = Math.min(1, k * 1.8) * al; ctx.fillStyle = col; ctx.beginPath();
         ctx.moveTo(p.x - cx * L, p.y - cy * L); ctx.lineTo(p.x + nx * wd * sc, p.y + ny * wd * sc);
         ctx.lineTo(p.x + cx * L, p.y + cy * L); ctx.lineTo(p.x - nx * wd * sc, p.y - ny * wd * sc); ctx.closePath(); ctx.fill();
       }
+      if (p.ro) ctx.restore();
     } else if (p.type === 'scratch') {         // nét cào mảnh toả ra từ điểm chạm (học mau3) — sắc, ngắn
       const g = 1 - k, d0 = p.L * (0.12 + 0.75 * g), d1 = p.L * (0.45 + 0.75 * g);
       const cx = Math.cos(p.ang), cy = Math.sin(p.ang);
@@ -599,9 +641,10 @@ function drawParticles(w) {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'smoke') {           // khói bùng sau va chạm nặng (duel)
       ctx.globalAlpha = k * p.a; ctx.fillStyle = p.color || '#9aa3b8';
+      if (p.mem) { ctx.globalAlpha *= .42; for (const r of [1.25,.95,.6]) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r*r, 0, TAU); ctx.fill(); } continue; }   // khói độc: ba lớp nhạt dần ra rìa, không hiện thành chuỗi hình tròn
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'debris') {
-      ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = '#3a3f55';
+      ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = p.mau ? p.color : '#3a3f55';
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore();
     } else if (p.type === 'crack') {
       ctx.globalAlpha = Math.min(1, k * 2) * 0.85; ctx.strokeStyle = '#05060c'; ctx.lineWidth = 5;
@@ -643,6 +686,7 @@ function drawThrown(w) {
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
     }
     ctx.translate(b.x, b.y); ctx.rotate(b.ang); ctx.scale(1.5, 1.5);
+    if (b.c.kind === 'cham') { ctx.shadowColor = '#7dff6a'; ctx.shadowBlur = 20; ctx.lineWidth = 8; ctx.strokeStyle = '#0c3a1c'; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = '#d8ffc4'; ctx.stroke(); ctx.restore(); continue; }   // độc châm
     ctx.shadowColor = b.owner.color; ctx.shadowBlur = 18; ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.moveTo(46, 0); ctx.lineTo(8, -10); ctx.lineTo(-8, 0); ctx.lineTo(8, 10); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = b.owner.color; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-28, 0); ctx.stroke();

@@ -183,7 +183,8 @@
      "chu_thich": "Đối thủ gục ngã, Đỏ thu thế Tinh Túc",
      "chieu": ""
     }
-   ]
+   ],
+   "tuyet_chieu": "phi_thien"
   },
   {
    "ma": "tt_doc_dao_4",
@@ -281,7 +282,8 @@
      "cham": "Gối Đỏ và thân Xanh chạm sàn.",
      "hieu_ung": "Nhiều dải khói nhạt bốc quanh hai người và sau vai Đỏ."
     }
-   ]
+   ],
+   "tuyet_chieu": "truu_tuy"
   },
   {
    "ma": "tt_doc_dao_5",
@@ -379,7 +381,8 @@
      "cham": "",
      "hieu_ung": "Khói mảnh uốn quanh Đỏ và hai lưỡi đao."
     }
-   ]
+   ],
+   "tuyet_chieu": "doc_cham"
   },
   {
    "ma": "tt_doc_dao_6",
@@ -477,7 +480,8 @@
      "cham": "",
      "hieu_ung": "Khói mảnh uốn sau vai Đỏ và quanh hai lưỡi đao."
     }
-   ]
+   ],
+   "tuyet_chieu": "kep_con"
   },
   {
    "ma": "tt_doc_dao_7",
@@ -575,7 +579,8 @@
      "cham": "",
      "hieu_ung": "Khói loãng còn uốn ở hai bên và trên sàn quanh Xanh."
     }
-   ]
+   ],
+   "tuyet_chieu": "tam_tieu"
   },
   {
    "ma": "tt_doc_dao_8",
@@ -771,7 +776,8 @@
      "cham": "",
      "hieu_ung": "Lửa cam còn nhỏ cạnh hai lưỡi đao, khói mảnh bốc lên quanh Đỏ và trên sàn."
     }
-   ]
+   ],
+   "tuyet_chieu": "lien_hoan_tram"
   },
   {
    "ma": "tt_doc_dao_10",
@@ -869,7 +875,8 @@
      "cham": "Xanh và trường côn đều chạm sàn.",
      "hieu_ung": "Khói mảnh uốn lên cạnh hai lưỡi đao."
     }
-   ]
+   ],
+   "tuyet_chieu": "u_minh"
   },
   {
    "ma": "tt_doc_dao_11",
@@ -967,7 +974,8 @@
      "cham": "Thân Xanh chạm sàn.",
      "hieu_ung": "Khói nhạt bốc lên quanh hai người và cuộn sát mặt đất."
     }
-   ]
+   ],
+   "tuyet_chieu": "xuyen_tam"
   },
   {
    "ma": "tt_doc_dao_12",
@@ -1065,7 +1073,8 @@
      "cham": "Bàn chân Đỏ đặt trên thân côn, Xanh nằm sát sàn.",
      "hieu_ung": "Hai dải khói mảnh cạnh đao và vài nét vụn trên sàn quanh côn."
     }
-   ]
+   ],
+   "tuyet_chieu": "phan_con"
   },
   {
    "ma": "tt_doc_dao_13",
@@ -1163,7 +1172,185 @@
      "cham": "Xanh và trường côn đều chạm sàn.",
      "hieu_ung": "Khói mảnh bốc quanh hai người và sau hai lưỡi đao."
     }
-   ]
+   ],
+   "tuyet_chieu": "doc_long"
+  },
+  {
+   "ma": "tt_tuyet_1",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, tuyệt thức 1: Hóa Cốt Mạn Độc",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f.png",
+   "khung": [
+    {
+     "ten": "Tụ độc nhập đao",
+     "chu_thich": "Đỏ dồn độc khí xanh tím phủ kín mũi song đao",
+     "chieu": ""
+    },
+    {
+     "ten": "Quỷ ảnh lướt sàn",
+     "chu_thich": "Lướt sát mặt sàn như bóng ma, kéo theo vệt độc khí",
+     "chieu": ""
+    },
+    {
+     "ten": "Liếm đao đoạt thế",
+     "chu_thich": "Vung đao chém ngang tầm thấp ép Xanh nhấc chân",
+     "chieu": ""
+    },
+    {
+     "ten": "Xanh lùi côn thủ",
+     "chu_thich": "Xanh lùi nửa bước, dựng ngang côn cản thế tiến công",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc kình lan sượt",
+     "chu_thich": "Đỏ lướt sượt qua người, phóng luồng độc kình bám riết",
+     "chieu": ""
+    },
+    {
+     "ten": "Mạn độc thấm kình",
+     "chu_thich": "Độc khí âm ỉ lan theo thân côn, làm tê cứng cánh tay",
+     "chieu": ""
+    },
+    {
+     "ten": "Thân pháp trễ nhịp",
+     "chu_thich": "Độc tố phát tác khiến nhịp vung côn của Xanh chậm lại",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc chưởng bồi đòn",
+     "chu_thich": "Đỏ nhân lúc đối thủ trễ nhịp, đánh chưởng độc trúng ngực",
+     "chieu": ""
+    },
+    {
+     "ten": "Khói độc bùng phát",
+     "chu_thich": "Luồng mạn độc bùng phát dữ dội, hất Xanh lùi bật ra",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc khí lảng vảng",
+     "chu_thich": "Đỏ giữ thế áp chế, làn độc vụ lảng vảng khắp sàn đấu",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "hoa_cot"
+  },
+  {
+   "ma": "tt_tuyet_2",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, tuyệt thức 2: Thiên La Độc Chưởng",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f (1).png",
+   "khung": [
+    {
+     "ten": "Tụ độc nhập chưởng",
+     "chu_thich": "Đỏ dồn độc khí cuộn xoáy vào lòng bàn tay",
+     "chieu": ""
+    },
+    {
+     "ten": "Phóng châm mở đường",
+     "chu_thich": "Bắn ám khí độc châm thăm dò ép Xanh phải thủ",
+     "chieu": ""
+    },
+    {
+     "ten": "Xanh xoay côn gạt châm",
+     "chu_thich": "Xanh quay côn gạt bật toàn bộ độc châm",
+     "chieu": ""
+    },
+    {
+     "ten": "Đỏ áp sát thừa cơ",
+     "chu_thich": "Đỏ bám sát đường châm lướt nhanh áp sát tầm gần",
+     "chieu": ""
+    },
+    {
+     "ten": "Thiên la độc chưởng",
+     "chu_thich": "Đẩy chưởng độc cuồn cuộn như lưới trời phủ tới",
+     "chieu": ""
+    },
+    {
+     "ten": "Chưởng kình chấn động",
+     "chu_thich": "Lực chưởng độc đánh chấn vào thân côn rung chuyển",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc khí bao vây",
+     "chu_thich": "Khói độc tỏa rộng quấn chặt tầm di chuyển của Xanh",
+     "chieu": ""
+    },
+    {
+     "ten": "Đao chưởng song hành",
+     "chu_thich": "Đỏ đánh nối tiếp song đao và độc chưởng không dứt (`VÚT!`, `BỐP!`)",
+     "chieu": ""
+    },
+    {
+     "ten": "Hất lùi đối thủ",
+     "chu_thich": "Xanh bị chấn lùi trượt dài trên mặt sàn",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc võng ngưng tụ",
+     "chu_thich": "Đỏ thu thế giữ thế trận, độc khí giăng kín không gian",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "thien_la_chuong"
+  },
+  {
+   "ma": "tt_tuyet_3",
+   "phai": "tinhtuc",
+   "ten": "Tinh Túc Độc Đao, tuyệt thức 3: Vạn Độc Quy Tông",
+   "nguon": "anh/TinhTuc/Gemini_Generated_Image_ty4fvrty4fvrty4f (2).png",
+   "khung": [
+    {
+     "ten": "Vạn độc hội tụ",
+     "chu_thich": "Đỏ hút toàn bộ độc khí xung quanh hội tụ về thân",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc lốc cuộn thân",
+     "chu_thich": "Khói độc cuộn xoáy thành lốc tối bao quanh người Đỏ",
+     "chieu": ""
+    },
+    {
+     "ten": "Xanh ghìm côn nghênh chiến",
+     "chu_thich": "Xanh hạ thấp trọng tâm, siết chặt côn đón cơn bão độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Bứt tốc hóa tàn ảnh",
+     "chu_thich": "Đỏ lao vọt với tốc độ cực cao, để lại vệt tàn ảnh độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Vạn độc quy tông",
+     "chu_thich": "Dồn toàn lực quy tông, tung đòn quét kèm sóng độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Sóng độc chấn địa",
+     "chu_thich": "Sóng kình độc lan rộng làm rung chuyển mặt sàn",
+     "chieu": ""
+    },
+    {
+     "ten": "Đòn đánh xuyên phá",
+     "chu_thich": "Lực đánh dồn ép mạnh vào thân côn của Xanh",
+     "chieu": ""
+    },
+    {
+     "ten": "Quét văng lùi xa",
+     "chu_thich": "Xanh bị hất văng lùi xa khỏi tâm chấn độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc vụ bùng nổ",
+     "chu_thich": "Màn khói độc bùng nổ phủ rộng khắp khu vực",
+     "chieu": ""
+    },
+    {
+     "ten": "Quy tông thu độc",
+     "chu_thich": "Đỏ thu độc khí về thân, kết thúc tuyệt thức Vạn Độc Quy Tông",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "doc_long"
   },
   {
    "ma": "tl_phuc_ma_1",
@@ -1375,7 +1562,8 @@
      "cham": "Chân Xanh, hình Đỏ và dao chạm đất.",
      "hieu_ung": "Khói mảnh và bụi lắng."
     }
-   ]
+   ],
+   "tuyet_chieu": "do_giang"
   },
   {
    "ma": "tl_phuc_ma_4",
@@ -1571,7 +1759,8 @@
      "cham": "Đỏ và dao nằm trên nền.",
      "hieu_ung": "Khói mảnh và bụi lắng."
     }
-   ]
+   ],
+   "tuyet_chieu": "phuc_ho"
   },
   {
    "ma": "tl_phuc_ma_6",
@@ -1669,7 +1858,8 @@
      "cham": "Đỏ và dao nằm trên nền.",
      "hieu_ung": "Lá rơi, nét gió nhẹ và khói đang tan."
     }
-   ]
+   ],
+   "tuyet_chieu": "phong_quyen"
   },
   {
    "ma": "tl_phuc_ma_7",
@@ -1767,7 +1957,8 @@
      "cham": "Đỏ và dao nằm trên mặt đất.",
      "hieu_ung": "Khói mảnh và bụi lắng."
     }
-   ]
+   ],
+   "tuyet_chieu": "hoi_thu"
   },
   {
    "ma": "tl_phuc_ma_8",
@@ -2063,7 +2254,8 @@
      "cham": "Đỏ và dao nằm trên nền.",
      "hieu_ung": "Nét bóng và vệt nền mảnh."
     }
-   ]
+   ],
+   "tuyet_chieu": "nhi_long"
   },
   {
    "ma": "tl_phuc_ma_11",
@@ -2161,7 +2353,8 @@
      "cham": "Hai bàn tay Xanh áp nhau. Đầu dưới côn tựa nền.",
      "hieu_ung": "Khói mảnh và bụi thấp."
     }
-   ]
+   ],
+   "tuyet_chieu": "van_phat"
   },
   {
    "ma": "tl_phuc_ma_12",
@@ -2259,7 +2452,421 @@
      "cham": "Đỏ và dao nằm trên nền.",
      "hieu_ung": "Khói mảnh và bụi tan."
     }
-   ]
+   ],
+   "tuyet_chieu": "quy_nhat"
+  },
+  {
+   "ma": "tl_phuc_ma_14",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười bốn: Đạt Ma Độ Giang",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_gx1po4gx1po4gx1p.png",
+   "khung": [
+    {
+     "ten": "Ma khí tập kích",
+     "chu_thich": "Đỏ tung tà khí bủa vây, phóng đao áp sát mãnh liệt",
+     "chieu": ""
+    },
+    {
+     "ten": "Chống côn mượn lực",
+     "chu_thich": "Xanh cắm mạnh đầu côn xuống đất, mượn thế chuẩn bị bật nhảy",
+     "chieu": ""
+    },
+    {
+     "ten": "Đằng không phi độ",
+     "chu_thich": "Đu côn bật vọt bổng lên không, né gọn sát chiêu của đối thủ",
+     "chieu": ""
+    },
+    {
+     "ten": "Toàn phong chuyển thế",
+     "chu_thich": "Xoay thân 360 độ trên không, xoay chuyển thế côn linh hoạt",
+     "chieu": ""
+    },
+    {
+     "ten": "Đạp gió lướt mây",
+     "chu_thich": "Lướt trên không trung tựa Đạt Ma lướt sóng, áp đảo từ trên cao",
+     "chieu": ""
+    },
+    {
+     "ten": "Tụ kình đỉnh không",
+     "chu_thich": "Hội tụ toàn bộ kình lực Đạt Ma trên đỉnh cao không trung",
+     "chieu": ""
+    },
+    {
+     "ten": "Giáng côn trảm ma",
+     "chu_thich": "Lao xuống như sao băng giáng đòn bổ hiểm từ trên trời",
+     "chieu": ""
+    },
+    {
+     "ten": "Chấn phá song đao",
+     "chu_thich": "Kình lực cực mạnh đánh văng song đao, phá tan thế thủ của Đỏ",
+     "chieu": ""
+    },
+    {
+     "ten": "Đạt Ma bình chướng",
+     "chu_thich": "Côn chấn xuống đất rung chuyển, Đỏ văng xa đại bại",
+     "chieu": ""
+    },
+    {
+     "ten": "Độ giang viên mãn",
+     "chu_thich": "Xanh thong dong thu thế bái phật, viên mãn thức Đạt Ma Độ Giang",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "do_giang"
+  },
+  {
+   "ma": "tl_phuc_ma_15",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười lăm: Song Thủ Thôi Sơn",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul.png",
+   "khung": [
+    {
+     "ten": "Ma ảnh xung kích",
+     "chu_thich": "Đỏ dồn tà khí, cầm song đao lao thẳng vào đánh vỗ mặt",
+     "chieu": ""
+    },
+    {
+     "ten": "Trầm tấn tụ kình",
+     "chu_thich": "Xanh hạ thấp tấn, thu ngang côn sát ngực dồn nội lực",
+     "chieu": ""
+    },
+    {
+     "ten": "Ngạnh kháng song đao",
+     "chu_thich": "Đỏ chém tới, Xanh dùng thân côn đỡ cứng trực diện",
+     "chieu": ""
+    },
+    {
+     "ten": "Xoay hông phát lực",
+     "chu_thich": "Xanh đạp mạnh chân sau, xoay hông truyền kình ra hai tay",
+     "chieu": ""
+    },
+    {
+     "ten": "Song thủ thôi sơn",
+     "chu_thich": "Hai tay đẩy ngang côn phóng kình lực như dời núi",
+     "chieu": ""
+    },
+    {
+     "ten": "Phá thủ chấn thương",
+     "chu_thich": "Lực đẩy cực mạnh phá tan thế thủ, hất tung song đao",
+     "chieu": ""
+    },
+    {
+     "ten": "Xung kích bật lùi",
+     "chu_thich": "Đỏ trúng kình lực, cả người bị húc văng lùi về sau",
+     "chieu": ""
+    },
+    {
+     "ten": "Trượt dài trên đất",
+     "chu_thich": "Đỏ trượt dài trên mặt sàn, cày nát bụi đất mù mịt",
+     "chieu": ""
+    },
+    {
+     "ten": "Va đập bại trận",
+     "chu_thich": "Đỏ văng mạnh đập người xuống đất, nằm bẹp bất động",
+     "chieu": ""
+    },
+    {
+     "ten": "Định tấn thu côn",
+     "chu_thich": "Xanh thu côn đứng vững, kết thúc thức Song Thủ Thôi Sơn",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "quy_nhat"
+  },
+  {
+   "ma": "tl_phuc_ma_16",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười sáu: Ô Long Bàn Trụ",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (1).png",
+   "khung": [
+    {
+     "ten": "Độc vụ tứ phía",
+     "chu_thich": "Đỏ phun khói độc, phóng phi đao bao vây tứ phía",
+     "chieu": ""
+    },
+    {
+     "ten": "Khởi thế bàn trụ",
+     "chu_thich": "Xanh đứng vững trung tâm, bắt đầu xoay côn sát thân",
+     "chieu": ""
+    },
+    {
+     "ten": "Toàn phong hộ thể",
+     "chu_thich": "Thân côn quay tít như rồng đen quấn cột tạo thành lốc",
+     "chieu": ""
+    },
+    {
+     "ten": "Đánh tan ám khí",
+     "chu_thich": "Vòng côn kín kẽ gạt bay toàn bộ phi đao và khói độc",
+     "chieu": ""
+    },
+    {
+     "ten": "Đỏ liều mạng áp sát",
+     "chu_thich": "Đỏ thừa thế lao sát vào tầm gần định đâm lén",
+     "chieu": ""
+    },
+    {
+     "ten": "Mượn đà quấn khóa",
+     "chu_thich": "Xanh thuận chiều xoay côn, quấn chặt gạt lệch tay đao",
+     "chieu": ""
+    },
+    {
+     "ten": "Long vĩ phản kích",
+     "chu_thich": "Đuôi côn quất ngược cực nhanh đánh thẳng vào sườn Đỏ",
+     "chieu": ""
+    },
+    {
+     "ten": "Liên hoàn chấn côn",
+     "chu_thich": "Xanh bồi thêm một côn xoay hông hất tung đối thủ",
+     "chieu": ""
+    },
+    {
+     "ten": "Độc khí tiêu tán",
+     "chu_thich": "Đỏ văng ngã xuống đất, luồng tà khí hoàn toàn tan biến",
+     "chieu": ""
+    },
+    {
+     "ten": "Thu côn tĩnh tâm",
+     "chu_thich": "Xanh dừng vòng côn, đứng thẳng hoàn tất Ô Long Bàn Trụ",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "o_long"
+  },
+  {
+   "ma": "tl_phuc_ma_17",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười bảy: Trích Tinh Hoán Nguyệt",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (2).png",
+   "khung": [
+    {
+     "ten": "Ưng kích trường không",
+     "chu_thich": "Đỏ bật cao lên không trung, giơ song đao bổ chụp xuống",
+     "chieu": ""
+    },
+    {
+     "ten": "Hạ tấn ẩn côn",
+     "chu_thich": "Xanh hạ thấp trọng tâm, giấu côn sát đất tích lực",
+     "chieu": ""
+    },
+    {
+     "ten": "Đằng không phản khởi",
+     "chu_thich": "Xanh đạp đất bật vọt lên cao, co gối đón đầu đối thủ",
+     "chieu": ""
+    },
+    {
+     "ten": "Vung côn móc ngược",
+     "chu_thich": "Vung côn theo đường vòng cung móc ngược từ dưới lên",
+     "chieu": ""
+    },
+    {
+     "ten": "Trích tinh phá đao",
+     "chu_thich": "Mũi côn hất cực mạnh đánh bật song đao bay lên trời",
+     "chieu": ""
+    },
+    {
+     "ten": "Hoán nguyệt đảo thế",
+     "chu_thich": "Xanh xoay người trên không đổi thế, ép côn đè ngược lại",
+     "chieu": ""
+    },
+    {
+     "ten": "Bổ côn không chiến",
+     "chu_thich": "Đập mạnh thân côn trúng ngực đẩy Đỏ rơi thẳng xuống",
+     "chieu": ""
+    },
+    {
+     "ten": "Rơi tự do đập sàn",
+     "chu_thich": "Đỏ rơi mạnh đập lưng xuống sàn, khói bụi tung mù mịt",
+     "chieu": ""
+    },
+    {
+     "ten": "Khinh công tiếp địa",
+     "chu_thich": "Xanh nhẹ nhàng tiếp đất vững vàng, côn chống bên thân",
+     "chieu": ""
+    },
+    {
+     "ten": "Lập côn định thế",
+     "chu_thich": "Xanh thu côn bái thế, viên mãn thức Trích Tinh Hoán Nguyệt",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "trich_tinh"
+  },
+  {
+   "ma": "tl_phuc_ma_18",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười tám: Khóa Côn Đột Kích",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (3).png",
+   "khung": [
+    {
+     "ten": "Song đao liên hoàn",
+     "chu_thich": "Đỏ áp sát cực gần, chém song đao dồn dập vào mặt Xanh",
+     "chieu": ""
+    },
+    {
+     "ten": "Tả hữu phong tỏa",
+     "chu_thich": "Xanh cầm giữa thân côn, xoay tay đỡ gọn từng nhát chém",
+     "chieu": ""
+    },
+    {
+     "ten": "Nhập nội khóa đao",
+     "chu_thich": "Xanh tiến sát một bước, ép thân côn khóa chặt cổ tay Đỏ",
+     "chieu": ""
+    },
+    {
+     "ten": "Giằng co cự ly gần",
+     "chu_thich": "Hai bên ghìm lực sát mặt, tia lửa tóe lên dữ dội",
+     "chieu": ""
+    },
+    {
+     "ten": "Đổi tay trượt côn",
+     "chu_thich": "Xanh bất ngờ trượt tay đổi trục, xoay đầu côn còn lại",
+     "chieu": ""
+    },
+    {
+     "ten": "Thốn kình đột kích",
+     "chu_thich": "Đầu côn đâm chớp nhoáng ở cự ly ngắn trúng ngay bụng Đỏ",
+     "chieu": ""
+    },
+    {
+     "ten": "Liên điểm phá thế",
+     "chu_thich": "Tiếp đà gõ liên tiếp hai nhịp khiến Đỏ bật ngửa mất trụ",
+     "chieu": ""
+    },
+    {
+     "ten": "Hất côn đoạt khí",
+     "chu_thich": "Xanh hất mạnh thân côn làm song đao của Đỏ văng khỏi tay",
+     "chieu": ""
+    },
+    {
+     "ten": "Chấn ngã đối thủ",
+     "chu_thich": "Đỏ mất đà ngã ngửa ra sau, nằm gục trên mặt sàn",
+     "chieu": ""
+    },
+    {
+     "ten": "Thu côn phòng thủ",
+     "chu_thich": "Xanh kéo côn về thế thủ, hoàn thành Khóa Côn Đột Kích",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "khoa_con"
+  },
+  {
+   "ma": "tl_phuc_ma_19",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ mười chín: Thiên Vương Thác Tháp",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (4).png",
+   "khung": [
+    {
+     "ten": "Lôi đình áp đỉnh",
+     "chu_thich": "Đỏ nhảy vọt lên cao, dồn toàn lực bổ song đao xuống đỉnh đầu",
+     "chieu": ""
+    },
+    {
+     "ten": "Trụ tấn nghênh địch",
+     "chu_thich": "Xanh đứng tấn vững như bàn thạch, hai tay nắm ngang côn",
+     "chieu": ""
+    },
+    {
+     "ten": "Cử côn kình thiên",
+     "chu_thich": "Nâng ngang côn lên đỉnh đầu đỡ trọn cú chém ngàn cân",
+     "chieu": ""
+    },
+    {
+     "ten": "Lực áp chấn địa",
+     "chu_thich": "Áp lực cực lớn khiến nền đất dưới chân Xanh nứt toác",
+     "chieu": ""
+    },
+    {
+     "ten": "Vận khí thác tháp",
+     "chu_thich": "Xanh gồng nội lực, hai tay đẩy căng côn như nâng bảo tháp",
+     "chieu": ""
+    },
+    {
+     "ten": "Phản chấn xung thiên",
+     "chu_thich": "Kình lực bùng nổ hất ngược toàn bộ sức ép trở lại",
+     "chieu": ""
+    },
+    {
+     "ten": "Hất tung lên trời",
+     "chu_thich": "Đỏ bị hất văng bay bổng ngược lên cao giữa không trung",
+     "chieu": ""
+    },
+    {
+     "ten": "Song đao rơi rụng",
+     "chu_thich": "Đỏ lộn nhào mất kiểm soát trên không, rơi cả song đao",
+     "chieu": ""
+    },
+    {
+     "ten": "Trọng thương rơi xuống",
+     "chu_thich": "Đỏ rơi phịch mạnh xuống mặt đất, bụi bặm bốc cao",
+     "chieu": ""
+    },
+    {
+     "ten": "Uy nghi định thế",
+     "chu_thich": "Xanh hạ côn đứng thẳng uy nghi, tròn thức Thiên Vương Thác Tháp",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "thac_thap"
+  },
+  {
+   "ma": "tl_phuc_ma_20",
+   "phai": "thieulam",
+   "ten": "Thiếu Lâm Phục Ma Côn, thức thứ hai mươi: Thu Thế Quy Nguyên",
+   "nguon": "anh/ThieuLam/Gemini_Generated_Image_shulkoshulkoshul (5).png",
+   "khung": [
+    {
+     "ten": "Tàn khí phản phệ",
+     "chu_thich": "Đỏ gượng dậy liều chết tung luồng tà khí cuối cùng",
+     "chieu": ""
+    },
+    {
+     "ten": "Lập côn chấn địa",
+     "chu_thich": "Xanh điềm tĩnh dựng thẳng côn, cắm mạnh xuống mặt sàn",
+     "chieu": ""
+    },
+    {
+     "ten": "Phật quang chấn tà",
+     "chu_thich": "Sóng kình lực lan tỏa thành vòng tròn đánh tan toàn bộ tà khí",
+     "chieu": ""
+    },
+    {
+     "ten": "Tà khí tiêu vong",
+     "chu_thich": "Đỏ bị chấn lùi ngã gục hẳn, ma khí tan biến sạch sẽ",
+     "chieu": ""
+    },
+    {
+     "ten": "Chuyển côn hồi hoàn",
+     "chu_thich": "Xanh nhấc nhẹ côn xoay một vòng gọn gàng trước ngực",
+     "chieu": ""
+    },
+    {
+     "ten": "Ẩn côn sau lưng",
+     "chu_thich": "Đưa côn giấu chéo gọn gàng ra phía sau lưng bằng tay trái",
+     "chieu": ""
+    },
+    {
+     "ten": "Thu bộ điều tức",
+     "chu_thich": "Thu hẹp bước chân đứng thẳng, thả lỏng vai và cánh tay",
+     "chieu": ""
+    },
+    {
+     "ten": "Lập chưởng bái Phật",
+     "chu_thich": "Tay phải dựng thẳng lập chưởng trước ngực, thần thái an nhiên",
+     "chieu": ""
+    },
+    {
+     "ten": "Khí quy đan điền",
+     "chu_thich": "Hơi thở điều hòa, bụi đất và kình lực quanh chân lắng dần",
+     "chieu": ""
+    },
+    {
+     "ten": "Công đức viên mãn",
+     "chu_thich": "Xanh đứng tĩnh tại giữa sàn, viên mãn trọn bộ Nhị Thập Phục Ma Côn",
+     "chieu": ""
+    }
+   ],
+   "tuyet_chieu": "quy_nhat"
   }
  ]
 }

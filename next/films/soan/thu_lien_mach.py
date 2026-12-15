@@ -98,5 +98,5 @@ cues=[dict(t=.16,by='a',sfx='jump'),dict(t=.36,by='b',dust=.7),dict(t=.46,by='b'
 cam=[dict(t=0.00,zoom=1),dict(t=.3,rot=-.02),dict(t=1.30,rot=.025),dict(t=2.20,rot=-.02),dict(t=3.30,zoom=1.12,rot=.02),dict(t=3.71,zoom=1,rot=-.03),dict(t=4.43,rot=0.00)]
 film=dict(title='Thử liền mạch',titleFor=0,duration=5.0,fps=60,soft=True,scene='bamboo',landscape='grove',combat='v2',pace='duel',physics='cinematic',open=True,
  actors=[dict(id='a',weapon='staff',color='#00d2ff',x=250,y=1400,style='brawler'),dict(id='b',weapon='knife',color='#ff3b3b',x=1080,y=1400,style='blade')],
- events=[],flow=dict(a=A,b=B,contacts=contacts,cues=cues,cam=cam),music=dict(bpm=150,acts=[dict(t=0,lvl=3)],end=8))
+ events=[],flow=dict(a=A,b=B,contacts=contacts,cues=cues,cam=cam,feel=False),music=dict(bpm=150,acts=[dict(t=0,lvl=3)],end=8))
 json.dump(film,open(sys.argv[1],'w',encoding='utf8'),ensure_ascii=False,indent=1)

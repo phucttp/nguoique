@@ -146,7 +146,15 @@ function applyCam(c, w) {
   c.scale(w.cam.zoom, w.cam.zoom * (w.cam.sy || 1)); c.translate(-w.cam.fx, -g - (w.cam.fy || 0));   // sy < 1: GÓC CAO (nhìn xuống)     // fy: tâm dọc (bám người đang bay cao)
 }
 
+/* Quay chậm: người đã được nội suy giữa hai bước, máy cũng phải đi cùng nhịp, nếu không sàn gạch nhảy cách khung. */
 function render(w, alpha, debug, refl, cdebug) {
+  const was = w?.sc?.flow && alpha < 1 && w.freeze <= 0 && w.camWas;
+  if (!was) return renderFrameOf(w, alpha, debug, refl, cdebug);
+  const c = w.cam, keep = { fx:c.fx, fy:c.fy, zoom:c.zoom };
+  c.zoom *= lerp(was.fz, c.fz, alpha) / (c.fz || 1); c.fx = lerp(was.fx, c.fx, alpha); c.fy = lerp(was.fy, c.fy, alpha); w.viewT = w.t - DT * (1 - alpha);
+  try { renderFrameOf(w, alpha, debug, refl, cdebug); } finally { Object.assign(c, keep); w.viewT = null; }
+}
+function renderFrameOf(w, alpha, debug, refl, cdebug) {
   ctx = mainCtx;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -155,7 +163,7 @@ function render(w, alpha, debug, refl, cdebug) {
   renderFrame = w.frame;
   if (w.sc.inkSilhouette) { drawInkProof(w, alpha); return; }
   const orbit = w.sc.flow ? Orbit.view(w) : null;     // đang đổi góc nhìn: nền trượt ngang theo vòng xoay
-  if (w.landscape) { const fx = w.cam.fx; if (orbit) w.cam.fx = fx+orbit.yaw*420; drawLandscape(w); w.cam.fx = fx; }
+  if (w.landscape) { w.turn = orbit ? orbit.turn : 0; drawLandscape(w); }
   else {
     ctx.drawImage(bgCanvas, -40 + w.cam.x * 0.5 + clamp((W / 2 - w.cam.fx) * 0.08, -38, 38), -40 + w.cam.y * 0.5);
     drawSky(w);
@@ -214,6 +222,7 @@ function render(w, alpha, debug, refl, cdebug) {
   if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
   ctx.drawImage(vignette, 0, 0);
   drawTitle(w.sc, w);
+  if (w.sc.flow?.sect) sectOver(w);
   if (w.sc.flow?.intro) drawIntro(w);
   if (typeof drawKO === 'function') drawKO(w);
   if (w.sc.fadeAt != null && w.videoT > w.sc.fadeAt) {

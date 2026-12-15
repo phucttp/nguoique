@@ -103,7 +103,7 @@ function parseScript(text) {
     return { ...c, t:+c.t / tempo };
   });
   return { title: s.title || '', subtitle: s.subtitle || '', duration, actors, events, tempo, scene: s.scene || 'rooftop', combat, physics, cuts,
-           flow:s.flow||null, board:s.board||null,fadeAt: num(s.fadeAt) ? Math.max(0, +s.fadeAt) : null,
+           flow:s.flow?{...s.flow,feel:s.flow.feel!==false}:null, board:s.board||null,fadeAt: num(s.fadeAt) ? Math.max(0, +s.fadeAt) : null,
            landscape: s.scene === 'bamboo' && ['grove', 'falls', 'court'].includes(s.landscape) ? s.landscape : null,
            inkStage: !!s.inkStage, inkScale: num(s.inkScale) ? clamp(+s.inkScale, 0, 1.25) : 1,
            inkSilhouette: !!s.inkSilhouette,

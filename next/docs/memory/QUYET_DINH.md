@@ -4,6 +4,15 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 
 ## 13/12/2026
 
+- **Phân tích phim là để engine tốt hơn, không chỉ để phim này tốt hơn (14/12/2026).** *Người dùng chốt.* Mọi lỗi chuyển động và cách xử lý ghi vào [NHAT_KY_LOI.md](NHAT_KY_LOI.md). Ưu tiên sửa mặc định của engine, rồi mới tới ghi tay trong kịch bản.
+- **Phân vai mới: Gemini lo hình ảnh và viết spec, Claude dựng kiến trúc và biên đạo logic, Codex chỉnh thông số và gỡ lỗi trong kho mã.** *Người dùng chốt.* Thay phân vai ở mục "Phòng phim bốn vai" bên dưới. Chi tiết ở [PHONG_PHIM.md](../guides/PHONG_PHIM.md).
+- **Duyệt spec phòng phim 1, trừ việc đổi đường bay ở giây 18,79.** *Người dùng đồng ý với Claude.* Chỉ đổi khựng, zoom, giật máy, hiệu ứng. Biên bản: [HOP_PHONG_PHIM_1.md](../research/HOP_PHONG_PHIM_1.md).
+- **Gemini là người phản biện thứ ba.** *Người dùng chốt.* Góp ý đầu tiên đã làm là neo bóng đổ dưới bàn chân.
+- **Ràng buộc làm phim gom về một chỗ:** [RANG_BUOC_PHIM.md](../guides/RANG_BUOC_PHIM.md). *Người dùng yêu cầu ghi lại hết.* Đổi luật thì sửa ở đó và thêm một dòng ở đây.
+- **Phòng phim bốn vai.** *Người dùng đưa quy trình.* Codex giữ ba vai biên đạo, camera, đạo diễn và phản biện. Claude viết mã. Họp spec, người dùng duyệt, rồi mới viết mã. Chi tiết ở [PHONG_PHIM.md](../guides/PHONG_PHIM.md).
+- **Auto-Camera dùng chung cho mọi trận, chỉ ghi tay cú xoay đắt nhất.** *Người dùng đưa lời khuyên về camera và hỏi chọn cách nào, Claude đề xuất cách này.* Chờ người dùng duyệt qua video so sánh.
+- **Chuyển cả hệ phim `flow` sang 2.5D**, thay cho hướng 2D trước đây. *Người dùng chốt* sau khi xem thức Thái Sơn Áp Đỉnh. Bản đầu của phim chính bị chê đơ, nên mọi thay đổi cách vẽ phải so video ngắn trước.
+- **Bối cảnh Kim Dung, Đỏ là Tinh Túc, Xanh là Thiếu Lâm.** *Người dùng chốt.*
 - **Không vẽ bàn tay có ngón, giữ đầu nét tròn.** *Người dùng xem bản thử rồi bỏ.* Động tác nắm và chống đọc qua dáng tay, không qua ngón.
 - **Làm chậm nhịp bằng lệnh trong kịch bản, không viết lại số khung.** *Người dùng thấy động tác nhanh quá khó nhìn.* `Nhịp phim` giãn cả bảng, `Nhịp F…` giãn riêng một đoạn. Phim dài ra theo.
 - **Trong đòn, rối chỉ kéo khoảng 70–85%, phần còn lại là động tác thư viện.** *Người dùng chốt kết hợp hai bên.* Điểm chạm vẫn theo đúng 100%.
@@ -34,3 +43,11 @@ Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi
 - Nhiều câu tả động tác côn chỉ chọn dáng đứng thế.
 - Không có `target` thì `duelCommit` cũng bỏ qua, nên mất phần lấy đà và lao cả người.
 - Đo lại: nhân vật cao khoảng 20% khung, ngang phim cũ. Nhận xét “nhân vật nhỏ” trước đây là sai.
+
+## Thế cầm côn và ngã dậy, 14/12/2026
+
+Người dùng chốt: ngã thì không ôm vũ khí hai tay, đứng dậy phải mất thời gian và chống tay. Côn có ba tầng thượng, trung, hạ và cầm một tay hoặc hai tay tùy lúc. Côn vẽ lại theo bảng `anh/ThieuLam`, vũ khí phải đẹp hơn.
+
+- Làm thành luật mặc định của engine (`HOLD`, `downs`, `palm` trong `flow.js`), phim chỉ ghi `g` khi muốn khác.
+- Bộ ảnh không có cảnh người cầm côn té rồi dậy, nên bài `chong_day` là thiết kế riêng, góp ý từ Gemini và Codex.
+- Gemini đề nghị khóa lại tay thứ hai vào côn ở các khung một tay. Không theo, vì trái ý người dùng.

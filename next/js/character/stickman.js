@@ -650,6 +650,7 @@ class Actor {
   snapGhost() { this.ghosts.push({ J: cloneJ(this.J), life: 0.9 }); }
 }
 
+function lerpPt(p, q, k) { return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }; }
 function cloneJ(J) { const o = {}; for (const k in J) o[k] = { x: J[k].x, y: J[k].y }; return o; }
 function lerpJ(a, b, t) {
   if (!a || t >= 1) return b;
@@ -770,6 +771,18 @@ function drawAura(a, J) {
   ctx.restore();
 }
 
+// Hai nắm tay đè lên thân côn, có viền tối. Tay sau được vẽ lại một đoạn cổ tay, nếu không nó chìm sau thân và trông như hai tay chụm một chỗ.
+function gripFists(a, EF, HF, EB, HB, s, thick) {
+  const rear = `rgb(${a.rgb.map(v => Math.round(v * .78)).join(',')})`, stub = (E, H, k) => { const d = Math.hypot(E.x - H.x, E.y - H.y) || 1, m = Math.min(1, k * s / d); return { x: H.x + (E.x - H.x) * m, y: H.y + (E.y - H.y) * m }; };
+  const bar = (A, B, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x + .01, B.y); ctx.stroke(); };
+  ctx.save(); ctx.shadowBlur = 0; ctx.lineCap = 'round';
+  for (const [E, H, c, k] of [[EB, HB, rear, 44], [EF, HF, a.color, 4]]) {
+    const A = stub(E, H, k);
+    bar(A, H, (18 * thick + 6) * s, 'rgba(6,10,20,.42)'); bar(A, H, 18 * thick * s, c);
+    ctx.fillStyle = 'rgba(6,10,20,.5)'; ctx.beginPath(); ctx.arc(H.x, H.y, 16.5 * s, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(H.x, H.y, 14 * s, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawActor(a, J) {
   const col = a.color, dark = a.darkCss;
   const thick = a.thick || 1, joint0 = a.ink ? inkLimb : a.crisp ? crispLimb : limb;
@@ -780,10 +793,13 @@ function drawActor(a, J) {
   const glow = a.proof ? 0 : 30 + 30 * (a.pose.aura || 0);
   if (a.silk && !a.proof) drawInkSilk(a,J);
   // chân sau
+  const vat = (a._grip === 'di' || a._grip === 'chay') && a._one > .5;   // vắt côn sau lưng: côn nằm dưới mọi lớp thân
+  if (vat) { ctx.save(); ctx.filter = 'brightness(.7)'; drawWeaponV2(a, J); ctx.restore(); }   // tối hơn để thấy rõ côn ở phía sau
   ctx.shadowColor = col; ctx.shadowBlur = a.proof ? 0 : 12;
   joint(J.pelvis, J.kneeB, J.footB, 20, dark);
   // luân tay sau → tay sau
   if (a.weapon === 'chakram') { drawFireChakram(J.c2, a, 0.5); ctx.shadowColor = col; ctx.shadowBlur = 12; }
+  if (J.vDir && !(a._cross > .4)) { drawOffhand(a, J); ctx.shadowColor = col; ctx.shadowBlur = 12; }   // đao tay sau nằm dưới thân, lúc bắt chéo thì đưa ra trước
   joint(J.shoulderB || J.shoulder, J.elbowB, J.handB, 18, dark);
   // thân + đầu
   ctx.shadowBlur = glow;
@@ -801,12 +817,17 @@ function drawActor(a, J) {
   // chân trước
   joint(J.pelvis, J.kneeF, J.footF, 21, col);
   if (a.boots) drawBoots(a, J);
+  if (J.vDir && a._cross > .4) { drawOffhand(a, J); ctx.shadowBlur = 0; joint(lerpPt(J.elbowB, J.handB, .35), lerpPt(J.elbowB, J.handB, .68), J.handB, 18, dark); }
   // vũ khí tay trước rồi tới tay trước (tay che chuôi)
   if (a.weapon === 'sword') drawEnergySword(a, J);
   else if (a.weapon === 'chakram' && !a.thrown) drawFireChakram(J.c1, a, 0);
-  else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) drawWeaponV2(a, J);   // vũ khí v2
+  else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) { if (!vat) drawWeaponV2(a, J); }   // vũ khí v2
   ctx.shadowColor = col; ctx.shadowBlur = glow;
   joint(J.shoulderF || J.shoulder, J.elbowF, J.handF, 19, col);
+  if (a._grip && !vat && (a._free || 0) < .5) gripFists(a,J.elbowF,J.handF,J.elbowB,J.handB,1,thick);
+  if (J.vDir) for (const [E, H, c, lost] of [[J.elbowB, J.handB, dark, a._lost?.B], [J.elbowF, J.handF, col, a._lost?.F]]) if (!lost) {   // song đao: nắm tay đè lên chuôi, có viền tối, để thấy dao nằm trong tay
+    ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(6,10,20,.6)'; ctx.beginPath(); ctx.arc(H.x, H.y, 16.5, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(H.x, H.y, 13, 0, TAU); ctx.fill();
+  }
   if (!a.proof) {
     if (a.headK) { ctx.translate(J.head.x, J.head.y); ctx.scale(a.headK, a.headK); ctx.translate(-J.head.x, -J.head.y); }
     drawFace(a, J);
@@ -836,7 +857,7 @@ function drawDebug(a, J, w) {
 function drawLimbTrails(a) {
   const Hh = a.lhist; if (!Hh || Hh.length < 3) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  const keys = a.weapon === 'sword' ? ['hB', 'fF', 'fB'] : ['hF', 'hB', 'fF', 'fB'];
+  const keys = a.weapon === 'sword' ? ['hB', 'fF', 'fB'] : WEAPON_DEFS[a.weapon]?.twoHand ? ['fF', 'fB'] : ['hF', 'hB', 'fF', 'fB'];   // tay cầm côn đã có vệt côn, vẽ thêm thì rối trước ngực
   for (const k of keys) {
     for (let i = 1; i < Hh.length; i++) {
       const A = Hh[i - 1][k], B = Hh[i][k], sp = Math.hypot(B.x - A.x, B.y - A.y);

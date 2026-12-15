@@ -411,13 +411,14 @@ function drawSmears(w) {
     const col = a.color || '#ffffff';
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let L = 0; L < SMEAR_LIMBS.length; L++) {
+      if (L < 2 && WEAPON_DEFS[a.weapon]?.twoHand) continue;      // tay cầm côn: vệt côn đã đủ, vệt tay chỉ thành vòng gãy khúc trước ngực (DC-21)
       const n = H.length, sp = Math.hypot(H[n - 1][L].t.x - H[n - 2][L].t.x, H[n - 1][L].t.y - H[n - 2][L].t.y);
       if (sp < 22) continue;
       const k = Math.min(1, (sp - 22) / 30);
       ctx.shadowColor = col; ctx.shadowBlur = 22 * k; ctx.fillStyle = col;
       for (let i = 1; i < n; i++) {
         const A = H[i - 1][L], B = H[i][L], age = i / n;
-        ctx.globalAlpha = age * age * 0.7 * k;
+        ctx.globalAlpha = age * age * 0.7 * k * lerp(w.tail ?? 1, 1, age);   // tail: đuôi vệt nhạt bớt (góc 2.5D)
         ctx.beginPath(); ctx.moveTo(A.t.x, A.t.y); ctx.lineTo(B.t.x, B.t.y); ctx.lineTo(B.m.x, B.m.y); ctx.lineTo(A.m.x, A.m.y); ctx.closePath(); ctx.fill();
       }
       ctx.shadowBlur = 0; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';

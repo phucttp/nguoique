@@ -151,12 +151,14 @@ function drawStoneCourt(w, surface, pan) {
 function drawLandscape(w) {
   const { sky, rocks, grove } = valleyArt || (valleyArt = buildValley());
   const L = w.landscape, time = w.scene.t, surface = lakeSurface(w);
-  const dx = clamp(W / 2 - w.cam.fx + (w.scene.originX || 0), -850, 850);
-  const dy = surface - 1400, pan = dx * .11, tilt = clamp(dy * .33, -105, 100);
+  const v = W / 2 - w.cam.fx + (w.scene.originX || 0);
+  // Phim `flow` chạy xa hơn bề rộng cảnh: nén dần thay vì chặn cứng, để nền luôn trôi. w.turn: góc máy đang xoay thêm.
+  const dx = w.sc.flow ? 620 * Math.tanh(v / 850) : clamp(v, -850, 850), turn = w.sc.flow ? clamp(w.turn || 0, -.55, .55) : 0;   // tranh dư 160 px mỗi bên
+  const dy = surface - 1400, pan = dx * .11 - turn * 165, tilt = clamp(dy * .33, -105, 100);
   const u = L.from ? Ease.easeInOutSine(clamp01((w.frame - L.start) / MIST_FRAMES)) : 1;
   const forest = L.name === 'court' ? 1 : L.name === 'grove' ? u : 1-u;
   ctx.save();
-  ctx.drawImage(sky, -160 + dx * .035, -120 + tilt * .25);
+  ctx.drawImage(sky, -160 + dx * .035 - turn * 230, -120 + tilt * .25);
   ctx.save(); ctx.translate(pan, tilt);
   ctx.drawImage(rocks, -160, -120);
   for(let i=0; i<54; i++) {

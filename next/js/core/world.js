@@ -22,6 +22,7 @@ class World extends WorldFX {
     this.drops = []; this.blades = []; this.travel = null; this.trans = null; this.impF = null;
     this.bladeQ = [];
     this.airStaffClash = this.releasedKnife = null;
+    this.flowLost = this.flowLog = this._white = this._linh = null;   // trạng thái của Flow: tua lại phải sạch
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
     this.landscape = this.sc.landscape ? { name: this.sc.landscape, start: 0, from: null } : null;
@@ -76,7 +77,7 @@ class World extends WorldFX {
       if (this.pendingHits[i].time <= this.t + 1e-9) this.applyHit(this.pendingHits.splice(i, 1)[0]); else i++;
     }
     if (this.sc.combat === 'v2') physStep(this);                // v2: vật lý văng (gốc + góc xoay) theo đồng hồ kịch bản
-    if (this.sc.flow) Flow.step(this); else for (const a of this.actors) a.update(this);
+    if (this.sc.flow) { Flow.step(this); if (this.sc.flow.linh) Linh.ghi(this); } else for (const a of this.actors) a.update(this);
     if (this.sc.combat === 'v2' && !this.sc.flow) { combatPostUpdate(this); runExchanges(this); if (typeof duelPostUpdate === 'function') duelPostUpdate(this); }   // v2: sân → tách thân → tiếp xúc → chân trụ → va chạm → chống xuyên → nhịp phối hợp
     if (this.sc.combat !== 'v2') for (const a of this.actors) {   // sân: không cho văng quá xa (camera vẫn giữ được 2 người)
       const lo = -260, hi = W + 260;

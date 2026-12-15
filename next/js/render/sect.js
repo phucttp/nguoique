@@ -2,7 +2,7 @@
 
 /* Bang phái trong phim `flow`: hiệu ứng riêng của từng phái và cảnh mở đầu kiểu thẻ đấu.
    flow.sect = {a:'thieulam', b:'tinhtuc'}
-   cue.fx    = 'docKhi' | 'bichLan' | 'tuDoc' | 'kimQuang' | 'kimChung' | 'suTuHong' | 'nutDat'
+   cue.fx    = 'docKhi' | 'bichLan' | 'tuDoc' | 'kimQuang' | 'kimChung' | 'suTuHong' | 'nutDat' | 'chuongNut' | 'chuongVo'
    flow.intro = {card:[t0,t1], title, a:{phai,chieu,chu}, b:{...}, count:[[t,'3'],...], go:[t,'CHIẾN!']}  */
 const SECTS = {
   tinhtuc:  {main:'#7dff6a', pale:'#d8ffc4', deep:'#1f6b3c', smoke:'#4fae5c'},
@@ -25,6 +25,7 @@ function sectStep(w) {
   for (let i = w._sectHit || 0; i < w.hitLog.length; i++) {
     const h = w.hitLog[i], a = w.byId[h.a], o = w.byId[h.b], c = SECTS[S[h.a]]; if (!c || !o) continue;
     const p = h.region === 'weapon' ? weaponGeom(o).at(0) : o.J[h.region] || o.J.neck;
+    if (S[h.a] === 'tinhtuc' && w.sc.flow.thuong && h.region !== 'weapon' && !weaponGeom(a).D.twoHand) continue;   // đao trúng người: khói và đốm độc xanh đè mất vệt chém, bỏ (DC-32)
     if (S[h.a] === 'tinhtuc') { for (let k = 0; k < (h.region === 'weapon' ? 3 : 9); k++) sectPuff(w,p.x+(R()-.5)*30,p.y+(R()-.5)*30,(R()-.5)*320,-R()*220,12,90,.24,.6,c.smoke); }
     if (h.region !== 'weapon') w.burst(p.x,p.y,-Math.PI/2,3,12,[c.main,c.pale],300,1100,.4,5);
   }
@@ -39,7 +40,7 @@ function sectStep(w) {
   }
 }
 
-function sectFx(w, a, kind, part) {
+function sectFx(w, a, kind, part, k = 1) {
   const R = w.rng, J = a.J, g = a.ground, G = weaponGeom(a), T = SECTS.tinhtuc, L = SECTS.thieulam;
   if (kind === 'docKhi') {                        // khói độc lan sát đất
     for (let i = 0; i < 26; i++) { const d = R() < .5 ? -1 : 1; sectPuff(w,a.x+d*(30+R()*90),g+6-R()*14,d*(160+R()*640),-R()*16,16,52,.3,1.2+R()*.8,i%3 ? T.smoke : '#8fe08a'); }
@@ -54,18 +55,23 @@ function sectFx(w, a, kind, part) {
   } else if (kind === 'kimQuang') {               // kim quang tỏa từ gốc côn
     w.ring(a.x,g-20,L.main,1300,.5,12); w.ring(a.x,g-60,L.pale,800,.45,7); w.particles.push({type:'shock', x:a.x, y:g, r:20, vr:1400, life:.35, max:.35, color:L.main});
     w.burst(a.x,g-12,-Math.PI/2,2.6,20,[L.main,L.pale],300,1100,.5,5);
-  } else if (kind === 'kimChung') {               // Kim Chung Tráo: chuông khí
-    w.particles.push({type:'bell', x:a.x, y:g, life:.75, max:.75, color:L.main, pale:L.pale}); w.ring(a.x,g-190,L.pale,1700,.3,10); w.burst(a.x+(Math.sign(a.fx) || 1)*215,g-260,0,2.4,26,['#ffffff',L.main,L.pale],500,1700,.45,6); w.sfx('slam',a,.8);
+  } else if (kind === 'kimChung' || kind === 'chuongNut') {               // Kim Chung Tráo: chuông khí; chuongNut là chuông đang rạn
+    w.particles.push({type:'bell', x:a.x, y:g, life:.75, max:.75, color:L.main, pale:L.pale, nut:kind === 'chuongNut'}); w.ring(a.x,g-190,L.pale,1700,.3,10); part === 'dinh' ? w.burst(a.x,g-440,-Math.PI/2,2.4,26,['#ffffff',L.main,L.pale],500,1700,.45,6) : w.burst(a.x+(Math.sign(a.fx) || 1)*215,g-260,0,2.4,26,['#ffffff',L.main,L.pale],500,1700,.45,6); w.sfx('slam',a,.8);
   } else if (kind === 'suTuHong') {               // Sư Tử Hống: sóng âm hình cung lan về trước mặt
     const f = Math.sign(a.fx) || 1; for (let i = 0; i < 4; i++) w.particles.push({type:'roar', x:J.head.x+f*40, y:J.head.y, f, r:-i*70, vr:1500, life:.7, max:.7, color:L.pale});
     w.shake = Math.max(w.shake,18); w.sfx('slam',a,1);
+  } else if (kind === 'chuongVo') {               // chuông vỡ: bỏ vỏ chuông, mảnh vàng bung ra từ vành chuông
+    for (const p of w.particles) if (p.type === 'bell') p.life = 0;
+    for (let i = 0; i < 34; i++) { const n = -Math.PI*(i+.5)/34, x = Math.cos(n)*215, y = Math.sin(n)*400, v = 700+R()*900, q = .45+R()*.35; w.particles.push({type:'debris', mau:true, x:a.x+x, y:g+y, vx:x/215*v, vy:y/400*v*.8, rot:R()*TAU, vr:(R()-.5)*26, s:14+R()*22, life:q, max:q, color:i%3 ? L.main : L.pale}); }
+    w.shake = Math.max(w.shake,16);
   } else if (kind === 'nutDat') {                 // đầu côn nện sàn: nứt đất, đá văng
     const p = part ? J[part] : G.tip, segs = [];     // part: nứt dưới chỗ thân người đập xuống
     for (let i = 0; i < 16; i++) { const n = -Math.PI/2+(R()-.5)*2.2, v = 500+R()*800, q = .5+R()*.4; w.particles.push({type:'debris', x:p.x, y:g-6, vx:Math.cos(n)*v, vy:Math.sin(n)*v, rot:R()*TAU, vr:(R()-.5)*30, s:6+R()*11, life:q, max:q}); }
     // nứt tỏa hình quạt xuống mặt cắt của sàn, mỗi đường rẽ thêm một nhánh
-    for (const n of [.04,.3,.75,1.3,1.85,2.4,2.84,3.1]) { let x = p.x, y = g; const flat = Math.abs(Math.cos(n)); for (let i = 0; i < 6; i++) { const q = n+(R()-.5)*.8, v = (22+R()*26)*(.6+flat*.8), nx = x+Math.cos(q)*v, ny = Math.max(g+2,y+Math.sin(q)*v*.6); segs.push([x,y,nx,ny]); if (i === 2) segs.push([nx,ny,nx+Math.cos(n+.7)*40,ny+20+R()*18]); x = nx; y = ny; } }
-    w.particles.push({type:'crack', segs, life:2.6, max:2.6, color:L.main}, {type:'shock', x:p.x, y:g, r:20, vr:1700, life:.4, max:.4, color:L.main});
-    w.burst(p.x,g-10,-Math.PI/2,2.4,22,['#ffffff',L.main,L.pale],400,1400,.45,5);
+    for (const n of [.04,.3,.75,1.3,1.85,2.4,2.84,3.1]) { let x = p.x, y = g; const flat = Math.abs(Math.cos(n)), nhanh = Math.round(3+3*Math.min(1.4,k)/1.4); for (let i = 0; i < nhanh; i++) { const q = n+(R()-.5)*.8, v = (22+R()*26)*(.6+flat*.8), nx = x+Math.cos(q)*v, ny = Math.max(g+2,y+Math.sin(q)*v*.6); segs.push([x,y,nx,ny]); if (i === 2) segs.push([nx,ny,nx+Math.cos(n+.7)*40,ny+20+R()*18]); x = nx; y = ny; } }
+    const da = w.sc.flow.datda, song = 1+1.6*Math.min(1.4,k)/1.4; w.particles.push({type:'crack', segs, life:song, max:song, color:da ? null : L.main, da},   // flow.datda: nứt đá cùng tông sàn, không ánh vàng   // nứt to và lâu theo sức đòn k: đòn nặng dần thì nứt lớn dần, sàn không nứt kín (DC-23)
+      {type:'shock', x:p.x, y:g, r:20, vr:1700, life:.4, max:.4, color:da ? 'rgba(170,178,187,.55)' : L.main});
+    w.burst(p.x,g-10,-Math.PI/2,2.4,22,da ? ['#c9ced4','#9aa3ad','#6b7480'] : ['#ffffff',L.main,L.pale],400,1400,.45,5);
   }
 }
 
@@ -74,10 +80,15 @@ function drawBell(p, k) {
   const s = 1+(1-k)*.1, flash = clamp01((k-.72)/.28), rim = 235, top = 430;
   ctx.translate(p.x,p.y); ctx.scale(s,s); ctx.lineJoin = 'round'; ctx.globalAlpha = Math.min(1,k*1.6);
   ctx.beginPath(); ctx.moveTo(-rim,0); ctx.bezierCurveTo(-190,-70,-195,-190,-175,-290); ctx.bezierCurveTo(-155,-390,-80,-top,0,-top); ctx.bezierCurveTo(80,-top,155,-390,175,-290); ctx.bezierCurveTo(195,-190,190,-70,rim,0); ctx.closePath();
-  ctx.fillStyle = rgba(hexToRgbSect(p.color),.16+.3*flash); ctx.fill();
+  ctx.fillStyle = rgba(hexToRgbSect(p.color),p.nut ? .05+.08*flash : .16+.3*flash); ctx.fill();
   ctx.shadowColor = p.color; ctx.shadowBlur = 30; ctx.strokeStyle = p.color; ctx.lineWidth = 11; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2+5*flash; ctx.stroke();
   ctx.strokeStyle = p.pale; ctx.lineWidth = 5; for (const [y,x] of [[-70,198],[-300,172]]) { ctx.beginPath(); ctx.ellipse(0,y,x,20,0,0,Math.PI); ctx.stroke(); }
   ctx.beginPath(); ctx.arc(0,-top-20,20,0,TAU); ctx.stroke();
+  if (p.nut) {                                   // vết rạn chạy từ đỉnh chuông xuống
+    ctx.shadowBlur = 0; ctx.lineCap = 'round';
+    for (const L of [[[0,-430],[-26,-370],[14,-318],[-20,-250],[10,-190],[-14,-120]],[[14,-318],[70,-280],[92,-214],[138,-170]],[[-20,-250],[-84,-222],[-104,-150],[-160,-110]],[[-26,-370],[-86,-340],[-118,-286]]])
+      for (const [c,l] of [['#3a1d00',13],['#ffffff',5]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); L.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.stroke(); }
+  }
 }
 function drawRoar(p, k) {
   ctx.globalAlpha = k*.7; ctx.strokeStyle = p.color; ctx.lineWidth = 4+10*k;
@@ -148,3 +159,59 @@ function drawIntro(w) {
   ctx.restore();
 }
 function hexToRgbSect(h) { return [1,3,5].map(i => parseInt(h.slice(i,i+2),16)); }
+
+/* ---------- khói, sóng, màn tối của phim `flow` ----------
+   flow.mist  : khói độc nằm sàn [{t0, t1, by | x, dep, k, rong}]
+   flow.twist : khí độc xoáy quanh người thành lốc [{by, t0, t1, k}]
+   flow.waves : sóng độc bò sát sàn [{by, t0, t1, x0, x1}]
+   flow.taint : khói bám dọc vũ khí [{by, t0, t1}]
+   flow.dark  : nền tối bớt, người vẫn sáng [{t0, t1, k}]
+   flow.after : tàn ảnh rõ khi lao nhanh [{by, t0, t1}]
+   flow.dragon: dải khói độc cuộn sau người đang lao, như thân rồng [{by, t0, t1}]
+   cue.song   : 'kinh' sóng kình tròn thổi dạt khói, 'loe' vòng nhỏ; cue.white: lóe trắng 0..1 */
+const TIM = '#8f63d8';
+function sectAir(w) {
+  const F = w.sc.flow, R = w.rng, g = w.sc.ground, T = SECTS.tinhtuc, t = w.t, on = L => (L || []).filter(q => t >= q.t0 && t <= q.t1);
+  const puff = (x,y,vx,vy,r,gr,a,life,color,dep = 0) => w.particles.push({type:'smoke', x, y, vx, vy, r, gr, a, life, max:life, color, dep, mem:true});
+  for (const m of on(F.mist)) if (w.step%4 === 0) {
+    const x = m.by ? w.byId[m.by].x : m.x, d = m.by ? w.byId[m.by].dep || 0 : m.dep || 0, wide = m.rong || 260;
+    puff(x+(R()-.5)*2*wide,g-10-R()*46,(R()-.5)*90,-8-R()*26,26+R()*26,26,.13*(m.k ?? 1),1.5+R(),R() < .45 ? TIM : R() < .5 ? T.smoke : '#3f7f6a',d+(R()-.5)*160);
+  }
+  for (const m of on(F.twist)) {
+    const a = w.byId[m.by], k = clamp01((t-m.t0)/.35);
+    for (let i = 0; i < 3; i++) { const h = ((t*1.5+i/3+R()*.06)%1), n = t*13+i*2.1+h*7, r = (70+190*h)*k; puff(a.x+Math.cos(n)*r,g-20-h*430*k,-Math.sin(n)*340,-150,22+h*30,40,.34*(m.k ?? 1),.6,i === 1 ? TIM : i ? '#3a2460' : T.smoke,(a.dep || 0)+Math.sin(n)*r); }
+    if (w.step%5 === 0) w.particles.push({type:'ember', x:a.x+(R()-.5)*240, y:g-R()*420, vx:(R()-.5)*500, vy:-200, r:6, life:.4, max:.4, color:T.main, g:-200});
+  }
+  for (const m of on(F.waves)) {
+    const u = (t-m.t0)/(m.t1-m.t0), x = lerp(m.x0,m.x1,u), d = Math.sign(m.x1-m.x0) || 1;
+    for (let i = 0; i < 4; i++) puff(x-d*R()*70,g-8-R()*75*(1-.3*u),d*(200+R()*260),-60-R()*190,15+R()*13,62,.36,.5+R()*.35,i%2 ? T.main : i ? TIM : T.smoke,(R()-.5)*190);
+    w.particles.push({type:'ember', x:x+d*20, y:g-12-R()*60, vx:d*300, vy:-R()*460, r:7+R()*7, life:.35, max:.35, color:R() < .5 ? T.pale : T.main, g:-200});
+  }
+  for (const m of on(F.taint)) { const G = weaponGeom(w.byId[m.by]), p = G.at(lerp(G.D.seg.from,G.D.seg.to,.4+R()*.6)); puff(p.x,p.y,(R()-.5)*40,-30-R()*50,13,30,.8*clamp01((m.t1-t)/.6),.5,R() < .5 ? T.main : TIM); }
+  for (const m of on(F.after)) if (w.step%5 === 0) { const a = w.byId[m.by]; a.ghosts.push({J:cloneJ(a.J), life:1.15}); }
+  for (const m of on(F.dragon)) {                // thân rồng khói: dải khói cuộn hình sin bám sau người đang lao
+    const a = w.byId[m.by], J = a.J, x = J.pelvis.x, y = J.pelvis.y, q = t-m.t0 > DT*1.5 && m._p || {x,y}, d = Math.hypot(x-q.x,y-q.y) || 1, nx = -(y-q.y)/d, ny = (x-q.x)/d; m._p = {x,y};
+    const ux = (x-q.x)/d, uy = (y-q.y)/d, di = clamp01((d-3)/7);     // khói nằm sau đuôi 130 px, sát bàn chân, người chậm lại hay đứng treo thì thôi nhả, nếu không khói nuốt mất người
+    if (di > 0) for (let i = 0; i < 4; i++) { const s = Math.sin(t*26+i*.5)*40, u = i/4; puff(lerp(q.x,x,u)+nx*s-ux*130,lerp(q.y,y,u)+ny*s-uy*130,-ux*120+(R()-.5)*50,-uy*120+(R()-.5)*50,26+R()*14,40,.34*di,.5+R()*.25,i%2 ? T.main : i ? TIM : '#3a2460',(a.dep || 0)+50); }
+    if (w.step%2 === 0) w.particles.push({type:'ember', x:J.handF.x+(R()-.5)*60, y:J.handF.y+(R()-.5)*60, vx:(R()-.5)*300, vy:-300*R(), r:9, life:.35, max:.35, color:T.pale, g:-200});
+  }
+}
+function sectWave(w, a, kind, k, lech = 110) {
+  const J = a.J, L = SECTS.thieulam, x = (J.handF.x+J.handB.x)/2+(Math.sign(a.fx) || 1)*lech, y = (J.handF.y+J.handB.y)/2, d = a.dep || 0;
+  w.ring(x,y,L.main,1700*k,.34,12*k); w.ring(x,y,L.pale,1150*k,.28,7*k);
+  if (kind !== 'kinh') return;
+  w.particles.push({type:'shock', x:a.x, y:a.ground, r:20, vr:1700*k, life:.4, max:.4, color:L.main});
+  w.burst(x,y,0,TAU,26,[L.main,L.pale,'#ffffff'],500,1900*k,.4,5);
+  for (const p of w.particles) if (p.type === 'smoke') { const dx = p.x-x, m = Math.hypot(dx,p.y-y) || 1; if (m < 1500) { p.vx += dx/m*1500*k; p.vy -= 240*k; p.life = Math.min(p.life,.45); } }   // kình thổi dạt khói độc
+  for (const s of [-1,1]) for (let i = 0; i < 9; i++) w.particles.push({type:'dust', x:a.x+s*40, y:a.ground-4, vx:s*(300+w.rng()*900), vy:-w.rng()*120, r:12+w.rng()*14, life:.6, max:.6, dep:d});
+}
+/* sau nền và bóng, trước người */
+function sectUnder(w, V) {
+  let k = 0; for (const m of w.sc.flow.dark || []) if (w.t > m.t0 && w.t < m.t1) k = Math.max(k,m.k*clamp01(Math.min((w.t-m.t0)/.25,(m.t1-w.t)/.3)));
+  if (k > 0) { ctx.save(); ctx.fillStyle = `rgba(6,4,18,${k})`; ctx.fillRect(V.mid-4000,V.g-4000,8000,8000); ctx.restore(); }
+  if (w.sc.flow.linh) Linh.draw(w,V);
+}
+function sectOver(w) {
+  const q = w._white; if (!q) return; const n = w.frame-q.at, a = n < 0 ? 0 : n < 2 ? q.k : n < 5 ? q.k*.25 : 0;
+  if (a) { ctx.fillStyle = `rgba(255,250,235,${a})`; ctx.fillRect(0,0,W,H); }
+}

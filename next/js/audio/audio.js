@@ -249,7 +249,35 @@ function playCue(ac, out, t, c) {
    lvl 0: nghỉ, giữ đuôi nốt trước · lvl 1: trống + bass nhẹ · lvl 2: + hi-hat dày, bass dồn · lvl 3 (cao trào): + lead arpeggio, trống dồn. */
 const BGM_BASS = [45, 45, 48, 43];                                          // A2 A2 C3 G2 (midi)
 const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+/* Nhạc võ hiệp (music.kieu = 'vo'): taiko và shime giữ nhịp, trống nền A1 + E2, tỳ bà gảy ngũ cung (lvl 2), sáo ngân (lvl 3), cồng khi đổi hồi.
+   music.nhan = [{t, k, lang}] (giây video, exporter tự lấy từ tiếng đòn): mỗi cú trúng một tiếng taiko lớn đúng khung chạm; lang: im 0,3 s trước cú nặng đứng riêng. */
+const NGU_CUNG = [57, 60, 62, 64, 67, 69, 72, 74];                         // A C D E G A C D
+function scheduleVo(ac, out, music, from, until, at0, g0 = null) {
+  const bpm = music.bpm || 138, beat = 60 / bpm, end = Math.min(until, music.end || until), N = music.nhan || [];
+  const lvlAt = t => { let l = 1; for (const A of (music.acts || [])) if (t >= A.t) l = A.lvl; return l; };
+  const g = g0 || ac.createGain(); if (!g0) { g.gain.value = music.vol ?? 0.5; g.connect(out); }
+  const lang = t => N.some(n => n.lang && t > n.t - .32 && t < n.t - .01);
+  const first = Math.ceil(from / (beat / 4));
+  for (let i = first; i * beat / 4 < end; i++) {
+    const t = i * beat / 4, T = at0 + (t - from), lv = lvlAt(t), step = i % 16, bar = Math.floor(i / 16);
+    if (lv === 0 || lang(t)) continue;
+    const TAIKO = lv >= 3 ? [0, 3, 6, 8, 10, 11, 14] : lv >= 2 ? [0, 6, 10, 12] : [0, 10];
+    if (TAIKO.includes(step)) { const nhan = step === 0 || step === 8; sTone(ac, g, T, { type: 'triangle', f0: nhan ? 100 : 120, f1: 52, a: 0.004, peak: nhan ? 0.5 : 0.3, d: 0.4 }); sNoise(ac, g, T, { type: 'lowpass', f0: 800, q: 0.7, a: 0.002, peak: nhan ? 0.22 : 0.12, d: 0.1 }); }
+    if (lv >= 2 && step % 2 === 1) sNoise(ac, g, T, { type: 'bandpass', f0: 2600, q: 2, a: 0.001, peak: step % 4 === 3 ? 0.07 : 0.04, d: 0.05 });   // shime
+    if (step === 0) { sTone(ac, g, T, { type: 'sine', f0: midiHz(33), a: 0.08, peak: 0.16, d: beat * 3.6 }); sTone(ac, g, T, { type: 'sine', f0: midiHz(40), a: 0.1, peak: 0.07, d: beat * 3.4 }); }   // trống nền
+    if (lv >= 2 && [0, 3, 6, 8, 11, 14].includes(step)) { const m = NGU_CUNG[(bar * 3 + [0, 3, 6, 8, 11, 14].indexOf(step) * (bar % 2 ? 2 : 1)) % NGU_CUNG.length]; sTone(ac, g, T, { type: 'triangle', f0: midiHz(m + 12), f1: midiHz(m + 12) * 0.995, a: 0.002, peak: 0.07, d: 0.22 }); }   // tỳ bà gảy
+    if (lv >= 3 && step === 0 && bar % 2 === 0) { const m = NGU_CUNG[(bar / 2) % 5 + 2] + 12; sTone(ac, g, T, { type: 'sine', f0: midiHz(m) * 0.985, f1: midiHz(m), a: 0.12, peak: 0.05, d: beat * 6 }); }   // sáo ngân, vuốt lên nốt
+  }
+  for (const A of (music.acts || [])) if (A.t > 0 && A.t >= from && A.t < end) { const T = at0 + (A.t - from); sTone(ac, g, T, { type: 'sine', f0: 98, f1: 92, a: 0.01, peak: 0.3, d: 2.6 }); sTone(ac, g, T, { type: 'sine', f0: 147, f1: 140, a: 0.01, peak: 0.12, d: 2.2 }); sNoise(ac, g, T, { type: 'lowpass', f0: 500, q: 0.5, a: 0.01, peak: 0.12, d: 1.4 }); }   // cồng đổi hồi
+  for (const n of N) if (n.t >= from && n.t < end) {                         // nện theo đòn
+    const T = at0 + (n.t - from), to = n.k >= 1.25;
+    sTone(ac, g, T, { type: 'triangle', f0: 90, f1: 36, a: 0.003, peak: to ? 0.85 : 0.55, d: to ? 0.8 : 0.5 }); sNoise(ac, g, T, { type: 'lowpass', f0: 700, q: 0.6, a: 0.002, peak: to ? 0.35 : 0.2, d: 0.25 });
+    if (to) sNoise(ac, g, T + 0.01, { type: 'highpass', f0: 4500, q: 0.4, a: 0.004, peak: 0.12, d: 0.9 });   // chũm chọe
+  }
+  return g;
+}
 function scheduleBgm(ac, out, music, from, until, at0, g0 = null) {   // lên lịch nốt trong [from, until) — GỌI THEO CỬA SỔ NGẮN (vài giây): hàng nghìn node cùng lúc làm audio thread nghẹt
+  if (music.kieu === 'vo') return scheduleVo(ac, out, music, from, until, at0, g0);
   const bpm = music.bpm || 150, beat = 60 / bpm, end = Math.min(until, music.end || until);
   const lvlAt = t => { let l = 1; for (const A of (music.acts || [])) if (t >= A.t) l = A.lvl; return l; };
   const g = g0 || ac.createGain(); if (!g0) { g.gain.value = music.vol ?? 0.55; g.connect(out); }
@@ -311,6 +339,11 @@ const AudioFX = {
     const oac = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
     const ch = buildChain(oac, oac.destination, this.volume);
     const WIN = 2, sorted = cues.slice().sort((p, q) => p.frame - q.frame); let ci = 0, g = null;
+    if (music && music.kieu === 'vo') {                                          // nhạc võ hiệp: lấy cú trúng từ tiếng đòn, kéo nhạc tới hết video (giờ video có thêm khung khựng)
+      const nhan = [];
+      for (const c of sorted) { const t = c.frame * DT, to = c.type === 'hit' || (c.type === 'slam' && c.k >= 1.3) || (c.type === 'clash' && c.k >= 1.2); if (!to) continue; const L = nhan[nhan.length - 1]; if (L && t - L.t < .15) { L.k = Math.max(L.k, c.k); continue; } nhan.push({ t, k: c.k, lang: !L || t - L.t > 1.0 }); }
+      music = { ...music, nhan, end: seconds };
+    }
     const fill = (t0, t1) => {                                                    // nạp 1 cửa sổ [t0, t1): nhạc nền + tiếng đòn
       if (music) g = scheduleBgm(oac, ch.input, music, t0, Math.min(t1, seconds), t0, g);
       while (ci < sorted.length && sorted[ci].frame * DT < t1) { playCue(oac, ch.input, sorted[ci].frame * DT, sorted[ci]); ci++; }

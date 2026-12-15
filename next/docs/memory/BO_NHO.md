@@ -1,6 +1,10 @@
 # Bộ nhớ dự án Stickman Shorts Engine
 
-Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong dự án là kinh nghiệm và bộ nhớ qua các phiên. Dự án có 27 tệp Markdown gồm [hướng dẫn đầu phiên](../../../AGENTS.md), `CLAUDE.md` trỏ tới hướng dẫn đó, tệp này và 24 tài liệu ở bảng cuối. Khi có thêm tệp, bổ sung mục lục cùng bài học và phạm vi áp dụng. Đọc lại tài liệu gốc trước khi đổi thuật toán.
+Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong dự án là kinh nghiệm và bộ nhớ qua các phiên. Điểm vào là [hướng dẫn đầu phiên](../../../AGENTS.md), `CLAUDE.md` trỏ tới hướng dẫn đó. Các tài liệu còn lại ở bảng cuối. Khi có thêm tệp, bổ sung mục lục cùng bài học và phạm vi áp dụng. Đọc lại tài liệu gốc trước khi đổi thuật toán.
+
+**Mục tiêu là engine tốt hơn, phim chỉ là bài thử.** Lỗi nào tìm thấy cũng ghi vào [sổ lỗi](NHAT_KY_LOI.md).
+
+**Làm phim đánh thì đọc trước:** [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
 
 ## Kinh nghiệm dùng lại từ những phiên trước
 
@@ -57,6 +61,15 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | --- | --- |
 | [Trạng thái](TRANG_THAI.md) | Bước hiện tại, bước tiếp theo, số nền và bảng tiến độ |
 | [Quyết định đã chốt](QUYET_DINH.md) | Lựa chọn theo ngày, lý do và nguyên nhân Phá Cự Ly dở |
+| [Ràng buộc phim đánh](../guides/RANG_BUOC_PHIM.md) | Luật đã chốt về máy quay, chuyển động, nhân vật, cách làm và các ý chưa dùng |
+| [Phòng phim](../guides/PHONG_PHIM.md) | Phân vai Gemini, Claude, Codex; ba bước họp, duyệt, kiểm tra chéo |
+| [Biên bản phòng phim 2](../research/HOP_PHONG_PHIM_2.md) | Gemini soi hình bản 3b, phần kiểm lại và spec chung, chờ duyệt |
+| [Biên bản phòng phim 1](../research/HOP_PHONG_PHIM_1.md) | Phản biện và bảng thông số giây 13,0–24,6, chờ duyệt |
+| [Tiêu chí phim liền mạch](../guides/TIEU_CHI_FLOW.md) | 9 tiêu chí đo được và phần phải nhìn |
+| [Thư viện động tác](../guides/THU_VIEN_DONG_TAC.md) | Các động tác `flow` dùng lại được |
+| [Kho chiêu theo phái](../guides/KHO_CHIEU_BANG_PHAI.md) | 25 thức Tinh Túc và Thiếu Lâm, sinh bằng `trang_kho.py` |
+| [ChatGPT viết kịch bản](../guides/CHATGPT_VIET_KICHBAN.md) | Hướng dẫn cho ChatGPT viết kịch bản |
+| [Sổ lỗi chuyển động](NHAT_KY_LOI.md) | Triệu chứng, nguyên nhân, cách engine xử lý, cách bắt lại, phép đo còn thiếu |
 | [Plan chuyển động](../PLAN_CHUYEN_DONG.md) | Cấu trúc thư mục mới, các bước và điều kiện đạt |
 | [Biên kịch gốc](../../../BIENKICH.md) | Gu kiếm hiệp, phim tham chiếu, khối nhịp, góp ý về camera, cao trào và nhịp 60 giây |
 | [Đạo diễn gốc](../../../DAODIEN.md) | Tọa độ, timeline, nhịp đối diễn, Combat V2, camera, vật lý và audit |

@@ -5,18 +5,22 @@
 // Mốc của một người: {t, x, y, H, l, hd, hF:[x,y], hB:[x,y], fF:[x,y], fB:[x,y], w, f, r, face}. Thiếu mục nào thì dây đó đi thẳng tới mốc sau.
 //   y, fF[1], fB[1] tính lên trên; hF, hB tính từ vai, y xuống dưới như MOVES; w là góc vũ khí, không cần quy về một vòng.
 const Flow = (() => {
-  const SCALARS = ['x','y','H','l','hd','w','f','r'], PAIRS = ['hF','hB','fF','fB'];
+  const SCALARS = ['x','y','H','l','hd','w','f','r','v','z','q'],   // v: góc đao tay sau, z: lùi vào hậu cảnh bao nhiêu px, q: côn xoay trong mặt phẳng nằm ngang (dương là chĩa ra hậu cảnh)
+     PAIRS = ['hF','hB','fF','fB'];
   // Trễ theo bộ phận, giây: hông đi trước, đầu và tay thả lỏng theo sau, nên không bao giờ cả người cùng tới đích một lúc.
   const LAG = {H:-.012, l:0, hd:.04, hB:.045, r:0};
-  const STEP = {time:.125, far:62, rush:150, reach:246};
+  const SPIN = .52;                                // côn quay tối đa 30 độ mỗi khung, nhanh hơn thì mắt không theo kịp đường côn (DC-21)
+  const STEP = {time:.125, far:62, reach:246, run:800, knee:[46,92]};   // run: nhanh hơn chừng này px/giây là chạy, được có lúc hai chân cùng rời sàn nhưng gối phải nhấc cao (knee)
+  const MEET_MAX = 40;                // px mỗi khung, lực kéo tay về điểm chạm đổi tối đa bấy nhiêu
   const REACH = .075;                  // giây quanh điểm chạm mà hai vũ khí được kéo về đúng một chỗ
   const THICK = 1.28;
   const SKID = 19;                     // px mỗi bước lúc mới bị đẩy lùi, giảm dần về 0 trong .12 giây
 
   /* ---------- đường cong qua các mốc ---------- */
   // Hermite, vận tốc nối liền ở mọi mốc, không vọt quá mốc.
-  function track(keys,get) {
-    const P = keys.filter(k => get(k) != null).map(k => [k.t,get(k)]);
+  const DON = {vao:{w:1.7, hF:1.3, hB:1.3, H:1.4, l:1.4, hd:1.4, q:1.5}, gan:.035};   // chỉ côn, tay, thân trên; x và chân không (chân trụ trượt)   // mốc đòn: vào mốc tăng tốc (tiếp tuyến = vao lần độ dốc), chạm lúc nhanh nhất, ra mốc không hãm về 0 (DC-24)
+  function track(keys,get,hit,vao=1.7,cap=Infinity) {
+    const P = keys.filter(k => get(k) != null).map(k => [k.t,get(k),k]);
     if (!P.length) return null;
     const m = P.map((p,i) => {
       const a = P[i-1], b = P[i+1];
@@ -26,6 +30,19 @@ const Flow = (() => {
       const h0 = p[0]-a[0], h1 = b[0]-p[0], v = (d0*h1+d1*h0)/(h0+h1);
       return Math.sign(v)*Math.min(Math.abs(v),3*Math.abs(d0),3*Math.abs(d1));
     });
+    const mi = m.slice(), mo = m.slice();   // tiếp tuyến vào và ra riêng ở mốc đòn
+    if (hit) P.forEach((p,i) => {
+      const a = P[i-1], b = P[i+1]; if (!a || !hit.has(p[2])) return;
+      const d0 = (p[1]-a[1])/(p[0]-a[0]); if (!d0) return;
+      const d1 = b ? (b[1]-p[1])/(b[0]-p[0]) : 0;
+      // đoạn vào đòn không được nhanh quá trần SPIN ở bất cứ chỗ nào, kẻo bị ghìm rồi tới trễ điểm chạm; đòn quá to thì giữ đường cũ
+      const h = p[0]-a[0], top = m1 => { let v = 0; for (let u = 0; u <= 1; u += .05) v = Math.max(v,Math.abs(((6*u*u-6*u)*a[1]+(3*u*u-4*u+1)*h*mo[i-1]+(6*u-6*u*u)*p[1]+(3*u*u-2*u)*h*m1)/h)); return v; };
+      let e = vao*Math.abs(d0);
+      for (let k = 0; k < 24 && e > Math.abs(m[i]) && top(Math.sign(d0)*e) > cap; k++) e *= .92;   // tối đa 24 lần (còn ~13%), không thì kẹt mãi khi tiếp tuyến cũ bằng 0
+      e = Math.max(e,Math.abs(m[i]));
+      mi[i] = Math.sign(d0)*e;
+      mo[i] = d0*d1 > 0 ? Math.sign(d1)*Math.min(e,3*Math.abs(d1)) : 0;
+    });
     let i = 0;
     return t => {
       if (t <= P[0][0]) return P[0][1];
@@ -33,15 +50,21 @@ const Flow = (() => {
       if (P[i][0] > t) i = 0;
       while (P[i+1][0] < t) i++;
       const h = P[i+1][0]-P[i][0], u = (t-P[i][0])/h, u2 = u*u, u3 = u2*u;
-      return (2*u3-3*u2+1)*P[i][1]+(u3-2*u2+u)*h*m[i]+(3*u2-2*u3)*P[i+1][1]+(u3-u2)*h*m[i+1];
+      return (2*u3-3*u2+1)*P[i][1]+(u3-2*u2+u)*h*mo[i]+(3*u2-2*u3)*P[i+1][1]+(u3-u2)*h*mi[i+1];
     };
   }
   function build(w) {
     const T = {};
     for (const a of w.actors) {
-      const keys = w.sc.flow[a.id], o = T[a.id] = {faces:keys.filter(k => k.face), feet:{F:null,B:null}, v:{}};
-      for (const k of SCALARS) o[k] = track(keys,q => q[k]);
-      for (const k of PAIRS) for (const i of [0,1]) o[k+i] = track(keys,q => q[k]?.[i]);
+      const keys = w.sc.flow[a.id], o = T[a.id] = {faces:keys.filter(k => k.face), feet:{F:null,B:null}, pos:{}};
+      // mốc đòn: mốc gần nhất quanh lúc chạm (contacts) hay quanh tiếng vụt + .04 (đòn hụt)
+      const hit = new Set();
+      for (const t of [...w.sc.flow.contacts.filter(c => c.by === a.id).map(c => c.t),...(w.sc.flow.cues || []).filter(c => c.by === a.id && c.sfx === 'slash').map(c => c.t+.04)]) {
+        let best = null; for (const q of keys) if (Math.abs(q.t-t) <= DON.gan && (q.w != null || q.hF) && (!best || Math.abs(q.t-t) < Math.abs(best.t-t))) best = q;
+        if (best) hit.add(best);
+      }
+      for (const k of SCALARS) o[k] = track(keys,q => q[k],DON.vao[k] && hit,DON.vao[k],k === 'w' ? SPIN*60*.95 : Infinity);
+      for (const k of PAIRS) for (const i of [0,1]) o[k+i] = track(keys,q => q[k]?.[i],DON.vao[k] && hit,DON.vao[k]);
     }
     return T;
   }
@@ -69,15 +92,22 @@ const Flow = (() => {
       const f = a.fTarget, hip = J.pelvis.y-a.ground, to = a.x+f*(side === 'F' ? BRACE.front : -Math.sqrt(Math.max(0,BRACE.leg**2-hip*hip)));
       if (b.hit || Math.abs(to-s.x) > 14) { s.x += (to-s.x)*(b.hit ? .6 : .34); s.swing = null; return; }
     }
-    const off = Math.abs(s.x-wish.x), hip = Math.hypot(s.x-J.pelvis.x,s.y-J.pelvis.y);
-    if (off > STEP.far && (!other?.swing || off > STEP.rush) || hip > STEP.reach) {
-      const to = ahead(1);
-      s.swing = {u:0, from:s.x, to, time:STEP.time, lift:clamp(Math.abs(to-s.x)*.22,14,58)};
+    // Bước lần lượt: chân kia còn trên không thì chân này đứng trụ, kể cả lúc chỉ đổi thế tấn. Nhìn trước chỗ thân sắp tới nên bước được sớm, không dồn hai chân vào một lúc.
+    const to = ahead(1), off = Math.max(Math.abs(s.x-wish.x),Math.abs(s.x-to)), hip = Math.hypot(s.x-J.pelvis.x,s.y-J.pelvis.y), v = Math.abs(ahead(1,true)-ahead(0,true))/STEP.time, run = clamp01((v-STEP.run*.6)/(STEP.run*.8));
+    const lan = other ? Math.abs(other.x-(other.want ?? other.x)) : 0; s.want = to;
+    if (other?.swing ? run > .5 && other.swing.u > .45 || hip > STEP.reach+8 && other.swing.u > .7 || hip > STEP.reach+45 : off > STEP.far && !(lan > off+20 && lan > STEP.far) || hip > STEP.reach) {
+      const gap = Math.abs(to-s.x); if (gap < 12) return;
+      s.swing = {u:0, from:s.x, to, time:lerp(STEP.time,.1,Math.max(run,clamp01((lan-STEP.far)/80))), lift:Math.max(clamp(gap*.22,14,58),lerp(0,lerp(STEP.knee[0],STEP.knee[1],clamp01((v-STEP.run)/1200)),run))};
     }
   }
 
   // Gối và khuỷu gập theo hướng mặt. Đang xoay người thì đi qua giữa, chi ngắn lại như nhìn từ trước, không lật khớp trong một khung.
   function bend(a,end,to) {
+    if (!LIMB_CHAIN[end]) {                                              // đánh bằng gối hoặc chỏ: dời khớp đó và cả đoạn chi phía ngoài một quãng ngắn. Húc vai thì cả người tự lao tới.
+      const tip = /^knee/.test(end) ? end.replace('knee','foot') : /^elbow/.test(end) ? end.replace('elbow','hand') : null; if (!tip) return;
+      const P = a.J[end], d = Math.hypot(to.x-P.x,to.y-P.y) || 1, k = Math.min(1,34/d), q = a.J[tip], dx = (to.x-P.x)*k, dy = (to.y-P.y)*k;
+      a.J[end] = {x:P.x+dx, y:P.y+dy}; a.J[tip] = {x:q.x+dx, y:q.y+dy}; return;
+    }
     const J = a.J, [root,mid,l1,l2] = LIMB_CHAIN[end], R = J[root], way = /foot/.test(end) ? -1 : 1;
     const p = ik2(R.x,R.y,to.x,to.y,l1,l2,way), q = ik2(R.x,R.y,to.x,to.y,l1,l2,-way), k = clamp01(.5+a.fx*.62);
     J[mid] = {x:lerp(q.j.x,p.j.x,k), y:lerp(q.j.y,p.j.y,k)}; J[end] = p.e;
@@ -86,7 +116,7 @@ const Flow = (() => {
   // Lưng cong theo độ cúi và theo đà, cổ đi tiếp hướng của lưng trên. Đầu nhỏ hơn và tách khỏi vai để đọc được dáng.
   const NECK = 32, HEAD = .84;
   function spine(a,before,lean,tilt,rot) {
-    const J = a.J, s = Math.sign(a.fx) || 1, c = clamp(lean*.62+(lean-before)*.8,-.85,.85);
+    const J = a.J, s = Math.sign(a.fx) || 1, stiff = 1-.65*(a._stiff || 0), c = clamp(lean*.62+(lean-before)*.8,-.85,.85)*stiff;   // người đứng thẳng thì lưng ít uốn
     a.softSpine = true; a.headK = HEAD; a.spine = c;
     const up = lean+c*.38, way = clamp(up*.8+tilt*.6+.1,up-.55,up+.55)+rot, len = NECK+DIM.headR*HEAD;
     J.head = {x:J.neck.x+Math.sin(way)*len*a.fx+Math.sin(rot)*len*(s-a.fx)*.5, y:J.neck.y-Math.cos(way)*len};
@@ -94,36 +124,88 @@ const Flow = (() => {
 
   /* ---------- điểm chạm ---------- */
   const near = (G,p,lo,hi) => G.at(clamp((p.x-G.grip.x)*G.dir.x+(p.y-G.grip.y)*G.dir.y,lo ?? G.D.seg.from*.85,hi ?? G.D.seg.to*.9));
-  function striking(a,c) { return c.part && c.part !== 'weapon' ? a.J[c.part] : weaponGeom(a).at(c.s); }
+  const mix = (p,q,k) => ({x:lerp(p.x,q.x,k), y:lerp(p.y,q.y,k)});
+  function striking(a,c) { return c.part && c.part !== 'weapon' ? a.J[c.part] : (c.hand === 'B' && offGeom(a) || weaponGeom(a)).at((c.s ?? weaponGeom(a).D.seg.to)*(weaponGeom(a).D.twoHand ? Math.cos(a._q || 0) : 1)); }
+  const dropped = (a,c) => (!c.part || c.part === 'weapon') && !!a._lost?.[c.hand === 'B' ? 'B' : 'F'];   // đao đã rời tay thì không đánh trúng ai nữa
+  const guarded = c => c.to === 'weapon' || c.to === 'cross';      // cross: đỡ bằng hai đao bắt chéo
+  // điểm hai lưỡi cắt nhau
+  function crossAt(o) {
+    const G = weaponGeom(o), B = offGeom(o); if (!B) return G.at(G.D.seg.to*.6);
+    const n = G.dir.x*B.dir.y-G.dir.y*B.dir.x, dx = B.grip.x-G.grip.x, dy = B.grip.y-G.grip.y, s = Math.abs(n) < .2 ? 100 : clamp((dx*B.dir.y-dy*B.dir.x)/n,30,G.D.seg.to);
+    return G.at(s);
+  }
   function meet(w) {
     for (const c of w.sc.flow.contacts) {
       const d = w.t-c.t, hold = c.hold || 0, far = d < 0 ? -d : Math.max(0,d-hold);
       if (far > REACH) continue;
-      const a = w.byId[c.by], o = w.actors.find(x => x !== a), e = .5+.5*Math.cos(Math.PI*far/REACH);
-      const p = striking(a,c), q = c.to === 'weapon' ? near(weaponGeom(o),p) : c.short ? {x:o.J[c.to].x+Math.sign(a.x-o.x)*c.short, y:o.J[c.to].y+(c.low || 0)} : o.J[c.to];  // short: dừng ở mép thân, không xuyên vào giữa; low: hạ điểm chạm xuống, từ cổ 45 là ngực
-      if (Math.abs(d) < DT*.6) (w.flowLog ||= []).push({t:c.t, gap:Math.round(Math.hypot(p.x-q.x,p.y-q.y)), dx:Math.round(q.x-p.x), dy:Math.round(q.y-p.y)});
-      const k = c.to === 'weapon' ? .5 : 1, end = c.part && c.part !== 'weapon' ? c.part : 'handF';
+      const a = w.byId[c.by], o = w.actors.find(x => x !== a), e = .5+.5*Math.cos(Math.PI*far/REACH); if (dropped(a,c)) continue;
+      const p = striking(a,c), B = o._block?.c === c ? o._block.e : 0, q = c.to === 'cross' ? crossAt(o) : c.to === 'weapon' ? mix(near(weaponGeom(o),p),near(weaponGeom(o),p,-(o._gap || 200)+70,-70),B) : c.short ? {x:o.J[c.to].x+Math.sign(a.x-o.x)*c.short, y:o.J[c.to].y+(c.low || 0)} : o.J[c.to];  // short: dừng ở mép thân, không xuyên vào giữa; low: hạ điểm chạm xuống, từ cổ 45 là ngực
+      if (Math.abs(d) < DT*.6) (w.flowLog ||= []).push({t:c.t, gap:Math.round(Math.hypot(p.x-q.x,p.y-q.y)), dx:Math.round(q.x-p.x), dy:Math.round(q.y-p.y), by:c.by, part:c.part, hand:c.hand, f:Math.sign(a.fx) || 1, lx:Math.round(p.x-a.J[c.hand === 'B' ? 'handB' : 'handF'].x), ly:Math.round(p.y-a.J[c.hand === 'B' ? 'handB' : 'handF'].y)});   // tools/film/chinh_cham.py đọc
+      const k = c.to === 'cross' ? .45 : c.to === 'weapon' ? lerp(.5,.8,B) : 1, end = c.part && c.part !== 'weapon' ? c.part : c.hand === 'B' ? 'handB' : 'handF';
       const C = {x:p.x+(q.x-p.x)*k, y:p.y+(q.y-p.y)*k};
-      bend(a,end,{x:a.J[end].x+(C.x-p.x)*e, y:a.J[end].y+(C.y-p.y)*e});
-      if (c.to === 'weapon') bend(o,'handF',{x:o.J.handF.x+(C.x-q.x)*e, y:o.J.handF.y+(C.y-q.y)*e});
+      const M = c._mk ||= {}, kx0 = (C.x-p.x)*e, ky0 = (C.y-p.y)*e;   // lực kéo tay về điểm chạm đổi tối đa MEET_MAX px mỗi khung: vũ khí lao nhanh thì khoảng hở trước lúc chạm nhảy lớn, kéo theo nguyên thì tay giật (DC-33)
+      if (M.s !== w.step) { const ox = M.x ?? 0, oy = M.y ?? 0, dl = Math.hypot(kx0-ox,ky0-oy), m = dl > MEET_MAX ? MEET_MAX/dl : 1; M.x = ox+(kx0-ox)*m; M.y = oy+(ky0-oy)*m; M.s = w.step; }
+      bend(a,end,{x:a.J[end].x+M.x, y:a.J[end].y+M.y});
+      if (c.to === 'weapon') {
+        const v = mix(C,striking(a,c),B), m = lerp(e,e*e,B);   // người đánh với không tới thì tay đỡ đưa côn ra đón nốt
+        bend(o,'handF',{x:o.J.handF.x+(v.x-q.x)*m, y:o.J.handF.y+(v.y-q.y)*m});
+      }
+      if (c.to === 'cross') for (const h of ['handF','handB']) bend(o,h,{x:o.J[h].x+(C.x-q.x)*e, y:o.J[h].y+(C.y-q.y)*e});
       if (d >= -DT*.5 && d <= hold && c.hold && w.step%2 === 0) w.burst(C.x,C.y,Math.atan2(-1,Math.sign(a.x-o.x)),1.2,5,['#ffffff','#ffe27a'],400,1300,.3,4);
     }
   }
+  // Vệt chém cong của đao: hướng theo chuyển động 3 khung của đúng bàn tay vừa chém, cong quanh tay cầm (DC-32).
+  // thep: đao chém vào côn hay đao, vệt màu thép ngắn hơn, không tia máu; trúng thịt thì đỏ, có tia máu (DC-36).
+  function vetChem(w,a,c,p,ang,heavy,thep) {
+    const G = weaponGeom(a), TH = a._tay || [], tk = c.hand === 'B' ? 'B' : 'F', Z1 = TH[TH.length-1], Z0 = TH[0];
+    let vx = Z1 && Z0 ? Z1[tk].x-Z0[tk].x : 0, vy = Z1 && Z0 ? Z1[tk].y-Z0[tk].y : 0;
+    if (Math.hypot(vx,vy) < 2) { vx = Math.cos(ang); vy = Math.sin(ang); }
+    const vg = Math.atan2(vy,vx), gp = G ? G.grip : a.J.handF, nx = -Math.sin(vg), ny = Math.cos(vg), ben = Math.sign(nx*(gp.x-p.x)+ny*(gp.y-p.y)) || 1;
+    const dai = thep ? (heavy ? 480 : 400) : heavy ? 400 : 300, mo = 1.0, R = dai/(2*Math.sin(mo/2)), song = thep ? .16 : heavy ? .28 : .24;
+    if (thep) w.ring(p.x,p.y,'#fff1b0',heavy ? 1400 : 1000,.06,heavy ? 9 : 6);   // chớp va thép ngay giao điểm
+    w.particles.push({type:'chemcong', x:p.x, y:p.y, vg, ben, R, mo, day:thep ? (heavy ? 24 : 18) : heavy ? 34 : 26, thep, life:song, max:song});
+    if (!thep) for (let i = 0; i < (heavy ? 5 : 4); i++) { const lc = (i/((heavy ? 5 : 4)-1)-.5)*.5; w.particles.push({type:'cut', x:p.x+Math.cos(vg+lc)*30, y:p.y+Math.sin(vg+lc)*30, ang:vg+lc, L:(heavy ? 150 : 120)*(1-Math.abs(lc)), wd:10, color:'#e61919', ro:1, life:.28, max:.28}); }
+    if (!thep) for (let i = 0; i < (heavy ? 9 : 6); i++) { const g = vg+(w.rng()-.5)*.8, v = 500+w.rng()*700; w.particles.push({type:'giot', x:p.x, y:p.y, vx:Math.cos(g)*v, vy:Math.sin(g)*v-200, r:5+w.rng()*4, mau:'#ff2a2a', life:.6, max:.6}); }   // giọt máu văng theo chiều lưỡi đao
+  }
   function strikeFx(w) {
     for (const c of w.sc.flow.contacts) {
-      if (Math.abs(w.t-c.t) > DT*.51) continue;
+      if (Math.abs(w.t-c.t) > DT*.51 || dropped(w.byId[c.by],c)) continue;
       const a = w.byId[c.by], o = w.actors.find(x => x !== a), p = striking(a,c), dir = Math.sign(o.x-a.x) || 1;
-      const heavy = c.power === 'heavy', steel = c.to === 'weapon' && !/foot/.test(c.part || '');
+      const heavy = c.power === 'heavy', steel = guarded(c) && !/foot/.test(c.part || '');
       const ang = c.ang != null ? c.ang : dir > 0 ? 0 : Math.PI;
+      // Hai người sát nhau thì tia và vòng sáng nhỏ lại, để còn thấy ai đánh ai (VK-07).
+      const gan = Math.min(Math.hypot(a.J.head.x-o.J.head.x,a.J.head.y-o.J.head.y),Math.hypot(a.J.pelvis.x-o.J.pelvis.x,a.J.pelvis.y-o.J.pelvis.y)), nho = lerp(.65,1,clamp01((gan-150)/130))*(w.sc.flow.lua ?? 1);   // flow.lua: cỡ tia lửa và vòng sáng, nhỏ thì thấy rõ chỗ hai vũ khí gặp nhau
       if (c.quiet) w.burst(p.x,p.y,ang,1.2,6,['#ffffff'],300,900,.2,3);  // quiet: ít tia để thấy nắm tay
-      else w.burst(p.x,p.y,ang,heavy ? 1.3 : 2.2,heavy ? 34 : 13,steel ? ['#ffd35a','#ffffff','#ffb02e'] : ['#ffffff',a.color,'#ffe27a'],500,heavy ? 2600 : 1700,heavy ? .5 : .34,heavy ? 7 : 5);
-      if (!c.quiet) w.ring(p.x,p.y,'#ffffff',heavy ? 1500 : 800,heavy ? .13 : .13,heavy ? 8 : 4);
-      w.impact(p.x,p.y,{hitstop:c.freeze ?? (heavy ? 5 : 1), shake:heavy ? 24 : 9, big:heavy},a.color,heavy ? 230 : 120);
+      else if (w.sc.flow.thuong && !steel && !c.part && c.to !== 'weapon' && c.to !== 'cross' && !weaponGeom(a).D.twoHand) w.ring(p.x,p.y,'#fff4d2',heavy ? 1700 : 1100,.045,heavy ? 10 : 7);   // đao trúng thịt: chỉ chớp trắng cam 2-3 khung, nhường chỗ cho vệt chém (DC-32)
+      else w.burst(p.x,p.y,ang,heavy ? 1.3 : 2.2,Math.round((heavy ? 34 : 13)*nho),steel ? ['#ffd35a','#ffffff','#ffb02e'] : ['#ffffff',a.color,'#ffe27a'],500,(heavy ? 2600 : 1700)*nho,heavy ? .5 : .34,heavy ? 7 : 5);
+      if (!c.quiet && !(w.sc.flow.thuong && !steel && !c.part && c.to !== 'weapon' && c.to !== 'cross' && !weaponGeom(a).D.twoHand)) w.ring(p.x,p.y,'#ffffff',(heavy ? 1500 : 800)*nho,heavy ? .13 : .13,heavy ? 8 : 4);
+      const giang = heavy && !c.part && c.to !== 'weapon' && (c.to !== 'cross' || c.freeze === 5) && weaponGeom(a).D.twoHand;   // côn giáng trúng người: khựng 5 khung, đòn khác tối đa 4
+      w._nan = o.id;
+      w.impact(p.x,p.y,{hitstop:c.nang ? 8 : giang ? 5 : Math.min(4,c.freeze ?? (heavy ? 4 : 1)), shake:heavy ? 24 : 9, big:heavy},a.color,heavy ? 230 : 120);
+      if (w.sc.flow.thuong && steel && !c.part && !weaponGeom(a).D.twoHand) vetChem(w,a,c,p,ang,heavy,true);   // đao chém vào côn cũng để vệt chém thép, người xem thấy đường đao (DC-36)
+      if (w.sc.flow.thuong && !steel && c.to !== 'weapon' && c.to !== 'cross' && o.J[c.to]) {   // flow.thuong: trúng người thì đao (sắc) để vết chém đỏ, côn hay đá (cùn) để sóng dội và vết bầm
+        const G = weaponGeom(a), sac = !c.part && G && !G.D.twoHand, g = G ? Math.atan2(G.dir.y,G.dir.x) : ang;
+        if (sac) {
+          // vệt chém theo vector vận tốc mũi đao ở khung chạm, cong quanh tay cầm, hai đầu lố qua người (DC-32, góp ý Gemini g36)
+          vetChem(w,a,c,p,ang,heavy,false);
+        } else {
+          for (let i = 0; i < 8; i++) w.particles.push({type:'scratch', x:p.x, y:p.y, ang:i*TAU/8+.2, L:heavy ? 190 : 120, w:heavy ? 16 : 10, color:'#fff4d6', life:.2, max:.2});
+          w.ring(p.x,p.y,'#d8d0c0',heavy ? 1900 : 1100,.22,heavy ? 14 : 8);
+          w.particles.push({type:'thuong', id:o.id, part:c.to, ang:0, L:heavy ? 34 : 24, sac:false, life:1.8, max:1.8});
+        }
+      }
+      AutoCam.kick(w,ang,c.kick != null ? c.kick*AutoCam.PX : heavy ? 1150 : 420);   // kick: máy giật bấy nhiêu px
+      if (c.nang) {                                   // nang: đòn đắt, khựng 8 khung, sóng ép sát sàn, bụi quạt theo hướng văng, nứt dưới chân người ra đòn
+        w._white = {k:.16, at:w.frame}; w.sfx('slam',a,1.3); w.ring(p.x,p.y,a.color,2300,.26,8); w.shake = Math.max(w.shake,30);
+        w.particles.push({type:'shock', x:p.x, y:o.ground, r:30, vr:2100, life:.45, max:.45, color:'#ffc94d'});
+        for (let i = 0; i < 22; i++) w.particles.push({type:'dust', x:p.x+dir*w.rng()*60, y:o.ground-4-w.rng()*30, vx:dir*(400+w.rng()*1500), vy:-w.rng()*260, r:14+w.rng()*20, life:.7, max:.7});
+        if (a.yOff > -6 && w.sc.flow.sect) sectFx(w,a,'nutDat','footF');
+      }
       w.sfx(steel ? 'clash' : heavy ? 'hit' : 'punch',a,heavy ? 1.2 : .7);
-      w.hitLog.push({t:w.t, a:a.id, b:o.id, result:c.to === 'weapon' ? 'block' : 'hit', region:c.to});
+      w.hitLog.push({t:w.t, a:a.id, b:o.id, result:guarded(c) ? 'block' : 'hit', region:c.to === 'cross' ? 'weapon' : c.to});
       // Người chịu lực rung ngay ở khung chạm.
-      (o._jolt ||= []).push({t:w.t, dir, k:heavy ? 1.4 : .8});
-      if (w.sc.flow.feel && c.to === 'weapon' && o._brace) { const q = o.J.footB; for (let i = 0; i < 7; i++) w.particles.push({type:'dust', x:q.x+(w.rng()-.5)*24, y:o.ground-4, vx:dir*(120+w.rng()*260), vy:-w.rng()*110, r:8+w.rng()*10, life:.5, max:.5}); }
+      (o._jolt ||= []).push({t:w.t, dir, k:c.nang ? 1.9 : heavy ? 1.4 : .8});
+      if (w.sc.flow.feel && guarded(c) && o._brace) { const q = o.J.footB; for (let i = 0; i < 7; i++) w.particles.push({type:'dust', x:q.x+(w.rng()-.5)*24, y:o.ground-4, vx:dir*(120+w.rng()*260), vy:-w.rng()*110, r:8+w.rng()*10, life:.5, max:.5}); }
       if (w.sc.flow.feel && (c.to === 'pelvis' || c.to === 'neck') && o.yOff > -6) { o._skid = {t:w.t, dir}; w.dust(o,1); }
       if (!heavy) (a._jolt ||= []).push({t:w.t, dir:-dir, k:.35});
       if (c.slow) { w.slowLeft = Math.round(c.slow[0]/DT); w.slowScale = c.slow[1]; w.slowAcc = 0; }
@@ -175,25 +257,25 @@ const Flow = (() => {
       if (b.mode === 'hide' && t >= c.draw) { b.mode = 'hand'; w.sfx('slash',a,.35); w.burst(a.J[c.hand].x,a.J[c.hand].y,-Math.PI/2,2,7,['#ffffff'],150,500,.2,3); }
       if (b.mode === 'hand') {
         const h = a.J[c.hand], e = a.J[c.hand.replace('hand','elbow')];
-        b.ang = Math.atan2(h.y-e.y,h.x-e.x); b.x = h.x+Math.cos(b.ang)*34; b.y = h.y+Math.sin(b.ang)*34;
+        b.ang = Math.atan2(h.y-e.y,h.x-e.x); b.x = h.x+Math.cos(b.ang)*34; b.y = h.y+Math.sin(b.ang)*34; b.z = a.dep || 0;
         if (t < c.t) continue;
         b.mode = 'fly'; b.x0 = b.x; b.y0 = b.y; w.sfx('throw',a,1); w.ring(b.x,b.y,'#ffffff',700,.12,4);
         if (c.slow) { w.slowLeft = Math.round(c.slow[0]/DT); w.slowScale = c.slow[1]; w.slowAcc = 0; }
       }
       if (b.mode === 'fly') {
         const q = c.to === 'weapon' ? weaponGeom(o).at(c.s ?? 40) : o.J[c.to], u = clamp01((t-c.t)/(c.hit-c.t)), x = lerp(b.x0,q.x,u), y = lerp(b.y0,q.y,u);
-        b.ang = Math.atan2(q.y-b.y0,q.x-b.x0); b.x = x; b.y = y; b.hist.push({x,y}); if (b.hist.length > 10) b.hist.shift();
+        b.ang = Math.atan2(q.y-b.y0,q.x-b.x0); b.z = lerp(a.dep || 0,o.dep || 0,u); b.x = x; b.y = y; b.hist.push({x,y}); if (b.hist.length > 10) b.hist.shift();
         if (u < 1) continue;
         const dir = Math.sign(q.x-b.x0) || 1, steel = c.result === 'deflect';
         w.burst(x,y,steel ? -Math.PI/2 : b.ang,steel ? 2.4 : 1,steel ? 22 : 16,steel ? ['#ffd35a','#ffffff'] : ['#ffffff',a.color],500,1900,.35,5);
         w.ring(x,y,'#ffffff',900,.13,5); w.impact(x,y,{hitstop:1, shake:8, big:false},a.color,130); w.sfx(steel ? 'clash' : 'punch',a,.9);
         w.hitLog.push({t, a:a.id, b:o.id, result:steel ? 'block' : 'hit', region:c.to});
         (o._jolt ||= []).push({t, dir, k:steel ? .6 : 1.1});
-        b.mode = 'loose'; b.vx = steel ? dir*420 : dir*1500; b.vy = steel ? -950 : 420; b.spin = steel ? dir*-26 : 0; b.hist = [];
+        b.mode = 'loose'; b.vx = steel ? dir*420*(c.bat || 1) : dir*1500; b.vy = steel ? -950 : 420; b.spin = steel ? dir*-26 : 0; b.hist = [];
       } else if (b.mode === 'loose') {
         b.vy += 3600*DT; b.x += b.vx*DT; b.y += b.vy*DT; b.ang += b.spin*DT;
         b.hist.push({x:b.x,y:b.y}); if (b.hist.length > 5) b.hist.shift();
-        if (b.y > a.ground-18) { b.y = a.ground-18; b.mode = 'stuck'; b.ang = Math.PI/2-(Math.sign(b.vx) || 1)*.45; b.hist = []; b.end = t+1.2; }
+        if (b.y > a.ground-18) { b.y = a.ground-18; b.mode = 'stuck'; b.ang = Math.PI/2-(Math.sign(b.vx) || 1)*.45; b.hist = []; b.end = t+(c.kind === 'cham' ? .2 : 1.2); }
       } else if (b.mode === 'stuck' && t > b.end) b.mode = 'gone';
     }
   }
@@ -240,22 +322,38 @@ const Flow = (() => {
   }
   // Dính đòn vào thân: gập chữ C ngay khung chạm. Bụng bị giật lùi, đầu và tay chúi về phía người đánh.
   function fold(w,a) {
-    let k = 0, dir = 1;
-    for (const c of w.sc.flow.contacts) if (c.by !== a.id && (c.to === 'pelvis' || c.to === 'neck')) {
-      const n = w.t-c.t, e = (c.power === 'heavy' ? 1 : .75)*(n < -DT*1.5 ? 0 : n < 0 ? .6 : n < .06 ? 1 : Math.exp(-(n-.06)/.07));
-      if (e > k && n < .4) { const o = w.actors.find(x => x !== a); k = e; dir = Math.sign(a.x-o.x) || 1; }
+    let k = 0, dir = 1, back = false;
+    for (const c of w.sc.flow.contacts) if (c.by !== a.id && !c.guc && (c.to === 'pelvis' || c.to === 'neck')) {   // guc: bị đạp lưng, thân chúi theo mốc
+      const n = w.t-c.t, e = (c.power === 'heavy' ? 1 : .75)*(n < -DT*2.5 ? 0 : n < -DT*1.5 ? .25 : n < -DT*.5 ? .55 : n < DT*.5 ? .85 : n < .06 ? 1 : Math.exp(-(n-.06)/.07));
+      if (e > k && n < .4) { const o = w.actors.find(x => x !== a); k = e; dir = Math.sign(a.x-o.x) || 1; back = !!w.sc.flow.ngua && c.to === 'neck' && (c.low || 0) < 30; }
     }
-    return {k, dir};
+    return {k:back ? -k*.8 : k, dir};       // flow.ngua: trúng mặt hay cằm thì đầu bật ngửa, trúng ngực (low từ 30) hay bụng mới gập
   }
   // Đỡ đòn khi đứng trên đất: xuống tấn trước lúc chạm, chân trước khuỵu, chân sau duỗi thẳng chống.
   // Lúc chạm thì cả người trượt lùi, thân ngửa nhẹ vài khung. `brace` của điểm chạm là số giây giữ tấn, 0 là tắt.
   const BRACE = {hip:136, front:128, leg:.97*256, up:.1, hold:.07, off:.14, slide:30, back:.34};
+  // Khuỵu: người nhận đòn (đỡ hay trúng) hạ hông dần trong .3 giây, giữ một nhịp, đứng lên trong .45 giây. Đỡ đao nhẹ, côn sâu, côn nặng thì sụm (DC-27).
+  const DEM = {v:12, k:.9, sau:48, tau:.07};   // đệm đáp: rơi nhanh hơn v px/khung thì nhún, sâu k*tốc độ, tối đa sau px, đỉnh sau tau giây
+  const KHUY = {xuong:.3, giu:.12, len:.45, dao:46, con:40, nang:68, than:1.25, thap:74};
+  function khuy(w,a) {
+    let d = 0; a._gat = 0;
+    for (const c of w.sc.flow.contacts) {
+      const n = w.t-c.t; if (c.by === a.id || n < 0 || n > KHUY.xuong+KHUY.giu+KHUY.len) continue;
+      const o = w.byId[c.by]; if (dropped(o,c)) continue;
+      const con = WEAPON_DEFS[o.weapon]?.twoHand && !c.part, sau = (c.power === 'heavy' ? (con ? KHUY.nang : KHUY.dao*1.6) : con ? KHUY.con : KHUY.dao)*(guarded(c) ? 1 : KHUY.than);
+      if (!guarded(c) && !con && !c.part) { const g_ = n < .06 ? n/.06 : 1-clamp01((n-.06)/.34); a._gat = Math.max(a._gat || 0,g_*(c.power === 'heavy' ? 1.3 : 1)); }   // trúng đao không đỡ: giật người ra sau (DC-36)
+      const xg = !guarded(c) && !con ? .12 : KHUY.xuong;   // trúng đao không đỡ: gối gập nhanh
+      const u = n < xg ? (n/xg)*(n/xg)*(3-2*n/xg) : n < KHUY.xuong ? 1 : n < KHUY.xuong+KHUY.giu ? 1 : 1-clamp01((n-KHUY.xuong-KHUY.giu)/KHUY.len)**2;
+      d = Math.max(d,sau*u);
+    }
+    return d;
+  }
   function brace(w,a,rot) {
     let e = 0, slide = 0, back = 0, hit = false;
     const air = a.yOff < -6 || Math.abs(rot) > .25;   // rời đất thì thôi tấn, quãng đã trượt vẫn nhả dần
     for (const c of w.sc.flow.contacts) {
       const hold = c.brace ?? BRACE.hold, n = w.t-c.t;
-      if (c.by === a.id || c.to !== 'weapon' || !hold || n < -BRACE.up || n > .4) continue;
+      if (c.by === a.id || !guarded(c) || !hold || n < -BRACE.up || n > .4) continue;
       const dir = Math.sign(a.x-w.actors.find(x => x !== a).x) || 1, u = n < 0 ? 1+n/BRACE.up : n < hold ? 1 : clamp01(1-(n-hold)/Math.min(BRACE.off,hold*2));
       if (!air) e = Math.max(e,u*u*(3-2*u));
       if (n < -DT*.5) continue;
@@ -266,16 +364,146 @@ const Flow = (() => {
     }
     return (a._brace = e > 0 || slide ? {e, slide, back, hit} : null);
   }
+  /* ---------- thế cầm ---------- */
+  // Mỗi kiểu: số tay, tay trước trượt về đuôi bao nhiêu px (đầu côn dài ra), hai tay cách nhau bao xa.
+  // Tầng thượng, trung, hạ nằm ở hF và w của mốc, bộ dáng soạn sẵn ở films/soan/nhay.py (`the`).
+  // Đỡ đòn bằng côn hai tay. Côn không dựng đứng: đòn ngang và đá thì chéo 53 độ (qua góc máy 2.5D nhìn ra khoảng 62), mũi trên ngả về phía địch; đòn từ trên đầu thì nâng ngang 15 độ quá đầu.
+  // Tự áp cho mọi điểm chạm vào côn. Điểm chạm ghi `guard:'cao'|'cheo'|false` để chọn tay hoặc tắt.
+  const BLOCK = {up:.15, off:.16, cheo:{ang:53*Math.PI/180, x:92, y:30, lean:.2, hip:165}, cao:{ang:12*Math.PI/180, x:-6, y:-130, lean:.06, hip:162}, ha:{ang:-53*Math.PI/180, x:92, y:30, lean:.16, hip:170}};   // ha: mũi côn chúc xuống, che nửa người dưới
+  function blocking(w,a,t) {
+    if (!w.sc.flow.feel || !weaponGeom(a).D.twoHand) return null;
+    const T = w._flow, r = at(T[a.id],'r',t), rot = Math.atan2(Math.sin(r),Math.cos(r)); let best = null;
+    if (Math.abs(rot) > .4) return null;
+    for (const c of w.sc.flow.contacts) {
+      const n = t-c.t, stay = Math.max(.05,c.brace ?? 0,c.hold || 0);
+      if (c.by === a.id || c.to !== 'weapon' || c.guard === false || n < -BLOCK.up || n > stay+BLOCK.off) continue;
+      const u = n < 0 ? clamp01((n+BLOCK.up)/(BLOCK.up-.03)) : n < stay ? 1 : clamp01(1-(n-stay)/BLOCK.off), e0 = u*u*(3-2*u); let e = e0;
+      for (const q of w.sc.flow.contacts) if (q.by === a.id && !q.part && q.t > c.t) { const v = clamp01((q.t-t-.08)/.1); e *= v*v*(3-2*v); }   // sắp phản đòn thì nhả thế đỡ dần, không cắt ngang
+      if (e <= 0) continue;
+      const o = w.actors.find(x => x !== a), high = c.guard ? c.guard === 'cao' : c.ang > .8 && c.ang < 2.3 || !/^foot/.test(c.part || '') && at(T[o.id],'y',c.t)-at(T[a.id],'y',c.t) > 110;
+      if (!best || e > best.e) best = {e, c, kind:high ? 'cao' : c.guard === 'ha' ? 'ha' : 'cheo'};
+    }
+    return best;
+  }
+  const onFloor = a => { const u = clamp01(1+a.yOff/8); return u*u*(3-2*u); };   // rời đất thì nhả dần, không đổi dáng trong một bước
+  function block(w,a) {
+    const b = a._block = blocking(w,a,w.t); if (!b) return;
+    const q = BLOCK[b.kind], P = a.pose, e = b.e, gap = HOLD[b.kind === 'cao' ? 'do_cao' : 'do'].gap, rot = P.rot;
+    const aim = -q.ang, w0 = P.wAng; let quay = Math.atan2(Math.sin(aim-rot-w0),Math.cos(aim-rot-w0)); const T0 = a._turn; if (T0 && w.step-T0.at < 3) quay += TAU*Math.round((T0.d-quay)/TAU);   // giữ một chiều xoay suốt thế đỡ, nếu không côn lật nửa vòng khi góc lệch đi qua 180 độ
+    a._turn = {d:quay, at:w.step}; const to = w0+quay;
+    // Tâm hai tay đón đúng chỗ đòn bay tới, trong tầm với của tay trước. `xa` của điểm chạm: côn cách cổ ít nhất bấy nhiêu px, để lưỡi địch không đè lên bụng.
+    const o = w.actors.find(x => x !== a), R = a.J.neck, hit = striking(o,b.c), hx = Math.cos(q.ang)*gap/2, hy = Math.sin(q.ang)*gap/2;
+    const high = b.kind === 'cao', y = clamp(hit.y-R.y,high ? -134 : -45,high ? -124 : 50), far = Math.sqrt(Math.max(0,176**2-(y-hy)**2))-hx, x = Math.min(far,clamp((hit.x-R.x)*a.fTarget,high ? -30 : b.c.xa ?? 40,high ? 50 : 100));
+    const A = a._aim && a._aim.c === b.c ? a._aim : a._aim = a._aim && w.step-a._aim.at < 3 ? {c:b.c, x:a._aim.x, y:a._aim.y} : {c:b.c, x:q.x, y:q.y}; A.at = w.step; A.x += (x-A.x)*.35; A.y += (y-A.y)*.35;
+    const set = (k,v) => { P[k] = v; a.sp[k].x = v; };
+    set('wAng',lerp(w0,to,e)); set('hFx',lerp(P.hFx,A.x+hx,e)); set('hFy',lerp(P.hFy,A.y-hy,e));
+    set('lean',lerp(P.lean,q.lean,e)); set('pelvisH',lerp(P.pelvisH,q.hip,e*.85*onFloor(a)));
+  }
+  // Đỡ chữ X bằng hai đao: hai bàn tay tách ra, hai lưỡi chéo 45 độ cắt nhau ngay chỗ đòn tới. Tự áp cho mọi điểm chạm to:'cross', guard:'cao' là đỡ trên đầu.
+  const CROSS = {up:.17, off:.2, d:64, giua:{x:104, y:-18, lean:.28}, cao:{x:40, y:-178, lean:.12}};
+  function cross(w,a) {
+    a._cross = 0; if (!w.sc.flow.dual?.includes(a.id)) return;
+    let best = null;
+    for (const c of w.sc.flow.contacts) {
+      const n = w.t-c.t, stay = Math.max(.06,c.brace ?? 0,c.hold || 0); if (c.by === a.id || c.to !== 'cross' || n < -(c.lead || CROSS.up) || n > stay+CROSS.off) continue;
+      const u = n < 0 ? clamp01((n+(c.lead || CROSS.up))/Math.max(.001,(c.lead || CROSS.up)-.04)) : n < stay ? 1 : c.vo ? 0 : clamp01(1-(n-stay)/CROSS.off), e = u*u*(3-2*u); if (!best || e > best.e) best = {e,c};
+    }
+    if (!best || !best.e) return;
+    const q = CROSS[best.c.guard === 'cao' ? 'cao' : 'giua'], P = a.pose, e = a._cross = best.e, D = CROSS.d, set = (k,v) => { P[k] = v; a.sp[k].x = v; };
+    const turn = (v0,to) => v0+Math.atan2(Math.sin(to-P.rot-v0),Math.cos(to-P.rot-v0))*e;
+    set('hFx',lerp(P.hFx,q.x+D,e)); set('hFy',lerp(P.hFy,q.y+D,e)); set('hBx',lerp(P.hBx,q.x-D,e)); set('hBy',lerp(P.hBy,q.y+D,e));
+    set('wAng',turn(P.wAng,-2.356)); a._v = turn(a._v,-.785); if (a.yOff > -6) set('lean',lerp(P.lean,q.lean,e));
+  }
+  // Cốt cách đứng thẳng: `flow.upright:{a:.7}`. Trên đất thì lưng không gập quá, gối không quỵ thấp. Ngã, ngồi dậy và nhảy thì thôi.
+  function upright(w,a,l,H,wide) {
+    const k = a._stiff = w.sc.flow.upright?.[a.id] || 0, r = a.pose ? a.pose.rot : 0;
+    if (!k || a.yOff < -8 || Math.abs(r) > .25 || (a._downs ||= downs(w,a,w._flow[a.id])).some(d => w.t > d.t0 && w.t < d.t1+.1)) return {l,H};
+    if (a._grip === 'chay') return {l,H};
+    const near = Math.min(9,...w.sc.flow.contacts.filter(c => c.by === a.id).map(c => Math.abs(w.t-c.t))), m = k*onFloor(a)*clamp01((H-95)/45)*lerp(.7,1,clamp01((near-.04)/.14));
+    return {l:lerp(l,clamp(l,-.16,.3),m), H:lerp(H,Math.max(H,Math.min(218,Math.sqrt(Math.max(0,246**2-wide*wide)))),m)};
+  }
+  const HOLD = {
+    giua:{hands:2, slide:10, gap:205},      // nắm giữa: thủ, xoay
+    rong:{hands:2, slide:0, gap:230},      // hai tay dang rộng: đỡ, chặn
+    duoi:{hands:2, slide:0, gap:190},       // quật, bổ, đâm. Lúc chạm thì tay trượt để đầu côn dừng ngay chỗ chạm
+    mot:{hands:1, slide:65, gap:130},       // một tay giữa thân: thu thế, múa
+    motduoi:{hands:1, slide:200, gap:130},  // một tay gần đuôi: đâm xa hết tầm
+    nam:{hands:1, slide:330, gap:130},      // đang ngã, nằm: tay sau chống sàn, phần dài của côn nằm về phía xa đối thủ
+    ngoi:{hands:1, slide:230, gap:130},     // ngồi dậy: tay sau còn chống, tay trước đẩy côn về trước để đuôi không cắt ngang tay chống
+    do:{hands:2, slide:-20, gap:240}, do_cao:{hands:2, slide:10, gap:205},   // đỡ: hai tay ở khoảng 25% và 63% thân côn, chỗ chạm nằm giữa hai tay
+    choc:{hands:2, slide:-45, gap:130},     // chống đầu côn xuống sàn
+    // tư thế chuẩn người dùng chốt 14/12/2026, dáng đầy đủ ở `TU_THE` trong nhay.py
+    di:{hands:1, slide:150, gap:130}, chay:{hands:2, slide:60, gap:125},   // đi: vắt sau lưng một tay. Chạy: hai tay ép côn dọc theo thân, song song với lưng
+    thu_cao:{hands:2, slide:50, gap:230}, thu_thap:{hands:2, slide:0, gap:200}, thu_danh:{hands:2, slide:0, gap:215},
+  };
+  // Những quãng người nằm hoặc ngồi trên sàn, kể cả lúc ngã xuống và lúc chống dậy. Lăn nhanh thì không tính.
+  function downs(w,a,K) {
+    const out = [], end = w.sc.duration, rot = t => { const r = at(K,'r',t); return Math.atan2(Math.sin(r),Math.cos(r)); };
+    const rate = t => Math.abs(at(K,'r',t+.02)-at(K,'r',t-.02))/.04;
+    const low = t => at(K,'y',t) < 25 && at(K,'H',t)+60-60*Math.cos(rot(t)) < 105;
+    const pinned = t => (w.sc.flow.plants || []).some(p => p.by === a.id && p.part !== 'weapon' && t > p.t0-.1 && t < p.t1+.1);
+    let s = null;
+    for (let t = 0; t <= end; t += DT) {
+      const on = low(t) && rot(t) < (s ? -.22 : -.7) && rate(t) < 9 && !pinned(t);   // chỉ nằm ngửa: r âm
+      if (on && s == null) s = t;
+      if (!on && s != null) { const l = out.at(-1); if (l && s-l.t1 < .2) l.t1 = t; else if (t-s > .1) out.push({t0:s-.08, t1:t}); s = null; }   // nhổm hông rồi nằm lại thì vẫn là một lần nằm
+    }
+    return out;
+  }
+  const held = (w,a,t) => {
+    if ((a._downs ||= downs(w,a,w._flow[a.id])).some(d => t >= d.t0 && t <= d.t1)) return Math.atan2(Math.sin(at(w._flow[a.id],'r',t)),Math.cos(at(w._flow[a.id],'r',t))) < -1.28 ? 'nam' : 'ngoi';
+    const dd = blocking(w,a,t); if (dd && dd.e > .05) return dd.kind === 'cao' ? 'do_cao' : 'do';
+    const hit = w.sc.flow.contacts.find(c => c.by === a.id && !c.part && t-c.t > -.26 && t-c.t < .1); if (hit) return hit.g || 'duoi';   // ra đòn thì bỏ thế đứng. Ghi `g` ở điểm chạm khi đòn cần thế cầm riêng, như đâm ngược một tay
+    // Mốc có `g` thì theo mốc cho tới mốc `g` kế tiếp. g:'tu' trả lại cho máy tự chọn.
+    const k = (a._gkeys ||= w.sc.flow[a.id].filter(q => q.g)).findLast(q => q.t <= t+.06);
+    const air = at(w._flow[a.id],'y',t) > 24 || at(w._flow[a.id],'y',t+.08) > 24;   // rời đất thì kéo côn về trước, cầm hai tay
+    if (k && k.g !== 'tu' && !(air && /^(di|chay)$/.test(k.g))) return k.g;
+    if ((w.sc.flow.plants || []).some(p => p.by === a.id && p.part === 'weapon' && t > p.t0-.15 && t < p.t1+.05)) return 'choc';
+    for (const c of w.sc.flow.contacts) {
+      const n = t-c.t;
+      if (c.by === a.id && /^foot/.test(c.part || '') && n > -.2 && n < .18) return 'mot';
+      if (c.by === a.id && !c.part && n > -.26 && n < .14) return 'duoi';
+      if (c.by !== a.id && c.to === 'weapon' && n > -.16 && n < .16) return 'rong';
+    }
+    return 'giua';
+  };
+  function holdStep(w,a) {
+    const kind = held(w,a,w.t), q = HOLD[kind] || HOLD.giua, first = a._grip == null, to = (v,x,m) => first ? x : v+clamp(x-v,-m,m);
+    if (kind === 'nam' && a._grip !== 'nam') { const o = w.actors.find(x => x !== a); a._lieSide = Math.cos(at(w._flow[a.id],'w',w.t+.1)+at(w._flow[a.id],'r',w.t+.1))*a.fTarget*(a.x-o.x) > 0 ? 1 : -1; }   // đầu côn nào đang hướng ra xa đối thủ
+    a._grip = kind; // đòn côn sắp chạm: đầu côn dừng ngay chỗ chạm, không xiên dài qua người
+    const c = kind === 'duoi' && w.sc.flow.contacts.find(c => c.by === a.id && !c.part && Math.abs(w.t-c.t) < .27), base = WEAPON_DEFS.staff.seg;
+    const want = kind === 'nam' ? (a._lieSide > 0 ? 180 : -90) : c ? (c.s > 60 ? c.s+12-base.to : c.s < -60 ? c.s-12-base.from : 0) : q.slide;
+    const left = c && c.t > w.t ? Math.max(1,Math.round((c.t-w.t)/DT)-1) : 99;   // phải trượt xong đúng lúc chạm
+    a._slide = to(a._slide || 0,want,Math.max(q.hands === 1 ? 14 : 11,c ? Math.abs(want-(a._slide || 0))/left : 0)); a._gap = to(a._gap || 0,q.gap,5); a._one = to(a._one || 0,q.hands === 1 ? 1 : 0,DT/.12);
+  }
+  // Tay rảnh làm gì: mốc có ghi hB gần đó thì theo mốc. Không ghi thì đang đá hất ra sau giữ thăng bằng, còn lại lập chưởng trước ngực.
+  function spare(w,a) {
+    const R = a.J.shoulderB, t = w.t, keys = a._bkeys ||= w.sc.flow[a.id].filter(q => q.hB).map(q => q.t);
+    const theo = keys.some(x => Math.abs(x-t) < .14) ? 1 : 0, k = a._theo = a._theo == null ? theo : a._theo+clamp(theo-a._theo,-DT/.13,DT/.13), e = k*k*(3-2*k), M = a.J.handB;   // đổi dần trong .13 giây, bật tắt tức thì thì tay nhảy 146 px
+    const kick = w.sc.flow.contacts.some(c => c.by === a.id && /^foot/.test(c.part || '') && Math.abs(t-c.t) < .25), v = kick ? [-118,-34] : [134,-26], s = a._spare ||= {x:v[0], y:v[1]};
+    s.x += (v[0]-s.x)*.2; s.y += (v[1]-s.y)*.2;
+    return {x:lerp(R.x+s.x*a.fx,M.x,e), y:lerp(R.y+s.y,M.y,e)};
+  }
+  // Nằm hay chống dậy: lòng bàn tay sau tì sàn. Còn nằm thì tay trượt theo người, bắt đầu ngồi dậy thì ghim một chỗ để thấy rõ lực chống.
+  function palm(w,a) {
+    const d = (a._downs ||= downs(w,a,w._flow[a.id])).find(d => w.t >= d.t0 && w.t <= d.t1+.14);
+    if (!d) { a._palm = null; return; }
+    const J = a.J, R = J.shoulderB, r = Math.atan2(Math.sin(a.pose.rot),Math.cos(a.pose.rot)), want = R.x+a.fTarget*58;
+    const p = a._palm ||= {x:R.x-a.fTarget*30}; if (r < -1.25) p.x += (want-p.x)*.3;
+    const u = clamp01(Math.min((w.t-d.t0)/.12,(d.t1+.14-w.t)/.14)), e = u*u*(3-2*u);
+    bend(a,'handB',{x:lerp(J.handB.x,p.x,e), y:lerp(J.handB.y,a.ground-7,e)});
+  }
+
   // Côn đi trước, hai tay bám theo: tay sau trượt dọc thân côn nhưng không rời khỏi nó. Với không tới thì kéo cả côn về phía vai.
-  function gripStaff(a) {
-    const J = a.J, R = J.shoulderB, len = (DIM.upper+DIM.fore)*.98, home = -weaponGeom(a).D.spacing;
+  function gripStaff(a,hit,butt) {
+    const J = a.J, R = J.shoulderB, len = (DIM.upper+DIM.fore)*.98, home = -(a._gap ?? weaponGeom(a).D.spacing);
     // Mỗi bước trượt dần về chỗ nắm gốc. Không có đoạn này thì chỗ nắm phụ thuộc cả trận trước đó.
     let want = a._slip ?? home; want += clamp(home-want,-5,5); if (Math.abs(want) < 26) want = -26;
+    const top = butt ? -26 : hit ? -105 : Math.max(home*.78,-168);   // tay sau không trượt quá gần tay trước, nếu không đuôi côn thò dài sau lưng
     for (let pass = 0; pass < 3; pass++) {
-      const G = weaponGeom(a), D = G.D; let best = null, cost = 1e9, near = null, far = 1e9;
-      for (let s = D.seg.from+8; s <= D.seg.to*.7; s += 4) {
-        if (Math.abs(s) < 26) continue;
-        const p = G.at(s), d = Math.hypot(p.x-R.x,p.y-R.y), c = Math.abs(s-want)+Math.abs(s+D.spacing)*.25;
+      const G0 = weaponGeom(a), cq = Math.cos(a._q || 0), G = {...G0, at:s => G0.at(s*cq)}, D = G.D; let best = null, cost = 1e9, near = null, far = 1e9;
+      for (let s = D.seg.from+8; s <= Math.max(D.seg.from+12,hit || butt || a._block ? top : Math.min(top,D.seg.from+.36*(D.seg.to-D.seg.from))); s += 4) {
+        const p = G.at(s), d = Math.hypot(p.x-R.x,p.y-R.y), c = Math.abs(s-want)+Math.abs(s-home)*.25;
         if (d <= len && c < cost) { cost = c; best = s; }
         if (d < far) { far = d; near = s; }
       }
@@ -283,7 +511,26 @@ const Flow = (() => {
       const p = G.at(near), m = (far-len+3)/far;
       bend(a,'handF',{x:J.handF.x+(R.x-p.x)*m, y:J.handF.y+(R.y-p.y)*m}); a._slip = near;
     }
-    const p = weaponGeom(a).at(a._slip); bend(a,'handB',p);
+    const p = weaponGeom(a).at(a._slip*Math.cos(a._q || 0)); bend(a,'handB',p);
+  }
+
+  // Côn dài nên một đầu hay chạm sàn. Tay trượt dọc thân côn về phía đầu đó trước, hết cỡ rồi sàn mới đẩy lệch góc côn.
+  function floorSlide(w,a,G) {
+    const dy = G.dir.y, room = a.ground-6-G.grip.y; if (Math.abs(dy) < .08 || room <= 0) return;
+    const down = dy > 0, end = down ? G.D.seg.to : -G.D.seg.from, over = end-room/Math.abs(dy); if (over <= 0) return;
+    const c = w.sc.flow.contacts.find(c => c.by === a.id && !c.part && Math.abs(w.t-c.t) < .12), keep = c && (c.s > 0) === down ? Math.abs(c.s)+12 : 45;
+    const m = Math.min(over,Math.max(0,end-keep),45); a._slide = (a._slide || 0)+(down ? -m : m);
+  }
+  // Nén lực trước đòn côn: hông hạ, thân vặn ngược, chân sau đạp bung bụi rồi côn mới đi.
+  const COIL = {t:.24, peak:.12, dip:.1, lean:.12};
+  function coil(w,a) {
+    let e = 0; if (!weaponGeom(a).D.twoHand || a.yOff < -6) return 0;
+    for (const c of w.sc.flow.contacts) if (c.by === a.id && !c.part) {
+      const n = c.t-w.t; if (n <= 0.02 || n > COIL.t) continue;
+      e = Math.max(e,n > COIL.peak ? (COIL.t-n)/(COIL.t-COIL.peak) : (n-.02)/(COIL.peak-.02));
+      if (Math.abs(n-COIL.peak) <= DT*.51) { const q = a.J.footB, d = Math.sign(a.x-w.actors.find(x => x !== a).x) || 1; for (let i = 0; i < 8; i++) w.particles.push({type:'dust', x:q.x+(w.rng()-.5)*20, y:a.ground-4, vx:d*(140+w.rng()*300), vy:-w.rng()*130, r:8+w.rng()*11, life:.5, max:.5}); }
+    }
+    return e*e*(3-2*e);
   }
 
   // Sàn đẩy côn lệch khỏi góc của mốc. Phần lệch chỉ được đổi dần, nếu không côn dựng đứng sát sàn sẽ lật bên trong một bước.
@@ -296,11 +543,11 @@ const Flow = (() => {
   const CALM = 92;
   function calm(w,a) {
     const M = a._calm ||= {}, busy = w.sc.flow.contacts.filter(c => c.by === a.id && c.part && Math.abs(w.t-c.t) < DT*3.5).map(c => c.part), two = weaponGeom(a).D.twoHand;
-    for (const k of ['footF','footB','kneeF','kneeB','handB']) {
+    for (const k of ['footF','footB','kneeF','kneeB','handB','head']) {
       const p = a.J[k], m = M[k];
       if (m && !busy.includes(k) && !(k === 'handB' && two)) {
         const ax = p.x-m.x-m.vx, ay = p.y-m.y-m.vy, d = Math.hypot(ax,ay);
-        if (d > CALM) { if (/knee/.test(k)) a.J[k] = {x:(m.x+p.x)/2, y:(m.y+p.y)/2}; else bend(a,k,{x:m.x+m.vx+ax*CALM/d, y:Math.min(a.ground,m.y+m.vy+ay*CALM/d)}); }
+        if (d > CALM) { if (/knee|head/.test(k)) a.J[k] = {x:m.x+m.vx+ax*CALM/d, y:m.y+m.vy+ay*CALM/d}; else bend(a,k,{x:m.x+m.vx+ax*CALM/d, y:Math.min(a.ground,m.y+m.vy+ay*CALM/d)}); }
       }
       const q = a.J[k]; M[k] = {x:q.x, y:q.y, vx:m ? q.x-m.x : 0, vy:m ? q.y-m.y : 0};
     }
@@ -309,12 +556,14 @@ const Flow = (() => {
   /* ---------- một bước ---------- */
   function step(w) {
     const T = w._flow ||= build(w), t = w.t;
+    if (w.step === 0) w._safe = w._kick = w._mood = null;   // tua lại phải cho cùng đường máy
     for (const a of w.actors) {
       const K = T[a.id];
       a.prevJ = a.J; a.prevRest = a.rest = 0; a.crisp = true; a.rawArms = true; a.bendOvr = null; a.thick = THICK*(w.sc.flow.bulk?.[a.id] || 1); a.motion = null;
       const get = k => at(K,k,t), x0 = a.x;
       a.x = get('x'); a.yOff = -Math.max(0,get('y')); a.fx = get('f'); a.fTarget = Math.sign(a.fx) || 1;
       if (Math.abs(a.fx) < .08) a.fx = .08*(Math.sign(a.fx) || 1);
+      a.dep = get('z'); a._q = get('q'); a._v = get('v'); a._len = w.sc.flow.blade?.[a.id] || 0; a._vet = w.sc.flow.vet?.[a.id]; a._bong = (w.sc.flow.bongcon || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); a._mo = typeof w.sc.flow.vetmo === 'object' ? w.sc.flow.vetmo?.[a.id] : w.sc.flow.vetmo;      // vetmo: một số, hoặc riêng từng người {a:.75,b:.45}
       let lean = get('l'), hFx = get('hF0'), hBx = get('hB0'), head = get('hd');
       a._jolt = (a._jolt || []).filter(j => t-j.t < .4);
       for (const j of a._jolt) {
@@ -322,53 +571,77 @@ const Flow = (() => {
         lean += e*.2; head += e*.26; hFx += e*24; hBx += e*30;
       }
       if (w.sc.flow.rides) ride(w,a,get('H'));
-      const r = get('r'), rot = Math.atan2(Math.sin(r),Math.cos(r));
-      a.pose = {pelvisH:get('H'), lean, headTilt:head, hFx, hFy:get('hF1'), hBx, hBy:get('hB1'), fFx:get('fF0'), fFy:-get('fF1'), fBx:get('fB0'), fBy:-get('fB1'),
+      const r = get('r'), rot = Math.atan2(Math.sin(r),Math.cos(r)); a.pose = {rot};
+      const U = upright(w,a,lean,get('H'),Math.max(Math.abs(get('fF0')),Math.abs(get('fB0')))), straight = U.l-lean; lean = U.l;
+      a.pose = {pelvisH:U.H, lean, headTilt:head, hFx, hFy:get('hF1'), hBx, hBy:get('hB1'), fFx:get('fF0'), fFy:-get('fF1'), fBx:get('fB0'), fBy:-get('fB1'),
         wAng:get('w'), rot, piv:60, aura:0};
+      if (a._wa != null && WEAPON_DEFS[a.weapon]?.twoHand && Math.abs(a.pose.wAng-a._wa) > SPIN && t-(a._wt ?? -1) < .05) a.pose.wAng = a._wa+Math.sign(a.pose.wAng-a._wa)*SPIN;   // chậm thì đuổi kịp dần
+      a._wa = a.pose.wAng; a._wt = t;
       for (const k of KEYS) { a.sp[k].x = a.pose[k]; a.sp[k].v = 0; }
       if (w.sc.flow.feel) {
         const e = landing(w,a,rot), c = fold(w,a), s = c.dir*a.fTarget;   // s > 0: bị đánh từ sau lưng
         const b = brace(w,a,rot);
         if (b) {
-          const low = lerp(a.pose.pelvisH,Math.min(a.pose.pelvisH,BRACE.hip),b.e)-a.pose.pelvisH, lift = -BRACE.back*b.back;
-          a.x += b.slide; a.pose.pelvisH += low; a.sp.pelvisH.x = a.pose.pelvisH; a.pose.lean += lift; a.sp.lean.x = a.pose.lean; lean += lift;
+          const two = weaponGeom(a).D.twoHand, low = two ? 0 : lerp(a.pose.pelvisH,Math.min(a.pose.pelvisH,BRACE.hip),b.e)-a.pose.pelvisH, lift = -BRACE.back*b.back*(two ? .2 : 1);   // cầm côn thì chúi vai tì lực, chỉ lùi chừng 9 px
+          a.x += b.slide*(two ? .28 : 1); a.pose.pelvisH += low; a.sp.pelvisH.x = a.pose.pelvisH; a.pose.lean += lift; a.sp.lean.x = a.pose.lean; lean += lift;
         }
+        const l0 = a.pose.lean; block(w,a); cross(w,a); lean += a.pose.lean-l0; const fixed = a.pose.lean-l0+straight; a._fixed = fixed;
         const j = crouch(w,a,rot), d = drift(w,a,K,rot);
         for (const [k,v] of [['pelvisH',-a.pose.pelvisH*CROUCH.dip*j],['lean',CROUCH.lean*j],['hFx',-CROUCH.arms*j],['hBx',-CROUCH.arms*1.3*j],['hFy',d],['hBy',d*1.15],['headTilt',d*.004]]) { a.pose[k] += v; a.sp[k].x = a.pose[k]; }
         lean += CROUCH.lean*j; head += d*.004;
-        a._dip = e; a.x += c.dir*30*c.k; head -= s*.4*c.k;
+        if (w.sc.flow.dem) {   // flow.dem: rơi nhanh chạm đất thì gối nhún tiếp theo đà rồi mới đứng, không khựng chết 1 khung (DC-33)
+          const vy = (a._yo ?? a.yOff)-a.yOff; if ((a._yo ?? 0) < -6 && a.yOff > -6 && -vy > DEM.v) a._dem = {t:w.t, A:Math.min(DEM.sau,-vy*DEM.k)}; a._yo = a.yOff;
+          const m = a._dem, n = m ? (w.t-m.t)/DEM.tau : 9;
+          if (n < 6 && a.yOff > -6) { const d = Math.min(m.A*n*Math.exp(1-n),Math.max(0,a.pose.pelvisH-KHUY.thap)); a.pose.pelvisH -= d; a.sp.pelvisH.x = a.pose.pelvisH; a.pose.lean += d*.003; a.sp.lean.x = a.pose.lean; }
+        }
+        a._san = clamp01((a._san ?? 1)+(a.yOff > -6 ? 1 : -1)/(60*.12));   // vừa chạm đất thì khụy dồn từ đòn trước tăng dần 0.12 s, không bật nguyên độ sâu trong 1 khung (DC-33)
+        if (w.sc.flow.khuy && a.yOff > -6) { const d = Math.min(khuy(w,a)*a._san*a._san*(3-2*a._san),Math.max(0,a.pose.pelvisH-KHUY.thap)); if (d) { a.pose.pelvisH -= d; a.sp.pelvisH.x = a.pose.pelvisH; a.pose.lean += d*.0025; a.sp.lean.x = a.pose.lean; } if (a._gat) { a.pose.lean -= .6*a._gat; a.sp.lean.x = a.pose.lean; a.pose.headTilt += .5*a._gat; a.sp.headTilt.x = a.pose.headTilt; a.pose.wAng += .6*a._gat*(Math.sign(a.fx) || 1); a.sp.wAng.x = a.pose.wAng; } }   // flow.khuy: bật khuỵu từ từ
+        const n = coil(w,a); if (n) { a.pose.pelvisH *= 1-COIL.dip*n; a.sp.pelvisH.x = a.pose.pelvisH; a.pose.lean -= COIL.lean*n; a.sp.lean.x = a.pose.lean; lean -= COIL.lean*n; }
+        a._dip = e; a.x += c.dir*30*Math.abs(c.k); head -= s*.4*c.k;
         for (const [k,v] of [['pelvisH',a.pose.pelvisH*(1-LAND.dip*e)-a.pose.pelvisH],['lean',.12*e-s*.6*c.k],['headTilt',-s*.4*c.k],['hFx',-s*45*c.k],['hBx',-s*55*c.k]]) { a.pose[k] += v; a.sp[k].x = a.pose[k]; }
         lean += .12*e-s*.6*c.k;
       }
       a.sepX = 0; a.solve(false); a.vx = a.x-x0;
-      if (w.sc.flow.softSpine) spine(a,at(K,'l',t-.07),lean,head,rot);
+      if (w.sc.flow.dual?.includes(a.id)) {
+        const s = Math.sign(a.fx) || 1, n = a.pose.rot*s, x = Math.cos(a._v)*a.fx, y = Math.sin(a._v); a.J.vDir = {x:x*Math.cos(n)-y*Math.sin(n), y:x*Math.sin(n)+y*Math.cos(n)};
+        // Cầm ngược (góc mốc chĩa ra sau): lưỡi nép dọc cẳng tay về phía khuỷu, không chĩa ngang ra khỏi lưng.
+        for (const [g,h,e,m] of [[a.pose.wAng,'handF','elbowF','wDir'],[a._v,'handB','elbowB','vDir']]) {
+          const u = clamp01((-Math.cos(g)-.72)/.16), k = u*u*(3-2*u)*(1-(a._cross || 0)); if (!k) continue;
+          const H = a.J[h], E = a.J[e], d = Math.atan2(E.y-H.y,E.x-H.x)-.2*s, o = a.J[m], n0 = Math.atan2(o.y,o.x), q = n0+Math.atan2(Math.sin(d-n0),Math.cos(d-n0))*k; a.J[m] = {x:Math.cos(q), y:Math.sin(q)};
+        }
+        for (const p of [a.prevJ,...a.ghosts.map(g => g.J)]) if (p && !p.vDir) p.vDir = {...a.J.vDir};
+      }
+      if (w.sc.flow.softSpine) spine(a,at(K,'l',t-.07)+(a._fixed || 0),lean,head,rot);
       const face = K.faces.findLast(q => q.t <= t); a.face = face ? face.face : 'angry';
       // chân
       const flying = a.yOff < -6 || Math.abs(rot) > .25, f = a.fTarget;
       for (const side of ['F','B']) {
         const lift = get('f'+side+'1'), free = flying || lift > 8;
         const wish = free ? {...a.J['foot'+side]} : {x:a.x+get('f'+side+'0')*f, y:a.ground};
-        const ahead = u => { const q = t+u*STEP.time; return at(K,'x',q)+at(K,'f'+side+'0',q)*(Math.sign(at(K,'f',q)) || 1); };
+        const ahead = (u,than) => { const q = t+u*STEP.time; return at(K,'x',q)+(than ? 0 : at(K,'f'+side+'0',q)*(Math.sign(at(K,'f',q)) || 1)); };
         foot(w,a,K,side,wish,ahead,free);
         const s = K.feet[side];
         // Lúc vừa rời hay chạm đất thì trộn dần, không nhảy chỗ.
-        const v = K.v[side] ||= {x:s.x, y:s.y}, gap = Math.hypot(s.x-v.x,s.y-v.y), max = (w.sc.flow.footSpeed || 44)+Math.abs(a.vx)+(w.sc.flow.softSpine ? Math.abs(r-at(K,'r',t-DT))*330 : 0);
+        const v = K.pos[side] ||= {x:s.x, y:s.y}, gap = Math.hypot(s.x-v.x,s.y-v.y), max = (w.sc.flow.footSpeed || 44)+Math.abs(a.vx)+(w.sc.flow.softSpine ? Math.abs(r-at(K,'r',t-DT))*330 : 0);
         const m = gap > max ? max/gap : 1; v.x += (s.x-v.x)*m; v.y += (s.y-v.y)*m;
         bend(a,'foot'+side,{x:v.x, y:Math.min(v.y,a.ground)});
       }
     }
+    if (w.sc.flow.feel) for (const a of w.actors) if (weaponGeom(a).D.twoHand) holdStep(w,a);
     meet(w); plant(w);
     for (const a of w.actors) {
-      const G = weaponGeom(a), D = G.D;
+      let G = weaponGeom(a), D = G.D;
+      if (D.twoHand && w.sc.flow.feel) { floorSlide(w,a,G); G = weaponGeom(a); D = G.D; }
       // Côn không đâm xuống sàn.
       const end = G.dir.y > 0 ? D.seg.to : D.seg.from, room = a.ground-6-G.grip.y;
       if (G.dir.y*end > room && room > 0) { const y = room/end; a.J.wDir = {x:(G.dir.x < 0 ? -1 : 1)*Math.sqrt(Math.max(0,1-y*y)), y}; }
       if (w.sc.flow.feel) turnEase(a,G.dir);
       if (D.twoHand && w.sc.flow.feel) {
         // `free`: tay sau rời côn để lập chưởng, đánh hay chụp. {by, t0, t1}
-        const e = Math.max(0,...(w.sc.flow.free || []).filter(q => q.by === a.id).map(q => clamp01(Math.min((w.t-q.t0)/.12,(q.t1-w.t)/.12))));
-        const own = {...a.J.handB}; a._free = e;
-        if (e < 1) gripStaff(a);
+        let e = Math.max(0,...(w.sc.flow.free || []).filter(q => q.by === a.id).map(q => clamp01(Math.min((w.t-q.t0)/.12,(q.t1-w.t)/.12))));
+        const u = a._one, one = u*u*(3-2*u);
+        const tu = e > 0 ? {...a.J.handB} : null, ranh = e < 1 ? spare(w,a) : tu, own = tu ? {x:lerp(ranh.x,tu.x,e), y:lerp(ranh.y,tu.y,e)} : ranh; e = Math.max(e,one); a._free = e;
+        if (e < 1) gripStaff(a,w.sc.flow.contacts.some(c => c.by === a.id && !c.part && Math.abs(w.t-c.t) < .06),w.sc.flow.contacts.some(c => c.by === a.id && c.s < -60 && Math.abs(w.t-c.t) < .16));
         if (e > 0) bend(a,'handB',{x:lerp(a.J.handB.x,own.x,e), y:lerp(a.J.handB.y,own.y,e)});
       }
       else if (D.twoHand) {
@@ -382,10 +655,12 @@ const Flow = (() => {
         v.x += (to.x-v.x)*m; v.y += (to.y-v.y)*m;
         bend(a,'handB',{x:R.x+v.x, y:R.y+v.y});
       }
+      if (w.sc.flow.feel) palm(w,a);
       for (const k of ['handF','handB']) if (a.J[k].y > a.ground-4 && !(D.twoHand && w.sc.flow.feel)) bend(a,k,{x:a.J[k].x, y:a.ground-4});
       trails(w,a);
     }
     if (w.sc.flow.grips) hold(w);
+    for (const a of w.actors) { const q = (w.sc.flow.offhand || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); if (q && !a._off) w.sfx('slash',a,.5); a._off = q ? q.ang ?? .65 : 0; }   // offhand: rút đao thứ hai, {by, t0, t1, ang}
     if (w.sc.flow.feel) for (const a of w.actors) calm(w,a);
     if (typeof smearTrack === 'function') smearTrack(w);
     strikeFx(w);
@@ -393,19 +668,59 @@ const Flow = (() => {
     for (const c of w.sc.flow.cues || []) if (Math.abs(t-c.t) <= DT*.51) {
       const a = w.byId[c.by];
       if (c.sfx) w.sfx(c.sfx,a,c.k ?? .7);
+      if (c.white) w._white = {k:c.white, at:w.frame};                                                    // lóe trắng một khung
+      if (c.song) sectWave(w,a,c.song,c.k ?? 1,c.lech);
+      if (c.stop) { w.freeze = Math.max(w.freeze,c.stop); w._nan = null; }   // đánh hụt nện sàn cũng phải thấy nặng
       if (c.dust) w.dust(a,c.dust);
       if (c.land) w.land(a,c.land);
       if (c.ring) w.ring(a.J[c.ring].x,a.J[c.ring].y,'#ffffff',620,.2,6);  // vòng sáng ở một khớp, để mắt nhìn vào tay nắm
-      if (c.fx) sectFx(w,a,c.fx,c.part);
+      if (c.fx) sectFx(w,a,c.fx,c.part,c.k ?? 1);
       if (c.slow) { w.slowLeft = Math.round(c.slow[0]/DT); w.slowScale = c.slow[1]; w.slowAcc = 0; }
     }
-    if (w.sc.flow.sect) sectStep(w);
+    if (w.sc.flow.lose) drops(w);
+    if (w.sc.flow.sect) { sectStep(w); sectAir(w); }
+  }
+  /* ---------- vũ khí rời tay ---------- */
+  // `lose`: {by, hand:'F'|'B', t, t1, x1, cao, vong}. Đao văng khỏi tay lúc t, lên cao `cao` px rồi cắm xuống sàn ở x1 đúng lúc t1. Đường bay tính thẳng từ giờ nên tua tới đâu cũng đúng.
+  function drops(w) {
+    for (const b of w.flowLost ||= w.sc.flow.lose.map(c => ({c, on:false}))) {
+      const a = w.byId[b.c.by], c = b.c; if (w.t < c.t) continue;
+      if (!b.on) { const G = c.hand === 'B' ? offGeom(a) : weaponGeom(a), p = G.at(50); (a._lost ||= {})[c.hand] = true; Object.assign(b,{on:true, a, D:G.D, x0:p.x, h0:a.ground-p.y, a0:Math.atan2(G.dir.y,G.dir.x), dep:0}); }
+      const u = c.t1 > c.t ? clamp01((w.t-c.t)/(c.t1-c.t)) : 1, end = 62, hi = Math.max(c.cao ?? 0,b.h0+1,end), k = Math.sqrt(hi-b.h0), m = Math.sqrt(hi-end), v = u*(k+m)-k;   // parabol qua đỉnh `cao`
+      b.x = lerp(b.x0,c.x1,u); b.y = a.ground-(hi-v*v); b.dep = lerp(0,c.z || 0,u);
+      const a1 = Math.PI/2+(c.nghieng || .25), n = a1+TAU*Math.round((b.a0-a1)/TAU)+TAU*(c.vong ?? 4); b.ang = lerp(b.a0,n,u);
+      if (u === 1 && !b.rest) { b.rest = true; w.sfx('clash',a,.6); w.burst(b.x,a.ground-6,-Math.PI/2,2,12,['#ffffff','#ffd35a'],300,900,.3,4); w.shake = Math.max(w.shake,9); }
+    }
   }
   function trails(w,a) {
     const J = a.J, G = weaponGeom(a), H = a.wtr ||= [];
+    const TH = a._tay ||= []; TH.push({F:{x:J.handF.x, y:J.handF.y}, B:{x:J.handB.x, y:J.handB.y}}); if (TH.length > 4) TH.shift();   // lịch sử hai tay, cho hướng vệt chém song đao
     // Vệt lấy đầu vũ khí đang đi nhanh hơn, để côn quay hai đầu vẫn chỉ có một cung gọn.
-    H.push({tip:{...G.tip}, mid:G.at(Math.max(G.D.seg.from,G.D.seg.to*.45))}); if (H.length > 6) H.shift();
+    const q = G.D.twoHand ? a._q || 0 : 0, mid = Math.max(G.D.seg.from,G.D.seg.to*(G.D.twoHand ? .62 : .45)), side = s => { const p = G.at(s*Math.cos(q)); return q ? {...p, z:s*Math.sin(q)} : p; };
+    const o = w.actors.find(x => x !== a), sau = G.D.twoHand && -G.D.seg.from > G.D.seg.to*.6;   // cầm gần giữa: hai đầu đều đánh được
+    const W2 = a._w2 ||= {1:[], '-1':[]};                             // lịch sử riêng từng đầu côn, đổi đầu không phải xóa vệt (DC-21)
+    if (!H.length && a._wn) W2[1].length = W2[-1].length = 0;          // vệt vừa bị xóa từ ngoài (khựng, đổi thế cầm): xóa cả hai
+    const ghi = k => {
+      const L = W2[k], s1 = k > 0 ? G.D.seg.to : G.D.seg.from, s2 = k > 0 ? mid : G.D.seg.from*.62;
+      const X = q ? {tip:side(s1), mid:side(s2), g:side(0)} : {tip:G.at(s1), mid:G.at(s2), g:{...G.grip}}, Z = L[L.length-1], di = Z ? Math.hypot(X.tip.x-Z.tip.x,X.tip.y-Z.tip.y) : 0;
+      const dung = G.D.twoHand && Z && di < 3 && Math.hypot(X.g.x-Z.g.x,X.g.y-Z.g.y) < 3;   // côn đứng yên: giữ cung nhát vừa đánh cho vệt phai tại chỗ
+      if (dung) { Z.dung = (Z.dung || 0)+1; return 0; }
+      L.push(X); if (L.length > 6) L.shift();
+      if (o?.J && Z) { const c = {x:(o.J.neck.x+o.J.pelvis.x)/2, y:(o.J.neck.y+o.J.pelvis.y)/2}; const mx = X.tip.x-Z.tip.x, my = X.tip.y-Z.tip.y, ox = c.x-Z.tip.x, oy = c.y-Z.tip.y; X.toi = mx*ox+my*oy > .34*Math.hypot(mx,my)*Math.hypot(ox,oy) && Math.hypot(mx,my) > 2; }   // đầu này đang chạy về phía đối thủ (theo hướng, không theo khoảng cách: đối thủ né lùi vẫn tính)
+      if (G.D.twoHand && Z) {                                           // lấy đà: côn xoay ngược chiều bổ tới, vệt tắt để dồn độ đậm cho pha ra đòn
+        const g = p => p.g || G.grip, ang = p => Math.atan2(p.tip.y-g(p).y,p.tip.x-g(p).x), d = Math.atan2(Math.sin(ang(X)-ang(Z)),Math.cos(ang(X)-ang(Z)));
+        X.lui = !X.toi && d*(Math.sign(a.fx) || 1)*k < -.05;            // đang lao về phía đối thủ (đâm tới) thì không phải lấy đà
+      }
+      return di;
+    };
+    const v1 = ghi(1), v2 = sau ? ghi(-1) : 0;
+    const n2 = W2[-1][W2[-1].length-1];
+    let e = sau ? a._dau || 1 : 1; if (sau && (e > 0 ? v2 > Math.max(v1*2,35) && n2?.toi : v1 > v2*1.2+4 || !n2?.toi || v2 < 8)) e = -e;   // đuôi côn chỉ giành vệt khi đang quét nhanh vào đối thủ; dừng hay thu côn thì về mũi   // vệt theo đầu đang đi nhanh hơn, có trễ để khỏi nhảy qua lại
+    a._dau = e; H.length = 0; H.push(...W2[e]);
+    const B = offGeom(a), K = a.wtrB ||= []; if (B) { K.push({tip:{...B.tip}, mid:B.at(B.D.seg.to*.4)}); if (K.length > 6) K.shift(); }
     const L = a.lhist ||= []; L.push({hF:{...J.handF}, hB:{...J.handB}, fF:{...J.footF}, fB:{...J.footB}}); if (L.length > 7) L.shift();
+    a._wn = H.length;
+    if ((w.sc.flow.tatvet || []).some(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1)) H.length = K.length = 0;   // đổi thế cầm không phải cú chém: không vẽ vệt
     if (Math.abs(a.vx) > 11 && w.step%3 === 0) a.snapGhost();
     for (const g of a.ghosts) g.life -= DT/.2;
     a.ghosts = a.ghosts.filter(g => g.life > 0);
@@ -415,6 +730,7 @@ const Flow = (() => {
   // Người to trong khung, máy đón trước hướng đi, lùi khi hai người xa nhau.
   function camera(w) {
     const T = w._flow ||= build(w), q = w.t+.12, n = ['a','b'];
+    if (w.step === 0 && w.sc.flow.lens) w._mid = null;
     const x = n.map(k => at(T[k],'x',q)), y = n.map(k => Math.max(0,at(T[k],'y',q)));
     let left = 1e9, right = -1e9, top = 1e9;
     for (const a of w.actors) for (const k of ['head','handF','handB','footF','footB']) { const p = a.J[k]; left = Math.min(left,p.x-30); right = Math.max(right,p.x+30); top = Math.min(top,p.y-60); }
@@ -427,21 +743,43 @@ const Flow = (() => {
     // Đưa người vào giữa khung dọc: mặt sàn nằm thấp, đầu không lên quá nửa trên.
     return {x:(x[0]+x[1])/2, z:zoom, y:-lift*.35+(c.y || 0), rot:c.rot || 0, bounds:{left,right,top}};
   }
+  // Tâm và cỡ máy ở bước thứ i, trung bình của cả quãng trước sau. Nhớ lại để phần lề hỏi được cả bước sắp tới.
+  function middle(w,T,i) {
+    const K = w._mid ||= new Map(); if (K.has(i)) return K.get(i);
+    const c = w.sc.flow.tall, end = w.sc.duration, t = i*DT; let x = 0, z = 0, n = 0, gap = 0;
+    for (let j = -8; j <= 8; j++) {
+      const q = clamp(t+.1+j*.06,0,end), k = 9-Math.abs(j), p = at(T.a,'x',q), o = at(T.b,'x',q), high = Math.max(0,at(T.a,'y',q),at(T.b,'y',q));
+      const more = (c.wide || []).reduce((s,e) => q >= e.t0 && q <= e.t1 ? s+e.add : s,0);   // wide: quãng cần khung rộng hơn
+      const L = AutoCam.lens(w,q), far = Math.abs(p-o)*(L ? Math.cos(L.yaw) : 1);   // máy đã xoay thì khoảng cách trên hình ngắn lại, được phép vào gần hơn
+      gap += k*far; x += k*(L ? lerp(p,o,L.focus) : (p+o)/2); z += k*clamp(Math.min(W/(far+c.side+more),(w.sc.ground-150)/(high+430))*(L ? L.zoom : 1),c.min,c.max); n += k;
+    }
+    const o = {x:x/n, z:z/n, gap:gap/n}; K.set(i,o); return o;
+  }
   // Khung dọc: một máy liền, người nhỏ, chừa khoảng trời để bay. Tâm và cỡ máy là trung bình của cả quãng trước sau nên không giật theo tay chân.
   function tall(w,T) {
-    const c = w.sc.flow.tall, end = w.sc.duration; let x = 0, z = 0, n = 0;
-    for (let i = -8; i <= 8; i++) {
-      const q = clamp(w.t+.1+i*.06,0,end), k = 9-Math.abs(i), p = at(T.a,'x',q), o = at(T.b,'x',q);
-      const high = Math.max(0,at(T.a,'y',q),at(T.b,'y',q));
-      const more = (c.wide || []).reduce((s,e) => q >= e.t0 && q <= e.t1 ? s+e.add : s,0);   // wide: quãng cần khung rộng hơn
-      x += k*(p+o)/2; z += k*clamp(Math.min(W/(Math.abs(p-o)+c.side+more),(w.sc.ground-150)/(high+430)),c.min,c.max); n += k;
-    }
+    const c = w.sc.flow.tall, M = middle(w,T,Math.round(w.t/DT)), gap = M.gap;
     // Cú có `zoom`: máy nhích vào quanh lúc chạm rồi nhả ra, nên khung khựng nằm đúng lúc cận nhất.
     let near = 0;
-    for (const q of w.sc.flow.contacts) if (q.zoom) { const d = w.t-q.t; near = Math.max(near,q.zoom*(d < 0 ? clamp01(1+d/.09) : clamp01(1-d/.3))**2); }
+    for (const q of w.sc.flow.contacts) if (q.zoom) { const d = w.t-q.t; near = Math.max(near,q.zoom*(d < 0 ? clamp01(1+d/(q.ease || .09)) : clamp01(1-d/.3))**2); }   // ease: giây máy nhích vào
     const cut = !w._camShot || c.steady;  // steady: đi đúng đường đã làm mượt, không trễ theo lò xo
     w._camShot = c;
-    return {x:x/n, z:z/n*(1+near), y:0, rot:0, cut};
+    const m = AutoCam.on(w) ? AutoCam.mood(w) : {lead:0, push:0, sway:0};
+    const room = Math.max(0,W/(2.2*M.z)-gap/2-330);   // khung chật thì thôi đón trước, không để người lọt mép
+    return {x:M.x+clamp(m.lead+m.sway,-room,room)+safe(w,T), z:M.z*(1+near+.05*m.push), y:0, rot:0, cut};
+  }
+  // Lề an toàn: hai người phải cách mép ít nhất 12% bề ngang. Nhìn cả quãng trước sau rồi dời máy dần, không giật (MQ-07).
+  function safe(w,T) {
+    if (!AutoCam.on(w)) return 0;
+    // Góc nền nghiêng làm người bên phải gần ống kính hơn nên dạt ra mép nhiều hơn, vì vậy tính theo hình đã chiếu.
+    const B = AutoCam.lens(w,w.t) || w.sc.flow.depth || {yaw:.3}, cn = Math.cos(B.yaw), sn = Math.sin(B.yaw), see = d => d*cn/Math.max(.4,1-.6*d*sn/1500);
+    const now = Math.round(w.t/DT), end = w.sc.duration; let R = 0, L = 0;   // dời đủ ngay lúc cần nhất, lên xuống dần ở hai đầu
+    for (let i = -12; i <= 12; i++) {
+      const st = Math.min(now+8+i*2,Math.round(end/DT)), q = Math.max(0,st*DT), C = middle(w,T,Math.max(0,st)), x = C.x, half = W*.38/C.z, u = 1-Math.abs(i)/13, k = u*u*(3-2*u), P = ['a','b'].map(m => { const v = at(T[m],'x',q)-x, h = Math.sin(at(T[m],'l',q)+at(T[m],'r',q))*(Math.sign(at(T[m],'f',q)) || 1)*165; return [see(v+Math.max(0,h)+50),see(v+Math.min(0,h)-50)]; });   // đầu nghiêng ra ngoài hông bao nhiêu cũng tính
+      const hi = Math.max(P[0][0],P[1][0])-half, lo = -half-Math.min(P[0][1],P[1][1]);
+      R = Math.max(R,k*hi); L = Math.max(L,k*lo);
+    }
+    // lọc hai lớp cho máy trôi êm, không gãy ở chỗ hai người đổi bên
+    const f = w._safe ||= [R-L,R-L]; f[0] += (R-L-f[0])*.2; f[1] += (f[0]-f[1])*.2; return f[1];
   }
   // Cỡ cảnh theo tên của `duelShot`. Đổi mục là cắt cứng sang bố cục mới, trong một cảnh thì máy vẫn bám người.
   function shoot(w,T,c,B) {

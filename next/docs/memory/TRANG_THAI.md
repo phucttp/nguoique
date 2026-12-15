@@ -2,7 +2,26 @@
 
 Đọc tệp này đầu mỗi phiên. Chỉ ghi hiện tại, cập nhật cuối mỗi bước. Lý do của các lựa chọn nằm ở [QUYET_DINH.md](QUYET_DINH.md), việc cần làm ở [PLAN_CHUYEN_DONG.md](../PLAN_CHUYEN_DONG.md).
 
-**Cập nhật:** 13/12/2026
+**Cập nhật:** 14/12/2026
+
+## Mới nhất: Đại chiến Thiếu Lâm và Tinh Túc, bản 3e
+
+- Phim: `out/Dai-Chien-Thieu-Lam-Tinh-Tuc-ban-3e.mp4`, chờ người dùng xem. Bản 3e: đòn và né đa dạng (DC-23), bóng côn Vạn Phật, Tam côn nặng dần, nứt sàn theo sức đòn.
+- Chấm 6/15, né 76% (51 né, 7 đỡ, 16 trúng). Bộ đo né mới khắt khe hơn: còn 8 nhát sạt (bản 3c đo cùng cách: 14). Phim cũ giữ điểm, FILM-02 vẫn là lỗi cũ.
+
+## Bản 3d
+
+- Phim: `out/Dai-Chien-Thieu-Lam-Tinh-Tuc-ban-3d.mp4`, 79,7 giây, chờ người dùng xem. So sánh 3c và 3d: `out/So-sanh-3c-3d-con.mp4`. Bản 3d: chuỗi chín côn chia ba cụm, Vạn Phật và Tam côn soạn lại, vệt côn sửa trong engine (DC-21). Gemini chấm dễ đọc và uy lực: chín côn 9,6 và 8,6 (bản 3c: 4 và 5,5), Tam côn 8,7 và 8,3 (4,5 và 5,5), Vạn Phật 8,2 và 7,7 (3 và 5).
+- Chấm 6/15 tiêu chí, né 77%, không còn nhát né bẩn, giật khớp 13 chỗ. 4 phim cũ giữ nguyên điểm. Bài combat rớt FILM-02, lỗi có sẵn từ commit `cdd258c` (DC-22).
+
+## Bản 3c
+
+- Phim: `out/Dai-Chien-Thieu-Lam-Tinh-Tuc-ban-3c.mp4`, 77,3 giây, chờ người dùng xem. Bản 3c: vệt côn cung mượt, côn quay tối đa 30°/khung, Nhị Long soạn lại (DC-21). Bản 3b chỉ đổi đòn nặng so với bản 3 (DC-15): Gemini chấm 5–7/10, trước là 4–5. Spec: [dai_chien.md](../../films/soan/dai_chien.md).
+- Engine: hết lướt hai chân, giật khớp trong phim này từ 22 còn 14 chỗ. Thêm linh thú (`js/render/linh.js`) và đòn nặng (`nang` trong điểm chạm).
+- Phim: nhịp nhanh hơn, Đỏ áp sát và né 78% số đòn của Xanh, bốn chuỗi né liên tiếp.
+- Chấm 6/15 tiêu chí (bản 3 được 7, mất mục đứng hình vì một chỗ đứng 0,13 giây ở giây 34,9). 4 phim cũ chấm lại không phim nào tụt điểm so với trước khi sửa engine.
+- Còn yếu: hai cú lộn vòng đáp ngồi (DC-19), hai cảnh chồng người (DC-18), vươn hết tay chân 29 chỗ, phản lực yếu 7 chỗ.
+- Chưa commit gì từ `cdd258c`. Các phần dưới là lịch sử các bước trước.
 
 ## Đang ở đâu
 
@@ -144,10 +163,40 @@
 - Thức 9 Tiềm Long Xuất Uyên `tl_phuc_ma_9` (6,7 giây, 9/9, chờ duyệt): cú quật trên không nhìn từ trên cao. Dự kiến kế tiếp: thức 6.
 - **Góc 2.5D và đổi góc nhìn** (người dùng gợi ý 13/12 từ khung 8 bảng Thái Sơn Áp Đỉnh): `js/render/orbit.js`. `flow.depth={yaw,pitch}` nghiêng nhẹ cả phim, `flow.views` cho máy xoay liền ra chính diện rồi trở về, không cắt cảnh. Chỉ đổi cách chiếu hình, động tác vẫn tính ở mặt ngang. Người dùng chốt 13/12 chuyển cả hệ sang 2.5D: mọi phim có `flow` mặc định nghiêng nhẹ, ghi `flow.depth=false` để về 2D. Ám khí đã vẽ đúng trong góc này.
 
-## Tạm nghỉ 13/12/2026, việc mở đầu lần sau
+## Sửa bản 2.5D bị đơ, 13/12/2026
 
-- **Phim chính bản 2.5D bị chê, chưa chấp nhận được.** Người dùng: "2D cảm giác mượt mà, lên 2.5D nó xấu", đoán là do chuyển sang mà chưa điều chỉnh. Bản 2D `out/Pha-Cu-Ly-mo-dau-31s.mp4` là mốc so sánh. Thức 8 bản 2.5D thì người dùng khen hay. Thức 9 chưa có nhận xét riêng.
-- Mặc định trong mã vẫn là 2.5D. Muốn về 2D cho một phim: ghi `flow.depth=false`.
-- Khác biệt đã biết giữa hai cách vẽ, cần kiểm tra trước (chưa xác nhận cái nào là nguyên nhân): `Orbit.draw` không vẽ bóng mờ (`drawGhosts`), vệt tay chân (`drawLimbTrails`), dải vung (`drawSmears`) và vạch tốc độ (`drawSpeedLines`); tay chân vẽ từng khúc có viền tối thay cho nét liền bo khớp; hai vai, hai hông tách theo độ sâu cố định; sàn kẻ ô trượt theo máy.
-- Codex chỉ soi khung tĩnh nên không bắt được lỗi về độ mượt. Phải so video 2D và 2.5D cùng đoạn, ngắn, rồi mới xuất cả phim.
-- Sau đó mới tới: xoay máy ở đòn đắt nhất của phim chính, các chỗ chưa đạt tiêu chí (6/9), thức 6 Phong Quyển Tàn Vân.
+Người dùng chê bản 2.5D đầu của phim chính: "2D cảm giác mượt mà, lên 2.5D nó xấu", "đơ quá". Đã sửa, **chờ người dùng xem** `out/So-sanh-2D-va-25D.mp4` (trái 2D, phải 2.5D mới). Các sửa đổi dưới đây chưa commit.
+
+| Khác biệt tìm thấy | Đã sửa |
+|---|---|
+| Cách vẽ 2.5D bỏ mất lưng cong, khớp bo, vệt tay chân, bóng mờ, dải vung, vạch tốc độ | Chiếu khớp ra màn hình rồi dùng lại cách vẽ 2D |
+| Lúc quay chậm, người được nội suy còn máy thì không, nên sàn gạch nhích từng nấc | Nội suy cả máy quay |
+| Máy bám đều, không có quán tính | Auto-Camera |
+
+| Số đo | 2D | 2.5D cũ | 2.5D mới |
+|---|---|---|---|
+| Diện tích màu nhân vật | 3677 | 3334 | 3716 |
+| Mức đổi giữa hai khung | 2,52 | 2,81 | 2,49 |
+| Khung máy giật trên 5 px, phim chính | chưa đo | 131 | 45 |
+
+- Bài kiểm thử 17/17 đạt. Thức 8, thức 9 và năm chiêu phái đạt 9/9, phim chính 6/9.
+- Phim chính còn lỗi: đá ở 15,80 giây hở 26 px; vươn chưa hết ở 13,90, 15,80, 23,05 giây; giật khớp ở 11,60, 12,47, 18,80, 23,25, 23,38 giây; người ra mép khung một khung hình ở 24,9 giây.
+- Video thức 8 và 9 trong `out/` xuất trước lần sửa này, cần xuất lại.
+
+**Bản 3 theo spec phòng phim 1** (chưa commit, chờ người dùng xem `out/So-sanh-25D-ban-2-va-3b.mp4`, trái bản 2, phải bản 3): khựng tối đa 4 khung, zoom chỉ còn ở 14,68 và 23,98 giây, máy giật theo px đã duyệt, bóng chân đặt đúng dưới bàn chân (trước đây lệch vì chân vẽ ở độ sâu 24 còn bóng ở 42), vòng sáng nhỏ 20%, ron quanh chân nhạt 30%, đuôi vệt nhạt 25%. Động tác không đổi, tiêu chí vẫn 6/9, kiểm thử 17/17.
+
+**Bản 4b theo spec phòng phim 2** (người dùng đã duyệt spec, chưa commit, chờ xem `out/So-sanh-25D-ban-3b-va-4b.mp4`): 8 mục đã vào engine, chi tiết ở [sổ lỗi](NHAT_KY_LOI.md). Phim chính đạt 8/14 theo bảng mới. Máy giật trên 5 px còn 1 khung. Kiểm thử 17/17.
+
+**Bản 5** (chưa commit, chờ xem `out/So-sanh-25D-ban-4b-va-5.mp4`, trái 4b, phải 5): thế cầm côn, tay chống sàn lúc ngã và dậy, côn và đao vẽ lại. Phim dài thêm 1,1 giây do hai lần chống tay đứng dậy. Đạt 8/15 tiêu chí, không mục nào tệ hơn bản 4b. Giờ trong phim từ 13,2 giây trở đi lệch 0,5 giây, từ 17,9 giây trở đi lệch 1,1 giây so với các ghi chép cũ.
+
+**Bản 6** (chưa commit, chờ xem `out/So-sanh-25D-ban-5-va-6.mp4`, trái 5, phải 6): người dùng khen Đỏ, chê Xanh nhiều động tác thừa và chạy sai. Đã thêm năm tư thế côn chuẩn, chu kỳ đi, chạy, lùi thủ, bỏ các vòng múa côn vô ích. Thủ cao và thủ thấp có trong bộ nhưng phim chưa dùng.
+
+**Bản 7** (chưa commit, chờ xem `out/So-sanh-25D-ban-6-va-7.mp4`, trái 6, phải 7): côn 1,42 lần người, vắt côn chéo lưng lúc đi và chạy, thủ công tấn rộng, rút côn từ lưng quét thấp, nén lực, khựng theo loại đòn, Đỏ đỡ chữ X bằng hai đao. **Chưa làm:** tỷ lệ né 75, đỡ 20, trúng 5 vì phải soạn lại trận; Đỏ trượt lùi dài sau khi đỡ vì trái với đòn khóa côn liền sau đó.
+
+**Bản 8** (chưa commit, chờ xem `out/So-sanh-25D-ban-7-va-8.mp4`): luật đỡ bằng côn, Xanh đứng thẳng, vắt côn sát lưng theo ảnh mẫu, nắm tay vẽ đè lên côn.
+
+**Bản 9 đã bỏ** (người dùng chê tệ hơn bản 8). Mã và phim đã trả về bản 8. Chờ ảnh mẫu dáng chạy; hướng mới là Xanh giữ cự ly.
+
+**Bản 10** (chưa commit, chờ xem `out/So-sanh-25D-ban-8-va-10b.mp4`): làm từ bản 8. Côn ép dọc thân lúc chạy; Đỏ lao vào, Xanh lùi giữ cự ly rồi đạp chặn.
+
+**Việc kế tiếp:** người dùng xem bản 10, rồi sửa lướt hai chân (CT-03) và giật khớp. Hai việc này đổi động tác nên hỏi trước.
