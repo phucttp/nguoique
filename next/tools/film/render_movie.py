@@ -1,10 +1,13 @@
 """Render the same World as the browser preview, one simulation step per frame."""
 import base64
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nhe  # noqa: E402,F401  ưu tiên thấp, máy vẫn dùng được trong lúc xuất phim
 
 PREPARE = """async input => {
   const result = input.name ? {script:SCRIPTS[input.name]} :
@@ -33,7 +36,8 @@ PREPARE = """async input => {
   window.outputFPS = world.sc.fps || 60;
   window.outputFrame = 0;
   const config={codec:'avc1.64002a', width:cv.width, height:cv.height, framerate:outputFPS,
-                bitrate:14000000, hardwareAcceleration:'prefer-software', avc:{format:'annexb'}};
+                bitrate:14000000, hardwareAcceleration:'prefer-hardware', avc:{format:'annexb'}};   // nén bằng GPU cho CPU rảnh; máy không có thì lùi về CPU
+  if (window.VideoEncoder && !(await VideoEncoder.isConfigSupported(config)).supported) config.hardwareAcceleration='prefer-software';
   window.packets=[];
   window.codecError=null;
   window.videoCodec=null;

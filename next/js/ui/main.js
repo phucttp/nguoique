@@ -122,7 +122,8 @@ function frame(now) {
     if (playing && optSound.checked) for (const c of world.cues) AudioFX.play(c);
     world.cues.length = 0;
   }
-  render(world, world && world.subAlpha != null ? world.subAlpha : (playing ? acc / DT : 1), optDebug.checked, optRefl.checked, optCDebug.checked);
+  try { render(world, world && world.subAlpha != null ? world.subAlpha : (playing ? acc / DT : 1), optDebug.checked, optRefl.checked, optCDebug.checked); }
+  catch (e) { ctx.setTransform(1,0,0,1,0,0); setStatus('✗ Lỗi vẽ lúc ' + world.videoT.toFixed(2) + ' s: ' + e.message, 'err'); }   // một khung lỗi thì báo rõ và chạy tiếp, không đứng hình (DC-51)
   updateTimeUI();
   requestAnimationFrame(frame);
 }

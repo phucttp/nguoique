@@ -22,7 +22,7 @@ class World extends WorldFX {
     this.drops = []; this.blades = []; this.travel = null; this.trans = null; this.impF = null;
     this.bladeQ = [];
     this.airStaffClash = this.releasedKnife = null;
-    this.flowLost = this.flowLog = this._white = this._linh = null;   // trạng thái của Flow: tua lại phải sạch
+    this.flowLost = this.flowLog = this._white = this._am = this._linh = null;   // trạng thái của Flow: tua lại phải sạch
     this.projectiles = []; this.lockDomeFrame = -1; this.zapFrame = -1;
     this.scene = new Scene(this.sc);
     this.landscape = this.sc.landscape ? { name: this.sc.landscape, start: 0, from: null } : null;

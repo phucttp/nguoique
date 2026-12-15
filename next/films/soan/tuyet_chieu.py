@@ -100,7 +100,7 @@ def truu_tuy():
     return xong('truu_tuy_chuong',
      [a(0,0,THU),a(.12,-6,THU,H=160,hF=[10,-70],w=-2.5,g='duoi'),a(.26,40,H=154,l=.3,hF=[148,-40],w=-.1,fF=[160,0],fB=[-160,0],g='duoi',face='shout'),a(.38,44,H=160,l=.2,hF=[90,20],w=1.1),a(.5,36,H=172,l=-.05,hd=.2,hF=[110,20],w=.2,fF=[110,0],fB=[-120,0],face='hurt'),a(.62,30,RU,H=170,l=.1,hd=.2,w=-1.6),a(.74,24,RU,H=168,l=.1,hd=.2,fF=[90,0],fB=[-110,0]),a(.94,10,RU,H=176,l=-.1,hd=.1),a(1.06,0,RU,H=166,l=.1,hd=.3),a(1.2,-20,RU,H=170,l=-.1,hd=0,fF=[130,9],fB=[-90,9]),a(1.46,-250,RU,H=118,l=.5,hd=.3,w=-2.0,fF=[150,9],fB=[-110,9]),a(1.64,-290,THU,H=130,l=.3,hd=.15,face='grit')],
      [b(0,500,RAN,H=140),b(.2,430,LUOT,H=74,l=1.0),b(.34,330,LUOT,H=80,l=.95),b(.42,306,H=130,l=.4,hF=[-60,30],hB=[-60,10],w=-2.9,v=-2.9,fF=[140,0],fB=[-130,0]),b(.5,300,CHUONG,hB=[170,10],face='shout'),b(.64,290,H=160,l=.3,hF=[-80,-20],hB=[60,0],w=-2.7,v=-2.8,fF=[150,0],fB=[-140,0]),b(.8,286,H=166,l=.1,hF=[-90,10],hB=[40,0],fF=[130,0],fB=[-120,0]),b(.94,262,H=150,l=.56,hF=[172,-20],hB=[-100,10],w=-2.9,v=-2.9,fF=[170,0],fB=[-180,0]),b(1.05,284,H=150,l=.2,hF=[-90,20],hB=[-110,0]),b(1.18,282,CHUONG,hB=[176,-20],face='shout'),b(1.34,276,CHUONG,H=146),b(1.64,250,RAN)],
-     [C(.51,'b','handF',part='handB',freeze=3,quiet=True,ang=3.4),C(.95,'b','neck',part='handF',short=30,low=50,freeze=2,ang=3.1),C(1.19,'b','neck',part='handB',short=30,low=50,power='heavy',freeze=4,ang=3.1,kick=24)],
+     [C(.51,'b','handF',part='handB',freeze=3,quiet=True,ang=3.4),C(.95,'b','neck',part='handF',short=55,low=60,freeze=2,ang=3.1,kick=12),C(1.19,'b','neck',part='handB',short=60,low=60,power='heavy',freeze=4,ang=3.1,kick=30)],
      [c(.22,'a',sfx='slash',k=1.2),c(.1,'b',sfx='dash'),c(.52,'b',fx='tuDoc'),c(1.2,'b',fx='bichLan'),*[c(1.26+i*.07,'a',dust=.8) for i in range(3)]],taint=[D(by='a',t0=.5,t1=3.2)])
 def kep_con():
     """Hóa Công Phá Côn, nửa đầu: Xanh bổ, Đỏ chéo song đao kẹp cứng, trượt theo thân côn vào, đá xoay vào hàm."""
@@ -254,6 +254,159 @@ def doc_long():
      B,[C(1.57,'b','head',s=170,short=1,low=-130,power='heavy',freeze=5,hold=.3,ang=1.57,kick=30)],
      [c(.0,'b',fx='tuDoc'),c(.3,'b',fx='docKhi'),c(.74,'b',sfx='jump',dust=1.4),c(1.2,'b',slow=[.2,.35]),c(1.45,'a',fx='kimChung'),c(1.6,'a',fx='nutDat',part='footB',dust=1.4),c(1.62,'a',fx='chuongNut',part='dinh'),c(1.85,'a',fx='chuongNut',part='dinh'),c(2.0,'a',song='kinh',k=1.3,sfx='slam',fx='chuongVo'),c(2.46,'a',fx='suTuHong'),c(2.6,'a',fx='suTuHong'),c(2.64,'b',land=1.2),c(2.72,'a',fx='suTuHong')],
      free=[D(by='a',t0=.8,t1=2.3)],twist=[D(by='b',t0=0,t1=.62,k=.6)],dark=[D(t0=0,t1=2.1,k=.42)],dragon=[D(by='b',t0=.72,t1=1.9)],tatvet=[D(by='b',t0=1.98,t1=2.7)])
+XDAU=D(H=160,l=-.34,hd=.3,hF=[70,-20],w=-1.1,fF=[104,0],fB=[-136,0],face='hurt')        # Xanh trúng đao, ngả ra sau
+def dao_ep():
+    """Độc đao ép sát: tay trái gạt côn, đao rạch ngay vào khoảng hở; lặp lần hai lên ngực, rồi lấy đà chém một nhát nặng hất Xanh trượt dài (DC-52)."""
+    GATT=D(H=158,l=.34,hF=[-60,-110],hB=[150,-10],w=-2.2,fF=[150,0],fB=[-150,0],face='shout')      # tay trái gạt côn, đao đã giơ sẵn sau vai
+    A=[a(0,0,THU),a(.2,-10,THU,H=160),a(.28,-14,THU,H=160,hF=[90,-60],w=-1.5),a(.42,-24,XDAU),a(.6,-120,THU,H=150,face='grit'),a(.76,-140,THU,H=156,w=-.2),a(.84,-144,THU,hF=[80,30],w=.4),a(.98,-156,XDAU),a(1.16,-260,THU,H=146,face='grit'),a(1.34,-280,THU,H=160,hF=[96,-30],w=-.7),
+       a(1.46,-290,XDAU,H=170,l=-.5,hd=.4),a(1.68,-680,H=132,l=.3,hd=.3,hF=[100,20],w=-.7,fF=[150,9],fB=[-140,9],face='hurt'),a(1.93,-790,THU,H=140,face='grit'),a(2.08,-800,THU)]
+    B=[b(0,470,GIAT),b(.2,290,GATT),b(.42,196,CHEO,hB=[-80,20],face='shout'),b(.54,200,CHEO,H=146,hF=[70,90],hB=[-90,-10],w=1.3),b(.76,150,GATT,H=162),b(.86,90,GATT,H=166,l=.2,hB=[110,10]),b(.98,-20,NGANG,hF=[154,-20],hB=[-80,30],w=-.1,face='shout'),b(1.1,-14,NGANG,hF=[60,70],hB=[-90,0],w=1.1),
+       b(1.3,20,H=182,l=-.1,hF=[-40,-140],hB=[90,-40],w=-2.5,fF=[120,40],fB=[-120,0],face='angry'),b(1.46,-110,CHEO,H=136,l=.6,hB=[-100,-30],w=.35,fF=[195,0],fB=[-195,0],face='shout'),b(1.6,-112,CHEO,H=130,l=.6,hF=[80,96],hB=[-110,-50],w=1.5,fF=[195,0],fB=[-195,0]),b(1.88,-60,RAN),b(2.08,-70,RAN)]
+    return xong('dao_ep',A,B,[C(.2,'b','weapon',part='handB',guard='cheo',freeze=1,xa=70,ang=3.3),C(.42,'b','pelvis',s=130,short=20,low=-50,freeze=3,ang=2.6),C(.76,'b','weapon',part='handB',guard='cheo',freeze=1,xa=70,ang=3.3),C(.98,'b','neck',s=130,short=20,low=60,freeze=3,ang=3.1),C(1.46,'b','neck',s=130,short=20,low=70,power='heavy',freeze=5,ang=2.8,kick=26)],
+     [*[c(x,'b',sfx='slash',k=1) for x in (.37,.93)],c(1.38,'b',sfx='slash',k=1.5),*[c(round(1.52+i*.06,3),'a',dust=.9) for i in range(4)]],after=[D(by='b',t0=.3,t1=.45),D(by='b',t0=.88,t1=1.0)])
+def doc_xa_mo():
+    """Mở màn: Đỏ lao sát đất từ xa, hai nhát Xanh còn đỡ kịp, nhát móc thứ ba rạch trúng, Xanh trượt về sát mép khung."""
+    d=doc_xa();d['ten']='doc_xa_mo'
+    d['a']=[q for q in d['a'] if q['t']<.8]+[a(.88,-60,XDAU,H=176,l=-.45,hd=.4),a(1.12,-330,H=130,l=.3,hd=.3,hF=[100,20],w=-.7,fF=[150,9],fB=[-140,9],face='hurt'),a(1.35,-400,THU,H=142,face='grit'),a(1.5,-404,THU)]
+    d['b']=[q for q in d['b'] if q['t']<.8]+[b(.88,110,MOC,face='shout'),b(1.0,116,MOC,H=176,hF=[120,-110],w=-1.4),b(1.25,230,RAN),b(1.5,260,RAN)]
+    d['contacts']=[q for q in d['contacts'] if q['t']<1]+[C(.88,'b','pelvis',s=130,short=20,low=-70,power='heavy',freeze=5,ang=-2.4,kick=24)]
+    d['cues']=[q for q in d['cues'] if q['t']<.95]+[c(round(.95+i*.06,3),'a',dust=1) for i in range(4)];d['ne']=[];return d
+def van_kinh(ai,xa=520):
+    """Vận kình trước tuyệt kỹ, không chữ (DC-47). Xanh nhấc côn rồi dộng đuôi xuống sàn, côn rực đỏ. Đỏ rùn thấp, dựng đao trước mặt, tay trái miết sống đao."""
+    if ai=='a':
+        DUNG=D(l=.02,hd=.02,hF=[108,20],hB=[-70,50],w=-1.6,g='mot')
+        A=[a(0,0,THU),a(.24,-10,DUNG,H=206,hF=[104,-56],fF=[84,0],fB=[-96,0],face='angry'),a(.38,-10,DUNG,H=212,hF=[104,-64],fF=[84,0],fB=[-96,0]),a(.5,-10,DUNG,H=158,hF=[112,22],fF=[150,0],fB=[-160,0],face='shout'),a(.9,-10,DUNG,H=154,hF=[112,20],fF=[150,0],fB=[-160,0],face='angry'),a(1.12,-10,DUNG,H=158,hF=[112,16],fF=[140,0],fB=[-150,0],face='angry'),a(1.35,-6,THU)]
+        B=[b(0,xa,H=110,l=.5,hd=.1,hF=[80,40],hB=[-60,60],w=-.4,v=2.6,fF=[130,0],fB=[-130,0],face='hurt'),b(.4,xa+24,H=136,l=.34,hF=[96,20],fF=[130,0],fB=[-130,0],face='grit'),b(1.35,xa+30,RAN)]
+        return xong('van_kinh_a',A,B,[],[c(.38,'a',sfx='slash',k=.6)],danh=[D(t=.5,by='a',hinh=1.5,sat=1.48)])
+    A=[a(0,0,THU,H=150,face='hurt'),a(.4,-20,THU,H=150,face='grit'),a(1.2,-24,THU,H=158,face='grit')]
+    THAP=D(l=.42,hd=-.3,hF=[104,-6],hB=[70,-60],w=-1.5,v=-2.0,fF=[172,0],fB=[-196,0])
+    B=[b(0,xa,RAN),b(.2,xa+14,H=170,l=0,hF=[60,-120],hB=[-70,-90],w=-1.6,v=-2.2,fF=[120,0],fB=[-130,0],face='grit'),b(.46,xa+20,THAP,H=98,face='shout'),b(.9,xa+26,THAP,H=86,l=.5,face='angry'),b(1.2,xa+26,THAP,H=80,l=.56,face='angry')]
+    return xong('van_kinh_b',A,B,[],[c(.2,'b',fx='docKhi')],danh=[D(t=.5,by='b',sat=1.45)],gac=[D(by='b',t0=.2,t1=1.26)],twist=[D(by='b',t0=.05,t1=.4,k=.4)])
+KEO_BAT=D(H=150,l=-.18,hd=-.15,hF=[-70,-90],hB=[150,-6],w=-2.3,fF=[150,0],fB=[-140,0],face='grit')      # tay trái nắm thân côn kéo về, đao giơ sau vai
+def giao_phong(ket):
+    """Đối công dồn dập khúc đầu: Đỏ chém liền tay, Xanh đỡ từng nhát rồi phản ngay. ket 'da': đạp trúng bụng đẩy Đỏ ra. ket 'con': bổ côn, Đỏ đỡ được nhưng trượt lùi."""
+    n=4 if ket=='da' else 3;LAY=(GIAT,D(CHEO,H=122,l=.5,hF=[60,90],w=1.2),D(GIAT,hF=[-30,-90],w=-2.4));CHEM=(CHEO,MOC,CHEO)
+    A,B,K=[a(0,0,THU)],[b(0,480,GIAT)],[]
+    for i in range(n):
+        t=round(.17+.17*i,3);xa=-24*i;B+=[b(round(t-.075,3),xa+438,LAY[i%3]),b(t,xa+408,CHEM[i%3],face='shout')];A+=[a(t,xa,THU,H=164-4*i,face='grit')]
+        K.append(C(t,'b','weapon',s=130,guard='cheo',freeze=1 if i<n-1 else 2,xa=90,ang=(3.5,4.2,1.6)[i%3]))
+    T=t;cu=[c(round(q['t']-.05,3),'b',sfx='slash',k=1) for q in K]+[c(round(q['t']+.02,3),'a',dust=.5) for q in K]
+    if ket=='da':
+        x=xa+120;A+=[a(T+.12,xa+30,H=204,l=-.05,hF=[50,-30],w=-1.0,fF=[80,170],fB=[-60,0],g='mot',face='angry'),a(T+.24,x,H=214,l=-.5,hd=.2,hF=[40,-30],w=-1.1,fF=[228,200],fB=[-60,0],g='mot',face='shout'),a(T+.34,x+6,H=208,l=-.4,hF=[50,-30],w=-1.0,fF=[200,170],fB=[-60,0],g='mot'),a(T+.5,x+20,THU),a(T+.7,x+30,THU,face='angry')]
+        B+=[b(T+.12,xa+420,CHEO,H=158,l=.3),b(T+.24,x+288,TRUNG),b(T+.34,x+370,H=160,l=-.35,hd=.35,hF=[110,-10],hB=[100,0],w=-2.2,fF=[120,40],fB=[-60,10],face='hurt'),b(T+.5,x+560,H=118,l=.5,hF=[70,40],hB=[60,60],w=-2.6,fF=[150,9],fB=[-120,9],face='grit'),b(T+.7,x+600,RAN)]
+        K.append(C(round(T+.24,3),'a','pelvis',part='footF',short=28,low=-20,power='heavy',freeze=5,ang=0,kick=28));cu+=[c(T+.18,'a',sfx='slash',k=1.2)]+[c(round(T+.3+i*.05,3),'b',dust=.9) for i in range(4)]
+    else:
+        x=xa+70;A+=[a(T+.12,xa+10,VUNG,H=198,face='angry'),a(T+.24,x,BO,face='shout'),a(T+.34,x+10,BO,H=142,w=.35),a(T+.55,x+10,THU,face='angry')]
+        DO=D(H=140,l=.12,hF=[104,-80],hB=[70,-60],w=-2.0,fF=[130,0],fB=[-150,0],face='grit');B+=[b(T+.12,x+440,DO,H=150),b(T+.24,x+458,DO),b(T+.38,x+580,DO,H=122,l=.3,fF=[150,9],fB=[-120,9]),b(T+.55,x+640,RAN)]
+        K.append(C(round(T+.24,3),'a','weapon',s=180,power='heavy',freeze=4,ang=1.3,kick=24));cu+=[c(T+.16,'a',sfx='slash',k=1.3)]+[c(round(T+.3+i*.05,3),'b',dust=.8) for i in range(3)]
+    for q in A+B+cu:q['t']=round(q['t'],3)
+    return xong('giao_phong_'+ket,A,B,K,cu)
+def ep_lui():
+    """Trường côn giữ cự ly: đâm thẳng, quét ngang, bổ xuống, cả ba từ đúng tầm đầu côn. Đỏ đỡ được nhưng mỗi côn bị đẩy lùi một quãng, không vào nổi tầm đao."""
+    DO=D(H=142,l=.15,hF=[112,-40],hB=[70,-30],w=-2.0,fF=[130,0],fB=[-150,0],face='grit')
+    return xong('ep_lui',
+     [a(0,0,THU),a(.1,-10,NAP),a(.2,60,DAM,face='shout'),a(.27,64,DAM,H=144),a(.34,50,H=166,l=.05,hF=[-30,10],w=-.5,fF=[130,0],fB=[-140,0],g='duoi',q=-2.2,face='angry'),a(.44,130,H=144,l=.5,hF=[160,0],w=0,q=0,fF=[196,0],fB=[-196,0],g='duoi',face='shout'),a(.51,136,H=146,l=.46,hF=[150,6],w=0,q=.9,fF=[196,0],fB=[-196,0],g='duoi'),
+      a(.62,150,VUNG,H=206,q=0,w=-2.5,face='angry'),a(.74,230,BO,face='shout'),a(.82,236,BO,H=138,w=.34),a(1.0,236,THU)],
+     [b(0,600,RAN),b(.12,580,DO),b(.2,566,DO),b(.32,650,DO,H=136),b(.44,640,DO,H=148),b(.56,730,DO,H=134,fF=[150,9],fB=[-120,9]),b(.66,735,DO,hF=[104,-80],hB=[70,-60]),b(.74,735,DO,H=136,hF=[104,-84],hB=[70,-62]),b(.86,860,DO,H=118,l=.35,fF=[150,9],fB=[-120,9]),b(1.0,890,RAN)],
+     [C(.2,'a','weapon',s=300,freeze=2,ang=0,kick=16),C(.44,'a','weapon',s=300,freeze=2,ang=.2,kick=18),C(.74,'a','weapon',s=300,power='heavy',freeze=4,ang=1.3,kick=26)],
+     [c(.16,'a',sfx='slash',k=1),c(.4,'a',sfx='slash',k=1.1),c(.68,'a',sfx='slash',k=1.4)]+[c(x,'b',dust=.8) for x in (.24,.3,.48,.54,.78,.84,.9)])
+def hoi_ma():
+    """Bàn Long Hồi Thủ: Xanh lê chân bỏ chạy như đã thua, kéo côn sau lưng; Đỏ ham đuổi sát thì Xanh quay phắt lại đâm hết tầm côn, trúng bụng, Đỏ văng xa."""
+    CHAY=D(H=158,l=.62,hd=-.1,hF=[-70,40],hB=[90,-30],w=.12,g='mot',face='hurt')
+    return xong('ban_long_hoi_thu',
+     [a(0,0,THU),a(.1,-20,f=0,H=160,l=.1,hF=[-10,20],w=-.3,fF=[50,0],fB=[-50,0],g='mot'),a(.2,-70,CHAY,f=-1,fF=[160,0],fB=[-150,30]),a(.33,-180,CHAY,f=-1,fF=[-50,40],fB=[140,0]),a(.46,-290,CHAY,f=-1,fF=[160,0],fB=[-150,30]),a(.59,-390,CHAY,f=-1,H=146,fF=[-40,24],fB=[150,0],face='angry'),a(.69,-410,f=0,H=132,l=.1,hF=[-30,20],w=0,fF=[80,0],fB=[-80,0],g='mot'),
+      a(.79,-340,DAM,f=1,face='shout'),a(.9,-332,DAM,H=146,hF=[170,8]),a(1.14,-332,THU,face='angry')],
+     [b(0,680,RAN),b(.14,600,LUOT,fF=[-50,26],fB=[130,10]),b(.3,460,LUOT,fF=[150,0],fB=[-150,10]),b(.46,330,LUOT,fF=[-40,24],fB=[130,0]),b(.62,235,LUOT,H=160,l=.4,hF=[20,-130],w=-2.0,fF=[150,0],fB=[-140,20],face='shout'),b(.79,205,TRUNG,hF=[30,-110],w=-2.0),b(.88,300,y=40,H=176,l=.6,hd=.3,hF=[120,30],hB=[110,20],w=-2.2,fF=[130,50],fB=[90,40],face='hurt'),b(1.0,520,y=20,H=150,l=.2,hF=[90,0],hB=[90,10],w=-2.4,fF=[130,30],fB=[-60,10],face='hurt'),b(1.1,660,H=104,l=.5,hF=[70,40],hB=[60,60],w=-2.6,fF=[150,9],fB=[-120,9],face='grit'),b(1.2,700,RAN)],
+     [C(.79,'a','pelvis',s=300,short=26,low=-30,power='heavy',freeze=6,ang=0,kick=32)],[c(.12,'b',sfx='dash',k=1),c(.2,'a',dust=.7),c(.33,'a',dust=.7),c(.46,'a',dust=.7),c(.72,'a',sfx='slash',k=1.5),c(1.08,'b',land=.8),*[c(round(1.08+i*.04,3),'b',dust=.9) for i in range(3)]],free=[D(by='a',t0=.04,t1=.86)])
+def phong_quyen_tien():
+    """Phong Quyển Tàn Vân, bản tiến công: Xanh nhảy tới bổ, chạm đất là loan côn như chong chóng vừa xoay vừa bước ép Đỏ lùi liên tục, chốt bằng một côn quét ngang hất Đỏ ra xa."""
+    DO=D(H=142,l=.1,hF=[112,-40],hB=[70,-30],w=-2.0,fF=[130,0],fB=[-150,0],face='grit')
+    A=[a(0,0,THU),a(.09,20,H=128,l=.4,hF=[60,-20],w=-.9,fF=[110,0],fB=[-130,0],g='giua',face='angry'),a(.2,130,y=130,H=202,l=-.15,hd=-.2,hF=[30,-140],w=-2.5,fF=[110,130],fB=[-70,60],g='duoi',face='shout'),a(.3,230,y=120,H=200,l=.1,hF=[60,-130],w=-4.2,fF=[120,110],fB=[-100,90],g='duoi',face='shout'),a(.41,310,BO,y=0,w=-6.03,face='shout')]
+    A+=[a(round(.5+.08*i,3),345+68*i,THU,H=160-2*i,l=.36,hF=[114,-8+12*(i%2)],w=round(-7.2-1.4*i,2),fF=[170 if i%2 else 40,0 if i%2 else 22],fB=[-170 if i%2 else 70,0],face='shout') for i in range(7)]
+    A+=[a(1.06,790,H=122,l=.3,hF=[-20,50],w=-16.9,fF=[170,0],fB=[-170,0],g='duoi',face='angry'),a(1.15,830,H=150,l=.2,hF=[140,-10],w=-18.75,fF=[190,0],fB=[-190,0],g='duoi',face='shout'),a(1.24,840,H=168,l=-.1,hF=[96,-90],w=-20.0,fF=[180,0],fB=[-180,0],g='duoi',face='shout'),a(1.42,840,THU,w=-19.95)]
+    B=[b(0,690,RAN),b(.2,860,DO,hF=[104,-80],hB=[70,-60]),b(.41,960,DO,H=132,hF=[104,-84],hB=[70,-62]),b(.54,1030,DO,H=120,l=-.1,fF=[150,9],fB=[-110,9]),b(.66,1120,DO,l=-.3,hd=.2,fF=[-30,30],fB=[-160,0]),b(.78,1210,DO,H=128,l=-.2,hd=.2,fF=[130,0],fB=[-60,26]),b(.9,1300,DO,l=-.3,hd=.2,fF=[-30,30],fB=[-160,0]),b(1.04,1380,DO,H=134),b(1.15,1400,DO,H=146),b(1.23,1500,y=120,H=180,l=-.5,hd=-.4,hF=[100,-60],hB=[60,-90],w=-2.6,fF=[150,120],fB=[100,60],face='hurt'),b(1.33,1640,y=150,H=180,l=-.9,hd=-.4,hF=[80,-100],hB=[40,-110],w=-2.9,fF=[160,150],fB=[120,110],face='hurt'),b(1.45,1780,y=0,H=100,l=.5,hF=[90,40],hB=[60,60],w=-2.4,fF=[150,9],fB=[-120,9],face='grit'),b(1.54,1810,RAN)]
+    return xong('phong_quyen_tien',A,B,[C(.41,'a','weapon',s=300,power='heavy',freeze=4,ang=1.4,kick=20),C(1.15,'a','weapon',s=300,power='heavy',freeze=6,ang=-.5,kick=28)],
+     [c(.1,'a',sfx='jump',dust=1),c(.34,'a',sfx='slash',k=1.4),c(.42,'a',land=1,dust=1.2),c(.5,'a',song='kinh',k=.8),c(.8,'a',song='kinh',k=.9),*[c(round(.52+i*.12,3),'a',sfx='slash',k=.9,dust=.7) for i in range(4)],*[c(x,'b',dust=.8) for x in (.48,.66,.84,1.02)],c(1.07,'a',sfx='slash',k=1.5),c(1.45,'b',land=1,dust=1.2)])
+def khoa_dao():
+    """Khóa đao: Đỏ chém bổ, Xanh lăn côn đè lưỡi đao xuống sàn, ghì, rồi hất mạnh cho Đỏ trượt lùi. Không trúng người."""
+    DE=D(H=136,l=.42,hd=-.1,hF=[128,56],w=.5,fF=[170,0],fB=[-170,0],g='rong')
+    KET=D(H=102,l=.72,hd=-.3,hF=[128,84],hB=[60,60],w=-3.7,fF=[150,0],fB=[-170,0],face='hurt')
+    return xong('khoa_dao',
+     [a(0,0,THU),a(.17,-6,THU,H=160,face='grit'),a(.32,24,DE,face='angry'),a(.46,30,DE,H=124,l=.5),a(.58,34,DE,H=128,l=.46,face='grit'),a(.7,90,H=158,l=.36,hF=[158,-20],w=-.5,fF=[180,0],fB=[-190,0],g='rong',face='shout'),a(.82,104,H=160,l=.3,hF=[150,-20],w=-.5,fF=[170,0],fB=[-180,0],g='rong'),a(1.0,100,THU)],
+     [b(0,470,GIAT),b(.16,402,CHEO),b(.32,396,KET),b(.46,398,KET,H=94,l=.78),b(.58,394,KET,H=104),b(.7,430,H=168,l=-.3,hd=.3,hF=[60,-90],hB=[40,-60],w=-2.0,fF=[110,30],fB=[-110,0],face='hurt'),b(.84,600,H=140,l=.3,hF=[60,-20],hB=[60,20],w=-2.4,fF=[150,9],fB=[-120,9],face='grit'),b(1.0,650,RAN)],
+     [C(.17,'b','weapon',s=130,guard='cheo',freeze=2,xa=90,ang=3.5),C(.33,'a','weapon',s=110,khoa=1,freeze=3,ang=1.4),C(.7,'a','weapon',s=90,khoa=1,power='heavy',freeze=4,ang=0,kick=24)],
+     [c(.12,'b',sfx='slash',k=1),c(.34,'a',dust=.9),c(.66,'a',sfx='slash',k=1.3),*[c(round(.74+i*.05,3),'b',dust=.8) for i in range(4)]])
+def quet_dai():
+    """Xanh vừa bị chém vai, cắn răng xoay người quét một côn dài hết tầm. Đỏ kịp dựng đao đỡ nhưng bị côn hất trượt ra xa."""
+    DO=D(H=142,l=.1,hF=[112,-30],hB=[70,-20],w=-2.0,fF=[130,0],fB=[-150,0],face='grit')
+    return xong('quet_dai',
+     [a(0,0,THU,H=140,l=.3,hd=.2,face='hurt'),a(.16,10,H=158,l=0,hF=[-44,10],w=-.6,q=-2.4,fF=[120,0],fB=[-140,0],g='duoi',face='angry'),a(.3,80,H=140,l=.5,hF=[160,0],w=0,q=0,fF=[194,0],fB=[-194,0],g='duoi',face='shout'),a(.4,90,H=142,l=.46,hF=[150,8],w=.05,q=.9,fF=[194,0],fB=[-194,0],g='duoi'),a(.64,76,THU,H=134,l=.4,hd=.3,hF=[112,-10],w=-1.2,q=0,face='hurt')],
+     [b(0,560,RAN),b(.18,570,DO),b(.3,574,DO),b(.44,680,DO,H=124,l=.3,fF=[150,9],fB=[-120,9]),b(.64,700,RAN)],
+     [C(.3,'a','weapon',s=300,power='heavy',freeze=5,ang=.1,kick=28)],[c(.22,'a',sfx='slash',k=1.5)]+[c(x,'b',dust=.9) for x in (.34,.4,.46)])
+def tham_don():
+    """Đỏ tham đòn: thấy Xanh quỵ liền nhảy tới bổ bồi. Xanh đang quỳ nâng côn chịu, lăn côn ghim chặt độc đao rồi đứng bật dậy hất Đỏ đi. Đây là lý do thế trận lật (luật T5)."""
+    QUY=D(fF=[120,0],fB=[-130,40]);KET=D(H=100,l=.74,hd=-.2,hF=[128,84],hB=[70,50],w=-3.7,fF=[150,0],fB=[-170,0],face='hurt')
+    return xong('tham_don',
+     [a(0,0,QUY,H=78,l=.46,hd=.35,hF=[116,-30],w=-1.45,g='giua',face='hurt'),a(.2,0,QUY,H=80,l=.4,hd=0,hF=[110,-40],w=-1.2,g='giua',face='grit'),a(.36,4,QUY,H=86,l=.1,hd=-.3,hF=[84,-120],w=-.22,g='rong',face='grit'),a(.56,0,QUY,H=74,l=.12,hd=-.25,hF=[84,-104],w=-.2,g='rong',face='grit'),a(.72,0,QUY,H=80,l=.1,hd=-.3,hF=[84,-108],w=-.2,g='rong',face='angry'),
+      a(.88,24,H=124,l=.44,hd=-.1,hF=[128,56],w=.5,fF=[170,0],fB=[-160,0],g='rong',face='angry'),a(1.02,30,H=122,l=.46,hF=[128,60],w=.5,fF=[170,0],fB=[-160,0],g='rong',face='angry'),a(1.14,100,H=168,l=.34,hF=[160,-30],w=-.6,fF=[184,0],fB=[-194,0],g='rong',face='shout'),a(1.26,112,H=168,l=.26,hF=[150,-24],w=-.6,fF=[170,0],fB=[-180,0],g='rong'),a(1.42,108,THU,face='angry')],
+     [b(0,640,RAN),b(.14,560,LUOT),b(.24,490,y=70,H=200,l=-.1,hd=-.2,hF=[10,-150],hB=[90,10],w=-1.95,fF=[110,110],fB=[-90,60],face='shout'),b(.38,392,y=0,H=146,l=.5,hF=[146,-30],hB=[110,-40],w=.1,fF=[170,0],fB=[-170,0],face='shout'),b(.56,384,CHEO,H=132,l=.6,hB=[120,-10],face='angry'),b(.72,386,CHEO,H=138,l=.56,hB=[120,-10],face='angry'),
+      b(.88,390,KET),b(1.02,392,KET,H=92,l=.8),b(1.14,430,H=170,l=-.35,hd=.35,hF=[60,-90],hB=[40,-70],w=-2.0,fF=[110,40],fB=[-110,0],face='hurt'),b(1.28,620,H=140,l=.25,hF=[60,-20],hB=[60,20],w=-2.4,fF=[150,9],fB=[-120,9],face='hurt'),b(1.42,690,RAN)],
+     [C(.38,'b','weapon',s=130,guard='cao',power='heavy',freeze=4,brace=.2,ang=1.57),C(.89,'a','weapon',s=110,khoa=1,freeze=4,ang=1.4),C(1.14,'a','weapon',s=90,khoa=1,power='heavy',freeze=5,ang=0,kick=30)],
+     [c(.04,'b',sfx='dash',k=1.1),c(.22,'b',sfx='slash',k=1.2),c(.4,'a',dust=1.2),c(.56,'a',dust=.7),c(.84,'a',slow=[.2,.45]),c(.9,'a',dust=1),c(1.08,'a',fx='kimQuang',sfx='slash',k=1.3),*[c(round(1.18+i*.05,3),'b',dust=.9) for i in range(4)]])
+def phan_am_khi():
+    """Phản đòn bằng ám khí: tay trái chụp thân côn, giật Xanh chúi tới rồi đạp, mượn lực lộn lùi ra xa; đáp thấp quay lưng như muốn chạy, tay trái giấu trong tay áo trước ngực;
+    Xanh tưởng thật lao theo, vào đúng tầm thì Đỏ xoay phắt, hạ tấn, vung thẳng tay phóng chùm ba phi đao: một bị gạt, một găm vai, một găm gối. Xanh quỵ (DC-53)."""
+    NUP=D(H=104,l=.5,hd=.1,hF=[60,50],hB=[34,30],w=.5,fF=[130,0],fB=[-120,0])                 # quay lưng, người cuộn lại che bàn tay rút đao
+    PHONG=D(H=112,l=.52,hd=-.25,hF=[-120,10],hB=[174,-10],w=-2.8,fF=[190,0],fB=[-190,0],face='shout')      # cung bộ thấp, tay trái duỗi hết về đích, đao kéo ra sau giữ thăng bằng
+    CHAY=D(H=160,l=.4,hd=-.1,hF=[60,-90],w=-1.9,g='duoi',face='angry')
+    A=[a(0,0,NAP),a(.2,60,DAM,face='shout'),a(.34,80,DAM,H=150,l=.5,hF=[160,10]),a(.46,170,DAM,H=146,l=.72,hd=.25,hF=[170,10],face='hurt'),a(.56,214,DAM,H=148,l=.6,hd=.25,hF=[150,10],face='hurt'),a(.66,205,H=168,l=-.3,hd=.3,hF=[80,0],w=-.5,fF=[96,0],fB=[-110,0],g='giua',face='hurt'),a(.94,-40,THU,H=136,l=.3,hd=.2,fF=[150,9],fB=[-130,9]),a(1.14,-70,THU,H=146,face='hurt'),a(1.42,-74,THU,H=158,face='angry'),
+       a(1.62,-40,CHAY,fF=[140,0],fB=[-150,20]),a(1.8,40,CHAY,fF=[-50,26],fB=[130,0]),a(1.98,120,CHAY,fF=[150,0],fB=[-150,20]),a(2.16,195,CHAY,fF=[-40,24],fB=[130,0]),a(2.36,255,CHAY,H=154,l=.12,hd=-.25,hF=[84,-60],w=-1.5,fF=[160,0],fB=[-130,0]),a(2.48,272,H=150,l=-.05,hd=-.1,hF=[104,-20],w=-1.2,fF=[150,0],fB=[-130,0],g='giua',face='grit'),
+       a(2.62,262,H=156,l=-.45,hd=.35,hF=[70,-40],w=-.9,fF=[120,0],fB=[-130,0],g='giua',face='hurt'),a(2.78,250,H=112,l=.3,hd=.3,hF=[100,10],w=-1.3,fF=[110,0],fB=[-130,30],g='giua',face='hurt'),a(2.98,244,H=84,l=.42,hd=.35,hF=[114,-30],w=-1.5,fF=[120,0],fB=[-130,40],g='giua',face='hurt'),a(3.3,242,H=120,l=.3,hd=.1,hF=[108,-16],w=-1.2,fF=[124,0],fB=[-130,10],g='giua',face='grit'),a(3.46,240,THU,H=150)]
+    B=[b(0,690,RAN),b(.14,625,H=150,l=.1,hF=[-50,-70],hB=[60,-20],w=-2.2,fF=[140,0],fB=[-130,0]),b(.24,588,KEO_BAT,l=.25),b(.34,590,KEO_BAT,l=.1),b(.48,600,KEO_BAT,H=138,l=-.5,hB=[40,20]),b(.56,560,H=190,l=-.1,hF=[-60,-60],hB=[50,20],w=-2.4,fF=[70,170],fB=[-60,0]),b(.66,478,H=212,l=-.5,hd=.3,hF=[-70,10],hB=[-60,-60],w=-2.6,fF=[228,196],fB=[-60,0],face='shout')]      # giật: tay trái co từ duỗi thẳng về sát hông, Xanh chúi theo
+    L=ve(bay('lonsau',.74,1.26,490,900,230,r=0),w=-2.6)
+    for q in L:q.setdefault('hB',[40,40])
+    GIAU=D(NUP,hB=[46,74],hF=[-56,60],w=2.6)      # tay trái giấu sát thắt lưng, khuất sau thân
+    B+=L+[b(1.32,915,GIAU,H=88,r=-PI2,f=0),b(1.4,925,GIAU,r=-PI2,f=1,face='angry'),
+       b(1.54,945,GIAU,r=-PI2,H=108,hd=-.5,fF=[-30,16],fB=[110,0],f=1),b(1.74,960,GIAU,r=-PI2,H=104,hd=-.6,fF=[130,0],fB=[-120,0],f=1),      # rút: lưng che, đầu ngoái lại canh cự ly
+       b(1.94,966,GIAU,r=-PI2,H=92,l=.42,hd=-.65,hB=[96,74],fF=[140,0],fB=[-130,0],f=1),b(2.06,966,GIAU,r=-PI2,H=90,l=.44,hd=-.65,hB=[126,60],fF=[140,0],fB=[-130,0],f=1),      # vặn hết vai, nén lại một nhịp
+       b(2.17,952,r=-PI2,f=0,H=98,l=.4,hd=-.3,hB=[30,84],hF=[-70,40],w=-2.6,fF=[110,0],fB=[-110,0]),      # xoay hông trước, tay còn ở sau
+       b(2.25,930,PHONG,r=-PI2,f=-1,H=120,l=.25,hB=[90,60]),b(2.31,912,PHONG,r=-PI2,H=110,l=.5),b(2.46,906,PHONG,r=-PI2,H=100,l=.66,hB=[160,-50]),      # vung tay từ hông lên, đao rời tay ở 2.31, tay đi tiếp qua đích
+       b(2.66,900,PHONG,r=-PI2,H=104,l=.56,hB=[110,-70]),b(2.84,892,PHONG,r=-PI2,H=124,l=.35,hB=[60,30],hF=[-70,-60],w=-2.4,face='angry'),b(3.0,880,RAN,r=-PI2),b(3.16,830,LUOT,r=-PI2,fF=[-50,26],fB=[130,10]),b(3.34,790,LUOT,r=-PI2,fF=[140,0],fB=[-140,10]),b(3.46,775,RAN,r=-PI2)]
+    P=lambda hit,to,i,**q:D(by='b',hand='handB',draw=1.9,t=round(hit-(hit-2.31)*1.6,3),hit=hit,to=to,chum=i,dang=True,**q)      # engine cho rời tay đúng 2.31, cách đích chừng 650 px
+    return xong('phan_am_khi',A,B,[C(.24,'b','weapon',part='handB',s=150,freeze=4,hold=.28,ang=3.1),C(.66,'b','pelvis',part='footF',short=30,low=-20,power='heavy',freeze=4,ang=3.14,kick=22)],
+     [c(.16,'a',sfx='slash',k=1),c(.4,'a',dust=1),c(.46,'b',dust=.8),c(.6,'b',sfx='slash',k=.8),c(.76,'b',sfx='jump'),c(1.28,'b',land=.9),c(1.62,'a',sfx='dash',k=1),c(1.8,'a',dust=.8),c(1.98,'a',dust=.8),c(2.17,'b',dust=1),c(2.26,'b',sfx='slash',k=1.3),*[c(round(.72+i*.07,3),'a',dust=.8) for i in range(3)],c(2.96,'a',land=.8,dust=.8)],
+     [P(2.52,'weapon',-1,s=60,result='deflect',bat=-1),P(2.56,'neck',0,result='cam',giu=.8),P(2.6,'kneeF',1,result='cam',giu=.75)],grips=[D(by='b',part='handB',to='weapon',s=150,t0=.24,t1=.54)],free=[D(by='a',t0=.24,t1=.6)])
+def phan_doc():
+    """Phản đòn bằng độc: nghiêng người cho mũi côn trượt qua, tay trái chụp thân côn giữ chặt; độc theo côn bò sang, hai tay Xanh tê dại giật mãi không ra;
+    Đỏ buông, hít một hơi rồi hất bột độc vào mặt. Xanh ôm mắt lảo đảo lùi (DC-53)."""
+    MU=D(H=160,l=-.2,hd=.35,hF=[-30,30],hB=[50,-76],w=-2.5,fF=[110,0],fB=[-120,0],g='mot',face='hurt')      # một tay che mắt, một tay kéo lê côn
+    A=[a(0,0,NAP),a(.2,70,DAM,face='shout'),a(.36,74,DAM,H=150,l=.46,hF=[156,6]),a(.5,44,DAM,H=146,l=-.1,hF=[130,0],face='grit'),a(.62,64,DAM,H=150,l=.2,hF=[146,4],face='grit'),a(.76,36,DAM,H=140,l=-.2,hF=[126,6],face='hurt'),a(.9,40,RU,H=150,l=.1,hd=.3,hF=[60,40],w=-.3,fF=[110,0],fB=[-120,0],face='hurt'),a(1.06,30,RU,H=158,l=0,hd=.1,w=-1.6,fF=[110,0],fB=[-120,0],face='hurt'),a(1.2,0,MU,l=-.45),a(1.4,-130,MU,H=150,l=.3,fF=[60,20],fB=[-160,0]),a(1.6,-250,MU,H=164,l=-.4,fF=[150,0],fB=[-60,24]),a(1.8,-340,MU,H=136,l=.4),a(1.95,-360,THU,H=150,hd=.2,face='hurt')]
+    B=[b(0,660,RAN),b(.14,590,H=160,l=-.2,hF=[-60,-60],hB=[70,-10],w=-2.3,fF=[140,0],fB=[-130,0],z=60),b(.24,548,KEO_BAT,z=60),b(.5,548,KEO_BAT,H=144,l=-.3,hB=[110,0],z=50,face='angry'),b(.62,552,KEO_BAT,H=148,l=-.1,z=40),b(.78,540,KEO_BAT,H=140,l=-.34,z=20),b(.88,520,H=158,l=-.3,hd=.15,hF=[-90,0],hB=[40,-50],w=-2.7,fF=[120,0],fB=[-130,0],z=0,face='grit'),b(.98,500,H=164,l=-.36,hd=.2,hF=[-100,10],hB=[-90,40],w=-2.7,fF=[110,0],fB=[-130,0]),
+       b(1.1,410,H=132,l=.55,hd=-.25,hF=[-110,20],hB=[174,-40],w=-2.8,fF=[190,0],fB=[-190,0],face='shout'),b(1.3,400,H=134,l=.5,hF=[-110,20],hB=[168,-30],w=-2.8,fF=[190,0],fB=[-190,0],face='angry'),b(1.6,330,LUOT,fF=[-50,24],fB=[130,10]),b(1.95,160,RAN)]
+    return xong('phan_doc',A,B,[C(.24,'b','weapon',part='handB',s=165,freeze=4,hold=.5,ang=3.1)],
+     [c(.16,'a',sfx='slash',k=1),c(.34,'b',fx='docKhi'),*[c(round(.3+i*.05,3),'b',fx='docCon',k=round(i/10,2)) for i in range(11)],c(.52,'a',dust=.6),c(.78,'a',dust=.6),c(.94,'b',fx='tuDoc'),c(.98,'b',slow=[.2,.4]),c(1.08,'b',fx='phunDoc',dust=1),c(1.24,'a',fx='docKhi')],
+     grips=[D(by='b',part='handB',to='weapon',s=165,t0=.24,t1=.84)],taint=[D(by='a',t0=.32,t1=5.5)],dark=[D(t0=.3,t1=1.8,k=.3)],free=[D(by='a',t0=.24,t1=.86)])
+def luoi_dao(xa=546):
+    """Lưới đao: Đỏ biến mất, ba vệt tím xé ngang khung hình: côn đỡ nhát đầu, nhát hai rạch trúng bụng, nhát ba chạm côn (DC-59), Đỏ hiện lại sau lưng Xanh, cúi người như vừa lướt qua (DC-47)."""
+    T5=(.2,.38,.54);G=(.32,2.75,-.5);A=[a(0,0,THU,H=158,face='grit')]
+    for i,t in enumerate(T5):A+=[a(round(t-.05,3),(-12,10,-16,8,-6)[i],THU,H=168,hF=[104,(-40,20,-50,10,-30)[i]],w=-.5),a(round(t+.04,3),(16,-18,20,-14,30)[i],H=150,l=(.25,-.3,.3,-.25,.4)[i],hd=.25,hF=[96,(-30,30,-44,20,0)[i]],w=(-.7,-.45,-.75)[i],fF=[130,0],fB=[-140,0],face='hurt')]
+    A+=[a(1.1,24,f=0,H=160,l=.1,hF=[40,-20],w=-1.2,fF=[50,0],fB=[-50,0]),a(1.24,20,THU,f=-1,H=156,w=-.6,face='grit')]
+    B=[b(0,xa,H=84,l=.6,hd=-.3,hF=[80,-10],hB=[70,0],w=-1.1,v=-2.0,fF=[170,0],fB=[-190,0],face='angry'),b(.08,xa-60,LUOT,H=96),b(.2,400,LUOT,H=110),b(.38,250,LUOT,H=120),b(.52,180,LUOT,H=120),b(.72,-380,LUOT,H=90,f=-1),b(.84,-470,H=78,l=.8,hd=.1,hF=[130,40],hB=[-120,-40],w=.1,v=-2.9,fF=[170,0],fB=[-200,0],face='angry'),b(1.0,-500,H=84,l=.7,hF=[120,50],hB=[-120,-20],w=.1,v=-2.9,fF=[170,0],fB=[-200,0]),b(1.14,-510,f=0,H=140,l=.2,hF=[40,20],hB=[40,20],w=-1.6,v=-1.6,fF=[50,0],fB=[-50,0]),b(1.24,-520,RAN,f=1)]
+    A+=[a(.64,10,H=128,l=.5,hd=.35,hF=[96,40],w=-.2,fF=[130,0],fB=[-130,0],face='hurt')]
+    return xong('luoi_dao',A,B,[C(.2,'b','weapon',s=130,freeze=2,ang=.3),C(.38,'b','pelvis',s=130,short=20,low=-50,power='heavy',freeze=5,ang=2.9,kick=30),C(.54,'b','weapon',s=130,freeze=2,ang=2.8)],[c(.06,'b',sfx='dash',k=1.2,dust=1.2)]+[c(t,'b',fx='luoi',k=g) for t,g in zip(T5,G)]+[c(round(t-.05,3),'b',sfx='slash',k=1.4) for t in T5]+[c(.86,'b',dust=1.2)],an=[D(by='b',t0=.1,t1=.84)],dark=[D(t0=0,t1=.95,k=.55)])
+def doc_long_pha():
+    """Độc Long khoan vỡ chuông vàng: Xanh văng ngược, quỵ một gối chống côn, suýt thua."""
+    d=doc_long();T=1.92
+    d['ten']='doc_long_pha_chuong'
+    d['a']=[q for q in d['a'] if q['t']<1.62]+[a(1.86,-30,H=96,l=.14,hd=-.2,hF=[40,40],hB=[60,-120],w=-.62,fF=[140,0],fB=[-170,0],face='grit'),a(2.0,-90,y=30,H=160,l=-.55,hd=.3,hF=[90,-50],w=-1.5,fF=[140,40],fB=[-40,30],face='hurt'),a(2.2,-330,y=110,H=160,l=-.7,hd=.3,hF=[80,-70],w=-1.7,fF=[150,50],fB=[-10,60],g='mot',face='hurt'),
+          a(2.42,-590,H=104,l=.5,hd=.3,hF=[110,10],w=-1.3,fF=[130,0],fB=[-130,0],face='hurt'),a(2.62,-690,H=78,l=.46,hd=.35,hF=[116,-30],w=-1.45,fF=[120,0],fB=[-130,40],g='giua',face='hurt'),a(3.0,-700,H=82,l=.36,hd=.15,hF=[114,-34],w=-1.45,fF=[120,0],fB=[-130,40],g='giua',face='grit')]
+    d['b']=[q for q in d['b'] if q['t']<1.95]+[b(2.04,90,y=300,H=196,l=.2,hF=[60,-120],hB=[-40,-90],w=-1.5,v=-1.5,fF=[40,40],fB=[-40,50],r=1.3),b(2.2,20,y=70,H=170,l=.4,hF=[100,20],hB=[-90,60],w=-.6,v=2.6,fF=[110,30],fB=[-90,40],r=.2),b(2.28,10,H=84,l=.7,hd=-.2,hF=[110,30],hB=[-100,70],w=-.5,v=2.6,fF=[150,0],fB=[-170,0],r=0,face='shout'),b(2.6,0,H=120,l=.4,hd=-.2,hF=[104,20],hB=[-96,90],w=-.6,v=2.6,fF=[140,0],fB=[-150,0]),b(3.0,-30,RAN),b(3.4,-90,RAN,H=170,l=.1,hd=.05,fF=[-30,16],fB=[110,0]),b(3.8,-160,RAN,H=172,l=.1,hd=.05,fF=[120,0],fB=[-60,16]),b(4.2,-215,RAN),b(4.4,-225,RAN)]
+    d['contacts'].append(C(T,'b','neck',s=130,short=20,low=40,power='heavy',freeze=5,ang=2.6,kick=34))
+    QUY=D(fF=[120,0],fB=[-130,40],g='giua');d['a']+=[a(3.5,-700,QUY,H=78,l=.46,hd=.45,hF=[114,-30],w=-1.45,face='hurt'),a(3.85,-698,QUY,H=92,l=.34,hd=.1,hF=[112,-30],w=-1.5,face='grit'),a(4.2,-690,H=170,l=.12,hd=-.05,hF=[108,-6],w=-1.3,fF=[124,0],fB=[-130,0],g='giua',face='angry'),a(4.4,-684,THU)]
+    d['cues']=[q for q in d['cues'] if q['t']<1.9 and not q.get('slow')]+[c(T,'a',fx='chuongVo',sfx='slam'),c(2.29,'b',land=1.6,dust=1.6),c(2.43,'a',dust=1.2,land=1),c(3.9,'a',fx='kimQuang'),c(4.0,'a',dust=1)]
+    d['free']=[D(by='a',t0=.8,t1=2.0)];d['tatvet']=[D(by='b',t0=1.98,t1=2.25)]
+    return d
+QUYGUC=D(H=96,l=.84,hd=1.2,hF=[92,168],hB=[-40,70],w=-2.6,v=-2.6,fF=[84,0],fB=[-78,16],face='hurt')      # quỳ một gối, một tay chống sàn, đầu gục
 def quy_nhat():
     """Phục Ma Quy Nhất: song thủ thôi sơn phá đao cuối, hất lên trời, hai côn giữ trên không, vượt qua đầu, treo, lưu tinh giáng xuống nứt đất. Rồi thu thế quy nguyên."""
     f=nga
@@ -264,12 +417,34 @@ def quy_nhat():
        *[a(round(4.3+.4*i,2),430,H=220 if i%2 else 212,l=.04,hd=.06,hF=[112,62-8*(i%2)],hB=[66-8*(i%2),4+14*(i%2)],w=-1.64,fF=[82,0],fB=[-80,0],g='mot') for i in range(5)]]
     B=[b(0,690,RAN),b(.2,560,H=150,l=.3,hF=[60,-60],hB=[-60,-20],w=-2.0,v=-2.6,fF=[140,0],fB=[-130,0],face='angry'),b(.36,500,H=164,l=.2,hd=.1,hF=[126,0],hB=[60,10],w=-1.0,v=-2.6,fF=[130,0],fB=[-130,0],face='hurt'),b(.5,560,H=170,l=-.36,hd=.2,hF=[60,-130],hB=[-90,-100],fF=[140,9],fB=[-90,9]),b(.7,690,H=176,l=-.1,hF=[100,-40],hB=[-100,-40],fF=[100,0],fB=[-110,0]),b(.82,712,H=186,l=.5,hd=.4,hF=[110,20],hB=[100,40],fF=[90,30],fB=[-30,10],y=10),
        b(1.0,760,y=260,H=204,l=-.2,hd=-.3,hF=[90,-90],hB=[-60,-110],fF=[100,50],fB=[-30,40],r=-.5),b(1.28,830,y=400,H=202,l=.5,hd=.4,hF=[110,10],hB=[90,30],fF=[120,90],fB=[40,70],r=-.5),b(1.4,850,y=480,H=204,l=-.3,hF=[80,-100],hB=[-70,-110],fF=[100,50],fB=[-40,50],r=-.8),b(1.5,868,y=560,H=202,l=.5,hd=.4,hF=[110,10],hB=[90,30],fF=[120,90],fB=[40,70],r=-.8),b(1.72,890,y=650,H=206,l=-.3,hd=-.3,hF=[80,-110],hB=[-80,-110],fF=[90,30],fB=[-50,40],r=-1.1),b(2.06,900,y=640,H=208,l=-.2,hd=-.3,hF=[70,-120],hB=[-90,-110],fF=[80,20],fB=[-40,30],r=-1.3),
-       f(2.34,906,690,-1.45,l=.5,hd=.4,cF=(130,120),cB=(100,140),hF=[110,-60],hB=[60,-90]),f(2.5,916,260,-1.5,l=.4,cF=(130,130),cB=(90,150),hF=[110,-80],hB=[50,-110]),f(2.6,930,30,-1.54,l=.02,cF=(80,170),cB=(40,200),hF=[60,-130],hB=[-40,-130],face='hurt'),f(2.74,950,74,-1.6,l=-.2,cF=(60,180),cB=(80,160),hF=[50,-140],hB=[10,-140]),f(2.9,970,30,-1.52,l=.03,cF=(20,240),cB=(0,244),hF=[60,-100],hB=[-46,-120])]+[f(t,980,30,-1.54,l=.02,cF=(12,248),cB=(-6,250),hF=[64,-84],hB=[-44,-112]) for t in (3.2,6.0)]
+       f(2.34,906,690,-1.45,l=.5,hd=.4,cF=(130,120),cB=(100,140),hF=[110,-60],hB=[60,-90]),f(2.5,916,260,-1.5,l=.4,cF=(130,130),cB=(90,150),hF=[110,-80],hB=[50,-110]),f(2.6,930,30,-1.54,l=.02,cF=(80,170),cB=(40,200),hF=[60,-130],hB=[-40,-130],face='hurt'),f(2.74,950,74,-1.6,l=-.2,cF=(60,180),cB=(80,160),hF=[50,-140],hB=[10,-140]),f(2.9,970,30,-1.52,l=.03,cF=(20,240),cB=(0,244),hF=[60,-100],hB=[-46,-120])]+[f(t,980,30,-1.54,l=.02,cF=(12,248),cB=(-6,250),hF=[64,-84],hB=[-44,-112]) for t in (3.2,3.7)]+[b(4.15,1000,H=70,l=.95,hd=.4,hF=[60,150],hB=[40,130],w=-2.6,v=-2.6,r=0,fF=[70,20],fB=[-120,30],face='hurt'),b(4.6,1010,QUYGUC,r=0),b(5.2,1010,QUYGUC,H=98,l=.8,r=0),b(6.0,1010,QUYGUC,H=94,r=0)]
     return xong('phuc_ma_quy_nhat',A,B,
      [C(.36,'a','weapon',s=-40,guard=False,power='heavy',freeze=5,ang=0,kick=28),C(.82,'a','pelvis',s=170,short=24,low=-20,power='heavy',freeze=4,ang=-1.3,kick=22),C(1.5,'a','pelvis',s=170,short=26,low=-20,freeze=2,ang=-.9),C(2.36,'a','pelvis',s=170,short=10,low=-10,power='heavy',freeze=5,ang=1.4,kick=34)],
      [c(.3,'a',sfx='slash',k=1.2),c(.36,'a',song='kinh',k=1,lech=20),c(.78,'a',sfx='slash',k=1.4),c(1.12,'a',sfx='jump',dust=1.4),c(1.24,'a',sfx='slash',k=1),c(1.46,'a',sfx='slash',k=1),c(1.86,'a',song='loe',k=.7),c(1.94,'a',slow=[.16,.28]),c(2.28,'a',sfx='slash',k=1.6),c(2.37,'a',white=.14),c(2.6,'a',fx='nutDat',sfx='slam',land=2,song='kinh',k=1.4,lech=150),c(2.6,'b',land=2),c(2.9,'b',land=.6),c(3.6,'a',sfx='slash',k=.6),c(3.84,'a',sfx='slash',k=.5),c(4.7,'a',ring='handB')],
      lose=[D(by='b',hand='F',t=.40,t1=3.95,x1=640,cao=1500,vong=5,nghieng=-.22,z=-50)],free=[D(by='a',t0=3.5,t1=60)],after=[D(by='a',t0=1.2,t1=1.6),D(by='a',t0=2.2,t1=2.5)],dark=[D(t0=1.7,t1=2.45,k=.4)])
-def dam_bay():
+def chan_da():
+    """Vạn Phật Triều Tông, đâm chặn đà: Đỏ phóng châm mở đường rồi lao vào ba lần, lần cuối dùng Thiên La Độc Chưởng. Xanh trụ tấn, mỗi lần Đỏ vào tới đầu côn là bị đâm bật ra, chưa lần nào chạm được người."""
+    GOM=D(H=160,l=.02,hF=[-40,14],w=0,fF=[130,0],fB=[-150,0],g='duoi',face='angry');RA=D(DAM,H=142,l=.56,hF=[172,0],fF=[196,0],fB=[-205,0],face='shout')
+    BAT=D(H=160,l=-.3,hd=.3,hF=[50,-70],hB=[-50,-60],w=-2.2,v=-2.4,fF=[110,30],fB=[-110,0],face='hurt')
+    return xong('chan_da_van_phat',
+     [a(0,0,THU),a(.14,0,THU,w=-1.9),a(.26,0,THU,w=-4.4),a(.36,-6,THU,w=-PI2-.3),a(.46,-16,GOM,w=-PI2),a(.56,24,RA,w=-PI2),a(.66,26,RA,w=-PI2,H=146),a(.84,0,GOM,w=-PI2),a(.94,-6,GOM,w=-PI2+.04),a(1.04,44,RA,w=-PI2+.1,H=128),a(1.14,46,RA,w=-PI2+.1,H=130),a(1.34,10,GOM,w=-PI2,H=154),a(1.5,0,GOM,w=-PI2,H=150,hF=[-56,14]),a(1.6,66,RA,w=-PI2,H=136),a(1.76,72,RA,w=-PI2,H=136),a(2.0,64,THU,w=-PI2-.6)],
+     [b(0,960,RAN),b(.1,950,H=150,l=.5,hF=[-60,30],hB=[158,-30],w=-2.9,v=-2.8,fF=[150,0],fB=[-150,0],face='shout'),b(.2,930,RAN),b(.34,780,LUOT),b(.48,560,LUOT,fF=[-50,26],fB=[130,10]),b(.56,466,TRUNG,H=150,l=.3),b(.66,560,BAT),b(.78,690,RAN),
+      b(.9,620,LUOT,H=110),b(1.04,486,LUOT,H=112,l=.5,hF=[120,-20],w=-1.6,fF=[160,0],fB=[-150,0]),b(1.14,600,BAT,H=130),b(1.26,720,RAN),b(1.38,700,H=150,l=.2,hd=-.2,hF=[-60,10],hB=[-90,-30],w=-2.9,v=-2.9,fF=[140,0],fB=[-140,0],face='shout'),b(1.5,600,CHUONG,hB=[60,-20],face='shout'),b(1.6,506,CHUONG,H=150,l=.4,hB=[140,-20],face='shout'),
+      b(1.7,680,BAT,y=90,l=-.6),b(1.84,900,BAT,y=60,H=150,l=-.4),b(1.94,1010,H=104,l=.5,hF=[80,50],hB=[60,70],w=-2.6,fF=[150,9],fB=[-120,9],face='grit'),b(2.1,1060,RAN,face='hurt')],
+     [C(.56,'a','pelvis',s=300,short=20,low=-30,power='heavy',freeze=4,ang=0,kick=18),C(1.04,'a','weapon',s=300,freeze=3,ang=.1),C(1.6,'a','pelvis',s=300,short=24,low=-30,power='heavy',freeze=6,ang=0,kick=28)],
+     [c(.4,'b',sfx='dash',k=1),c(.5,'a',sfx='slash',k=1.3),c(.86,'b',sfx='dash',k=1),c(.98,'a',sfx='slash',k=1.2),c(1.36,'b',fx='tuDoc'),c(1.44,'b',sfx='dash',k=1.2),c(1.54,'a',sfx='slash',k=1.6),*[c(t,'b',dust=.8) for t in (.42,.7,.96,1.2,1.48)],c(1.94,'b',land=1,dust=1.3)],
+     [phi(.1,.34,110,kind='cham')])
+def quat_khong():
+    """Trích Tinh, quất rụng trên không: Đỏ bị bịt đường dưới đất nên vọt lên cao bổ xuống. Xanh hạ tấn kéo côn ra sau, vung một vòng cung lớn từ sát sàn lên, quất Đỏ rụng giữa trời."""
+    CO=D(H=118,l=.34,hd=-.35,hF=[-40,50],w=2.5,fF=[160,0],fB=[-170,0],g='duoi',face='angry')
+    ROI=D(H=170,l=-.6,hd=.4,hF=[-40,-80],hB=[-90,-50],w=-2.4,v=-2.6,fF=[90,90],fB=[-50,70],face='hurt')
+    return xong('trich_tinh_quat_khong',
+     [a(0,0,THU,w=.6),a(.3,-6,THU,w=1.3,hd=-.2),a(.55,-20,CO),a(.8,-30,CO,H=110,w=2.6,hd=-.45),a(.92,-10,CO,H=112,w=2.3,hd=-.4),a(1.02,30,H=160,l=.2,hF=[130,40],w=.4,fF=[180,0],fB=[-180,0],g='duoi',face='shout'),a(1.07,46,H=190,l=.05,hd=-.3,hF=[140,-90],w=-.72,fF=[170,0],fB=[-180,0],g='duoi',face='shout'),a(1.18,50,H=204,l=-.15,hd=-.3,hF=[70,-150],w=-1.7,fF=[150,0],fB=[-160,0],g='duoi',face='shout'),a(1.42,50,H=196,l=-.1,hd=-.1,hF=[60,-140],w=-2.1,fF=[140,0],fB=[-150,0],g='duoi',face='angry'),a(1.95,56,THU,w=-.6)],
+     [b(0,900,RAN),b(.16,890,H=96,l=.6,hF=[70,70],hB=[-40,60],w=-2.8,v=-2.8,fF=[90,0],fB=[-84,0],face='angry'),b(.28,870,y=20,H=222,l=.05,hd=-.2,hF=[50,-130],hB=[-40,-130],w=-2.0,v=-1.4,fF=[20,0],fB=[-16,0]),b(.5,760,y=420,H=194,l=.1,hF=[80,-90],hB=[-80,-80],w=-2.4,v=-2.6,fF=[90,130],fB=[-40,110]),b(.72,620,y=530,H=196,l=.1,hd=-.2,hF=[60,-130],hB=[-40,-100],w=-2.2,v=-2.4,fF=[60,120],fB=[-70,110],face='shout'),b(.9,500,y=430,H=200,l=.2,hd=-.1,hF=[80,-120],hB=[40,-60],w=-1.8,v=-2.2,fF=[50,90],fB=[-80,110],face='shout'),b(1.07,410,y=270,H=190,l=.3,hF=[120,-20],hB=[60,10],w=-.6,v=-2.2,fF=[60,80],fB=[-80,110],face='shout'),
+      b(1.16,520,ROI,y=400,r=-.4),b(1.3,720,ROI,y=480,r=-1.8),b(1.46,960,ROI,y=360,r=-3.6),b(1.6,1130,ROI,y=120,r=-5.2),b(1.68,1200,y=0,H=86,l=.6,hd=.2,hF=[90,60],hB=[70,70],w=-2.6,r=-PI2,fF=[140,9],fB=[-120,9],face='hurt'),b(1.82,1280,H=84,l=.66,hd=.2,hF=[90,66],hB=[60,70],w=-2.6,r=-PI2,fF=[140,0],fB=[-120,0],face='hurt'),b(2.0,1300,RAN,r=-PI2,face='hurt')],
+     [C(1.07,'a','pelvis',s=300,short=20,low=-20,power='heavy',freeze=7,ang=-.9,kick=34)],
+     [c(.28,'b',sfx='jump',dust=1.2),c(.94,'b',sfx='slash',k=1),c(.6,'a',dust=.7),c(1.0,'a',sfx='slash',k=1.8,dust=1.3),c(.8,'a',slow=[.16,.35]),c(1.68,'b',land=1.8,dust=1.8,sfx='slam',k=.9)]+[c(round(1.74+i*.05,3),'b',dust=1) for i in range(3)],twist=[D(by='b',t0=0,t1=.4)])
+def dam_bay(trung=False):
     """Đâm văng rồi phi thân bổ: Xanh đâm thẳng trúng ngực, Đỏ văng xa trượt dài; Xanh vọt lên không, côn giơ sau đầu, bổ từ trời; Đỏ lách vào chiều sâu trong tích tắc, côn nện nứt sàn chỗ Đỏ vừa đứng (DC-28)."""
     HURT=D(H=170,l=-.6,hd=.3,hF=[-40,-60],hB=[-90,-40],w=-2.4,v=-2.6,fF=[60,80],fB=[-60,60],face='hurt')
     A=[a(0,0,THU),a(.14,-16,H=168,l=-.08,hd=0,hF=[-50,10],w=0,fF=[120,0],fB=[-160,0],g='duoi',face='angry'),
@@ -289,6 +464,10 @@ def dam_bay():
        b(1.3,1070,H=146,l=.35,hF=[-50,20],hB=[-50,0],w=-3.2,v=-3.0,fF=[110,0],fB=[-140,0],y=0,z=180,face='angry'),b(1.62,1040,RAN,y=0,z=0)]
     C_=[C(.24,'a','pelvis',s=185,short=30,low=-40,power='heavy',freeze=5,ang=-.2,kick=28)]
     cu=[c(.18,'a',sfx='slash',k=1.4),c(.62,'a',sfx='jump',dust=1.4),c(.66,'b',land=1.2,dust=1.4,sfx='slam',k=.6)]+[c(round(.7+i*.05,3),'b',dust=1) for i in range(3)]+[c(.98,'a',sfx='slash',k=1.6),c(1.06,'a',fx='nutDat',k=1.2,stop=3,dust=1.4,sfx='slam')]
+    if trung:                                        # Đỏ vừa rơi xuống, không còn sức né: cú bổ trúng vai, sụm gối
+        B=[q for q in B if q['t']<1.0]+[b(1.0,1020,TRUNG,H=150,z=0),b(1.06,1050,TRUNG,H=140,l=.1,z=0),b(1.16,1070,H=92,l=.4,hd=.3,hF=[70,50],hB=[50,70],w=-2.6,v=-2.8,fF=[130,0],fB=[-130,20],face='hurt',z=0),b(1.34,1130,H=86,l=.5,hd=.2,hF=[80,60],hB=[60,70],w=-2.6,v=-2.8,fF=[140,9],fB=[-120,9],face='hurt',z=0),b(1.62,1150,RAN,y=0,z=0,face='grit')]
+        C_.append(C(1.06,'a','pelvis',s=300,short=16,low=-60,power='heavy',freeze=6,ang=1.2,kick=30));cu=[q for q in cu if q.get('fx')!='nutDat']+[c(1.16,'b',land=1.2,dust=1.4,sfx='slam',k=.8)]
+        return xong('dam_van_phi_than',A,B,C_,cu)
     return xong('dam_van_phi_than',A,B,C_,cu,ne=[D(by='b',t=1.06,kieu='lach_bay')],after=[D(by='b',t0=.98,t1=1.12)])
 NAM_DO=D(H=38,l=-1.5,hd=-.15,hF=[-70,-40],hB=[-120,-10],w=-2.6,v=-2.6,fF=[176,40],fB=[150,14],face='hurt')     # Đỏ nằm ngửa sau cú văng
 def phong_quyen_tron():

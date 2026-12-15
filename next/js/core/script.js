@@ -19,6 +19,7 @@ function parseScript(text) {
   let s;
   try { s = JSON.parse(text); } catch (e) { throw new Error('JSON lỗi cú pháp: ' + e.message); }
   if (!s || !Array.isArray(s.actors) || !s.actors.length) throw new Error('Thiếu mảng "actors" (cần ít nhất 1 nhân vật).');
+  if (s.ban > (window.ENGINE_BAN || 0)) throw new Error('Trang này đang chạy engine cũ hơn phim. Bấm Ctrl+F5 rồi mở lại tệp.');   // ban: dấu giờ của engine lúc dựng phim (DC-51)
   const ids = new Set();
   const actors = s.actors.map((a, i) => {
     if (a.id == null) throw new Error(`actors[${i}] thiếu "id".`);

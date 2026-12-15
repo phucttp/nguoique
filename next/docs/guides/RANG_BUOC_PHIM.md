@@ -73,6 +73,27 @@ Ghi `best=True` ở điểm chạm của đòn đắt nhất thì máy tự xoay
 - Đòn của Xanh trúng phải thấy nặng, Đỏ bị đánh văng nhiều hơn. Đòn nặng khựng 8 khung, thay cho mức tối đa 5 trước đây.
 - Nhịp nhanh hơn, có hiệu ứng rồng, hổ, rắn. Linh thú vẽ sau lưng người, không che điểm chạm.
 
+## Luật người dùng thêm ngày 15/12/2026
+
+- Phim ngắn 50–60 giây, nhịp dồn đòn như `dai_chien_60`. Ở nhịp này Đỏ né khoảng 52% là được, thay cho mức 75–80%.
+- Hiệu ứng phân cấp: chỉ đòn quyết định tư thế nhân vật mới nổi bật. Không chồng nhiều hiệu ứng, không nhiều ảnh ảo.
+- Tiếng đòn làm theo cách của `Video/mau1.mp4`, nhạc nền to rõ.
+
+## Luật người dùng thêm ngày 16/12/2026
+
+- Đỏ chỉ có **một** đao. Tay trái trống để phóng ám khí, dùng độc và chụp côn.
+- Hiệu ứng theo bản 1 phút 52 giây (`Dai-Chien-Thieu-Lam-Tinh-Tuc-ban-4`), nhưng tuyệt đối không chớp sáng. Thay cho mức tiết chế ngày 15/12.
+- Đỏ dùng đủ 13 thức và 3 tuyệt thức của Tinh Túc. Xanh đánh trúng Đỏ ít đi.
+- Có hai pha Đỏ bắt côn rồi phản đòn, một bằng ám khí, một bằng độc, sau mỗi pha là chuỗi thức.
+- Phóng ám khí phải đủ: cự ly, cách rút, lúc bất ngờ, tư thế phóng.
+- Mỗi bản JSON mới chấm PASS/REJECT theo [DIRECTOR_BIBLE.md](DIRECTOR_BIBLE.md), Gemini đóng vai nhà phê bình hành động mười năm nghề.
+
+- Xanh thắng phải có lý do gài từ sớm: khóa được tầm xa. Từ lúc Xanh lật thế thì Đỏ không cướp lại thế nữa.
+- Được bỏ bớt thức của Đỏ ở giữa phim cho gọn. Bản v3 còn 11 trong 13 thức và đủ 3 tuyệt thức, thay cho mức "đủ 13 thức" ở trên.
+- Nhạc tắt hẳn lúc vận kình, kết đúng cú giáng cuối. Giữ dáng kết ít nhất 1,2 giây.
+
+Đề xuất đang thử, chờ người dùng xem: tuyệt kỹ không hiện chữ, nhấn mạnh bằng viền đen và máy dí vào; nhạc dừng ở cú chốt, chỉ còn chuông và gió.
+
 ## Chất lượng và cách làm
 
 - Mục tiêu là engine tốt hơn, phim chỉ là bài thử. Lỗi nào cũng ghi vào [sổ lỗi](../memory/NHAT_KY_LOI.md).

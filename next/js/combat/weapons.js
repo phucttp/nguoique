@@ -138,6 +138,8 @@ const ARC = { sub: 8, max: 1.92, fill: 0.34, edge: 0.92 };
 function arcTrail(c, P, col, k, edgeCol = '#ffffff', wide = 1, fill = ARC.fill) {
   const n = P.length; if (n < 2 || k <= 0) return;
   const S = [];                                                 // mới trước, cũ sau
+  // Catmull-Rom qua bốn mốc quanh đoạn i → i-1: đường tay đi cong liền, vệt không gãy khúc ở từng khung (DC-45)
+  const cr = (i, u, f) => { const p1 = f(P[i]), p2 = f(P[i - 1]), p0 = f(P[Math.min(n - 1, i + 1)]), p3 = f(P[Math.max(0, i - 2)]), v = u * u; return .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * v + (3 * p1 - p0 - 3 * p2 + p3) * v * u); };
   let tong = 0, chieu = 0;                                      // chiều xoay của nhát hiện tại: gặp đoạn xoay ngược (pha lấy đà) thì dừng, vệt không gập thành lưỡi hái (DC-21)
   for (let i = n - 1; i > 0 && tong < ARC.max; i--) {
     const B = P[i], A = P[i - 1], gA = A.g || A.m, gB = B.g || B.m;
@@ -148,9 +150,9 @@ function arcTrail(c, P, col, k, edgeCol = '#ffffff', wide = 1, fill = ARC.fill) 
     const cu = Math.abs(d) > .05 && A.g && B.g;                  // xoay thì đi theo cung, đâm thẳng thì đi theo đường thẳng
     for (let s = (i === n - 1 ? 0 : 1); s <= ARC.sub; s++) {
       const u = s / ARC.sub; if (tong + Math.abs(d) * u > ARC.max) break;
-      const g = { x: gB.x + (gA.x - gB.x) * u, y: gB.y + (gA.y - gB.y) * u }, a = bT + d * u;
-      const pt = cu ? { x: g.x + Math.cos(a) * (rT[0] + (rT[1] - rT[0]) * u), y: g.y + Math.sin(a) * (rT[0] + (rT[1] - rT[0]) * u) } : { x: B.t.x + (A.t.x - B.t.x) * u, y: B.t.y + (A.t.y - B.t.y) * u };
-      const pm = cu ? { x: g.x + Math.cos(a) * (rM[0] + (rM[1] - rM[0]) * u), y: g.y + Math.sin(a) * (rM[0] + (rM[1] - rM[0]) * u) } : { x: B.m.x + (A.m.x - B.m.x) * u, y: B.m.y + (A.m.y - B.m.y) * u };
+      const g = { x: cr(i, u, q => (q.g || q.m).x), y: cr(i, u, q => (q.g || q.m).y) }, a = bT + d * u;
+      const pt = cu ? { x: g.x + Math.cos(a) * (rT[0] + (rT[1] - rT[0]) * u), y: g.y + Math.sin(a) * (rT[0] + (rT[1] - rT[0]) * u) } : { x: cr(i, u, q => q.t.x), y: cr(i, u, q => q.t.y) };
+      const pm = cu ? { x: g.x + Math.cos(a) * (rM[0] + (rM[1] - rM[0]) * u), y: g.y + Math.sin(a) * (rM[0] + (rM[1] - rM[0]) * u) } : { x: cr(i, u, q => q.m.x), y: cr(i, u, q => q.m.y) };
       S.push({ t: pt, m: pm });
     }
     tong += Math.abs(d);
@@ -213,25 +215,29 @@ function weaponArt(c, kind, D, q, side = 1, s0 = D.seg.from, s1 = D.seg.to) {
   // đoản đao: điểm cách trục o px về phía lưng lưỡi
   const P = (s, o) => { const A = q(s - 1), B = q(s + 1), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = ((A.s ?? 1) + (B.s ?? 1)) / 2; return { x: (A.x + B.x) / 2 + (B.y - A.y) / L * o * side * k, y: (A.y + B.y) / 2 - (B.x - A.x) / L * o * side * k, k }; };
   const path = (L, close) => { c.beginPath(); L.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); if (close) c.closePath(); };
-  const h0 = D.handle[0] - 4, b0 = 9, b1 = D.seg.to + 28, N = 10, bow = u => 20 * u * u - 3 * Math.sin(Math.PI * u), wide = u => (10 + 6.5 * Math.sin(Math.PI * Math.min(1, u * .8))) * (u < .6 ? 1 : 1 - ((u - .6) / .4) ** 1.7);
+  const h0 = D.handle[0] - 4, b0 = 9, b1 = D.seg.to + 28, N = 10, bow = u => 15 * u * u - 2 * Math.sin(Math.PI * u), wide = u => (7 + 4.2 * Math.sin(Math.PI * Math.min(1, u * .85))) * (u < .5 ? 1 : 1 - ((u - .5) / .5) ** 1.5);   // lưỡi mảnh, thuôn dài, mũi nhọn (DC-47)
   const line = f => Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return P(b0 + (b1 - b0) * u, f(u)); });
   const back = line(u => bow(u) + wide(u) * .55), edge = line(u => bow(u) - wide(u)), vein = line(u => bow(u) + wide(u) * .1).slice(1, -2), k = P(0, 0).k;
   c.lineJoin = 'round'; path([...back, ...edge.slice().reverse()], true);
-  c.strokeStyle = '#1b1c22'; c.lineWidth = 5 * k; c.stroke(); c.fillStyle = '#7d8794'; c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = '#1b1c22'; c.lineWidth = 4 * k; c.stroke(); c.fillStyle = '#7d8794'; c.fill(); c.shadowBlur = 0;
   path([...edge, ...vein.slice().reverse()], true); c.fillStyle = '#c9d2d9'; c.fill();                 // mảng lưỡi mài sáng
-  c.lineCap = 'round'; path(vein); c.strokeStyle = '#39e06c'; c.lineWidth = 5 * k; c.stroke();         // gân độc
-  seg(h0, 8, 14, '#1b1c22', 0, 'round'); seg(h0, 7, 9, '#8b1e24');
-  for (let s = h0 + 5; s < 5; s += 8) seg(s, s + 2.5, 9, '#4d1014');
-  const ring = P(h0 - 6, 0); c.beginPath(); c.arc(ring.x, ring.y, 5.5 * k, 0, Math.PI * 2); c.strokeStyle = '#c9a15a'; c.lineWidth = 3.5 * k; c.stroke();
-  path([P(16, 24), P(9, 15), P(9, -15), P(2, -25)]); c.strokeStyle = '#1b1c22'; c.lineWidth = 12 * k; c.stroke(); c.strokeStyle = '#d9ae5c'; c.lineWidth = 6.5 * k; c.stroke();
+  c.lineCap = 'round'; path(vein); c.strokeStyle = '#39e06c'; c.lineWidth = 2.6 * k; c.stroke();         // gân độc
+  seg(h0, 8, 10, '#1b1c22', 0, 'round'); seg(h0, 7, 6, '#8b1e24');
+  for (let s = h0 + 5; s < 5; s += 8) seg(s, s + 2.5, 6, '#4d1014');
+  const ring = P(h0 - 6, 0); c.beginPath(); c.arc(ring.x, ring.y, 3.8 * k, 0, Math.PI * 2); c.strokeStyle = '#c9a15a'; c.lineWidth = 2.6 * k; c.stroke();
+  path([P(13, 15), P(9, 10), P(9, -10), P(4, -16)]); c.strokeStyle = '#1b1c22'; c.lineWidth = 8 * k; c.stroke(); c.strokeStyle = '#d9ae5c'; c.lineWidth = 4.2 * k; c.stroke();
 }
 
 /* ---------- vẽ (gọi trong drawActor, trước tay trước để tay che chuôi) ---------- */
 function drawOffhand(a, J) {
   const G = a._lost?.B ? null : offGeom(a, J); if (!G) return;
-  ctx.save(); ctx.shadowBlur = 0; bladeTrail(ctx, a, a.wtrB || []); weaponArt(ctx, a.weapon, G.D, G.at, Math.sign(a.fx) || 1); ctx.restore();
+  ctx.save(); ctx.shadowBlur = 0; bladeTrail(ctx, a, a.wtrB || []); ctx.globalAlpha = nhoa(a.wtrB); weaponArt(ctx, a.weapon, G.D, G.at, Math.sign(a.fx) || 1); ctx.restore();
 }
+// đao quất quá nhanh thì lưỡi nhòa vào vệt sáng, chậm lại mới hiện rõ (DC-47)
+const nhoa = H => { const n = H ? H.length : 0; return n < 2 ? 1 : 1 - .78 * Math.min(1, Math.max(0, (Math.hypot(H[n - 1].tip.x - H[n - 2].tip.x, H[n - 1].tip.y - H[n - 2].tip.y) - 62) / 46)); };
 function bladeTrail(c, a, H) {
+  if (a._gon) { const g = a._gon, m = H.length, q = m >= 3 ? Math.hypot(H[m - 1].tip.x - H[m - 2].tip.x, H[m - 1].tip.y - H[m - 2].tip.y) : 0; if (q > 14) arcTrail(c, H.map(h => ({ t: h.tip, m: h.mid, g: h.g })), g.col, Math.min(1, (q - 14) / 26) * g.k, g.edge, g.wide, g.fill); return; }
+  if (H.length >= 3 && H[0].g) { const m = H.length, q = Math.hypot(H[m - 1].tip.x - H[m - 2].tip.x, H[m - 1].tip.y - H[m - 2].tip.y); if (q > 14) arcTrail(c, H.map(h => ({ t: h.tip, m: h.mid, g: h.g })), a._vet || a.color, Math.min(1, (q - 14) / 26) * (a._mo ?? 1), '#ffffff', 1, .2); return; }   // gọn: cung mượt như đao tay trước, không ghép từng mảnh tứ giác (DC-37)
   const n = H.length, v = n >= 2 ? Math.hypot(H[n - 1].tip.x - H[n - 2].tip.x, H[n - 1].tip.y - H[n - 2].tip.y) : 0; if (n < 3 || v <= 10) return;
   const k = Math.min(1, (v - 10) / 26); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.fillStyle = a.color;
   for (let i = 1; i < n; i++) {
@@ -249,7 +255,8 @@ function drawWeaponV2(a, J) {
   const H = a.wtr || [], n0 = H.length;
   const sp = n0 >= 2 && !H[n0 - 1].dung ? Math.hypot(H[n0 - 1].tip.x - H[n0 - 2].tip.x, H[n0 - 1].tip.y - H[n0 - 2].tip.y) : 0;
   const con = WEAPON_DEFS[a.weapon]?.twoHand, kv = con && H[n0 - 1]?.lui ? 0 : Math.max(Math.min(1, Math.max(0, sp - 14) / 26), con ? (VET_K[a.id] || 0) * .9 : 0); VET_K[a.id] = kv;   // côn lấy đà: tắt vệt; ra đòn: phai chậm      // côn: vệt phai dần 4-5 khung sau nhát, không tắt ngay lúc đầu côn dừng (DC-21)
-  if (n0 >= 3 && kv > .03) arcTrail(c, H.map(q => ({ t: q.tip, m: q.mid, g: q.g, lui: q.lui, toi: q.toi })), a._vet || a.color || '#9fd8ff', kv * (a._mo ?? 1), a.weapon === 'staff' ? '#fff4d0' : '#ffffff', a.weapon === 'staff' ? 2.3 : 1, a.weapon === 'staff' ? .5 : ARC.fill);
+  if (n0 >= 3 && kv > .03 && a._gon) { const g = a._gon; arcTrail(c, H.map(q => ({ t: q.tip, m: q.mid, g: q.g, lui: q.lui, toi: q.toi })), g.col, kv * g.k, g.edge, g.wide, g.fill); }
+  else if (n0 >= 3 && kv > .03) arcTrail(c, H.map(q => ({ t: q.tip, m: q.mid, g: q.g, lui: q.lui, toi: q.toi })), a._vet || a.color || '#9fd8ff', kv * (a._mo ?? 1), a.weapon === 'staff' ? '#fff4d0' : '#ffffff', a.weapon === 'staff' ? 2.3 : 1, a.weapon === 'staff' ? .5 : ARC.fill);
   if (a._bong && n0 >= 3) {                                     // bóng côn (flow.bongcon): 2-3 cây côn mờ ở chỗ cũ, ra chất vạn ảnh (DC-23)
     const tl = (a._dau ?? 1) > 0 ? -D.seg.from / D.seg.to : D.seg.to / -D.seg.from;
     for (const [j, al] of [[n0 - 3, .34], [n0 - 5, .2], [n0 - 2, .45]]) {
@@ -260,7 +267,7 @@ function drawWeaponV2(a, J) {
       c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha *= .8; c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(q.tip.x, q.tip.y); c.stroke(); c.restore();
     }
   }
-  if (sp > 18) { c.shadowColor = a.color || '#9fd8ff'; c.shadowBlur = Math.min(30, sp * 0.8); }   // lưỡi phát sáng khi đang vung
+  if (sp > 18) { c.shadowColor = a._gon?.col || a.color || '#9fd8ff'; c.shadowBlur = Math.min(a._gon ? 18 : 30, sp * 0.8); }   // lưỡi phát sáng khi đang vung
   const line = (p, q, wd, col) => { c.strokeStyle = col; c.lineWidth = wd; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); };
   const n = { x: -G.dir.y, y: G.dir.x };                       // pháp tuyến (độ cong lưỡi)
   if (a.weapon === 'katana') {
@@ -274,7 +281,13 @@ function drawWeaponV2(a, J) {
     c.shadowBlur = 0; c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(b0.x - n.x * 3, b0.y - n.y * 3);   // mép lưỡi sáng
     c.quadraticCurveTo(mid.x - n.x * (bend + 3), mid.y - n.y * (bend + 3), b1.x, b1.y); c.stroke();       // lưỡi cong nhẹ
   } else {
-    weaponArt(c, a.weapon, D, G.at, Math.sign(a.fx) || 1);
+    if (!D.twoHand) c.globalAlpha = nhoa(H);
+    weaponArt(c, a.weapon, D, G.at, Math.sign(a.fx) || 1); c.globalAlpha = 1;
+    if (D.twoHand && a._nung > .02) {                          // flow.nung: nội công dồn vào, cả cây côn rực như thanh sắt nung
+      c.save(); c.lineCap = 'round'; c.shadowColor = '#ff3a08'; c.shadowBlur = 46 * a._nung;
+      for (const [wd, col, al] of [[26, '#b81400', .5], [15, '#f0300a', 1], [5, '#ffa03c', 1]]) { c.globalAlpha = al * a._nung; line(G.at(D.seg.from), G.at(D.seg.to), wd, col); }
+      c.restore();
+    }
     if (a._off) {                                              // đao thứ hai ở tay sau, bắt chéo để đỡ (flow.offhand)
       const h = J.handB, f = Math.sign(a.fx) || 1, d = { x: -Math.cos(a._off) * f, y: -Math.sin(a._off) };
       weaponArt(c, a.weapon, D, s => ({ x: h.x + d.x * s, y: h.y + d.y * s }), -f);

@@ -26,6 +26,8 @@ Dành cho Gemini, Claude và Codex khi làm phim đánh 2.5D. Người dùng đ�
 
 ## Gọi Gemini
 
+- Cách nhanh: `python -X utf8 tools/film/lam_phim.py <phim> --gemini` làm hết các bước dưới đây và lưu câu trả lời vào `out/phong-phim/gemini_<phim>_<giờ>.md`.
+- Làm tay: chạy `python -X utf8 tools/film/phe_binh.py films/<phim>.json`, chép `DIRECTOR_BIBLE.md` vào `out/phong-phim/`, rồi bảo Gemini đọc tệp đó, đọc `pb_<phim>.md`, mở từng ảnh `pb_<phim>_N.jpg` và trả lời theo mẫu ở cuối tệp.
 - Gọi bằng Antigravity CLI chính thức, đã cài bằng winget và người dùng đã đăng nhập 13/12/2026: `agy -p "đề bài" --print-timeout 13m < /dev/null`, chạy trong `out/phong-phim/`. Dùng bản gốc, không lấy mã đăng nhập.
 - Chạy kiểu này Gemini không được chạy lệnh, nên không tự trích khung được. Claude trích sẵn dải khung, Gemini chỉ đọc. Không bật `--dangerously-skip-permissions`.
 - Bản desktop thì tự trích khung được, hợp khi cần soi kỹ. Mỗi lượt ghi ra một tệp trả lời mới, không ghi đè tệp cũ.

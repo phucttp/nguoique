@@ -14,7 +14,7 @@ class WorldFX {
     this.freeze = Math.max(this.freeze, hs);
     this.shake = Math.max(this.shake, sh);
     this.punch = Math.max(this.punch, sh * 0.0019);
-    this.flash = Math.max(this.flash, Math.min(duel ? 0.12 : 0.3, sh * 0.008));
+    if (!this.sc?.flow?.gon) this.flash = Math.max(this.flash, Math.min(duel ? 0.12 : 0.3, sh * 0.008));
     if (imp.hitstop > 0 || imp.shake > 0)
       if (!(this.sc && this.sc.soft)) this.particles.push({ type: 'flash', x, y, r: size, life: 0.16, max: 0.16, color, rot: this.rng() * Math.PI });
   }
@@ -28,6 +28,7 @@ class WorldFX {
     }
   }
   ring(x, y, color, vr = 1400, life = 0.32, lw = 10) {
+    if (gonFx(this)) { lw = Math.min(5, lw * .5); life *= .7; }      // gọn: vòng sáng mảnh và tắt nhanh
     this.particles.push({ type: 'ring', x, y, r: 12, vr, life, max: life, color, lw });
   }
 
@@ -46,7 +47,7 @@ class WorldFX {
   /* cue âm thanh (audio.js phát trực tiếp hoặc render offline khi xuất video) */
   sfx(type, a, k = 1) {
     this.cues.push({ frame: this.frame, type, pan: a ? clamp((a.x / W * 2 - 1) * 0.7, -0.8, 0.8) : 0,
-                     w: a ? a.weapon : '', k: clamp(k, 0.2, 1.4), seed: this.frame });
+                     w: a ? a.weapon : '', k: clamp(k, 0.2, 1.4), seed: this.frame, ...(this.sc?.flow?.gon ? { vo: 1 } : {}) });
   }
   /* block: slash chạm block → toé lửa tại điểm chạm vũ khí */
   clash(a, imp) {
@@ -320,6 +321,7 @@ class WorldFX {
       if (p.type === 'debris') { p.vx *= 0.97; p.vy = p.vy * 0.97 + 2600 * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.rot += p.vr * DT;
         if (p.y > (this.sc.ground - 4)) { p.y = this.sc.ground - 4; p.vy *= -0.3; p.vx *= 0.6; } }
       else if (p.type === 'shock') { p.r += p.vr * DT; p.vr *= 0.9; }
+      else if (p.type === 'hut') { const a = this.byId[p.id], G = a && weaponGeom(a), u = 1 - p.life / p.max; p.rot += p.vr * DT; if (u > .5 && G) { const T = G.at(G.D.seg.to * .7), e = .08 + (u - .5) * .6; p.x += (T.x - p.x) * e + (T.y - p.y) * .06; p.y += (T.y - p.y) * e - (T.x - p.x) * .06; } else { p.vy *= .94; p.y += p.vy * DT; } }
       if (p.type === 'spark') { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * DT; p.x += p.vx * DT; p.y += p.vy * DT; }
       else if (p.type === 'ember') { p.vx *= 0.92; p.vy = p.vy * 0.95 + p.g * DT; p.x += p.vx * DT; p.y += p.vy * DT; p.r *= 0.97; }
       else if (p.type === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx * DT; p.y += p.vy * DT; p.r += 50 * DT; }
@@ -525,6 +527,9 @@ function drawFireChakram(c, a, phase) {
   ctx.beginPath(); ctx.arc(c.x, c.y, R - 9, 0, TAU); ctx.stroke();
 }
 
+const this_gon = w => !!w.sc?.flow?.gon;
+// flow.ruc: hiệu ứng đầy như bản 1:52 (vòng sáng, sóng đất, linh khí), nhưng vẫn giữ phần không chớp sáng của flow.gon (DC-52)
+const gonFx = w => !!w.sc?.flow?.gon && !w.sc.flow.ruc;
 function drawParticles(w) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   for (const p of w.particles) {
@@ -534,11 +539,14 @@ function drawParticles(w) {
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.022, p.y - p.vy * 0.022); ctx.stroke();
     } else if (p.type === 'ember') {
       ctx.globalAlpha = Math.min(1, k * 1.5);
-      ctx.fillStyle = `hsl(${12 + 40 * k},100%,${45 + 30 * k}%)`;
+      ctx.fillStyle = p.that ? p.color : `hsl(${12 + 40 * k},100%,${45 + 30 * k}%)`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * k), 0, TAU); ctx.fill();
     } else if (p.type === 'ring') {
       ctx.strokeStyle = p.color; ctx.globalAlpha = k; ctx.lineWidth = p.lw * k + 1;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.stroke();
+    } else if (p.type === 'lom') {             // quầng sáng nhỏ ngay điểm chạm (flow.gon)
+      const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, p.manh ? p.color : 'rgba(255,255,255,.8)'); gr.addColorStop(0.12, p.color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = Math.min(1, k * 1.4) * (p.manh ? .5 : .6); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'flash') {           // impact flash: quầng sáng + ngôi sao 4 cánh
       const r = p.r * (1.25 - 0.35 * k);
       ctx.globalAlpha = Math.min(1, k * 1.3);
@@ -567,7 +575,7 @@ function drawParticles(w) {
       const f0 = Math.atan2(p.y - cy + d.y * tien, p.x - cx + d.x * tien), dir = Math.sign(-Math.sin(f0) * d.x + Math.cos(f0) * d.y) || 1;
       const cat = clamp01((u - .2) / .4) * .7, day = p.day * (u < .2 ? 1 : u < .6 ? 1 - .5 * (u - .2) / .4 : .5 * (1 - (u - .6) / .4)), N = 22;
       const fa = v => f0 + dir * p.mo * (v - .5), soi = u > .6;
-      for (const [sc, col, al] of (p.thep ? (u < .45 ? [[1, '#ff9a1f', .95], [.4, '#ffffff', 1]] : [[1, '#ffd9a0', .85], [.2, '#ffffff', .8]]) : u < .45 ? [[1, '#b80f0f', .95], [.36, '#fff2c0', 1]] : [[1, '#c01010', .95], [.18, '#ff8a6a', .9]])) {   // thep: màu thép trắng cam   // lõi trắng chỉ 1-2 khung đầu
+      for (const [sc, col, al] of (p.thep && p.doc ? (u < .45 ? [[1, '#8b3dff', .9], [.36, '#eaffdf', 1]] : [[1, '#9dff7a', .7], [.2, '#ffffff', .7]]) : p.thep ? (u < .45 ? [[1, '#ff9a1f', .95], [.4, '#ffffff', 1]] : [[1, '#ffd9a0', .85], [.2, '#ffffff', .8]]) : u < .45 ? [[1, '#b80f0f', .95], [.36, '#fff2c0', 1]] : [[1, '#c01010', .95], [.18, '#ff8a6a', .9]])) {   // thep: màu thép trắng cam   // lõi trắng chỉ 1-2 khung đầu
         const segs = soi ? [[cat, cat + (1 - cat) * .45], [cat + (1 - cat) * .58, 1]] : [[cat, 1]];
         ctx.globalAlpha = Math.min(1, k * 3) * al; ctx.fillStyle = col;
         for (const [v0, v1] of segs) {
@@ -641,11 +649,21 @@ function drawParticles(w) {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'smoke') {           // khói bùng sau va chạm nặng (duel)
       ctx.globalAlpha = k * p.a; ctx.fillStyle = p.color || '#9aa3b8';
+      if (p.r > 9 && this_gon(w)) {                                // khói độc: cụm mây méo theo hướng bay, viền tan dần, không lộ hình tròn
+        const n0 = (p.max * 971.3 + (p.gr || 1) * 13.7) % 6.283, A = ctx.globalAlpha; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy || 0, p.vx || .01) * .5 + n0 * .3);
+        for (let i = 0; i < 4; i++) { const q = n0 + i * 1.7, x = Math.cos(q) * p.r * .55, y = Math.sin(q) * p.r * .3, r = p.r * (.75 + .3 * Math.sin(n0 * 3 + i * 2)); const c = ctx.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, ctx.fillStyle); c.addColorStop(1, 'rgba(0,0,0,0)'); const f = ctx.fillStyle; ctx.globalAlpha = A * .5; ctx.fillStyle = c; ctx.save(); ctx.scale(1.5, .7); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); ctx.fillStyle = f; }
+        ctx.restore(); continue;
+      }
       if (p.mem) { ctx.globalAlpha *= .42; for (const r of [1.25,.95,.6]) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r*r, 0, TAU); ctx.fill(); } continue; }   // khói độc: ba lớp nhạt dần ra rìa, không hiện thành chuỗi hình tròn
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+    } else if (p.type === 'hut') {              // sỏi và lá trúc bay ngược lên rồi bị hút vào vũ khí (vận kình)
+      ctx.globalAlpha = Math.min(1, k * 5, (1 - k) * 8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.la) { ctx.fillStyle = '#7fa06a'; ctx.beginPath(); ctx.ellipse(0, 0, p.s * 1.9, p.s * .45, 0, 0, TAU); ctx.fill(); }
+      else { ctx.fillStyle = '#8b929b'; ctx.beginPath(); ctx.moveTo(p.s, 0); ctx.lineTo(0, p.s * .7); ctx.lineTo(-p.s * .9, p.s * .2); ctx.lineTo(-p.s * .3, -p.s * .7); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
     } else if (p.type === 'debris') {
       ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = p.mau ? p.color : '#3a3f55';
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore();
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.nhon) { ctx.beginPath(); ctx.moveTo(p.s, 0); ctx.lineTo(-p.s * .35, p.s * p.nhon); ctx.lineTo(-p.s * .6, -p.s * p.nhon * .5); ctx.closePath(); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore();   // nhon: mảnh nhọn như kính vỡ
     } else if (p.type === 'crack') {
       ctx.globalAlpha = Math.min(1, k * 2) * 0.85; ctx.strokeStyle = '#05060c'; ctx.lineWidth = 5;
       ctx.beginPath(); for (const [x0, y0, x1, y1] of p.segs) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }
@@ -678,8 +696,15 @@ function drawShuriken(pr, w) {
 function drawThrown(w) {
   for (const b of w.flowBlades) {
     if (b.mode === 'hide' || b.mode === 'gone') continue;
-    const n = b.hist.length;
+    const n = b.hist.length, gon = w.sc.flow?.gon;
     ctx.save(); ctx.lineCap = 'round';
+    if (gon && n > 1 && b.mode === 'fly') {                       // đuôi sáng mảnh, thuôn nhọn về sau
+      const A = b.hist[Math.max(0, n-6)], d = Math.hypot(b.x-A.x, b.y-A.y) || 1, nx = -(b.y-A.y)/d, ny = (b.x-A.x)/d;
+      for (const [r, c0] of [[7, '#8b4dff'], [2.6, '#eaffdf']]) { const g = ctx.createLinearGradient(b.x, b.y, A.x, A.y); g.addColorStop(0, c0); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b.x+nx*r, b.y+ny*r); ctx.lineTo(A.x, A.y); ctx.lineTo(b.x-nx*r, b.y-ny*r); ctx.closePath(); ctx.fill(); }
+    }
+    if (b.mode === 'gam') ctx.globalAlpha = clamp01((b.end-w.t)/.25);
+    if (gon && b.mode === 'vang') ctx.globalAlpha = clamp01((b.end-w.t)/.2);
+    if (!gon)
     for (let i = 1; i < n; i++) {
       const A = b.hist[i-1], B = b.hist[i], k = i/n;
       ctx.strokeStyle = rgba(b.owner.rgb, .6*k); ctx.lineWidth = 2+10*k;

@@ -24,7 +24,7 @@ while(!w.done&&f<9000){const s=w.step;w.tick();f++;const c=w.cam,g=w.sc.ground;
   nam(a)}
  for(const q of phan)if(w.t>q.t&&w.t<q.t+.17){const j=w.byId[q.id].J.pelvis;q.m=Math.max(q.m,Math.hypot(j.x-q.x,j.y-q.y))}
  if(dong<3&&w.t>(w.sc.flow.intro?.go?.[0]||0))yen++;else{if(yen*DT>.12)dai.push([w.t,'',+(yen*DT).toFixed(2)]);yen=0}
- for(const c of C)if(Math.abs(w.t-c.t)<DT*.51){const a=w.byId[c.by],b=w.actors.find(x=>x!==a),part=c.part||'vk',p=c.part?a.J[part]:(c.hand==='B'&&offGeom(a)||weaponGeom(a)).at(c.s*(weaponGeom(a).D.twoHand?Math.cos(a._q||0):1));let q=c.short?{x:b.J[c.to]?.x+Math.sign(a.x-b.x)*c.short,y:b.J[c.to]?.y+(c.low||0)}:b.J[c.to];
+ for(const c of C)if(w.step!==s&&Math.abs(s*DT-c.t)<DT*.51){const a=w.byId[c.by],b=w.actors.find(x=>x!==a),part=c.part||'vk',p=c.part?a.J[part]:(c.hand==='B'&&offGeom(a)||weaponGeom(a)).at(c.s*(weaponGeom(a).D.twoHand?Math.cos(a._q||0):1));let q=c.short?{x:b.J[c.to]?.x+Math.sign(a.x-b.x)*c.short,y:b.J[c.to]?.y+(c.low||0)}:b.J[c.to];
   if((c.to==='weapon'||c.to==='cross')){const G=weaponGeom(b);q=G.at(clamp((p.x-G.grip.x)*G.dir.x+(p.y-G.grip.y)*G.dir.y,G.D.seg.from,G.D.seg.to))}
   const dd=D(a.J.head,b.J.head);if(dd<100)chong.push([c.t,'hai đầu cách',Math.round(dd)]);
   if((c.to!=='weapon'&&c.to!=='cross'))phan.push({t:c.t,id:b.id,x:b.J.pelvis.x,y:b.J.pelvis.y,ten:b.id+' trúng '+c.to,m:0});

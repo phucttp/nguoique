@@ -4,7 +4,7 @@ Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong
 
 **Mục tiêu là engine tốt hơn, phim chỉ là bài thử.** Lỗi nào tìm thấy cũng ghi vào [sổ lỗi](NHAT_KY_LOI.md).
 
-**Làm phim đánh thì đọc trước:** [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
+**Làm phim đánh thì đọc trước:** [kinh nghiệm làm phim 60 giây](../guides/KINH_NGHIEM_PHIM.md), [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
 
 ## Kinh nghiệm dùng lại từ những phiên trước
 
@@ -62,6 +62,8 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | [Trạng thái](TRANG_THAI.md) | Bước hiện tại, bước tiếp theo, số nền và bảng tiến độ |
 | [Quyết định đã chốt](QUYET_DINH.md) | Lựa chọn theo ngày, lý do và nguyên nhân Phá Cự Ly dở |
 | [Ràng buộc phim đánh](../guides/RANG_BUOC_PHIM.md) | Luật đã chốt về máy quay, chuyển động, nhân vật, cách làm và các ý chưa dùng |
+| [Kinh nghiệm làm phim](../guides/KINH_NGHIEM_PHIM.md) | Quy trình, khung kịch bản đã được khen, lỗi hay lặp, phần nào đã tự động |
+| [Luật chấm phim](../guides/DIRECTOR_BIBLE.md) | Luật PASS/REJECT cho mỗi JSON mới |
 | [Phòng phim](../guides/PHONG_PHIM.md) | Phân vai Gemini, Claude, Codex; ba bước họp, duyệt, kiểm tra chéo |
 | [Biên bản phòng phim 2](../research/HOP_PHONG_PHIM_2.md) | Gemini soi hình bản 3b, phần kiểm lại và spec chung, chờ duyệt |
 | [Biên bản phòng phim 1](../research/HOP_PHONG_PHIM_1.md) | Phản biện và bảng thông số giây 13,0–24,6, chờ duyệt |

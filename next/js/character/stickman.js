@@ -687,10 +687,10 @@ function poly(pts, w, col) {
 function drawGhosts(a) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const g of a.ghosts) {
-    const J = g.J, c = rgba(a.rgb, g.life * 0.3);
-    limb(J.pelvis, J.kneeB, J.footB, 18, c); limb(J.pelvis, J.kneeF, J.footF, 18, c);
-    poly([J.pelvis, J.neck, J.head], 20, c);
-    limb(J.shoulderF || J.shoulder, J.elbowF, J.handF, 17, c); limb(J.shoulderB || J.shoulder, J.elbowB, J.handB, 17, c);
+    const J = g.J, m = a._gon ? .55 : 1, c = rgba(a.rgb, g.life * (a._gon ? .24 : .3));
+    limb(J.pelvis, J.kneeB, J.footB, 18*m, c); limb(J.pelvis, J.kneeF, J.footF, 18*m, c);
+    poly([J.pelvis, J.neck, J.head], 20*m, c);
+    limb(J.shoulderF || J.shoulder, J.elbowF, J.handF, 17*m, c); limb(J.shoulderB || J.shoulder, J.elbowB, J.handB, 17*m, c);
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, DIM.headR, 0, TAU); ctx.fill();
   }
   ctx.restore();

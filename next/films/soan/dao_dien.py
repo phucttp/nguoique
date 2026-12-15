@@ -8,7 +8,7 @@ import copy,json,math,os,hashlib
 from thu_vien import chieu,tai
 N=6.283185;D=dict;TAM_CON=300
 GIO=('t','t0','t1','draw','hit')
-LOP=('contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon')
+LOP=('contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon','danh','gac','nung','an')
 HOI=1500.           # px mỗi giây khi lướt nối hai chiêu
 def lat(c):
     """Lật trái phải một chiêu."""
@@ -71,6 +71,10 @@ def ap_chinh(F,so,P,rong=.14):
         for n in 'ab':keo(F[n],J[n],rong)
         return
     S={q['khoa']:q for q in so}
+    for khoa,t,by,x,y in J.get('bu',[]):                                  # phần thân phải rướn thêm cho côn tới đúng chỗ (DC-42)
+        if khoa in S and J['h'].get(khoa)==S[khoa]['h']:
+            c=next((c for c in F['contacts'] if c['by']==by and abs(c['t']-S[khoa]['t0']-t)<.012),None)
+            if c:c['bu']=[x,y]
     for n in 'ab':keo(F[n],[(round(S[e[0]]['t0']+e[1],4),*e[2:]) for e in J[n] if e[0] in S and J['h'].get(e[0])==S[e[0]]['h']],rong)
 def lam_ne(c,ne):
     """Đổi vài đòn của Xanh thành đòn hụt. ne={thứ tự đòn của Xanh trong chiêu: kiểu né}."""
@@ -139,6 +143,34 @@ def lam_nang(c):
                 if T+.005<q['t']<=T+.16:q.update(l=.85,hd=.4,hF=[150,20],hB=[126,44],fF=[124,74],fB=[76,60],face='hurt')
                 elif T+.16<q['t']<T+.36 and q['l']<.6:q.update(l=.62,hd=.3,fF=[130,60],fB=[80,44])
     return c
+def ban_engine():
+    """Dấu giờ của engine (tệp js sửa sau cùng), ghi vào js/core/ban.js. Phim mang cùng dấu để trang mở từ trước biết mình đã cũ (DC-51)."""
+    J=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','js');B=os.path.join(J,'core','ban.js')
+    v=max(int(os.path.getmtime(os.path.join(d,f))) for d,_,fs in os.walk(J) for f in fs if f.endswith('.js') and f!='ban.js');m=f"// Máy tự ghi lúc dựng phim, đừng sửa tay\nwindow.ENGINE_BAN = {v};\n"
+    if not os.path.exists(B) or open(B,encoding='utf8').read()!=m:open(B,'w',encoding='utf8',newline='\n').write(m)
+    return v
+def mot_dao(c):
+    """Đỏ chỉ có một đao ở tay trước: nhát nào soạn cho tay sau thì đổi vai hai tay quanh lúc chạm, đao vẫn là tay trước chém (DC-52)."""
+    B=[q for q in c['contacts'] if q['by']=='b' and q.get('hand')=='B' and not q.get('part')]
+    for m in B:
+        m.pop('hand')
+        for q in c['b']:
+            if abs(q['t']-m['t'])<.045 and 'hF' in q and 'hB' in q:
+                q['hF'],q['hB']=q['hB'],q['hF']
+                if 'v' in q:q['w']=q['v']
+    tu=lambda q:q['hit']-(q['hit']-q['t'])/1.6
+    L=[q for q in c.get('throws',()) if q['by']=='b'];G=[q for q in L if q['hand']=='handB']
+    for q in [q for q in L if q['hand']=='handF']:                   # tay trước đang cầm đao: phi đao của nó dồn sang tay trái, rời tay cùng lúc với cái gần nhất, xòe nan quạt (DC-55)
+        m=min(G,key=lambda g:abs(g['t']-q['t'])) if G else None;q['hand']='handB'
+        if m:
+            m['chum']=-.5;q.update(chum=.5,draw=m['draw'],hit=round(max(m['hit'],tu(m)+.06)+.05,3));q['t']=round(q['hit']-(q['hit']-tu(m))*1.6,3)
+    if B:                                                            # góc đao đi đường ngắn nhất giữa hai mốc, không lộn vòng
+        w=None
+        for q in c['b']:
+            if 'w' in q:
+                if w is not None:q['w']=round(gan(q['w'],w),3)
+                w=q['w']
+    return c
 def gan(v,moc): return v+round((moc-v)/N)*N
 class TranDau:
     def __init__(s,xa=1150,a=None,b=None):
@@ -151,17 +183,25 @@ class TranDau:
         ten=c if isinstance(c,str) else c.get('ten','mới')
         c=chieu(c) if isinstance(c,str) else copy.deepcopy(c)
         if sua:sua(c)
+        if getattr(s,'mot_dao',0):mot_dao(c)
         if ne:lam_ne(c,ne)
         if vang:lam_vang(c,vang)
         if linh:c.setdefault('linh',[]).extend(dict(q) for q in linh)
         for q in c.get('contacts',[]):                                # côn đánh trúng gần cuối côn: thân hai người cách gấp đôi lúc đao trúng (DC-27)
-            if q['by']=='a' and not q.get('part') and q.get('s',0)>0:q['s']=max(q['s'],TAM_CON)
+            if q['by']=='a' and not q.get('part') and q.get('s',0)>0 and not q.get('khoa'):q['s']=max(q['s'],TAM_CON)
         for q in c.get('contacts',[]):                                # đòn côn nặng trúng người thì phải thấy nặng
             if q['by']=='a' and q['to'] not in('weapon','cross') and q.get('power')=='heavy':q['nang']=True;q['freeze']=8
         lam_nang(c)
         for q in c.get('linh',[]):                                    # linh thú hiện ngay sau lúc trúng để không che điểm chạm
             T=next((p['t'] for p in c.get('contacts',[]) if p.get('nang') and q['t0']-.1<=p['t']<=q['t0']+.75 and q['by']=='a' and q['kieu']=='lao'),None)
             if T is not None:q['t1']=round(max(q['t1'],T+.85),3);q['t0']=round(T+.03,3)
+        for n in 'ab' if s.so else '':                               # chiêu trước hết lúc còn lơ lửng: rơi cho đủ giờ rồi đáp, không kéo tụt xuống sàn (DC-56)
+            P=s._cuoi(n);cao=P.get('y') or 0
+            if cao<60:continue
+            kia=s._cuoi('b' if n=='a' else 'a');lui=1 if P['x']>=kia['x'] else -1;roi=round(.1+math.sqrt(2*cao/3600),3);r=round((P.get('r') or 0)/N)*N;L=getattr(s,n)
+            for u,q in ((.45,D(y=cao*.72,H=176,l=.2,hd=-.1,fF=[80,90],fB=[-70,70])),(.85,D(y=cao*.2,H=206,l=.12,hd=-.1,fF=[110,16],fB=[-80,30])),(1,D(y=0,H=176,l=.3,fF=[130,0],fB=[-120,0])),(1.35,D(y=0,H=112,l=.5,hd=-.25,fF=[146,0],fB=[-136,0]))):
+                L.append(D(q,t=round(s.t+roi*u,4),x=round(P['x']+lui*150*min(1,u),1),r=r))
+            s.lop['cues'].append(D(t=round(s.t+roi,4),by=n,land=.8));s.t=L[-1]['t']
         A,B=s._cuoi('a'),s._cuoi('b');d0=B['x']-A['x'];a0,b0=tai(c['a'],0),tai(c['b'],0);e0=b0['x']-a0['x']
         if d0*e0<0 and not giu_huong: lat(c);a0,b0=tai(c['a'],0),tai(c['b'],0);e0=-e0
         dau_van=hashlib.md5((json.dumps(c,sort_keys=True,ensure_ascii=False,default=str)+f'|{toc}').encode()).hexdigest()[:10]   # dấu vân tay chiêu: đổi nội dung, chiều hay tốc độ thì canh điểm chạm lại (chinh_cham_chieu)
@@ -196,7 +236,8 @@ class TranDau:
                     if g in q:q[g]=round(t0+q[g]/toc,4)
                 for p in ('x','x0','x1'):
                     if p in q and m in('plants','waves','mist','lose'):q[p]=round(q[p]+dx,1)
-                if m=='contacts' and cheo and q['by']=='a' and q['to']=='weapon':   # Đỏ có hai đao: đỡ là bắt chéo
+                if m=='contacts' and cheo and q['by']=='a' and q['to']=='weapon' and not q.get('khoa'):      # khoa: côn đè hoặc kẹp lấy đao, không phải đòn để Đỏ đỡ
+                      # Đỏ có hai đao: đỡ là bắt chéo
                     q['to']='cross'
                     if .8<(q.get('ang') or 0)%math.pi<2.3:q['guard']='cao'
                 s.lop[m].append(q)
@@ -208,7 +249,7 @@ class TranDau:
         s.so.append(D(khoa=f"{ten}#{sum(1 for q in s.so if q['ten']==ten)}",h=dau_van,ma=ma if isinstance(ma,(list,tuple)) else [ma],ten=ten,t0=t0,t1=s.t,luc=luc,the=the,y=y,hoi=hoi or (s.so[-1]['hoi'] if s.so else 1),may=may or {}))
         return s
     # ---------- đạo diễn ----------
-    def may_quay(s,duoi=1.5):
+    def may_quay(s,duoi=1.5,can=0):
         """Đường máy từ khoảng cách, độ cao và lực: xa thì xoay nhiều, bay cao thì lùi và hạ ống kính, đòn nặng thì nhích vào rồi nhả."""
         L=[];cu=None;dau=1
         for i,b in enumerate(s.so):
@@ -218,6 +259,8 @@ class TranDau:
                 yaw=.08+.5*min(1,max(0,(xa-460)/650));yaw*=1-.8*min(1,cao/400);          # gần nhau hay đang trên không thì nhìn ngang, hai bóng người không bị bóp dính vào nhau
                 yaw=min(.6,yaw+.02*b['luc']*(j%2))
                 zoom=1.0+.028*(b['luc']-2)-.24*min(1,cao/800)-.52*min(1,max(0,rong-540)/760);pitch=.13-.06*min(1,cao/420)
+                if can and max(abs(tai(s.a,t+u)['x']-tai(s.b,t+u)['x']) for u in (-.3,0,.3,.6,.9))<640 and max(tai(q,t+u).get('y',0) for q in (s.a,s.b) for u in (0,.3,.6))<200:                    # can: đang trao đòn dồn dập sát nhau thì máy dí vào, tối đa 1+can lần; tách ra hay bay lên thì tự lùi
+                    day=sum(1 for q in s.lop.get('contacts',[])+s.lop.get('ne',[]) if abs(q['t']-t-.2)<.55);zoom*=1+can*min(1,day/3)
                 q=D(t=round(t,3),yaw=round(yaw*b['may'].get('phia',1),3),pitch=round(pitch,3),zoom=round(zoom,3),focus=.5);q.update({m:v if m!='zoom' else min(v,q['zoom']+.04) for m,v in b['may'].items() if m!='phia'})      # xa nhau thì máy phải lùi, kịch bản không ép gần được
                 if cu and q['t']-cu['t']<.45:continue
                 if cu:                                              # máy có quán tính: không xoay quá .55 rad/giây
