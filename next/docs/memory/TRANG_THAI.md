@@ -2,9 +2,17 @@
 
 Đọc tệp này đầu mỗi phiên. Chỉ ghi hiện tại, cập nhật cuối mỗi bước. Lý do của các lựa chọn nằm ở [QUYET_DINH.md](QUYET_DINH.md), việc cần làm ở [PLAN_CHUYEN_DONG.md](../PLAN_CHUYEN_DONG.md).
 
-**Cập nhật:** 14/12/2026
+**Cập nhật:** 16/12/2026
 
-## Mới nhất: Đại chiến Thiếu Lâm và Tinh Túc, bản 3e
+## Mới nhất: Đại Chiến 60 giây, đã xong và được duyệt
+
+- Video đăng: `out/Dai-chien-60-v5.mp4`, 61,85 giây, có mở đầu và nhạc mới. Người dùng duyệt ngày 16/12/2026. Chưa rõ đã đăng chưa.
+- Phim: `films/dai_chien_60.json`, mốc nhạc: `films/dai_chien_60_nhac.json`.
+- Làm phim tiếp theo: đọc [kinh nghiệm làm phim](../guides/KINH_NGHIEM_PHIM.md) rồi làm đúng thứ tự trong đó, từ danh sách nhịp tới video đăng được.
+- Việc còn nợ, chưa được duyệt để làm: mục "Còn nợ ở bản v3" trong tệp kinh nghiệm.
+- Commit trên máy, nhánh `nang-cap-chuyen-dong`, chưa push.
+
+## Cũ hơn: Đại chiến Thiếu Lâm và Tinh Túc, bản 3e
 
 - Phim: `out/Dai-Chien-Thieu-Lam-Tinh-Tuc-ban-3e.mp4`, chờ người dùng xem. Bản 3e: đòn và né đa dạng (DC-23), bóng côn Vạn Phật, Tam côn nặng dần, nứt sàn theo sức đòn.
 - Chấm 6/15, né 76% (51 né, 7 đỡ, 16 trúng). Bộ đo né mới khắt khe hơn: còn 8 nhát sạt (bản 3c đo cùng cách: 14). Phim cũ giữ điểm, FILM-02 vẫn là lỗi cũ.

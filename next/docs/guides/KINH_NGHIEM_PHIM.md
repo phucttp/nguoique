@@ -9,6 +9,24 @@ Dành cho phiên sau, đọc trước khi soạn phim mới. Rút từ phim `dai
 3. Chạy `python -X utf8 tools/film/lam_phim.py <phim>`. Lệnh này dựng, canh điểm chạm, soi lỗi cũ, phát thử, đo và so với lần trước.
 4. Chiêu mới thì thêm `--dai <tên chiêu>` để có dải 16 khung, rồi thêm `--gemini` để gửi kịch bản và ảnh đi phê bình.
 5. Người dùng xem trên `index.html` (Ctrl+F5, Mở tệp). Commit và xuất mp4 chỉ khi được duyệt.
+6. Phim được duyệt rồi mới làm mở đầu và nhạc, theo mục dưới.
+
+## Từ phim đã duyệt ra video đăng được
+
+Chạy trong `next/`, thay tên phim cho đúng. Ba bước tách rời, sửa nhạc thì chỉ chạy lại bước 3, khỏi dựng lại hình.
+
+```powershell
+python -X utf8 tools/film/phim.py films/dai_chien_60.json --mp4 out/phim.mp4 --no-open
+python -X utf8 tools/film/lam_mo_dau.py out/phim.mp4 out/phim-mo-dau.mp4
+python -X utf8 tools/film/long_nhac.py films/dai_chien_60.json films/dai_chien_60_nhac.json out/phim-mo-dau.mp4 out/phim-dang.mp4
+```
+
+1. **Hình:** `phim.py` không ghi đè, mỗi lần chọn tên mới.
+2. **Mở đầu:** hai dải trên dưới lướt vào rồi tách ra, trận bắt đầu ở giây 0,93. Dáng hai người đặt trong `KHOP` của `lam_bia.py`, đổi nhân vật hay vũ khí thì sửa ở đó và sửa bề ngang `BE` trong `lam_mo_dau.py`.
+3. **Nhạc:** người dùng tạo bài bằng Gemini, bỏ vào `out/nhac/`. Thư mục này không vào git, mất thì phải xin lại. Mốc ghép nằm trong `films/<phim>_nhac.json`, giờ tính theo phim chưa có mở đầu. Chép tệp của `dai_chien_60` làm mẫu.
+4. **Kiểm trước khi giao:** giải mã hết tệp không lỗi, màu `yuv420p`, dài dưới 3 phút, độ to khoảng −14 tới −15 LUFS, đỉnh dưới 0 dB. Trích vài khung từ chính video cho Gemini xem, không lấy ảnh dựng thử.
+
+Logo kênh là `logo/logo-sach.png`, bản đã xóa biểu tượng Gemini nhìn thấy được. Thư mục `logo/` và `anh/` là của người dùng, không commit.
 
 ## Khung kịch bản đã được khen
 
@@ -51,12 +69,15 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - Vận kình thì dí hẳn vào người đó (`danh.sat` khoảng 1,45), còn lại giữ khung rộng.
 - Không chớp trắng. Nhấn mạnh bằng khựng hình, nền tối và tia lửa.
 - Nền càng đều càng giả. Ô gạch, khe, lá phải lệch nhau, neo theo tọa độ sàn (DC-64).
-- Nhạc tắt hẳn lúc vận kình, bung ở cú tung, kết đúng cú giáng cuối (DC-62). Nghe to nhất là nhờ có khoảng lặng trước đó.
+- Nhạc lắng xuống lúc vận kình, bung ở cú tung, kết đúng cú giáng cuối (DC-62). Lắng nghĩa là nghẹt tiếng hoặc dâng dần lấy đà, đừng tắt hẳn: tắt hơn một giây rồi vào lại thì người dùng nghe bị lãng (DC-65).
+- Ít chỗ nối nhạc là hay nhất. Từ lúc lật thế tới cú giáng dùng một bài chạy liền, lệch vài phần trăm thì co giãn tốc độ (`nhanh`) thay vì cắt. Đoạn kết phải to hơn khúc ngay trước nó.
+- Cảnh giới thiệu: đứng thẳng cầm vũ khí, thấy trọn người, không chữ, không vệt mực. Dáng rình cầu kỳ bị chê kỳ (DC-66).
 
 **Cách làm việc**
 
 - Nhận xét từ người ngoài hay AI khác: kiểm bằng số trong tệp đang chạy trước khi sửa. Ngày 16/12 có hai lượt nhận xét dựa trên tệp cũ, vài lỗi đã sửa xong từ trước.
 - Người ta chỉ sai chỗ nhưng có khi đúng cảm giác. Họ báo lún sàn ở lúc nằm, đo ra thì không, nhưng gối chìm sàn ở gần như mọi thế tấn thấp (DC-61).
+- Điểm Gemini không thay được mắt người dùng: cảnh giới thiệu dáng rình được 8,5 mà người dùng chê ngay. Nhạc thì máy chỉ đo được nhịp và độ to, phải nhờ người dùng nghe và nhắn số giây.
 - Hết lỗi theo máy chưa phải là hay. Bản người dùng khen vẫn rớt vài luật đo.
 - Không chạy hai lượt chấm cùng lúc, chúng ghi đè nhau và báo lỗi giả.
 
@@ -70,6 +91,8 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 | Khớp chìm dưới sàn | `do_san.py` |
 | 19 luật đo được trong DIRECTOR_BIBLE | `phe_binh.py` |
 | Chạy tất cả, so với lần trước, trích dải khung, gọi Gemini | `lam_phim.py` |
+| Đoạn mở đầu hai dải, không chữ | `lam_mo_dau.py` |
+| Lồng nhạc có sẵn theo mốc phim | `long_nhac.py` |
 | Lưng, nhún, đáp đất, đỡ đòn, gối tì sàn, giữ lề máy | engine, bật sẵn cho phim `flow` |
 
 **Vẫn phải có người:** chọn câu chuyện, biết đòn có "đã" hay không, nhịp có cuốn không, và duyệt cuối. Gemini chỉ xem ảnh tĩnh nên không thấy được nhịp.

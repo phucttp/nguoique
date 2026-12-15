@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "Giờ phim (giây video, chưa tính đoạn mở đầu). tu: giây trong bài hát rơi đúng vào 'luc'. nhanh: chạy nhanh hơn bấy nhiêu lần, giữ cao độ. khop: dò lệch tối đa bấy nhiêu giây để trùng nhịp với đoạn trước. to: đường to nhỏ [giây, dB]. duc: đường bịt tiếng [giây, 0 tới 1]. vang: cú dứt ngân thêm [giây, số giây ngân, dB]. giu: khoảng không hạ nhạc khi trúng đòn.",
+ "to_nhac": -17.5,
+ "doan": [
+  {"bai": "out/nhac/1.mp3", "tu": 6.36, "luc": -0.933, "den": 15.75, "vao": 0.02, "ra": 0.10},
+  {"bai": "out/nhac/1.mp3", "tu": 34.98, "luc": 15.70, "den": 33.20, "vao": 0.06, "ra": 0.70, "khop": 0.24},
+  {"bai": "out/nhac/2.mp3", "nhanh": 1.0605, "tu": 75.40, "luc": 32.403, "den": 58.60, "vao": 0.05, "ra": 0.20}
+ ],
+ "to": [[32.4, 7], [33.9, 5], [34.08, 1.5], [36, -1], [46, -1], [52.5, 0], [53.0, -5], [54.15, -1], [54.28, 3], [61, 3]],
+ "duc": [[52.6, 0], [52.95, 1], [53.6, 0.9], [54.25, 0.25], [54.29, 0]],
+ "vang": [57.23, 3.4, -7],
+ "giu": [[33.9, 34.8], [54.2, 54.6], [57.1, 57.7]]
+}
