@@ -24,6 +24,11 @@ const WEAPON_DEFS = {
     handle: [-24, 8],
     idle: (b, b2) => ({ hFx: 108, hFy: 20 + b2 * 4, hBx: 70, hBy: 30 + b2 * 3, wAng: -0.25 + b2 * 0.03, lean: 0.16, pelvisH: 214 + b * 5, fFx: 92, fBx: -90 }),
   },
+  quyen: {                                                // tay không trong phim `flow`: vũ khí rỗng nằm trong nắm đấm, không vẽ, để phần tính điểm chạm dùng chung
+    name: 'Quyền cước', twoHand: false, spacing: 0, mass: 0.1, reach: 40,
+    seg: { from: 0, to: 14, r: 10 }, handle: [0, 0],
+    idle: (b, b2) => ({ hFx: 104, hFy: 6 + b2 * 4, hBx: 58, hBy: 34 + b2 * 3, wAng: 0, lean: 0.12, pelvisH: 206 + b * 4, fFx: 100, fBx: -100 }),
+  },
 };
 const isWeaponV2 = a => !!(a && WEAPON_DEFS[a.weapon]);
 
@@ -194,6 +199,7 @@ function arcTrail(c, P, col, k, edgeCol = '#ffffff', wide = 1, fill = ARC.fill) 
    q(s) → {x, y, s} là điểm cách tay trước s px dọc vũ khí, đã chiếu lên màn hình; .s là cỡ theo xa gần. s0..s1: chỉ vẽ một khúc côn.
    Côn theo bảng Thiếu Lâm: gỗ sáng viền than, hai đầu bịt đồng, hai đai mảnh. Đoản đao Tinh Túc: lưỡi cong, chắn tay chữ S, cán quấn đỏ, gân lục. */
 function weaponArt(c, kind, D, q, side = 1, s0 = D.seg.from, s1 = D.seg.to) {
+  if (kind === 'quyen') return;
   const seg = (a, b, wd, col, off = 0, cap = 'butt') => {
     const A = q(a), B = q(b), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, k = ((A.s ?? 1) + (B.s ?? 1)) / 2;
     let nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L; if (ny > 0) { nx = -nx; ny = -ny; }          // mép sáng luôn ở phía trên

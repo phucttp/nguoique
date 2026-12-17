@@ -5,7 +5,7 @@
 const ACTIONS = { idle: 0.01, dash: 0.3, jump: 0.7, slash: 0.3, block: 0.35, knockback: 0.45, step: 0, walk: 0, run: 0, sneak: 0, pose: 1.0, slowmo: 0.5, groundRoll: 1.3, legCatch: 0.8, stepVault: 1.15, hold: 1.0 };
 if (typeof GRAPPLE_ACTIONS !== 'undefined') Object.assign(ACTIONS, GRAPPLE_ACTIONS);
 Object.assign(ACTIONS, { exchange: 0.01 });          // Phase 6: timeline phối hợp (chỉ v2)   // Phase 4: nắm / kéo / thoát / quăng (chỉ chạy khi combat:'v2')
-const WEAPONS = ['sword', 'chakram', 'none', 'katana', 'staff', 'knife'];   // katana / staff / knife = vũ khí v2 (js/combat/weapons.js)
+const WEAPONS = ['sword', 'chakram', 'none', 'katana', 'staff', 'knife', 'quyen'];   // katana / staff / knife = vũ khí v2 (js/combat/weapons.js)
 const IMPACT_DEFAULT = { knockback: { hitstop: 5, shake: 26 }, block: { hitstop: 3, shake: 14 }, mocap: { hitstop: 3, shake: 14 } };
 function impactOf(ev) {
   const d = (MOVES[ev.action] && MOVES[ev.action].impact) || IMPACT_DEFAULT[ev.action] || { hitstop: 0, shake: 0 };

@@ -2,9 +2,18 @@
 
 Đọc tệp này đầu mỗi phiên. Chỉ ghi hiện tại, cập nhật cuối mỗi bước. Lý do của các lựa chọn nằm ở [QUYET_DINH.md](QUYET_DINH.md), việc cần làm ở [PLAN_CHUYEN_DONG.md](../PLAN_CHUYEN_DONG.md).
 
-**Cập nhật:** 16/12/2026
+**Cập nhật:** 17/12/2026
 
-## Mới nhất: Đại Chiến 60 giây, đã xong và được duyệt
+## Đang làm: tập 2, tay không và hiệu ứng môn phái (17/12/2026)
+
+- Bộ La Hán Quyền của Thiếu Lâm: `films/la_han_quyen.json`, 10 thức (4, 5, 7, 8, 10 đến 15), khoảng 50 giây, chờ người dùng xem. Cú đấm nào cũng có tay chính và tay phụ phối hợp (DC-76). Đây là bộ chiêu để duyệt, chưa phải phim.
+- Bộ cước La Hán: `films/la_han_cuoc.json`, thức 11 đến 21 theo 11 ảnh mới, khoảng 55 giây, chờ người dùng xem. Nguồn `films/soan/la_han_cuoc.py`, kho cước `films/soan/cuoc.py`. Số 11 đến 15 trùng bộ quyền nhưng là chiêu khác, tên chiêu bắt đầu bằng `lc_`. Phi cước đã sửa theo DC-77.
+- Chạy qua quy trình: `python -X utf8 tools/film/lam_phim.py la_han_quyen`. Đã làm lại chuyển động (DC-69 đến DC-75).
+- Nguồn: `films/soan/la_han_quyen.py` (chiêu), `films/soan/dang_quyen.py` (dáng đo từ ảnh mẫu), `js/render/phep.js` (hiệu ứng). Thức 1, 2, 3, 6, 9 chưa có ảnh.
+- Kế tiếp: bộ Cái Bang khi có ảnh, rồi Codex viết kịch bản tập 2 khoảng 30 giây.
+- Chưa commit.
+
+## Đại Chiến 60 giây, đã xong và được duyệt
 
 - Video đăng: `out/Dai-chien-60-v5.mp4`, 61,85 giây, có mở đầu và nhạc mới. Người dùng duyệt ngày 16/12/2026. Chưa rõ đã đăng chưa.
 - Phim: `films/dai_chien_60.json`, mốc nhạc: `films/dai_chien_60_nhac.json`.

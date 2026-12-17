@@ -5,7 +5,7 @@
 // Mốc của một người: {t, x, y, H, l, hd, hF:[x,y], hB:[x,y], fF:[x,y], fB:[x,y], w, f, r, face}. Thiếu mục nào thì dây đó đi thẳng tới mốc sau.
 //   y, fF[1], fB[1] tính lên trên; hF, hB tính từ vai, y xuống dưới như MOVES; w là góc vũ khí, không cần quy về một vòng.
 const Flow = (() => {
-  const SCALARS = ['x','y','H','l','hd','w','f','r','v','z','q'],   // v: góc đao tay sau, z: lùi vào hậu cảnh bao nhiêu px, q: côn xoay trong mặt phẳng nằm ngang (dương là chĩa ra hậu cảnh)
+  const SCALARS = ['x','y','H','l','hd','w','f','r','v','z','q','nhin','duoi','goi'],   // v: góc đao tay sau, z: lùi vào hậu cảnh bao nhiêu px, q: côn xoay trong mặt phẳng nằm ngang (dương là chĩa ra hậu cảnh); nhin: 1 là mắt khóa vào đối thủ dù người xoay lưng hay ngả, lúc đang quay lưng đi thì chỉ thấy gáy; goi: 1 là gối chân sau gập ngược lại, cho cú đá ra phía lưng; duoi: 1 là lưng duỗi thẳng, không cong theo độ ngả
      PAIRS = ['hF','hB','fF','fB'];
   // Trễ theo bộ phận, giây: hông đi trước, đầu và tay thả lỏng theo sau, nên không bao giờ cả người cùng tới đích một lúc.
   const LAG = {H:-.012, l:0, hd:.04, hB:.045, r:0};
@@ -101,10 +101,11 @@ const Flow = (() => {
       const f = a.fTarget, hip = J.pelvis.y-a.ground, to = a.x+f*(side === 'F' ? BRACE.front : -Math.sqrt(Math.max(0,BRACE.leg**2-hip*hip)));
       if (b.hit || Math.abs(to-s.x) > 14) { s.x += (to-s.x)*(b.hit ? .6 : .34); s.swing = null; return; }
     }
+    // flow.tan: lệch chừng này px đã bước lại cho đúng thế tấn. Không ghi thì 62 px như cũ, đổi tấn gần là chân đứng ì và gối quỵ xuống.
     // Bước lần lượt: chân kia còn trên không thì chân này đứng trụ, kể cả lúc chỉ đổi thế tấn. Nhìn trước chỗ thân sắp tới nên bước được sớm, không dồn hai chân vào một lúc.
     const to = ahead(1), off = Math.max(Math.abs(s.x-wish.x),Math.abs(s.x-to)), hip = Math.hypot(s.x-J.pelvis.x,s.y-J.pelvis.y), v = Math.abs(ahead(1,true)-ahead(0,true))/STEP.time, run = clamp01((v-STEP.run*.6)/(STEP.run*.8));
     const lan = other ? Math.abs(other.x-(other.want ?? other.x)) : 0; s.want = to;
-    if (other?.swing ? run > .5 && other.swing.u > .45 || hip > STEP.reach+8 && other.swing.u > .7 || hip > STEP.reach+45 : off > STEP.far && !(lan > off+20 && lan > STEP.far) || hip > STEP.reach) {
+    if (other?.swing ? run > .5 && other.swing.u > .45 || hip > STEP.reach+8 && other.swing.u > .7 || hip > STEP.reach+45 : off > (w.sc.flow.tan || STEP.far) && !(lan > off+20 && lan > STEP.far) || hip > STEP.reach) {
       const gap = Math.abs(to-s.x); if (gap < 12) return;
       s.swing = {u:0, from:s.x, to, time:lerp(STEP.time,.1,Math.max(run,clamp01((lan-STEP.far)/80))), lift:Math.max(clamp(gap*.22,14,58),lerp(0,lerp(STEP.knee[0],STEP.knee[1],clamp01((v-STEP.run)/1200)),run))};
     }
@@ -118,7 +119,7 @@ const Flow = (() => {
       a.J[end] = {x:P.x+dx, y:P.y+dy}; a.J[tip] = {x:q.x+dx, y:q.y+dy}; return;
     }
     const J = a.J, [root,mid,l1,l2] = LIMB_CHAIN[end], R = J[root], way = /foot/.test(end) ? -1 : 1;
-    const p = ik2(R.x,R.y,to.x,to.y,l1,l2,way), q = ik2(R.x,R.y,to.x,to.y,l1,l2,-way), k = clamp01(.5+a.fx*.62);
+    const p = ik2(R.x,R.y,to.x,to.y,l1,l2,way), q = ik2(R.x,R.y,to.x,to.y,l1,l2,-way), k0 = clamp01(.5+a.fx*.62), k = end === 'footB' && a._goi ? lerp(k0,1-k0,a._goi) : k0;
     J[mid] = {x:lerp(q.j.x,p.j.x,k), y:lerp(q.j.y,p.j.y,k)}; J[end] = p.e;
   }
 
@@ -131,7 +132,7 @@ const Flow = (() => {
   // Lưng cong theo độ cúi và theo đà, cổ đi tiếp hướng của lưng trên. Đầu nhỏ hơn và tách khỏi vai để đọc được dáng.
   const NECK = 32, HEAD = .84;
   function spine(a,before,lean,tilt,rot) {
-    const J = a.J, s = Math.sign(a.fx) || 1, stiff = 1-.65*(a._stiff || 0), c = clamp(lean*.62+(lean-before)*.8,-.85,.85)*stiff;   // người đứng thẳng thì lưng ít uốn
+    const J = a.J, s = Math.sign(a.fx) || 1, stiff = 1-.65*(a._stiff || 0), c = clamp(lean*.62+(lean-before)*.8,-.85,.85)*stiff*(1-(a._duoi || 0));   // người đứng thẳng thì lưng ít uốn
     a.softSpine = true; a.headK = HEAD; a.spine = c;
     const up = lean+c*.38, way = clamp(up*.8+tilt*.6+.1,up-.55,up+.55)+rot, len = NECK+DIM.headR*HEAD;
     J.head = {x:J.neck.x+Math.sin(way)*len*a.fx+Math.sin(rot)*len*(s-a.fx)*.5, y:J.neck.y-Math.cos(way)*len};
@@ -734,6 +735,60 @@ const Flow = (() => {
     }
   }
 
+  /* ---------- người sống (`flow.song`, DC-69) ----------
+     Dáng ở các mốc là đích, còn tay, lưng, đầu đuổi theo đích bằng lò xo: tới trễ, vượt qua rồi lắng lại, và bị thân kéo khi đổi tốc độ.
+     Lúc không ra đòn thì người nhún, thở, dồn trọng tâm qua lại, hai tay vẽ vòng nhỏ lệch nhịp nhau. Quanh điểm chạm của chính mình mọi thứ về đúng mốc.
+     song: true hoặc {a:1, b:.8} là độ mạnh từng người. */
+  const SONG = {lo:{hFx:[6.2,.62], hFy:[6.2,.62], hBx:[4.3,.5], hBy:[4.3,.5], lean:[5,.55], headTilt:[3.8,.45], pelvisH:[6.5,.7]},   // [tần số Hz, độ tắt]
+    nhun:1.75, tay:[15,12], phu:[26,20], hong:10, nguoi:.045, dau:.06, don:17, vai:27, lech:90};
+  /* Chuỗi lực của một đòn: gót đạp và hông nén → hông lao tới → vai quật → tay hay chân tới sau cùng. Mỗi dòng là [giây so với lúc chạm, lượng].
+     hong: hông lên xuống px, toi: hông đi trước px, vai: vặn vai (-1 kéo về, 1 đưa tới), tre: tay đánh còn bị giữ lại bao nhiêu px, l: thân ngả. */
+  const LUC = {
+    dam:{hong:[[-.3,0],[-.17,-24],[-.07,9],[0,0],[.1,-8],[.26,0]], toi:[[-.3,0],[-.18,-20],[-.07,20],[0,0],[.08,10],[.28,0]], vai:[[-.3,0],[-.15,-1.1],[-.085,-.9],[-.01,1.25],[.09,1.4],[.34,0]], tre:[[-.2,0],[-.1,46],[-.055,38],[-.015,0]], l:[[-.3,0],[-.16,-.1],[-.06,.07],[0,0],[.08,.06],[.26,0]]},
+    da:{hong:[[-.32,0],[-.19,-22],[-.08,5],[0,0],[.12,0]], toi:[[-.32,0],[-.2,-14],[-.08,12],[0,0],[.12,0]], vai:[[-.32,0],[-.18,1.1],[-.08,.7],[0,-1.25],[.12,-1.4],[.36,0]], tre:[[0,0]], l:[[-.32,0],[-.2,.08],[-.1,0]]},
+  };
+  function noi(L,n) {
+    if (n <= L[0][0] || n >= L.at(-1)[0]) return 0;
+    let i = 1; while (L[i][0] < n) i++;
+    const [t0,v0] = L[i-1], [t1,v1] = L[i], u = (n-t0)/(t1-t0); return v0+(v1-v0)*u*u*(3-2*u);
+  }
+  function chuoi(w,a,k) {
+    const o = {hong:0, toi:0, vai:0, l:0, F:0, B:0, vao:0}; if (a.yOff < -6) return o;
+    const D = a._don ||= [...w.sc.flow.contacts.filter(c => c.by === a.id).map(c => [c.t,c.part]),...(w.sc.flow.phep || []).filter(q => q.by === a.id && (q.loai === 'dan' || q.loai === 'ho' && q.kieu === 'vo')).map(q => [q.t0,q.part || 'handF'])];
+    for (const [t,part] of D) {
+      const n = w.t-t; if (n < -.34 || n > .38 || !part) continue;
+      const M = /^(foot|knee)/.test(part) ? LUC.da : LUC.dam, B = /B$/.test(part) ? -1 : 1, e = k*(D.some(q => q[0] > t && q[0]-t < .3) && n > 0 ? .5 : 1);
+      o.hong += noi(M.hong,n)*e; o.toi += noi(M.toi,n)*e; o.l += noi(M.l,n)*e; o.vai += noi(M.vai,n)*B*e; if (M === LUC.dam) o[B > 0 ? 'F' : 'B'] += noi(M.tre,n)*e;
+      if (n < .34) o.vao = Math.max(o.vao,clamp01(Math.min((n+.32)/.1,(.36-n)/.14)));
+    }
+    return o;
+  }
+  function song(w,a,K,rot) {
+    const c = w.sc.flow.song, k = c === true ? 1 : c?.[a.id] || 0; if (!k) { a.vai = null; return null; }
+    const t = w.t, S = a._song ||= {}, moi = S.t == null || t-S.t > .2 || t < S.t, dt = moi ? 0 : t-S.t, P = a.pose; S.t = t;
+    const gan = (q,vao,ra) => { const d = t-q.t, u = d < 0 ? clamp01(1+d/vao) : clamp01(1-(d-(q.hold || 0))/ra); return u*u*(3-2*u); };
+    const C = w.sc.flow.contacts, dung = Math.max(0,...C.filter(q => q.by === a.id).map(q => gan(q,.09,.07))), dinh = Math.max(0,...C.filter(q => q.by !== a.id).map(q => gan(q,.05,.3)));
+    const nam = Math.max(0,...(w.sc.flow.grips || []).filter(q => q.by === a.id || q.to).map(q => clamp01(Math.min((t-q.t0)/.08+1,(q.t1-t)/.08+1))));
+    // thở và nhún: chỉ khi đứng trên đất, nhạt dần lúc đang ra đòn hay vừa dính đòn
+    S.dat = clamp01((S.dat ?? 1)+(a.yOff > -6 && P.pelvisH > 115 && Math.abs(rot) < .25 ? 1 : -1)*dt/.15);
+    const yen = k*S.dat*(1-dung)*(1-dinh), p = 2*Math.PI*SONG.nhun*t+(a.id === 'a' ? 0 : 1.9), f = Math.sin, g = Math.cos;
+    const D = {hFx:P.hFx+yen*SONG.tay[0]*g(p*.5+.6), hFy:P.hFy+yen*SONG.tay[1]*f(p-.5), hBx:P.hBx+yen*SONG.phu[0]*f(p*.5-.9), hBy:P.hBy+yen*SONG.phu[1]*g(p*.82+.4),
+      lean:P.lean+yen*SONG.nguoi*f(p*.5), headTilt:P.headTilt+yen*SONG.dau*f(p*.5-1.1), pelvisH:P.pelvisH-yen*SONG.hong*(.5-.5*g(p))};
+    const L = chuoi(w,a,k*(1-dinh)); a.x += yen*SONG.don*f(p*.5+.3)*(1-L.vao)+L.toi*a.fTarget;
+    D.pelvisH += L.hong; D.lean += L.l; D.hFx -= L.F; D.hBx -= L.B;
+    const V = clamp((P.hFx-P.hBx)/220,-1,1)*.5; S.vai = moi ? V : S.vai+((lerp(V+yen*.25*f(p*.5-.4),L.vai,L.vao))-S.vai)*.42; a.vai = S.vai*SONG.vai;   // vai: px mỗi bên
+    const X = K.x ? at(K,'x',t) : 0, vx = moi ? 0 : (X-S.X)/dt, ax = moi ? 0 : clamp((vx-S.vx)/dt,-9000,9000); S.X = X; S.vx = vx; S.ax = (S.ax || 0)*.6+ax*.4;
+    for (const m in SONG.lo) {
+      const [hz,tat] = SONG.lo[m], o = 2*Math.PI*hz, q = S[m] ||= {x:D[m], v:0}, la = m === 'lean' || m === 'headTilt', tay = m[0] === 'h' && !la;
+      if (moi) { q.x = D[m]; q.v = 0; }
+      else for (let i = 0; i < 2; i++) { q.v += (o*o*(D[m]-q.x)-2*tat*o*q.v-(m === 'hFx' || m === 'hBx' ? S.ax*a.fTarget*.35*k : 0))*dt/2; q.x += q.v*dt/2; }
+      const tran = la ? .3 : m === 'pelvisH' ? 22 : SONG.lech, e = Math.max(dung,tay ? nam : 0);
+      const ra = D[m]+clamp(q.x-D[m],-tran,tran)*k*(1-e); if (e > .98) { q.x = D[m]; }
+      P[m] = ra; a.sp[m].x = ra;
+    }
+    return {lean:P.lean, head:P.headTilt};
+  }
+
   /* ---------- một bước ---------- */
   function step(w) {
     const T = w._flow ||= build(w), t = w.t;
@@ -744,12 +799,12 @@ const Flow = (() => {
       const get = k => at(K,k,t), x0 = a.x;
       a.x = get('x'); a.yOff = -Math.max(0,get('y')); a.fx = get('f'); a.fTarget = Math.sign(a.fx) || 1;
       if (Math.abs(a.fx) < .08) a.fx = .08*(Math.sign(a.fx) || 1);
-      a.dep = get('z'); a._q = get('q'); a._v = get('v'); a._len = w.sc.flow.blade?.[a.id] || 0; a._vet = w.sc.flow.vet?.[a.id]; a._bong = (w.sc.flow.bongcon || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); a._mo = typeof w.sc.flow.vetmo === 'object' ? w.sc.flow.vetmo?.[a.id] : w.sc.flow.vetmo;      // vetmo: một số, hoặc riêng từng người {a:.75,b:.45}
+      a.dep = get('z'); { const n = clamp01(get('nhin')), o = w.actors.find(q => q !== a), d = Math.sign((o?.x ?? a.x+1)-a.x) || 1; a.nhin = n > .01 && o?.J ? {k:n, d, to:o.J.head, gay:n > .5 && Math.abs(a.fx) < .85 && (a.fx-at(K,'f',t-DT))*d < -.01} : null; a._goi = clamp01(get('goi')); } a._duoi = clamp01(get('duoi')); a._q = get('q'); a._v = get('v'); a._len = w.sc.flow.blade?.[a.id] || 0; a._vet = w.sc.flow.vet?.[a.id]; a._bong = (w.sc.flow.bongcon || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); a._mo = typeof w.sc.flow.vetmo === 'object' ? w.sc.flow.vetmo?.[a.id] : w.sc.flow.vetmo;      // vetmo: một số, hoặc riêng từng người {a:.75,b:.45}
       let lean = get('l'), hFx = get('hF0'), hBx = get('hB0'), head = get('hd');
       a._jolt = (a._jolt || []).filter(j => t-j.t < .4);
       for (const j of a._jolt) {
         const n = t-j.t, e = j.k*Math.min(1,n/.034)*Math.exp(-n/.09)*Math.cos(n*16)*j.dir*a.fTarget;
-        lean += e*.2; head += e*.26; hFx += e*24; hBx += e*30;
+        lean += e*.2; head += e*.26; hFx += e*24; hBx += e*30; if (j.lui) a.x += j.lui*Math.min(1,n/.034)*Math.exp(-n/.16);
       }
       if (w.sc.flow.rides) ride(w,a,get('H'));
       const r = get('r'), rot = Math.atan2(Math.sin(r),Math.cos(r)); a.pose = {rot};
@@ -782,6 +837,7 @@ const Flow = (() => {
         for (const [k,v] of [['pelvisH',a.pose.pelvisH*(1-LAND.dip*e)-a.pose.pelvisH],['lean',.12*e-s*.6*c.k],['headTilt',-s*.4*c.k],['hFx',-s*45*c.k],['hBx',-s*55*c.k]]) { a.pose[k] += v; a.sp[k].x = a.pose[k]; }
         lean += .12*e-s*.6*c.k;
       }
+      const bd = a.pose.lean, sg = song(w,a,K,rot); if (sg) { lean += sg.lean-bd; head = sg.head; a._fixed = (a._fixed || 0)+(sg.lean-bd)*.6; }
       a.sepX = 0; a.solve(false); a.vx = a.x-x0;
       if (w.sc.flow.dual?.includes(a.id)) {
         const s = Math.sign(a.fx) || 1, n = a.pose.rot*s, x = Math.cos(a._v)*a.fx, y = Math.sin(a._v); a.J.vDir = {x:x*Math.cos(n)-y*Math.sin(n), y:x*Math.sin(n)+y*Math.cos(n)};

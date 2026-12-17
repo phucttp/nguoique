@@ -529,7 +529,7 @@ class Actor {
     const lB = ik2(pel.x, pel.y, tFB.x, tFB.y, DIM.thigh, DIM.shin, s * (o ? o[3] : -1));
 
     // vai xoay theo đòn: tay nào duỗi ra thì vai bên đó đưa tới (cảm giác vặn người như video)
-    const twist = clamp((P.hFx - P.hBx) / 220, -1, 1) * 12;
+    const twist = this.vai ?? clamp((P.hFx - P.hBx) / 220, -1, 1) * 12;   // vai: phim `flow.song` tự tính nhịp vặn vai (px)
     let shF = { x: sh.x + twist * f, y: sh.y - Math.abs(twist) * 0.3 };
     let shB = { x: sh.x - twist * f, y: sh.y + Math.abs(twist) * 0.3 };
     let tHF = { x: sh.x + P.hFx * f, y: sh.y + P.hFy };
@@ -712,7 +712,13 @@ function drawShadow(a, J) {
 /* biểu cảm: trục mặt bám theo đầu (kể cả khi lộn/nằm) */
 function drawFace(a, J) {
   const ux0 = J.head.x - J.neck.x, uy0 = J.head.y - J.neck.y, L = Math.hypot(ux0, uy0) || 1;
-  const U = { x: ux0 / L, y: uy0 / L }, F = { x: -U.y, y: U.x }, f = a.fx * (a.ink?.glance ?? 1), af = Math.abs(f);
+  const N = a.nhin; if (N?.gay) return;                            // đang quay lưng đi: chỉ thấy gáy
+  let U = { x: ux0 / L, y: uy0 / L }, f = a.fx * (a.ink?.glance ?? 1);
+  if (N) {                                                          // mắt khóa vào đối thủ: trục mặt theo đường nhìn, không ngửa theo thân
+    const g = clamp(Math.atan2(N.to.y - J.head.y, Math.abs(N.to.x - J.head.x) || 1), -.3, .3), V = { x: Math.sin(g) * N.d, y: -Math.cos(g) };
+    const x = lerp(U.x, V.x, N.k), y = lerp(U.y, V.y, N.k), l = Math.hypot(x, y) || 1; U = { x: x / l, y: y / l }; f = lerp(f, N.d, N.k);
+  }
+  const F = { x: -U.y, y: U.x }, af = Math.abs(f);
   const S = DIM.headR / 36;                                       // toạ độ mặt thiết kế cho đầu r=36, scale theo đầu thật
   const P = (fw, upv) => ({ x: J.head.x + F.x * fw * S * f + U.x * upv * S, y: J.head.y + F.y * fw * S * f + U.y * upv * S });
   const ang = Math.atan2(U.y, U.x) + Math.PI / 2;

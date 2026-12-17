@@ -242,6 +242,7 @@ const Orbit = (() => {
     for (const p of w.particles) if (p.type === 'crack') crack(V,p);
     M.forEach(o => shadow(V,o));
     if (w.sc.flow.sect) sectUnder(w,V);
+    if (w.sc.flow.phep) Phep.draw(w,V,true);
     if (V.e > .05) rush(w,V);
     const side = V.base && V.e < .12, F = w.actors.map((a,i) => flat(V,a,Js[i]));
     ctx.save(); ctx.globalAlpha = 1-V.e;
@@ -251,12 +252,12 @@ const Orbit = (() => {
     if (w._am && amDraw(w,V,F)) return;
     const DM = danhMuc(w), mo = id => Math.min(1-(w.byId[id]?._an || 0),DM.q && DM.q.by !== id ? 1-.55*DM.e : 1);   // đang vận kình thì đối thủ mờ đi; `_an`: người đang biến mất
     if (w.flowLost && DM.e < .5) lost(w,V);
-    if (side) { F.forEach(o => { const rung = w.freeze > 0 && w._nan === o.a.id ? (w.freeze%2 ? 3 : -3) : 0; ctx.save(); const al = mo(o.a.id); if (al < .04) { ctx.restore(); return; } if (al < .98) ctx.filter = `opacity(${al})`; ctx.translate(rung,0); drawActor(o.a,o.J); ctx.restore(); }); blades(w,V); bits(w,V); if (AutoCam.on(w)) AutoCam.front(w,V); return; }
+    if (side) { F.forEach(o => { const rung = w.freeze > 0 && w._nan === o.a.id ? (w.freeze%2 ? 3 : -3) : 0; ctx.save(); const al = mo(o.a.id); if (al < .04) { ctx.restore(); return; } if (al < .98) ctx.filter = `opacity(${al})`; ctx.translate(rung,0); drawActor(o.a,o.J); ctx.restore(); }); blades(w,V); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false); if (AutoCam.on(w)) AutoCam.front(w,V); return; }
     for (const a of w.actors) trail(V,a);
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     for (const o of M) for (const q of o.L = parts(V,o)) q.a = o.a;
     for (const q of M.flatMap(o => o.L).sort((x,y) => x.d-y.d)) { ctx.shadowColor = q.a.color; ctx.shadowBlur = 14; q.fn(); }
-    ctx.restore(); blades(w,V); bits(w,V);
+    ctx.restore(); blades(w,V); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false);
   }
   return {view, draw};
 })();

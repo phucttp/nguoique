@@ -8,7 +8,7 @@ import copy,json,math,os,hashlib
 from thu_vien import chieu,tai
 N=6.283185;D=dict;TAM_CON=300
 GIO=('t','t0','t1','draw','hit')
-LOP=('contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon','danh','gac','nung','an')
+LOP=('contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon','danh','gac','nung','an','phep')
 HOI=1500.           # px mỗi giây khi lướt nối hai chiêu
 def lat(c):
     """Lật trái phải một chiêu."""
@@ -190,7 +190,7 @@ class TranDau:
         for q in c.get('contacts',[]):                                # côn đánh trúng gần cuối côn: thân hai người cách gấp đôi lúc đao trúng (DC-27)
             if q['by']=='a' and not q.get('part') and q.get('s',0)>0 and not q.get('khoa'):q['s']=max(q['s'],TAM_CON)
         for q in c.get('contacts',[]):                                # đòn côn nặng trúng người thì phải thấy nặng
-            if q['by']=='a' and q['to'] not in('weapon','cross') and q.get('power')=='heavy':q['nang']=True;q['freeze']=8
+            if q['by']=='a' and q['to'] not in('weapon','cross') and q.get('power')=='heavy' and not q.get('tudo'):q['nang']=True;q['freeze']=8
         lam_nang(c)
         for q in c.get('linh',[]):                                    # linh thú hiện ngay sau lúc trúng để không che điểm chạm
             T=next((p['t'] for p in c.get('contacts',[]) if p.get('nang') and q['t0']-.1<=p['t']<=q['t0']+.75 and q['by']=='a' and q['kieu']=='lao'),None)

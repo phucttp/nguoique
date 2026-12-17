@@ -63,6 +63,14 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - Người còn trên không thì phải rơi xong mới nối chiêu sau (DC-31, DC-56).
 - Ám khí phải đủ cự ly, rút, vung, bay. Đao bị đỡ thì tắt trước thân người đỡ, không dội ra như thể người đó bắn (DC-60).
 
+- **Tay chính tay phụ phải phối hợp (người dùng chốt 17/12/2026):** cú đấm nào cũng có tay kia đánh kèm, liền trước 0,2 giây hoặc cùng lúc, cho cả hai nhân vật; chân sau cũng phải có đòn. Dùng `lien_tay` (`films/soan/tay.py`) và `da_sau` (`da.py`). Chữa tay thừa bằng cách thêm đòn, không cắt động tác đang có.
+- **Phi cước đủ 5 pha (người dùng chốt 17/12/2026):** nhún xa rồi lao chéo, cuộn với gối phụ cao và gót chân đá sát mông, bung thành đường chéo thân ngả 45 độ, nảy lùi duỗi chân phụ tìm đất, đáp một chân rồi nhún. Từ lúc rời đất tới lúc chạm không quá 0,17 giây; trên không cấm dựng lưng và cấm hai chân chập. Dùng `phi_cuoc` (`films/soan/cuoc.py`), chỉ bật `xoay` khi chiêu cần.
+- **Cú xoay phải kịp nhìn (người dùng xin 17/12/2026):** đoạn xoay người chậm hơn 30 đến 45%, khúc bung chân vẫn nhanh. Bảng `XOAY` và hàm `cham_xoay` trong `films/soan/la_han_quyen.py` giãn cả hai người, tiếng và hiệu ứng cùng lúc; muốn nhanh chậm thì chỉnh số cuối mỗi dòng. Phi cước có xoay được bay lâu hơn 0,17 giây.
+- **Đòn tay không (người dùng chốt 17/12/2026):** lực đi từ chân qua hông, qua vai rồi mới tới tay, cả người cùng ra đòn. Gần, vừa, xa phải khác thế chân và thế người. Tay không đánh phải có đường đi riêng. Đá thì vươn hết người, thân ngả ngược, chân trụ thẳng; thích đá cao và đá xoay 180 độ.
+- Ảnh mẫu chỉ cho dáng ở điểm dừng. Dựng xong phải qua `uyen()` và bật `flow.song`, rồi đo bằng `do_song.py` (tay sau đứng yên dưới 10%).
+- Người bị đánh không đứng chờ: loạng choạng, gượng dậy, xông lại hoặc che tay.
+- Nhờ Gemini chấm chuyển động thì đưa hai bản cho so mù, tắt hiệu ứng, khung cách 0,05 giây. Điểm tuyệt đối từng bản rất nhiễu.
+
 **Máy quay, hình, nhạc**
 
 - Máy bám theo hai người nên di chuyển dài dễ bị giấu mất. Muốn thấy tiến lùi thì khoảng cách giữa hai người phải đổi, hoặc nền phải trôi rõ.
