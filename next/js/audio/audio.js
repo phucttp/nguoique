@@ -158,6 +158,21 @@ const SYNTH = {
     sNoise(ac, out, t, { f0: con ? 260 : 900, f1: con ? 1500 : 4200, q: 1.3, a: 0.07, peak: 0.6 * k, d: 0.07, seed: c.seed });
     sNoise(ac, out, t, { type: 'highpass', f0: con ? 2400 : 5200, q: 0.6, a: 0.08, peak: 0.16 * k, d: 0.05, seed: c.seed + 4 });
   },
+  // hổ gầm: khàn, rung nhanh, trầm dần
+  ho_gam(ac, out, t, c) {
+    const k = c.k, X = crunch(ac, out, 5);
+    sTone(ac, X, t, { type: 'sawtooth', f0: 118, f1: 62, a: 0.07, peak: 0.16 * k, d: 0.75 });
+    for (let i = 0; i < 18; i++) sNoise(ac, out, t + i * 0.036, { type: 'bandpass', f0: 620 - i * 16, q: 1.1, a: 0.006, peak: 0.34 * k * Math.sin(Math.PI * (i + 2) / 21), d: 0.04, seed: c.seed + i });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 420, f1: 160, a: 0.08, peak: 0.4 * k, d: 0.7, seed: c.seed });
+  },
+  // rồng gầm: dâng lên rồi đổ xuống, có tiếng rít trên cao và hơi lửa
+  rong_gam(ac, out, t, c) {
+    const k = c.k, X = crunch(ac, out, 5);
+    sTone(ac, X, t, { type: 'sawtooth', f0: 70, f1: 132, a: 0.14, peak: 0.13 * k, d: 0.34 }); sTone(ac, X, t + 0.26, { type: 'sawtooth', f0: 132, f1: 50, a: 0.06, peak: 0.16 * k, d: 0.85 });
+    sTone(ac, out, t + 0.06, { type: 'triangle', f0: 340, f1: 720, a: 0.16, peak: 0.07 * k, d: 0.5 }); sTone(ac, out, t + 0.3, { type: 'triangle', f0: 720, f1: 260, a: 0.05, peak: 0.07 * k, d: 0.6 });
+    for (let i = 0; i < 20; i++) sNoise(ac, out, t + i * 0.047, { type: 'bandpass', f0: 420 + 380 * Math.sin(Math.PI * i / 20), q: 0.9, a: 0.008, peak: 0.26 * k * Math.sin(Math.PI * (i + 2) / 23), d: 0.05, seed: c.seed + i });
+    sNoise(ac, out, t, { type: 'lowpass', f0: 300, f1: 1300, a: 0.3, peak: 0.3 * k, d: 0.7, seed: c.seed + 3 });
+  },
   // lớp trầm đúng khung chạm của đòn nặng
   sub(ac, out, t, c) {
     sTone(ac, out, t, { f0: 74, f1: 34, a: 0.002, peak: 0.95 * c.k, d: 0.36, glide: 0.2 });

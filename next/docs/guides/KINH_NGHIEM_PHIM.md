@@ -66,6 +66,8 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - **Tay chính tay phụ phải phối hợp (người dùng chốt 17/12/2026):** cú đấm nào cũng có tay kia đánh kèm, liền trước 0,2 giây hoặc cùng lúc, cho cả hai nhân vật; chân sau cũng phải có đòn. Dùng `lien_tay` (`films/soan/tay.py`) và `da_sau` (`da.py`). Chữa tay thừa bằng cách thêm đòn, không cắt động tác đang có.
 - **Phi cước đủ 5 pha (người dùng chốt 17/12/2026):** nhún xa rồi lao chéo, cuộn với gối phụ cao và gót chân đá sát mông, bung thành đường chéo thân ngả 45 độ, nảy lùi duỗi chân phụ tìm đất, đáp một chân rồi nhún. Từ lúc rời đất tới lúc chạm không quá 0,17 giây; trên không cấm dựng lưng và cấm hai chân chập. Dùng `phi_cuoc` (`films/soan/cuoc.py`), chỉ bật `xoay` khi chiêu cần.
 - **Cú xoay phải kịp nhìn (người dùng xin 17/12/2026):** đoạn xoay người chậm hơn 30 đến 45%, khúc bung chân vẫn nhanh. Bảng `XOAY` và hàm `cham_xoay` trong `films/soan/la_han_quyen.py` giãn cả hai người, tiếng và hiệu ứng cùng lúc; muốn nhanh chậm thì chỉnh số cuối mỗi dòng. Phi cước có xoay được bay lâu hơn 0,17 giây.
+- **Chưởng phải duỗi và phải ghim:** hông cách hông 270 đến 320 px, nhắm ngực (`neck`, `low` 44 đến 92), đòn kết có `ghim` ít nhất 0,26 giây. Lúc người ra chiêu vận công, người kia phải có việc: lảo đảo, gượng dậy, xông lại. `gian` trong chiêu rút ngắn khúc vận.
+- **Nhờ Gemini chấm dải khung tắt hiệu ứng:** đòn đánh xa sẽ bị chấm oan là đá hụt, vì không thấy khí. Luôn mở khung ra đối chiếu trước khi sửa theo.
 - **Đòn tay không (người dùng chốt 17/12/2026):** lực đi từ chân qua hông, qua vai rồi mới tới tay, cả người cùng ra đòn. Gần, vừa, xa phải khác thế chân và thế người. Tay không đánh phải có đường đi riêng. Đá thì vươn hết người, thân ngả ngược, chân trụ thẳng; thích đá cao và đá xoay 180 độ.
 - Ảnh mẫu chỉ cho dáng ở điểm dừng. Dựng xong phải qua `uyen()` và bật `flow.song`, rồi đo bằng `do_song.py` (tay sau đứng yên dưới 10%).
 - Người bị đánh không đứng chờ: loạng choạng, gượng dậy, xông lại hoặc che tay.
@@ -121,3 +123,15 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - Cú đâm 49 giây Đỏ nảy gần như tại chỗ thay vì văng ngang.
 - Lúc rút phi đao (15 giây) khung quá rộng nên khó thấy tay.
 - Xanh sau khi lật thế không còn dấu vết đau hay trúng độc.
+
+## Ghép các bộ chiêu tay không thành một trận (tập 2, 17/12/2026)
+
+- `la_han_quyen.phim(..., nhip=[...])` nối các đoạn thành trận liền, phim mở ngay giữa đòn. Mẫu: `films/soan/tap_2.py`.
+- Người bên phải ra đòn thì bọc `P_()`, Đỏ đứng bên trái thì bọc `doi_vai()`. Trái phải giữa hai đoạn máy tự lật.
+- Muốn hiệu ứng có ngay khung đầu thì cho `t0` âm (rồng mở màn dùng -0,2).
+- Người đang chờ phải có việc: lùi lấy thế, nạp đòn, hoặc lao vào đúng lúc ăn đòn. Đây là lỗi Gemini chê nhiều nhất.
+- Hổ và rồng đụng nhau giữa khung: đặt `giua=True` cho `ho`, `rong`, `no`.
+- Trước khi đưa người dùng xem, soi khung 9:16 đầy đủ cạnh phim đã duyệt. Khung cắt quanh người không cho thấy lỗi góc máy và cỡ người (DC-82).
+- Hai nhịp liền nhau phải khác cự ly hoặc độ cao. Nối nhiều đòn cùng tầm tay thì đòn đúng vẫn chán.
+- Người thắng nhịp không đứng nhìn đối thủ bò dậy: cho đuổi theo ngay, hoặc rút quãng đó bằng `gian=[(từ, tới, số lần)]` trong chiêu.
+- Hai cú hất ngã liền nhau thì chen một nhịp trả đòn ở giữa.

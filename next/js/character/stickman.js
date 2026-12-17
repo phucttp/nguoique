@@ -789,6 +789,14 @@ function gripFists(a, EF, HF, EB, HB, s, thick) {
   }
   ctx.restore();
 }
+// Chưởng mở của Cái Bang: tay duỗi thì cổ tay bẻ lên, lòng bàn tay dựng vuông góc cẳng tay; tay co thì bàn tay thuận theo cẳng tay.
+function banTay(S, E, H, col, thick) {
+  const L = Math.hypot(H.x-E.x,H.y-E.y) || 1, ux = (H.x-E.x)/L, uy = (H.y-E.y)/L, k = clamp01((Math.hypot(H.x-S.x,H.y-S.y)-70)/80);
+  let nx = uy, ny = -ux; if (ny > 0 || Math.abs(ny) < .2 && nx*ux < 0) { nx = -nx; ny = -ny; }
+  const vx = ux*(1-k*.9)+nx*(.35+.65*k), vy = uy*(1-k*.9)+ny*(.35+.65*k), m = Math.hypot(vx,vy) || 1, x = vx/m, y = vy/m, w = 13*thick;
+  poly([{x:H.x-x*9*k, y:H.y-y*9*k},{x:H.x+x*27, y:H.y+y*27}], w, col);
+  poly([{x:H.x+x*4, y:H.y+y*4},{x:H.x+x*13+ux*13, y:H.y+y*13+uy*13}], w*.62, col);
+}
 function drawActor(a, J) {
   const col = a.color, dark = a.darkCss;
   const thick = a.thick || 1, joint0 = a.ink ? inkLimb : a.crisp ? crispLimb : limb;
@@ -807,6 +815,7 @@ function drawActor(a, J) {
   if (a.weapon === 'chakram') { drawFireChakram(J.c2, a, 0.5); ctx.shadowColor = col; ctx.shadowBlur = 12; }
   if (J.vDir && !(a._cross > .4)) { drawOffhand(a, J); ctx.shadowColor = col; ctx.shadowBlur = 12; }   // đao tay sau nằm dưới thân, lúc bắt chéo thì đưa ra trước
   joint(J.shoulderB || J.shoulder, J.elbowB, J.handB, 18, dark);
+  if (a.banTay) banTay(J.shoulderB || J.shoulder, J.elbowB, J.handB, dark, thick);
   // thân + đầu
   ctx.shadowBlur = glow;
   {                                                                  // thân cong: điểm giữa lệch về phía lưng theo độ cong
@@ -830,6 +839,7 @@ function drawActor(a, J) {
   else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) { if (!vat) drawWeaponV2(a, J); }   // vũ khí v2
   ctx.shadowColor = col; ctx.shadowBlur = glow;
   joint(J.shoulderF || J.shoulder, J.elbowF, J.handF, 19, col);
+  if (a.banTay) banTay(J.shoulderF || J.shoulder, J.elbowF, J.handF, col, thick);
   if (a._grip && !vat && (a._free || 0) < .5) gripFists(a,J.elbowF,J.handF,J.elbowB,J.handB,1,thick);
   if (J.vDir) for (const [E, H, c, lost] of [[J.elbowB, J.handB, dark, a._lost?.B], [J.elbowF, J.handF, col, a._lost?.F]]) if (!lost) {   // song đao: nắm tay đè lên chuôi, có viền tối, để thấy dao nằm trong tay
     ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(6,10,20,.6)'; ctx.beginPath(); ctx.arc(H.x, H.y, 16.5, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(H.x, H.y, 13, 0, TAU); ctx.fill();

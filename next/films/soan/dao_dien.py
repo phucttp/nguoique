@@ -18,7 +18,7 @@ def lat(c):
             if 'f' in q:q['f']=-q['f']
     for m in LOP:
         for q in c.get(m,[]):
-            if 'ang' in q and m!='linh':q['ang']=round(math.pi-q['ang'],3)
+            if 'ang' in q and m!='linh' and q.get('loai')!='rong':q['ang']=round(math.pi-q['ang'],3)
             for p in ('x','x0','x1'):
                 if p in q and m in('plants','waves','mist','lose'):q[p]=-q[p]
     return c

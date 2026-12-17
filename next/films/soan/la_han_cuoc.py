@@ -141,6 +141,7 @@ def lien_khong():
      vut((.4,1.1),(1.12,1.1),(T-.07,1.4))+[c(.31,'a',sfx='jump',dust=1.1),c(.77,'a',land=.6),c(1.03,'a',sfx='jump',dust=.8),c(1.49,'a',land=.8),c(T-.17,'a',sfx='jump',dust=1.4),cham(T),roi(T+.17,2),c(T+.29,'a',land=.9)],
      phep=[P('tran','a',.02,.3,k=.9)]+don(.48,'footF','neck')+don(1.2,'footB','neck',.95)+ho(1.66,T,'footF',ang=.7)+thu(T+.8,T+1.5))
 BO=[quet_dia,xoay_than,phi_thien,nhao_lon,pha_the,luan_chuyen,tam_tang,song_phi,phong_bao,hoi_ma,lien_khong]
+BO=[Q.rut(f,*q) for f,q in zip(BO,((1.6,2.15,.45),(1.58,2.08,.45),(1.15,1.6,.5),(1.8,2.26,.45),(1.55,2.35,.45),(1.75,2.32,.45),(1.2,2.04,.4),(1.45,1.95,.5),(1.42,1.76,.75),(1.48,1.85,.5),(1.62,2.32,.45)))]      # người dùng xin rút khoảng chờ 17/12/2026
 Q.XA['lc_pha_the']=2.6
 if __name__=='__main__':
     if sys.argv[1]=='--soat':sys.exit('bộ chiêu, không có kịch bản trận để soát')

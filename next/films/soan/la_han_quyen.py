@@ -163,10 +163,11 @@ XOAY=[('da_y',-.44,-.085,1.45),('da_xoay',-.44,-.085,1.45),('dc_phiFx',-.41,-.1,
 def cham_xoay(m):
     """Giãn thời gian của cả chiêu ở các đoạn xoay: mốc hai người, điểm chạm, tiếng và hiệu ứng cùng giãn nên vẫn khớp nhau."""
     K=[]
-    for q in m['a']:
+    for L,q in [(m[n],q) for n in 'ab' for q in m[n]]:
         for ten,d0,d1,k in XOAY:
             if q.get('dang')==ten+'0':
-                t=q['t'];dau=min(p['t'] for p in m['a'] if t+d0-.01<=p['t']<=t and str(p.get('dang','')).startswith(ten));K.append((dau,t+d1,k-1))
+                t=q['t'];dau=min(p['t'] for p in L if t+d0-.01<=p['t']<=t and str(p.get('dang','')).startswith(ten));K.append((dau,t+d1,k-1))
+    K+=[(a,b,k-1) for a,b,k in m.pop('gian',[])]                                          # chiêu tự khai đoạn giãn hay rút: (từ, tới, số lần)
     W=lambda t:round(t+sum(g*max(0,min(t,b)-a) for a,b,g in K),4)
     for n in ('a','b','contacts','cues'):
         for q in m[n]:q['t']=W(q['t'])
@@ -174,12 +175,26 @@ def cham_xoay(m):
         if 'den' in q:q['den']=round(W(q['t0']+q['den'])-W(q['t0']),4)
         q['t0'],q['t1']=W(q['t0']),W(q['t1'])
     return m
-def phim(ds,xa=430,chinh=None):
+def rut(f,a,b,k=.66):
+    """Rút ngắn khúc vận công từ giây a tới b của chiêu để người kia khỏi đứng đợi."""
+    def g(): return {**f(),'gian':[(a,b,k)]}
+    g.__name__,g.__doc__=f.__name__,f.__doc__;return g
+def phim(ds,xa=430,chinh=None,phai='thieulam',mau=('#459dff','#ff4368'),nhip=None,xa_may=None,khung=None):
+    """nhip: ghi thì đây là một trận liền, mỗi chiêu một dict(ma,luc,the,hoi); hai chiêu nối sát nhau. phai có thể là dict(a=...,b=...). khung: đổi số của máy quay, ví dụ dict(side=820,max=1.1) cho người nhỏ lại."""
     from dao_dien import TranDau,ap_chinh,ban_engine
     T=TranDau(xa=xa,a=dict(DQ['cung'],w=0),b=dict(DQ['thu'],w=0,v=0))
-    for f in ds:T.nhip('LHQ',cham_xoay(f()),4,1,(f.__doc__ or '').strip(),cho=.5)
-    T.cham_chuan(9)
-    F=T.flow(gon=True,lien=True,thuong=True,ruc=True,lua=.5,sect=dict(a='thieulam'),tall=D(steady=True,side=540,min=.6,max=1.7,cao=470,khit=True),softSpine=True,feel=True,dem=True,song=D(a=1,b=1),footSpeed=140,tan=20,bulk=D(a=1.5,b=1.5),auto=D(lead=45))
+    for i,f in enumerate(ds if nhip else ()):
+        m=cham_xoay(f());g=dict(nhip[i])
+        if not i:                                         # khung đầu phim đã ở giữa đòn, không có thế chờ
+            for n in 'ab':                                # mốc hB ghi sớm có thể rơi trước giờ 0: gộp vào mốc đầu
+                som=[q for q in m[n] if 'x' not in q and q['t']<=0];m[n]=[q for q in m[n] if q not in som]
+                for q in som:m[n][0].update({k:v for k,v in q.items() if k!='t'})
+                getattr(T,n)[0].update({k:v for k,v in m[n][0].items() if k not in('t','x')})
+            T.b[0]['x']=m['b'][0]['x']-m['a'][0]['x']
+        T.nhip(g.pop('ma'),m,g.pop('luc'),g.pop('the'),(f.__doc__ or '').strip(),cho=.03,phan=.5,**g)
+    for f in () if nhip else ds:T.nhip('LHQ',cham_xoay(f()),4,1,(f.__doc__ or '').strip(),cho=.5)
+    T.cham_chuan(3 if nhip else 9)
+    F=T.flow(gon=True,lien=True,thuong=True,ruc=True,lua=.5,sect=phai if isinstance(phai,dict) else dict(a=phai),tall=D(**{**D(steady=True,side=540,min=.6,max=1.7,cao=470,khit=True),**(khung or {})}),softSpine=True,feel=True,dem=True,song=D(a=1,b=1),footSpeed=140,tan=20,bulk=D(a=1.5,b=1.5),auto=D(lead=45))
     for q in F['phep']:                                   # vành nổ đi cùng hướng với sóng kình của cùng một đòn
         if q['loai']=='no' and 'ang' not in q:
             g=next((v['ang'] for v in F['phep'] if v['loai']=='song' and v['by']==q['by'] and 0<=v['t0']-q['t0']<.09 and 'ang' in v),None)
@@ -191,7 +206,7 @@ def phim(ds,xa=430,chinh=None):
     F.setdefault('contacts',[]);F.setdefault('cues',[])
     goc={n:[dict(q) for q in F[n]] for n in 'ab'}
     for n in 'ab':
-        F[n]=uyen(F[n],F['contacts'],n,[(g['t0'],g['t1']) for g in F.get('grips',[])],[(q['t1']-(.133 if q.get('part')=='handB' else .083) if q['loai']=='dan' and q.get('n',1)<2 else q['t0']+q['den']-.1 if 'den' in q else q['t0'],q.get('part','handF')) for q in F['phep'] if q['by']==n and (q['loai']=='dan' or q['loai']=='ho' and q.get('kieu')=='vo' and not any(abs(c['t']-q['t0'])<.25 for c in F['contacts']))],goc['b' if n=='a' else 'a'])
+        F[n]=uyen(F[n],F['contacts'],n,[(g['t0'],g['t1']) for g in F.get('grips',[])],[(q['t1']-(.133 if q.get('part')=='handB' else .083) if q['loai']=='dan' and q.get('n',1)<2 else q['t0']+q['den']-.1 if 'den' in q else q['t0'],q.get('part','handF')) for q in F['phep'] if q['by']==n and (q['loai']=='dan' or q['loai'] in('ho','rong') and q.get('kieu')=='vo' and not any(abs(c['t']-q['t0'])<.25 for c in F['contacts']))],goc['b' if n=='a' else 'a'])
         for q in F[n]:q['w']=0;q.pop('dang',None)
     for q in F['contacts']:q['t']=round(round(q['t']*60)/60,4)
     for q in F['phep']:
@@ -200,6 +215,7 @@ def phim(ds,xa=430,chinh=None):
     F['lens']=T.may_quay(can=.18)
     # chiêu đánh xa: hai người cách hơn hai thân, máy bớt lùi để người không bé tí trên điện thoại
     F['tall']['wide']=[]
+    XA=globals()['XA'] if xa_may is None else xa_may
     for b in T.so:
         if b['ten'] not in XA:continue
         F['tall']['wide'].append(D(t0=round(b['t0'],3),t1=round(b['t0']+XA[b['ten']],3),add=-190))
@@ -207,7 +223,7 @@ def phim(ds,xa=430,chinh=None):
             if b['t0']-.01<=q['t']<=b['t1']:q['zoom']=round(min(1.02,q['zoom']*1.45),3);q['yaw']=round(min(q['yaw'],.36),3)
     print([(q['ten'],q['t0'],q['t1']) for q in T.so])
     return D(ban=ban_engine(),title='',titleFor=0,duration=round(T.t+.6,3),fps=60,soft=True,scene='bamboo',landscape='court',combat='v2',pace='duel',physics='cinematic',open=True,
-     so=[D(khoa=q['khoa'],t0=q['t0'],t1=q['t1'],h=q['h']) for q in T.so],actors=[D(id='a',weapon='quyen',color='#459dff',x=0,y=1400,style='brawler'),D(id='b',weapon='quyen',color='#ff4368',x=xa,y=1400,style='brawler')],events=[],flow=F,
+     so=[D(khoa=q['khoa'],t0=q['t0'],t1=q['t1'],h=q['h']) for q in T.so],actors=[D(id='a',weapon='quyen',color=mau[0],x=0,y=1400,style='brawler'),D(id='b',weapon='quyen',color=mau[1],x=xa,y=1400,style='brawler')],events=[],flow=F,
      music=D(bpm=132,kieu='co',vol=.8,gio=.13,acts=[D(t=0,lvl=3)]))
 if __name__=='__main__':
     if sys.argv[1]=='--soat':sys.exit('bộ chiêu, không có kịch bản trận để soát')          # phe_binh.py gọi kiểu này

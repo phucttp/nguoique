@@ -7,10 +7,13 @@
 ## Đang làm: tập 2, tay không và hiệu ứng môn phái (17/12/2026)
 
 - Bộ La Hán Quyền của Thiếu Lâm: `films/la_han_quyen.json`, 10 thức (4, 5, 7, 8, 10 đến 15), khoảng 50 giây, chờ người dùng xem. Cú đấm nào cũng có tay chính và tay phụ phối hợp (DC-76). Đây là bộ chiêu để duyệt, chưa phải phim.
-- Bộ cước La Hán: `films/la_han_cuoc.json`, thức 11 đến 21 theo 11 ảnh mới, khoảng 55 giây, chờ người dùng xem. Nguồn `films/soan/la_han_cuoc.py`, kho cước `films/soan/cuoc.py`. Số 11 đến 15 trùng bộ quyền nhưng là chiêu khác, tên chiêu bắt đầu bằng `lc_`. Phi cước đã sửa theo DC-77.
+- Bộ cước La Hán: `films/la_han_cuoc.json`, thức 11 đến 21 theo 11 ảnh mới, khoảng 53 giây, chờ người dùng xem. Nguồn `films/soan/la_han_cuoc.py`, kho cước `films/soan/cuoc.py`. Số 11 đến 15 trùng bộ quyền nhưng là chiêu khác, tên chiêu bắt đầu bằng `lc_`. Phi cước đã sửa theo DC-77.
+- Giáng Long Chưởng của Cái Bang: `films/giang_long.json`, thức 1, 2, 3, 4, 6, khoảng 26 giây, chờ người dùng xem. Nguồn `films/soan/giang_long.py`, kho chưởng `films/soan/chuong.py`, rồng `js/render/phep_rong.js`. Đỏ là người ra chiêu, đứng vai 'a'. Thức 5, 7, 8, 9 đã có ảnh, chờ dựng. Thức 10 chờ ảnh. Gemini chấm 5,0 trên 10 (lần đầu 3,7).
+- **Tập 2, Thiếu Lâm đấu Cái Bang tay không:** `films/tap_2.json` là bản 2, 24,2 giây, 12 nhịp, 22 lần chạm, **chờ người dùng xem**. Bản 1 bị chê dở và góc quay dở, giữ ở `films/tap_2_v1.json` để so. Kịch bản, điểm Gemini và phần còn nợ nằm trong `films/soan/tap_2.md`. Chưa có nhạc, chưa xuất mp4.
+- Bộ cước La Hán đã rút khoảng chờ trước đòn kết (người dùng xin 17/12/2026): hàm `rut` trong `la_han_quyen.py`, bảng giây ở cuối `la_han_cuoc.py`.
 - Chạy qua quy trình: `python -X utf8 tools/film/lam_phim.py la_han_quyen`. Đã làm lại chuyển động (DC-69 đến DC-75).
 - Nguồn: `films/soan/la_han_quyen.py` (chiêu), `films/soan/dang_quyen.py` (dáng đo từ ảnh mẫu), `js/render/phep.js` (hiệu ứng). Thức 1, 2, 3, 6, 9 chưa có ảnh.
-- Kế tiếp: bộ Cái Bang khi có ảnh, rồi Codex viết kịch bản tập 2 khoảng 30 giây.
+- Kế tiếp: người dùng xem tập 2 bản 2. Ảnh Giáng Long thức 5 (bản mới), 7, 8, 9 đã có, chưa dựng chiêu. Thức 10 chưa vẽ được vì hết lượt tạo ảnh, đề bài ở `anh/CaiBang_TayKhong/DE_BAI_GIANG_LONG_CHUONG.md`.
 - Chưa commit.
 
 ## Đại Chiến 60 giây, đã xong và được duyệt

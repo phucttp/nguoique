@@ -9,8 +9,10 @@
      dan   khí bay từ tay chân tới đối thủ          {part, toi, hinh:'quyen'|'chuong'|'cuoc'|'nguyet'|'dauho', k, n}; t1 là lúc tới đích. Từ t0 khí tụ rung ở tay, 5 khung cuối mới phóng, càng bay càng nhanh
      anh   tàn ảnh xanh sau lưng                    {n, cach}
      ho    hổ thần: 'hien' đứng sau lưng, 'vo' lao tới đối thủ   {kieu, k}
+     rong  rồng lửa: 'hien' uốn mình sau lưng, 'vo' bay xuyên qua đối thủ theo hướng ang (0 ngang, âm là lên, dương là bổ xuống)   {kieu, ang, den: giây từ t0 tới lúc tới đích, part, k}
      rao   khiên ấn trước mặt                       {k}
      cot   cột kim quang                            {k}
+   ho và rong kiểu 'vo', no, song có giua:true thì đích là chỗ giữa hai người: hai linh thú lao vào nhau rồi tan tại đó.
    Hình tính thẳng từ giờ nên tua tới đâu cũng đúng. Riêng tàn ảnh và điểm nổ giữ trạng thái trong w._phep. */
 const Phep = (() => {
   const MAU = {thieulam:{v:'#ffb22e', s:'#fff1b8', d:'#c96a00'}, caibang:{v:'#ff6420', s:'#ffe2a6', d:'#a01c00'}};
@@ -125,8 +127,8 @@ const Phep = (() => {
   function anh(g,w,V,m,S,e) {
     const L = S.vet || [], n = L.length; g.lineCap = g.lineJoin = 'round';
     L.forEach((J,i) => {
-      const P = {}; for (const k in J) if (J[k] && typeof J[k].x === 'number') P[k] = V.at(J[k].x,V.g-J[k].y,20); const al = e*(.16+.4*(i+1)/n), c = `rgba(132,200,255,${al})`;
-      g.globalCompositeOperation = 'source-over'; g.save(); g.shadowColor = '#69b8ff'; g.shadowBlur = 18;
+      const P = {}; for (const k in J) if (J[k] && typeof J[k].x === 'number') P[k] = V.at(J[k].x,V.g-J[k].y,20); const al = e*(.16+.4*(i+1)/n), lua_ = w.sc.flow.sect?.[m.by] === 'caibang', c = lua_ ? `rgba(255,150,110,${al})` : `rgba(132,200,255,${al})`;
+      g.globalCompositeOperation = 'source-over'; g.save(); g.shadowColor = lua_ ? '#ff7a3a' : '#69b8ff'; g.shadowBlur = 18;
        crispLimb(P.pelvis,P.kneeB,P.footB,19,c); crispLimb(P.pelvis,P.kneeF,P.footF,19,c); crispLimb(P.pelvis,{x:(P.pelvis.x+P.neck.x)/2+1, y:(P.pelvis.y+P.neck.y)/2},P.neck,24,c);
       crispLimb(P.shoulderF || P.neck,P.elbowF,P.handF,17,c); crispLimb(P.shoulderB || P.neck,P.elbowB,P.handB,17,c); g.fillStyle = c; g.beginPath(); g.arc(P.head.x,P.head.y,DIM.headR,0,TAU); g.fill(); g.restore();
     });
@@ -136,12 +138,28 @@ const Phep = (() => {
     const a = w.byId[m.by], o = doi(w,m.by), C = mau(w,m.by), I = HINH.ho; if (!I?.complete || !I.naturalWidth) return;
     const vo = m.kieu === 'vo', d = S.d, k = m.k || 1, H = 400*k, W = H*I.width/I.height, v = ra(clamp01(u*1.6));
     const s = w.t-m.t0, den = (m.den ?? .15), bay = 6/60, pv = clamp01((s-(den-bay))/bay), q0 = pv*pv*(.35+.65*pv), ra2 = clamp01((s-den)/.2), duoi_ = vo ? Math.sin(Math.PI*Math.min(1,pv*.72))*(1-.75*ra2) : 0, nen = vo ? em(clamp01(s/Math.max(.02,den-bay)))*(1-clamp01(pv*4)) : 0;
-    if (vo) { S.x0 ??= a.x; S.x1 = pv < 1 ? o.x : (S.x1 ?? o.x); }
-    const x = vo ? lerp(S.x0-d*(90+50*nen),S.x1-d*110,q0)+d*170*ra(ra2) : a.x-d*lerp(90,20,v), h = vo ? 285-30*nen+Math.sin(Math.PI*pv)*70 : 300+26*v, p = V.at(x,h,150), c = p.s*(vo ? 1 : .8+.2*v);
+    if (vo) { S.x0 ??= a.x; S.x1 = m.giua ? (a.x+o.x)/2+d*30 : pv < 1 ? o.x : (S.x1 ?? o.x); }
+    const x = vo ? lerp(S.x0-d*(90+50*nen),S.x1-d*110,q0)+d*(m.giua ? 0 : 170)*ra(ra2) : a.x-d*lerp(90,20,v), h = vo ? 285-30*nen+Math.sin(Math.PI*pv)*70 : 300+26*v, p = V.at(x,h,150), c = p.s*(vo ? 1 : .8+.2*v);
     const n = 48; tam ||= document.createElement('canvas'); tam.width = Math.round(W+40); tam.height = Math.round(H+120); const q = tam.getContext('2d'); q.clearRect(0,0,tam.width,tam.height);
     for (let i = 0; i < n; i++) { const s = i/n, l = Math.sin(w.t*(vo ? 15 : 7)-s*4.2)*(vo ? 8 : 7)*k*(1.15-s)+(vo ? (s-.45)**2*H*.55*duoi_-nen*Math.sin(Math.PI*s)*H*.09 : 0); q.drawImage(I,s*I.width,0,I.width/n+1,I.height,20+s*W,60+l,W/n+1,H); }
     g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,H*.85*c,C.v,.3*e); if (vo) { for (let i = 0; i < 6; i++) lua(g,p.x-d*W*.16*c,p.y+(i-2.5)*H*.1*c,d,W*(.5+.7*duoi_)*c,20*k,C,w.t+i*3,.34*e); for (let i = 0; i < 7; i++) { const yy = p.y+(i-3)*H*.12*c, l = W*(.7+.22*(i%3))*c*duoi_, x1 = p.x-d*W*.2*c; g.globalAlpha = .8*duoi_*e; g.fillStyle = i%2 ? C.s : '#ffffff'; g.beginPath(); g.moveTo(x1,yy-3.5); g.lineTo(x1-d*l,yy); g.lineTo(x1,yy+3.5); g.fill(); } } g.restore();
     g.save(); g.translate(p.x,p.y); g.scale(d*c,c); g.rotate(vo ? lerp(-.24,.1,pv) : -.04); if (vo) g.scale(1+.55*duoi_-.1*nen,1-.25*duoi_); g.shadowColor = C.v; g.shadowBlur = 40; g.globalAlpha = (m.mo ?? (vo ? .94 : .8))*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .22*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
+  }
+  function rong(g,w,V,m,S,u,e) {                         // thân rồng bơi: mỗi dải dọc lệch theo sóng chạy từ đầu xuống đuôi, đuôi quẫy rộng hơn đầu
+    const a = w.byId[m.by], o = doi(w,m.by), C = mau(w,m.by), I = HINH.rong; if (!I?.complete || !I.naturalWidth) return;
+    const vo = m.kieu === 'vo', k = m.k || 1, d = S.d, W = 620*k, H = W*I.height/I.width, s = w.t-m.t0, den = m.den ?? .15, g0 = m.ang || 0, hx = Math.abs(Math.cos(g0))*d, hy = Math.sin(g0);
+    let x, y, q = 0, goc = 0, co = 1;
+    if (vo) {
+      const T = m.giua ? {x:(a.x+o.x)/2-d*30, y:a.ground-300} : o.J[m.part || 'neck'], pv = clamp01(s/den); q = pv*pv*(.35+.65*pv); if (pv < 1 || !S.T) S.T = {x:T.x, y:T.y}; S.A ||= {x:a.x-d*120, y:a.J.neck.y};
+      const ngang = Math.abs(g0) < .5, lui = ngang ? Math.hypot(S.T.x-S.A.x,S.T.y-S.A.y) : 520, qua = (m.giua ? 60 : 560)*ra(clamp01((s-den)/Math.max(.1,m.t1-m.t0-den))), v = s < den ? lerp(-lui,0,q) : qua;
+      x = S.T.x+hx*(v-W*.42); y = S.T.y+hy*(v-W*.42)+(ngang && s < den ? (S.A.y-S.T.y)*(1-q) : 0); goc = g0; co = lerp(.62,1.12,clamp01(pv*1.2))*(1+.12*clamp01((s-den)/.3));
+    } else { const v = ra(clamp01(u*1.6)), n = w.t*2.2; x = a.x-d*lerp(40,70,v)+Math.sin(n)*16; y = a.ground-lerp(230,352,v)+Math.sin(n*1.7)*12; goc = -.1+.07*Math.sin(n*1.3); co = .75+.25*v; }
+    const p = V.at(x,V.g-y,150), c = p.s*co, n = 60, le = 70; tam ||= document.createElement('canvas'); tam.width = Math.round(W+40); tam.height = Math.round(H+le*2); const t2 = tam.getContext('2d'); t2.clearRect(0,0,tam.width,tam.height);
+    for (let i = 0; i < n; i++) { const r = i/n, l = Math.sin(w.t*(vo ? 17 : 6.5)+r*5.6)*(vo ? 30 : 24)*k*(1.12-r)**1.2; t2.drawImage(I,r*I.width,0,I.width/n+1,I.height,20+r*W,le+l,W/n+1,H); }
+    g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,W*.55*c,C.v,.26*e); g.restore();
+    g.save(); g.translate(p.x,p.y); g.scale(d*c,c); g.rotate(goc);
+    if (vo) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) lua(g,-W*.12,(i-2.5)*H*.13,1,W*(.55+.12*(i%3)),24*k,C,w.t+i*3,.42*e*clamp01(s/den)); g.restore(); }
+    g.shadowColor = C.v; g.shadowBlur = 34; g.globalAlpha = (m.mo ?? (vo ? .96 : .84))*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
   }
   function rao(g,w,V,m,u,e) {
     const a = w.byId[m.by], C = mau(w,m.by), d = Math.sign(a.fx) || 1, p = V.at(a.x+d*92,a.ground-a.J.pelvis.y+70,-30), R = 165*(m.k || 1)*(.7+.3*ra(clamp01(u*6))); g.globalCompositeOperation = 'lighter'; g.translate(p.x,p.y); g.scale(.36,1); toa(g,0,0,R*1.2,C.v,.5*e);
@@ -156,13 +174,14 @@ const Phep = (() => {
   }
 
   /* ---------- nhịp ---------- */
-  const DUOI = {tran:1, khi:1, an:1, anh:1, ho:1, cot:1};     // vẽ sau lưng người
+  const DUOI = {tran:1, khi:1, an:1, anh:1, ho:1, rong:1, cot:1};     // vẽ sau lưng người
   return {HINH,
     step(w) {
+      for (const k in w.sc.flow.sect || {}) if (w.sc.flow.sect[k] === 'caibang' && w.byId[k]) w.byId[k].banTay = true;      // Cái Bang đánh chưởng: bàn tay mở
       (w.sc.flow.phep || []).forEach((m,i) => {
         if (w.t < m.t0-DT*.5 || w.t > m.t1+.02) return; const a = w.byId[m.by], o = doi(w,m.by), L = w._phep ||= {}; let S = L[i];
-        if (!S) { const p = m.loai === 'dan' ? a.J[m.part || 'handF'] : m.loai === 'no' || m.loai === 'song' ? o.J[m.part || 'neck'] : a.J.pelvis; S = L[i] = {x:p.x, y:p.y, d:Math.sign(o.x-a.x) || 1, f0:w.frame, hat:(i*97+11)%997, vet:[]}; if (m.sfx) w.sfx(m.sfx,a,m.vol ?? 1); }
-        const phat = m.loai === 'dan' ? (m.n > 1 ? null : m.t1-BAY) : m.loai === 'ho' && m.kieu === 'vo' && m.giatlui !== false ? m.t0+(m.den ?? .15)-6/60 : null;
+        if (!S) { const p = m.loai === 'dan' ? a.J[m.part || 'handF'] : m.loai === 'no' || m.loai === 'song' ? o.J[m.part || 'neck'] : a.J.pelvis; S = L[i] = {x:p.x, y:p.y, d:Math.sign(o.x-a.x) || 1, f0:w.frame, hat:(i*97+11)%997, vet:[]}; if (m.giua) { S.x = (a.x+o.x)/2; S.y = a.ground-300; } if (m.sfx) w.sfx(m.sfx,a,m.vol ?? 1); }
+        const phat = m.loai === 'dan' ? (m.n > 1 ? null : m.t1-BAY) : (m.loai === 'ho' || m.loai === 'rong') && m.kieu === 'vo' && m.giatlui !== false ? m.t0+(m.den ?? .15)-6/60 : null;
         if (phat != null && !S.lui && w.t >= phat) { S.lui = true; (a._jolt ||= []).push({t:w.t, dir:-S.d, k:.55*(m.k || 1), lui:-S.d*9*(m.k || 1)}); for (let j = 0; j < 7; j++) w.particles.push({type:'dust', x:a.J.footB.x+(w.rng()-.5)*30, y:a.ground-4, vx:-S.d*(120+w.rng()*260), vy:-w.rng()*110, r:8+w.rng()*10, life:.45, max:.45}); }
         if (m.loai === 'anh' && w.step%(m.cach || 4) === 0) { S.vet.push(cloneJ(a.J)); if (S.vet.length > (m.n || 4)) S.vet.shift(); }
         const C = mau(w,m.by), R = w.rng, tan = (x,y,vx,vy,r,l) => w.particles.push({type:'ember', x, y, vx, vy, r, life:l, max:l, color:R() < .5 ? C.s : C.v, g:-160});
@@ -171,7 +190,7 @@ const Phep = (() => {
           AutoCam.kick(w,S.d > 0 ? 0 : Math.PI,(m.giat ?? 24)*AutoCam.PX); (o._jolt ||= []).push({t:w.t, dir:S.d, k:1.2*k});
         }
         if (m.loai === 'tran' && w.step%3 === 0) tan(a.x+(R()-.5)*330*(m.k || 1),a.ground-R()*20,(R()-.5)*60,-140-R()*320,4+R()*5,.7);
-        if (m.loai === 'ho' && w.step%2 === 0) tan(a.x-S.d*R()*180,a.ground-120-R()*330,-S.d*(60+R()*300),-60-R()*160,5+R()*6,.5);
+        if ((m.loai === 'ho' || m.loai === 'rong') && w.step%2 === 0) tan(a.x-S.d*R()*180,a.ground-120-R()*330,-S.d*(60+R()*300),-60-R()*160,5+R()*6,.5);
         if (m.loai === 'cot' && w.step%3 === 0) tan(a.x+(R()-.5)*260,a.ground-R()*420,0,-60-R()*80,4+R()*4,.9);
       });
     },
@@ -179,7 +198,7 @@ const Phep = (() => {
       const t = w.t; (w.sc.flow.phep || []).forEach((m,i) => {
         const S = w._phep?.[i]; if (!S || t < m.t0-DT || m.loai !== 'no' && t > m.t1) return; if (!!DUOI[m.loai] !== duoi && m.loai !== 'khi' && m.loai !== 'no') return;
         const u = clamp01((t-m.t0)/(m.t1-m.t0)), e = em(clamp01(Math.min((t-m.t0)/(m.vao ?? .1)+.15,(m.t1-t)/(m.ra ?? .18)))); ctx.save();
-        ({tran:() => tran(ctx,w,V,m,u,e), khi:() => khi(ctx,w,V,m,u,e,!duoi), an:() => an(ctx,w,V,m,u,e), no:() => no(ctx,w,V,m,S,duoi), song:() => song(ctx,w,V,m,S,u), dan:() => dan(ctx,w,V,m,S,u), anh:() => anh(ctx,w,V,m,S,e), ho:() => ho(ctx,w,V,m,S,u,e), rao:() => rao(ctx,w,V,m,u,e), cot:() => cot(ctx,w,V,m,u,e)})[m.loai]?.(); ctx.restore();
+        ({tran:() => tran(ctx,w,V,m,u,e), khi:() => khi(ctx,w,V,m,u,e,!duoi), an:() => an(ctx,w,V,m,u,e), no:() => no(ctx,w,V,m,S,duoi), song:() => song(ctx,w,V,m,S,u), dan:() => dan(ctx,w,V,m,S,u), anh:() => anh(ctx,w,V,m,S,e), ho:() => ho(ctx,w,V,m,S,u,e), rong:() => rong(ctx,w,V,m,S,u,e), rao:() => rao(ctx,w,V,m,u,e), cot:() => cot(ctx,w,V,m,u,e)})[m.loai]?.(); ctx.restore();
       });
     }};
 })();
