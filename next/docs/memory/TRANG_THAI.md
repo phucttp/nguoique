@@ -65,7 +65,7 @@ Lệnh in đường dẫn ảnh. Soi ảnh rồi mới chép vào `anh/CaiBang_T
 Từ tối 17/12/2026 người dùng có thể chuyển sang một máy yếu hơn (Intel i5 5200, RAM 8 GB) vì máy chính hết pin, quên sạc.
 
 1. Cài Git, Python 3.12 và Microsoft Edge, rồi `git clone https://github.com/phucttp/nguoique.git`.
-2. `python -m pip install playwright pillow numpy`. Công cụ dùng Edge có sẵn nên không phải tải trình duyệt riêng.
+2. `python -m pip install playwright pillow numpy scipy imageio-ffmpeg`. Công cụ dùng Edge có sẵn nên không phải tải trình duyệt riêng.
 3. Thử: vào `next/`, chạy `python -X utf8 tools/film/lam_phim.py tap_2`. Máy chính mất khoảng 45 giây, máy yếu sẽ lâu hơn, chưa đo.
 4. Máy yếu thì dựng từng nhịp bằng `python -X utf8 films/soan/tap_2.py out/thu.json --chi ten_nhip`, chỉ chụp khung quanh giây đang sửa, không chạy hai việc nặng cùng lúc, để dành xuất mp4 cho máy chính.
 5. Thư mục `anh/`, `logo/`, nhạc và video không có trên GitHub. Không có ảnh Giáng Long thì chưa dựng được thức 5, 7, 8, 9, nhưng vẫn sửa được tập 2.
