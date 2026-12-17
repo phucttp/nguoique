@@ -131,7 +131,7 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - Muốn hiệu ứng có ngay khung đầu thì cho `t0` âm (rồng mở màn dùng -0,2).
 - Người đang chờ phải có việc: lùi lấy thế, nạp đòn, hoặc lao vào đúng lúc ăn đòn. Đây là lỗi Gemini chê nhiều nhất.
 - Hổ và rồng đụng nhau giữa khung: đặt `giua=True` cho `ho`, `rong`, `no`.
-- Trước khi đưa người dùng xem, soi khung 9:16 đầy đủ cạnh phim đã duyệt. Khung cắt quanh người không cho thấy lỗi góc máy và cỡ người (DC-82).
+- Trước khi đưa người dùng xem, soi khung 9:16 đầy đủ cạnh phim đã duyệt. Khung cắt quanh người không cho thấy lỗi góc máy và cỡ người (DC-82). Lệnh: `tools/film/chup_khung.py`. So hai bản bằng `tools/film/so_mu.py`, lần sau đổi chỗ P và Q. Điểm hai lần chấm khác nhau không so được với nhau.
 - Hai nhịp liền nhau phải khác cự ly hoặc độ cao. Nối nhiều đòn cùng tầm tay thì đòn đúng vẫn chán.
 - Người thắng nhịp không đứng nhìn đối thủ bò dậy: cho đuổi theo ngay, hoặc rút quãng đó bằng `gian=[(từ, tới, số lần)]` trong chiêu.
 - Hai cú hất ngã liền nhau thì chen một nhịp trả đòn ở giữa.

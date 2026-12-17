@@ -4,17 +4,78 @@
 
 **Cập nhật:** 17/12/2026
 
-## Đang làm: tập 2, tay không và hiệu ứng môn phái (17/12/2026)
+## BÀN GIAO, đọc phần này trước (tối 17/12/2026)
 
-- Bộ La Hán Quyền của Thiếu Lâm: `films/la_han_quyen.json`, 10 thức (4, 5, 7, 8, 10 đến 15), khoảng 50 giây, chờ người dùng xem. Cú đấm nào cũng có tay chính và tay phụ phối hợp (DC-76). Đây là bộ chiêu để duyệt, chưa phải phim.
-- Bộ cước La Hán: `films/la_han_cuoc.json`, thức 11 đến 21 theo 11 ảnh mới, khoảng 53 giây, chờ người dùng xem. Nguồn `films/soan/la_han_cuoc.py`, kho cước `films/soan/cuoc.py`. Số 11 đến 15 trùng bộ quyền nhưng là chiêu khác, tên chiêu bắt đầu bằng `lc_`. Phi cước đã sửa theo DC-77.
-- Giáng Long Chưởng của Cái Bang: `films/giang_long.json`, thức 1, 2, 3, 4, 6, khoảng 26 giây, chờ người dùng xem. Nguồn `films/soan/giang_long.py`, kho chưởng `films/soan/chuong.py`, rồng `js/render/phep_rong.js`. Đỏ là người ra chiêu, đứng vai 'a'. Thức 5, 7, 8, 9 đã có ảnh, chờ dựng. Thức 10 chờ ảnh. Gemini chấm 5,0 trên 10 (lần đầu 3,7).
-- **Tập 2, Thiếu Lâm đấu Cái Bang tay không:** `films/tap_2.json` là bản 2, 24,2 giây, 12 nhịp, 22 lần chạm, **chờ người dùng xem**. Bản 1 bị chê dở và góc quay dở, giữ ở `films/tap_2_v1.json` để so. Kịch bản, điểm Gemini và phần còn nợ nằm trong `films/soan/tap_2.md`. Chưa có nhạc, chưa xuất mp4.
-- Bộ cước La Hán đã rút khoảng chờ trước đòn kết (người dùng xin 17/12/2026): hàm `rut` trong `la_han_quyen.py`, bảng giây ở cuối `la_han_cuoc.py`.
-- Chạy qua quy trình: `python -X utf8 tools/film/lam_phim.py la_han_quyen`. Đã làm lại chuyển động (DC-69 đến DC-75).
-- Nguồn: `films/soan/la_han_quyen.py` (chiêu), `films/soan/dang_quyen.py` (dáng đo từ ảnh mẫu), `js/render/phep.js` (hiệu ứng). Thức 1, 2, 3, 6, 9 chưa có ảnh.
-- Kế tiếp: người dùng xem tập 2 bản 2. Ảnh Giáng Long thức 5 (bản mới), 7, 8, 9 đã có, chưa dựng chiêu. Thức 10 chưa vẽ được vì hết lượt tạo ảnh, đề bài ở `anh/CaiBang_TayKhong/DE_BAI_GIANG_LONG_CHUONG.md`.
-- Chưa commit.
+**Đang làm:** tập 2, trận tay không Thiếu Lâm (Xanh, La Hán Quyền, hổ) đấu Cái Bang (Đỏ, Giáng Long Chưởng, rồng). YouTube Shorts dọc, combat khoảng 30 giây, nằm trong loạt khoảng 100 short.
+
+**Đang dừng ở:** `films/tap_2.json` bản 2 đã dựng, **người dùng chưa xem, chưa duyệt**. Dài 24,2 giây trong phim, phát khoảng 25,7 giây vì có đoạn chậm. 12 nhịp, 22 lần chạm. Bản 1 bị chê "dở, không thu hút", "góc quay dở", "chiêu của Giáng Long đơn giản", giữ ở `films/tap_2_v1.json` để so.
+
+**Việc tiếp theo, theo thứ tự:**
+
+1. Chờ người dùng xem bản 2 và chỉ giây nào chưa ưng.
+2. Câu đã hỏi, người dùng **chưa trả lời**: có cho chèn 1 đến 2 cú cận cảnh (cú đá giữa trời, cú chốt) không. Luật hiện tại là một máy liền, không cắt cảnh, nên chưa làm.
+3. Nếu người dùng ưng hướng này: dựng Giáng Long thức 5, 7, 8, 9 theo ảnh `anh/CaiBang_TayKhong/glc_05, 07, 08, 09.jpg`, rồi thay vào các nhịp của Đỏ còn yếu. Hình lệch với chữ thì theo chữ: thức 8 khung 2 là húc vai, thức 7 khung 8 là chưởng mở.
+4. Vẽ ảnh thức 10, lệnh ở mục dưới. Lần trước hết lượt tạo ảnh của Gemini, chưa hẹn chạy lại.
+5. Phim được duyệt mới làm nhạc, mở đầu và xuất mp4.
+
+**Còn yếu, đã biết:**
+
+- Gemini chê góc máy phẳng và trống nhiều phía trên khung.
+- Khoảng giây 16,6 hai người đổi bên, thân chồng lên nhau vài khung.
+- `phe_binh.py` còn báo REJECT ở N1, N3, N4, T4, L1, L2. N1 (phim 50 đến 62 giây) không áp cho phim 30 giây. N3 báo giây 13,2 đến 17,4 vì chỉ đếm lần chạm tay chân, đoạn đó là rồng đụng hổ. Bốn mục kia chưa xử lý.
+- Dáng giữ cuối phim chỉ 0,6 giây, sổ lỗi DC-62 đòi 1,2 giây.
+
+**Tệp chính của tập 2:**
+
+| Việc | Tệp |
+|---|---|
+| Kịch bản bản 2, điểm Gemini, phần còn nợ | `films/soan/tap_2.md` |
+| Nguồn soạn | `films/soan/tap_2.py` (danh sách nhịp: thêm `--soat`) |
+| Ghép các bộ chiêu thành trận | `phim()` trong `films/soan/la_han_quyen.py`, `nhip()` trong `films/soan/dao_dien.py` |
+| Kho đòn | `tay.py`, `da.py`, `cuoc.py`, `chuong.py`, `than.py`, dáng ở `dang_quyen.py`, đều trong `films/soan/` |
+| Hiệu ứng, hổ, rồng | `js/render/phep.js`, `js/render/phep_rong.js` |
+
+**Lệnh hay dùng, chạy trong `next/`:**
+
+| Việc | Lệnh |
+|---|---|
+| Dựng, canh chạm, phát thử, chấm luật | `python -X utf8 tools/film/lam_phim.py tap_2` |
+| Soi khung 9:16 đầy đủ, **làm trước tiên** | `python -X utf8 tools/film/chup_khung.py films/tap_2.json out/khung/a 0 25 .25 8 4` |
+| Soi dáng phóng to | `python -X utf8 tools/film/chup_dai.py films/tap_2.json out/khung/a ten:t0:t1` |
+| Cự ly lúc chạm | `python -X utf8 tools/film/do_cu_ly.py films/tap_2.json` |
+| Gemini so mù hai bản (mới viết, chưa chạy thử cả lượt) | `python -X utf8 tools/film/so_mu.py films/P.json films/Q.json out/khung/so "mô tả trận"` |
+| Gemini chấm động tác (sửa lại từ bản nháp, chưa chạy lại) | `python -X utf8 tools/film/cham_dong_tac.py films/tap_2.json out/khung/cham` |
+| Kiểm ba bộ chiêu không bị đổi | `python -X utf8 tools/film/kiem_phim_cu.py` |
+| Người dùng xem | mở `index.html`, Ctrl+F5, Mở tệp, chọn JSON trong `films/` |
+
+Nhờ Gemini vẽ thức 10, chạy bằng Git Bash ở gốc repo:
+
+```bash
+D="$(pwd)/anh/CaiBang_TayKhong/ve"
+A=$(ls /c/Users/*/AppData/Local/Microsoft/WinGet/Packages/Google.AntigravityCLI*/agy.exe)
+bash "$D/ve.sh" "$D" "$A" 10
+```
+
+Lệnh in đường dẫn ảnh. Soi ảnh rồi mới chép vào `anh/CaiBang_TayKhong/glc_10.jpg`.
+
+**Git:** repo `https://github.com/phucttp/nguoique`, đang **Public**. Nhánh trên máy `nang-cap-chuyen-dong` đẩy lên `main` bằng `git push origin HEAD:main`. Commit và push đều phải chờ người dùng bảo. Không đưa lên `anh/`, `logo/`, nhạc, video. Ba thứ này chỉ nằm trên máy người dùng.
+
+### Làm tiếp trên máy khác
+
+Từ tối 17/12/2026 người dùng có thể chuyển sang một máy yếu hơn (Intel i5 5200, RAM 8 GB) vì máy chính hết pin, quên sạc.
+
+1. Cài Git, Python 3.12 và Microsoft Edge, rồi `git clone https://github.com/phucttp/nguoique.git`.
+2. `python -m pip install playwright pillow numpy`. Công cụ dùng Edge có sẵn nên không phải tải trình duyệt riêng.
+3. Thử: vào `next/`, chạy `python -X utf8 tools/film/lam_phim.py tap_2`. Máy chính mất khoảng 45 giây, máy yếu sẽ lâu hơn, chưa đo.
+4. Máy yếu thì dựng từng nhịp bằng `python -X utf8 films/soan/tap_2.py out/thu.json --chi ten_nhip`, chỉ chụp khung quanh giây đang sửa, không chạy hai việc nặng cùng lúc, để dành xuất mp4 cho máy chính.
+5. Thư mục `anh/`, `logo/`, nhạc và video không có trên GitHub. Không có ảnh Giáng Long thì chưa dựng được thức 5, 7, 8, 9, nhưng vẫn sửa được tập 2.
+6. Gemini (`agy`) và Codex phải cài và đăng nhập lại mới nhờ được. Bộ nhớ riêng của Claude cũng nằm ở máy chính, trên máy khác thì dựa vào tệp này.
+
+### Các bộ chiêu tay không, đều chờ người dùng duyệt
+
+- La Hán Quyền: `films/la_han_quyen.json`, thức 4, 5, 7, 8, 10 đến 15, khoảng 50 giây. Thức 1, 2, 3, 6, 9 chưa có ảnh. Cú đấm nào cũng có tay chính và tay phụ phối hợp (DC-76).
+- La Hán Cước: `films/la_han_cuoc.json`, thức 11 đến 21, khoảng 53 giây trước khi rút. Số 11 đến 15 trùng bộ quyền nhưng là chiêu khác, tên bắt đầu bằng `lc_`. Đã rút khoảng chờ trước đòn kết bằng hàm `rut`.
+- Giáng Long Chưởng: `films/giang_long.json`, thức 1, 2, 3, 4, 6, khoảng 26 giây. Trong tệp này Đỏ là người ra chiêu nên đứng vai `a`. Gemini chấm 5,0 trên 10, lần đầu 3,7.
 
 ## Đại Chiến 60 giây, đã xong và được duyệt
 
@@ -22,7 +83,7 @@
 - Phim: `films/dai_chien_60.json`, mốc nhạc: `films/dai_chien_60_nhac.json`.
 - Làm phim tiếp theo: đọc [kinh nghiệm làm phim](../guides/KINH_NGHIEM_PHIM.md) rồi làm đúng thứ tự trong đó, từ danh sách nhịp tới video đăng được.
 - Việc còn nợ, chưa được duyệt để làm: mục "Còn nợ ở bản v3" trong tệp kinh nghiệm.
-- Commit trên máy, nhánh `nang-cap-chuyen-dong`, chưa push.
+- Đã commit và push cùng repo `nguoique`.
 
 ## Cũ hơn: Đại chiến Thiếu Lâm và Tinh Túc, bản 3e
 

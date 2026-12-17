@@ -2,6 +2,15 @@
 
 Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi đổi ý, thêm mục mới và ghi rõ mục cũ bị thay.
 
+## 17/12/2026
+
+- **Làm clip mới, không sửa clip cũ. Combat khoảng 30 giây, đánh tổng lực.** *Người dùng chốt.* Phần đánh của clip trước dài quá. Mục tiêu 70% người xem ở lại.
+- **Tập 2 đánh tay không, dùng hiệu ứng môn phái: Thiếu Lâm đấu Cái Bang.** *Người dùng chốt.* Mỗi phái có bộ chiêu riêng dựng từ ảnh storyboard 10 khung nền trắng.
+- **Codex viết kịch bản theo khung có sẵn, Gemini chê hình và vẽ ảnh chiêu, Claude viết mã.** *Người dùng chốt.* Khi bị chê thì họp hội đồng đánh giá rồi mới sửa.
+- **Rồng có ngay khung đầu, hổ để dành cho cú chốt, hổ đụng rồng giữa trận.** *Người dùng duyệt ba chỗ sửa này ở kịch bản bản 1, bản 2 giữ lại.*
+- **Cú đá xoay phải chậm hơn một chút để đọc được**, riêng lúc bung chân vẫn nhanh. *Người dùng xin.* Số nằm ở `XOAY` trong `la_han_quyen.py`.
+- **Đưa mã lên GitHub, repo `nguoique`.** *Người dùng chốt, repo đang Public.* `anh/`, `logo/`, nhạc và video vẫn để ngoài.
+
 ## 13/12/2026
 
 - **Phân tích phim là để engine tốt hơn, không chỉ để phim này tốt hơn (14/12/2026).** *Người dùng chốt.* Mọi lỗi chuyển động và cách xử lý ghi vào [NHAT_KY_LOI.md](NHAT_KY_LOI.md). Ưu tiên sửa mặc định của engine, rồi mới tới ghi tay trong kịch bản.
