@@ -2,6 +2,29 @@
 
 Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi đổi ý, thêm mục mới và ghi rõ mục cũ bị thay.
 
+## 18/12/2026, rạng sáng
+
+- **Làm lớp thủ tục cho engine.** *Người dùng chốt, rồi đi ngủ và giao làm hết.* Đã thêm `flow.mem`.
+- **Trả máy quay về Auto-Camera**, bỏ mốc tay ở 9 nhịp. *Người dùng đồng ý.* Giật máy từ 20 khung còn 1.
+- **Hồi 2 nối đòn theo Dẫn → Bạn → Phách.** *Người dùng đồng ý dùng tám chữ quyết.*
+- **Nhịp 8 đổi vai:** tàn ảnh và lướt sau lưng là khinh công nên thuộc về Đỏ, Xanh đạp hậu. *Claude đề xuất, người dùng đồng ý, chưa xem hình.*
+
+## 17/12/2026, tối (sau khi người dùng chê bản 2)
+
+- **Đổi chiều mỗi 5–6 giây, siết luật T1 từ 8 xuống 6 giây, bỏ ngoại lệ cho mạch cuối.** *Người dùng chốt, đè lên luật cũ.* Số liệu người xem: phần lớn chỉ xem khoảng 35% đầu, một bên thắng lâu là mất người xem. Áp cho cả phim, không riêng đoạn đầu.
+- **Luật nền cho cả loạt: khinh công đổi hướng được khi còn chạm đất, bật lên rồi thì quỹ đạo khóa cứng.** *Người dùng chốt.* Đây là thứ phân định Cái Bang với Thiếu Lâm và là lời giải cho câu "dựa vào đâu Xanh thắng": Xanh tự tạo tình huống ép Đỏ phải rời mặt đất. Bốn bước bắt buộc ghi ở [DIRECTOR_BIBLE.md](../guides/DIRECTOR_BIBLE.md).
+- **Dựng từng nhịp một, cắt theo tình tiết, gửi người dùng duyệt rồi mới làm tiếp.** *Người dùng yêu cầu để giảm tải máy.* Dùng `films/soan/tap_2.py <ra.json> --chi <tên_nhịp>` rồi `chup_khung.py`, không chạy `lam_phim.py` cả phim mỗi lượt.
+
+- **Bản sắc hai phái, người dùng chốt.** Thiếu Lâm: thân nặng, vững như tượng, bộ pháp cắm rễ, kình nặng và nội lực, thắng bằng áp chế, không đuổi không nhảy. Cái Bang: khinh công, bật cao, thân pháp uyển chuyển, ưu phá thế và đánh yếu huyệt. *Bản ghi trước của Claude viết ngược hai phái, đã bỏ.*
+- **Cấm phóng chưởng từ xa.** Khoảng cách vượt bằng khinh công và cước pháp, đòn phải chạm thật ở tầm gần. Mỗi pha lớn có chuỗi: bật lên hoặc hạ tấn → vận kình → lao vào cận chiến.
+- **Linh thú không phải đòn đánh và không đi theo đòn.** Nó chỉ hiện để báo cường hóa trước bí kỹ, rồi để lại hào quang ở đúng bộ phận được cường hóa. Dạng gọn nhất: con nhỏ xoay quanh bộ phận đó (`kieu='quanh'`, viết mới tối nay). Chiêu lẻ thì bỏ hẳn linh thú.
+- **Bỏ rồng ở khung mở màn.** Thay quyết định sáng 17/12 ("Rồng có ngay khung đầu").
+- **Thần Long Bãi Vĩ đổi từ đòn quét chân sang chưởng.** Nguyên tác là chưởng, và Cái Bang không dùng cước pháp.
+- **Cái Bang lấy màu cây trúc** (`#86b02a`) cho khí và trận pháp, vì bổng pháp là gậy trúc. Linh thú giữ màu của chính nó (hổ vàng, rồng cam), không đổi theo phái.
+- **Nâng nhân vật lên trong khung** (`tall.y = 400`). YouTube Shorts che 1/4 đáy màn bằng tên kênh, để nguyên thì phần sàn có phối cảnh 3D nằm hết trong vùng bị che.
+- **Sửa ngưỡng DIRECTOR_BIBLE cho đúng loại phim.** `N1` đọc dải phim tự khai (`muc.dai`), tập 2 khai `[22,32]`. Thêm mục "Phim tay không". Trước đó `N1 ★` và `T2 ★` đều không thể đạt nên phim không bao giờ PASS được.
+- **Không xuất MP4 trừ khi người dùng bảo.** Người dùng xem thẳng JSON trên `index.html`.
+
 ## 17/12/2026
 
 - **Làm clip mới, không sửa clip cũ. Combat khoảng 30 giây, đánh tổng lực.** *Người dùng chốt.* Phần đánh của clip trước dài quá. Mục tiêu 70% người xem ở lại.

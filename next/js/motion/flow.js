@@ -77,6 +77,19 @@ const Flow = (() => {
     }
     return T;
   }
+  /* ---------- mềm (`flow.mem`, DC-97) ----------
+     Mốc chỉ là dáng then chốt, đoạn giữa hai mốc phải có thứ tự: hông đi trước, lưng theo, tay rồi tới đầu. Trễ thêm chừng này giây ngoài LAG.
+     Quanh lúc chính mình ra đòn, dính đòn hay đang nắm nhau thì trả về đúng mốc, nên điểm chạm không lệch.
+     keo: thân tăng tốc thì lưng bị bỏ lại, hãm lại thì lưng đổ tới. mem: true, hoặc {hB:.07, ...} để chỉnh riêng cho một phim. */
+  const MEM = {H:-.018, l:.012, hd:.06, hF:.02, hB:.07, keo:1.5e-5, tran:.13, vao:.17, ra:.13};
+  function mem(w,a,K) {
+    if (!w.sc.flow.mem || a.yOff < -6) return a._mem = 0;
+    const t = w.t, gan = (n,vao,ra) => { const u = n < 0 ? clamp01(1+n/vao) : clamp01(1-n/ra); return u*u*(3-2*u); };
+    let e = 0; for (const c of w.sc.flow.contacts) e = Math.max(e,gan(t-c.t,c.by === a.id ? MEM.vao : .06,MEM.ra));
+    for (const g of w.sc.flow.grips || []) e = Math.max(e,clamp01(Math.min((t-g.t0)/.1+1,(g.t1-t)/.1+1)));
+    const dich = 1-e; a._mem = (a._mem ?? 0)+clamp(dich-(a._mem ?? 0),-.14,.07);      // rời đất rồi đáp xuống thì tăng dần, không nhảy
+    return a._mem;
+  }
   const at = (T,k,t) => T[k] ? T[k](t-(LAG[k.slice(0,k.length-(PAIRS.includes(k.slice(0,-1)) ? 1 : 0))] || 0)) : 0;
 
   /* ---------- chân bám đất ---------- */
@@ -293,7 +306,7 @@ const Flow = (() => {
         if (!gon && !sang) w._white = {k:.16, at:w.frame}; if (!gon) w.sfx('slam',a,1.3); if (!gon) w.ring(p.x,p.y,a.color,2300,.26,8); w.shake = Math.max(w.shake,30);
         if (!gon) w.particles.push({type:'shock', x:p.x, y:o.ground, r:30, vr:2100, life:.45, max:.45, color:'#ffc94d'});
         for (let i = 0; i < 22; i++) w.particles.push({type:'dust', x:p.x+dir*w.rng()*60, y:o.ground-4-w.rng()*30, vx:dir*(400+w.rng()*1500), vy:-w.rng()*260, r:14+w.rng()*20, life:.7, max:.7});
-        if (!gon && a.yOff > -6 && w.sc.flow.sect) sectFx(w,a,'nutDat','footF');
+        if (!gon && a.yOff > -6 && w.sc.flow.sect && w.sc.flow.nutDat !== false) sectFx(w,a,'nutDat','footF');   // flow.nutDat=false: giữ khựng hình nặng của `nang` nhưng bỏ vết nứt, vì nó vẽ ra như nắm rơm vàng
       }
       w.sfx(steel ? 'clash' : heavy ? 'hit' : 'punch',a,heavy ? 1.2 : .7);
       w.hitLog.push({t:w.t, a:a.id, b:o.id, result:guarded(c) ? 'block' : 'hit', region:c.to === 'cross' ? 'weapon' : c.to});
@@ -796,11 +809,15 @@ const Flow = (() => {
     for (const a of w.actors) {
       const K = T[a.id];
       a.prevJ = a.J; a.prevRest = a.rest = 0; a.crisp = true; a.rawArms = true; a.bendOvr = null; a.thick = THICK*(w.sc.flow.bulk?.[a.id] || 1); a.motion = null;
-      const get = k => at(K,k,t), x0 = a.x;
+      const nhu = mem(w,a,K), ME = w._mem ||= {...MEM, ...(w.sc.flow.mem === true ? null : w.sc.flow.mem)}, cham = k => ME[k[0] === 'h' ? k.slice(0,2) : k] || 0, get = k => at(K,k,nhu ? t-cham(k)*nhu : t), x0 = a.x;
       a.x = get('x'); a.yOff = -Math.max(0,get('y')); a.fx = get('f'); a.fTarget = Math.sign(a.fx) || 1;
       if (Math.abs(a.fx) < .08) a.fx = .08*(Math.sign(a.fx) || 1);
       a.dep = get('z'); { const n = clamp01(get('nhin')), o = w.actors.find(q => q !== a), d = Math.sign((o?.x ?? a.x+1)-a.x) || 1; a.nhin = n > .01 && o?.J ? {k:n, d, to:o.J.head, gay:n > .5 && Math.abs(a.fx) < .85 && (a.fx-at(K,'f',t-DT))*d < -.01} : null; a._goi = clamp01(get('goi')); } a._duoi = clamp01(get('duoi')); a._q = get('q'); a._v = get('v'); a._len = w.sc.flow.blade?.[a.id] || 0; a._vet = w.sc.flow.vet?.[a.id]; a._bong = (w.sc.flow.bongcon || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); a._mo = typeof w.sc.flow.vetmo === 'object' ? w.sc.flow.vetmo?.[a.id] : w.sc.flow.vetmo;      // vetmo: một số, hoặc riêng từng người {a:.75,b:.45}
       let lean = get('l'), hFx = get('hF0'), hBx = get('hB0'), head = get('hd');
+      if (w.sc.flow.mem) {
+        const v = (at(K,'x',t+DT)-at(K,'x',t-DT))/(2*DT), g = a._vmem == null ? 0 : clamp((v-a._vmem)/DT,-9000,9000); a._vmem = v; a._gmem = (a._gmem || 0)*.8+g*.2;
+        const k = clamp(-a._gmem*a.fTarget*ME.keo,-ME.tran,ME.tran)*nhu; lean += k; head -= k*.5;
+      }
       a._jolt = (a._jolt || []).filter(j => t-j.t < .4);
       for (const j of a._jolt) {
         const n = t-j.t, e = j.k*Math.min(1,n/.034)*Math.exp(-n/.09)*Math.cos(n*16)*j.dir*a.fTarget;
@@ -1009,7 +1026,7 @@ const Flow = (() => {
     w._camShot = c;
     const m = AutoCam.on(w) ? AutoCam.mood(w) : {lead:0, push:0, sway:0};
     const room = Math.max(0,W/(2.2*M.z)-gap/2-330);   // khung chật thì thôi đón trước, không để người lọt mép
-    const O = {x:M.x+clamp(m.lead+m.sway,-room,room)+safe(w,T), z:M.z*(1+near+.05*m.push), y:0, rot:0, cut};
+    const O = {x:M.x+clamp(m.lead+m.sway,-room,room)+safe(w,T), z:M.z*(1+near+.05*m.push), y:(c.y || 0), rot:0, cut};   // tall.y: nâng người lên trong khung. Shorts che mất 1/4 đáy màn, để nguyên thì phần sàn có phối cảnh nằm hết trong vùng bị che
     if (w.sc.flow.danh) {                                   // vận kình: cùng một máy dí vào người đó (DC-46)
       const d = danhMuc(w); if (d.e) { const a = w.byId[d.q.by], o = w.actors.find(q => q !== a), xa = o.x-a.x, z = d.q.sat || clamp(720/(Math.abs(xa)+1),O.z,Math.max(O.z*1.4,1.25)), du = d.q.sat ? 0 : Math.max(0,Math.abs(xa)-(540/z-175));   /* sat: cận hẳn người vận kình, đối thủ được ra ngoài khung */ O.x = lerp(O.x,a.x+Math.sign(xa)*Math.max(30/z,du),d.e); O.z = lerp(O.z,z,d.e);      /* dí vào nhưng đối thủ vẫn nằm trong khung (luật K1, K4) */ }
     }

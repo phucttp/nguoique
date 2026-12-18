@@ -2,22 +2,25 @@
 /* ---------- Huyền thuật của phim `flow` ----------
    Dựng theo ảnh mẫu anh/ThieuLam/LaHanQuyen. Mỗi phép là một dòng: flow.phep:[{loai, by, t0, t1, ...}].
      tran  trận pháp dưới chân                     {k}
-     khi   khí xoáy quanh người hay tay chân        {part:'than'|'handF'|'handB'|'footF'|'footB', k}
+     khi   khí xoáy quanh người hay tay chân        {part:'than'|'handF'|'handB'|'footF'|'footB', k, thu:'ho'|'rong' lấy màu linh thú để đọc ra là linh thú đã thu lại thành vệt}
      an    ấn chữ bay quanh người                   {k, n}
      no    nổ hình sao và vòng ấn ở điểm chạm       {part: khớp của ĐỐI THỦ, k, vong:true}
      song  ba vòng kình lan theo hướng văng         {part: khớp của ĐỐI THỦ, k, ang}
      dan   khí bay từ tay chân tới đối thủ          {part, toi, hinh:'quyen'|'chuong'|'cuoc'|'nguyet'|'dauho', k, n}; t1 là lúc tới đích. Từ t0 khí tụ rung ở tay, 5 khung cuối mới phóng, càng bay càng nhanh
      anh   tàn ảnh xanh sau lưng                    {n, cach}
-     ho    hổ thần: 'hien' đứng sau lưng, 'vo' lao tới đối thủ   {kieu, k}
-     rong  rồng lửa: 'hien' uốn mình sau lưng, 'vo' bay xuyên qua đối thủ theo hướng ang (0 ngang, âm là lên, dương là bổ xuống)   {kieu, ang, den: giây từ t0 tới lúc tới đích, part, k}
+     ho    hổ thần: 'hien' đứng sau lưng, 'vo' lao tới đối thủ, 'quanh' con nhỏ xoay quanh bộ phận được cường hóa   {kieu, part, k, mo}
+     rong  rồng lửa (phai:true thì nhuộm theo màu phái, nhuom: độ đậm): 'hien' uốn mình sau lưng, 'vo' bay xuyên qua đối thủ theo hướng ang (0 ngang, âm là lên, dương là bổ xuống), 'quanh' con nhỏ xoay quanh bộ phận được cường hóa   {kieu, ang, den: giây từ t0 tới lúc tới đích, part, k, mo}
      rao   khiên ấn trước mặt                       {k}
      cot   cột kim quang                            {k}
    ho và rong kiểu 'vo', no, song có giua:true thì đích là chỗ giữa hai người: hai linh thú lao vào nhau rồi tan tại đó.
    Hình tính thẳng từ giờ nên tua tới đâu cũng đúng. Riêng tàn ảnh và điểm nổ giữ trạng thái trong w._phep. */
 const Phep = (() => {
-  const MAU = {thieulam:{v:'#ffb22e', s:'#fff1b8', d:'#c96a00'}, caibang:{v:'#ff6420', s:'#ffe2a6', d:'#a01c00'}};
+  const MAU = {thieulam:{v:'#ffb22e', s:'#fff1b8', d:'#c96a00'}, caibang:{v:'#9ad61c', s:'#f0fbb0', d:'#36560a'}};   // Cái Bang lấy màu cây trúc: bổng pháp là gậy trúc
+  const THU = {ho:{v:'#ffb22e', s:'#fff1b8', d:'#c96a00'}, rong:{v:'#ff6420', s:'#ffe2a6', d:'#a01c00'}};            // linh thú giữ màu của chính nó, trừ khi phim ghi phai:true
   const mau = (w,id) => MAU[w.sc.flow.sect?.[id]] || MAU.thieulam;
   const em = u => u*u*(3-2*u), ra = u => 1-(1-u)**3;
+  // Vòng nằm trên mặt sàn bị ép dẹt đúng bằng sin(pitch) (orbit.js: Y = h*cp - D*sp). Kẹp lại để lúc máy gần ngang vòng không thành một vạch.
+  const San = V => Math.min(.46,Math.max(.12,(V.sp ?? .3)*1.15));
   const HINH = {};                                        // ảnh nhúng sẵn trong phep_hinh.js
   if (typeof PHEP_HINH !== 'undefined') for (const k in PHEP_HINH) { const i = new Image(); i.src = PHEP_HINH[k]; HINH[k] = i; }
   const doi = (w,id) => w.actors.find(x => x.id !== id);
@@ -43,7 +46,7 @@ const Phep = (() => {
   function tran(g,w,V,m,u,e) {
     const a = w.byId[m.by], C = mau(w,m.by), R = 175*(m.k || 1)*(.55+.45*ra(clamp01(u*5))), x = a.x, n0 = w.t*1.1, on = (n,r) => V.at(x+Math.cos(n)*r,0,Math.sin(n)*r*1.15);
     const vong = r => { g.beginPath(); for (let i = 0; i <= 48; i++) { const p = on(i/48*TAU,r); i ? g.lineTo(p.x,p.y) : g.moveTo(p.x,p.y); } g.stroke(); };
-    g.globalCompositeOperation = 'lighter'; const c = V.at(x,0,0); g.save(); g.translate(c.x,c.y); g.scale(1,.3); toa(g,0,0,R*1.5,C.v,.5*e); g.restore();
+    g.globalCompositeOperation = 'lighter'; const c = V.at(x,0,0); g.save(); g.translate(c.x,c.y); g.scale(1,San(V)); toa(g,0,0,R*1.5,C.v,.5*e); g.restore();
     for (const [b,col,al] of [[9,C.v,.28],[3,C.s,.95]]) {
       g.strokeStyle = col; g.lineWidth = b; g.globalAlpha = al*e; vong(R); vong(R*.8); vong(R*.34);
       for (const q of [0,1]) { g.beginPath(); for (let i = 0; i <= 4; i++) { const p = on(n0+q*TAU/8+i*TAU/4,R*.8); i ? g.lineTo(p.x,p.y) : g.moveTo(p.x,p.y); } g.stroke(); }
@@ -55,7 +58,7 @@ const Phep = (() => {
     }
   }
   function khi(g,w,V,m,u,e,truoc) {
-    const a = w.byId[m.by], C = mau(w,m.by), k = m.k || 1, J = a.J, than = !m.part || m.part === 'than', L = 3; g.globalCompositeOperation = 'lighter';
+    const a = w.byId[m.by], C = (m.thu && THU[m.thu]) || mau(w,m.by), k = m.k || 1, J = a.J, than = !m.part || m.part === 'than', L = 3; g.globalCompositeOperation = 'lighter';
     const goc = {handF:'elbowF', handB:'elbowB', footF:'kneeF', footB:'kneeB'}[m.part], A = than ? {x:(J.footF.x+J.footB.x)/2, y:a.ground} : J[goc], B = than ? {x:J.neck.x, y:J.neck.y-10} : {x:J[m.part].x+(J[m.part].x-J[goc].x)*.3, y:J[m.part].y+(J[m.part].y-J[goc].y)*.3};
     const d = Math.hypot(B.x-A.x,B.y-A.y) || 1, tx = (B.x-A.x)/d, ty = (B.y-A.y)/d, nx = -ty, ny = tx, r0 = (than ? 112 : 40)*k;
     for (let i = 0; i < L; i++) {
@@ -135,31 +138,36 @@ const Phep = (() => {
   }
   let tam = null;                                         // khung nháp để uốn hình hổ theo từng dải dọc
   function ho(g,w,V,m,S,u,e) {
-    const a = w.byId[m.by], o = doi(w,m.by), C = mau(w,m.by), I = HINH.ho; if (!I?.complete || !I.naturalWidth) return;
-    const vo = m.kieu === 'vo', d = S.d, k = m.k || 1, H = 400*k, W = H*I.width/I.height, v = ra(clamp01(u*1.6));
+    const a = w.byId[m.by], o = doi(w,m.by), C = THU.ho, I = HINH.ho; if (!I?.complete || !I.naturalWidth) return;
+    const vo = m.kieu === 'vo', qu = m.kieu === 'quanh', d = S.d, k = m.k || 1, H = 400*k, W = H*I.width/I.height, v = ra(clamp01(u*1.6));
+    const Jq = qu ? (a.J[m.part || 'handF'] || a.J.handF) : null, th = w.t*(m.toc ?? 2.1), Rq = (m.ban ?? 86)*k;   // quanh: bay vòng quanh khớp được cường hóa, không dính vào đòn
+    const MO = m.mo ?? (vo ? .94 : .8), GL = MO/(vo ? .94 : .8);      // GL: mọi lớp sáng mờ theo cùng tỉ lệ với con vật, nếu không hạ mo chỉ làm con vật chìm trong quầng
     const s = w.t-m.t0, den = (m.den ?? .15), bay = 6/60, pv = clamp01((s-(den-bay))/bay), q0 = pv*pv*(.35+.65*pv), ra2 = clamp01((s-den)/.2), duoi_ = vo ? Math.sin(Math.PI*Math.min(1,pv*.72))*(1-.75*ra2) : 0, nen = vo ? em(clamp01(s/Math.max(.02,den-bay)))*(1-clamp01(pv*4)) : 0;
     if (vo) { S.x0 ??= a.x; S.x1 = m.giua ? (a.x+o.x)/2+d*30 : pv < 1 ? o.x : (S.x1 ?? o.x); }
-    const x = vo ? lerp(S.x0-d*(90+50*nen),S.x1-d*110,q0)+d*(m.giua ? 0 : 170)*ra(ra2) : a.x-d*lerp(90,20,v), h = vo ? 285-30*nen+Math.sin(Math.PI*pv)*70 : 300+26*v, p = V.at(x,h,150), c = p.s*(vo ? 1 : .8+.2*v);
+    const x = vo ? lerp(S.x0-d*(90+50*nen),S.x1-d*110,q0)+d*(m.giua ? 0 : 170)*ra(ra2) : qu ? Jq.x+Math.cos(th)*Rq : a.x-d*lerp(90,20,v), h = vo ? 285-30*nen+Math.sin(Math.PI*pv)*70 : qu ? V.g-Jq.y+Math.sin(th)*Rq*.42 : 300+26*v, p = V.at(x,h,qu ? 40+70*Math.sin(th) : 150), c = p.s*(vo ? 1 : qu ? 1 : .8+.2*v);
     const n = 48; tam ||= document.createElement('canvas'); tam.width = Math.round(W+40); tam.height = Math.round(H+120); const q = tam.getContext('2d'); q.clearRect(0,0,tam.width,tam.height);
     for (let i = 0; i < n; i++) { const s = i/n, l = Math.sin(w.t*(vo ? 15 : 7)-s*4.2)*(vo ? 8 : 7)*k*(1.15-s)+(vo ? (s-.45)**2*H*.55*duoi_-nen*Math.sin(Math.PI*s)*H*.09 : 0); q.drawImage(I,s*I.width,0,I.width/n+1,I.height,20+s*W,60+l,W/n+1,H); }
-    g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,H*.85*c,C.v,.3*e); if (vo) { for (let i = 0; i < 6; i++) lua(g,p.x-d*W*.16*c,p.y+(i-2.5)*H*.1*c,d,W*(.5+.7*duoi_)*c,20*k,C,w.t+i*3,.34*e); for (let i = 0; i < 7; i++) { const yy = p.y+(i-3)*H*.12*c, l = W*(.7+.22*(i%3))*c*duoi_, x1 = p.x-d*W*.2*c; g.globalAlpha = .8*duoi_*e; g.fillStyle = i%2 ? C.s : '#ffffff'; g.beginPath(); g.moveTo(x1,yy-3.5); g.lineTo(x1-d*l,yy); g.lineTo(x1,yy+3.5); g.fill(); } } g.restore();
-    g.save(); g.translate(p.x,p.y); g.scale(d*c,c); g.rotate(vo ? lerp(-.24,.1,pv) : -.04); if (vo) g.scale(1+.55*duoi_-.1*nen,1-.25*duoi_); g.shadowColor = C.v; g.shadowBlur = 40; g.globalAlpha = (m.mo ?? (vo ? .94 : .8))*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .22*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,H*.85*c,C.v,.3*e*GL); if (vo) { for (let i = 0; i < 6; i++) lua(g,p.x-d*W*.16*c,p.y+(i-2.5)*H*.1*c,d,W*(.5+.7*duoi_)*c,20*k,C,w.t+i*3,.34*e*GL); for (let i = 0; i < 7; i++) { const yy = p.y+(i-3)*H*.12*c, l = W*(.7+.22*(i%3))*c*duoi_, x1 = p.x-d*W*.2*c; g.globalAlpha = .8*duoi_*e; g.fillStyle = i%2 ? C.s : '#ffffff'; g.beginPath(); g.moveTo(x1,yy-3.5); g.lineTo(x1-d*l,yy); g.lineTo(x1,yy+3.5); g.fill(); } } g.restore();
+    g.save(); g.translate(p.x,p.y); g.scale(d*c,c); g.rotate(vo ? lerp(-.24,.1,pv) : -.04); if (vo) g.scale(1+.55*duoi_-.1*nen,1-.25*duoi_); g.shadowColor = C.v; g.shadowBlur = m.mo == null ? 40 : 9*GL;   /* phim ghi mo thì nét sắc, phim cũ giữ quầng dày */ g.globalAlpha = MO*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .22*e*GL; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
   }
   function rong(g,w,V,m,S,u,e) {                         // thân rồng bơi: mỗi dải dọc lệch theo sóng chạy từ đầu xuống đuôi, đuôi quẫy rộng hơn đầu
-    const a = w.byId[m.by], o = doi(w,m.by), C = mau(w,m.by), I = HINH.rong; if (!I?.complete || !I.naturalWidth) return;
-    const vo = m.kieu === 'vo', k = m.k || 1, d = S.d, W = 620*k, H = W*I.height/I.width, s = w.t-m.t0, den = m.den ?? .15, g0 = m.ang || 0, hx = Math.abs(Math.cos(g0))*d, hy = Math.sin(g0);
+    const a = w.byId[m.by], o = doi(w,m.by), C = m.phai ? mau(w,m.by) : THU.rong, I = HINH.rong; if (!I?.complete || !I.naturalWidth) return;
+    const vo = m.kieu === 'vo', qu = m.kieu === 'quanh', k = m.k || 1, d = S.d, W = 620*k, H = W*I.height/I.width, s = w.t-m.t0, den = m.den ?? .15, g0 = m.ang || 0, hx = Math.abs(Math.cos(g0))*d, hy = Math.sin(g0);
+    const MO = m.mo ?? (vo ? .96 : .84), GL = MO/(vo ? .96 : .84);
     let x, y, q = 0, goc = 0, co = 1;
     if (vo) {
       const T = m.giua ? {x:(a.x+o.x)/2-d*30, y:a.ground-300} : o.J[m.part || 'neck'], pv = clamp01(s/den); q = pv*pv*(.35+.65*pv); if (pv < 1 || !S.T) S.T = {x:T.x, y:T.y}; S.A ||= {x:a.x-d*120, y:a.J.neck.y};
       const ngang = Math.abs(g0) < .5, lui = ngang ? Math.hypot(S.T.x-S.A.x,S.T.y-S.A.y) : 520, qua = (m.giua ? 60 : 560)*ra(clamp01((s-den)/Math.max(.1,m.t1-m.t0-den))), v = s < den ? lerp(-lui,0,q) : qua;
       x = S.T.x+hx*(v-W*.42); y = S.T.y+hy*(v-W*.42)+(ngang && s < den ? (S.A.y-S.T.y)*(1-q) : 0); goc = g0; co = lerp(.62,1.12,clamp01(pv*1.2))*(1+.12*clamp01((s-den)/.3));
-    } else { const v = ra(clamp01(u*1.6)), n = w.t*2.2; x = a.x-d*lerp(40,70,v)+Math.sin(n)*16; y = a.ground-lerp(230,352,v)+Math.sin(n*1.7)*12; goc = -.1+.07*Math.sin(n*1.3); co = .75+.25*v; }
-    const p = V.at(x,V.g-y,150), c = p.s*co, n = 60, le = 70; tam ||= document.createElement('canvas'); tam.width = Math.round(W+40); tam.height = Math.round(H+le*2); const t2 = tam.getContext('2d'); t2.clearRect(0,0,tam.width,tam.height);
+    } else if (qu) { const J = a.J[m.part || 'handF'] || a.J.handF, th = w.t*(m.toc ?? 2.1), Rq = (m.ban ?? 96)*k; x = J.x+Math.cos(th)*Rq; y = J.y-Math.sin(th)*Rq*.42; goc = -Math.sin(th)*.5; co = 1; }
+    else { const v = ra(clamp01(u*1.6)), n = w.t*2.2; x = a.x-d*lerp(40,70,v)+Math.sin(n)*16; y = a.ground-lerp(230,352,v)+Math.sin(n*1.7)*12; goc = -.1+.07*Math.sin(n*1.3); co = .75+.25*v; }
+    const p = V.at(x,V.g-y,qu ? 40+70*Math.sin(w.t*(m.toc ?? 2.1)) : 150), c = p.s*co, n = 60, le = 70; tam ||= document.createElement('canvas'); tam.width = Math.round(W+40); tam.height = Math.round(H+le*2); const t2 = tam.getContext('2d'); t2.clearRect(0,0,tam.width,tam.height);
     for (let i = 0; i < n; i++) { const r = i/n, l = Math.sin(w.t*(vo ? 17 : 6.5)+r*5.6)*(vo ? 30 : 24)*k*(1.12-r)**1.2; t2.drawImage(I,r*I.width,0,I.width/n+1,I.height,20+r*W,le+l,W/n+1,H); }
-    g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,W*.55*c,C.v,.26*e); g.restore();
+    if (m.phai) { t2.globalCompositeOperation = 'source-atop'; t2.globalAlpha = m.nhuom ?? .72; t2.fillStyle = C.v; t2.fillRect(0,0,tam.width,tam.height); t2.globalCompositeOperation = 'source-over'; t2.globalAlpha = 1; }   // nhuộm theo màu phái, source-atop nên chỉ ăn vào thân rồng, không loang ra nền
+    g.save(); g.globalCompositeOperation = 'lighter'; toa(g,p.x,p.y,W*.55*c,C.v,.26*e*GL); g.restore();
     g.save(); g.translate(p.x,p.y); g.scale(d*c,c); g.rotate(goc);
-    if (vo) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) lua(g,-W*.12,(i-2.5)*H*.13,1,W*(.55+.12*(i%3)),24*k,C,w.t+i*3,.42*e*clamp01(s/den)); g.restore(); }
-    g.shadowColor = C.v; g.shadowBlur = 34; g.globalAlpha = (m.mo ?? (vo ? .96 : .84))*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
+    if (vo) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) lua(g,-W*.12,(i-2.5)*H*.13,1,W*(.55+.12*(i%3)),24*k,C,w.t+i*3,.42*e*GL*clamp01(s/den)); g.restore(); }
+    g.shadowColor = C.v; g.shadowBlur = m.mo == null ? 34 : 8*GL; g.globalAlpha = MO*e; g.drawImage(tam,-tam.width/2,-tam.height/2); g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2*e*GL; g.drawImage(tam,-tam.width/2,-tam.height/2); g.restore();
   }
   function rao(g,w,V,m,u,e) {
     const a = w.byId[m.by], C = mau(w,m.by), d = Math.sign(a.fx) || 1, p = V.at(a.x+d*92,a.ground-a.J.pelvis.y+70,-30), R = 165*(m.k || 1)*(.7+.3*ra(clamp01(u*6))); g.globalCompositeOperation = 'lighter'; g.translate(p.x,p.y); g.scale(.36,1); toa(g,0,0,R*1.2,C.v,.5*e);
@@ -168,7 +176,7 @@ const Phep = (() => {
   }
   function cot(g,w,V,m,u,e) {                            // cột sáng mềm mép: nhiều dải dọc chồng nhau, mờ dần lên trên
     const a = w.byId[m.by], C = mau(w,m.by), p = V.at(a.x,0,40), b = 165*(m.k || 1)*p.s, H = 1150*ra(clamp01(u*4)); g.globalCompositeOperation = 'lighter';
-    g.save(); g.translate(p.x,p.y); g.scale(1,.28); toa(g,0,0,b*1.7,C.v,.6*e); g.restore();
+    g.save(); g.translate(p.x,p.y); g.scale(1,San(V)); toa(g,0,0,b*1.7,C.v,.6*e); g.restore();
     for (let i = 0; i < 18; i++) { const r = b*(1-i/18), G = g.createLinearGradient(0,p.y,0,p.y-H); G.addColorStop(0,i > 12 ? C.s : C.v); G.addColorStop(.55,C.v); G.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = G; g.globalAlpha = .045*e; g.beginPath(); g.moveTo(p.x-r,p.y+r*.2); g.lineTo(p.x-r*.9,p.y-H); g.lineTo(p.x+r*.9,p.y-H); g.lineTo(p.x+r,p.y+r*.2); g.quadraticCurveTo(p.x,p.y+r*.45,p.x-r,p.y+r*.2); g.fill(); }
     for (let i = 0; i < 9; i++) { const x = p.x+Math.sin(i*2.4+w.t*.8)*b*.8, l = 240+90*Math.sin(i*5), y = p.y-((w.t*420+i*173)%900), G = g.createLinearGradient(0,y,0,y-l); G.addColorStop(0,'rgba(0,0,0,0)'); G.addColorStop(.5,C.s); G.addColorStop(1,'rgba(0,0,0,0)'); g.globalAlpha = .35*e*clamp01((p.y-y+l)/900 < 1 ? 1 : .4); g.fillStyle = G; g.fillRect(x-1.5,y-l,3,l); }
   }
@@ -177,7 +185,7 @@ const Phep = (() => {
   const DUOI = {tran:1, khi:1, an:1, anh:1, ho:1, rong:1, cot:1};     // vẽ sau lưng người
   return {HINH,
     step(w) {
-      for (const k in w.sc.flow.sect || {}) if (w.sc.flow.sect[k] === 'caibang' && w.byId[k]) w.byId[k].banTay = true;      // Cái Bang đánh chưởng: bàn tay mở
+      for (const k in w.sc.flow.sect || {}) if (w.sc.flow.sect[k] === 'caibang' && w.byId[k] && w.sc.flow.banTay !== false) w.byId[k].banTay = true;      // Cái Bang đánh chưởng: bàn tay mở. flow.banTay=false thì vẽ đầu nét tròn như các vai khác (quyết định 13/12: không vẽ bàn tay có ngón)
       (w.sc.flow.phep || []).forEach((m,i) => {
         if (w.t < m.t0-DT*.5 || w.t > m.t1+.02) return; const a = w.byId[m.by], o = doi(w,m.by), L = w._phep ||= {}; let S = L[i];
         if (!S) { const p = m.loai === 'dan' ? a.J[m.part || 'handF'] : m.loai === 'no' || m.loai === 'song' ? o.J[m.part || 'neck'] : a.J.pelvis; S = L[i] = {x:p.x, y:p.y, d:Math.sign(o.x-a.x) || 1, f0:w.frame, hat:(i*97+11)%997, vet:[]}; if (m.giua) { S.x = (a.x+o.x)/2; S.y = a.ground-300; } if (m.sfx) w.sfx(m.sfx,a,m.vol ?? 1); }

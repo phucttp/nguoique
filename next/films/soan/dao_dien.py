@@ -261,12 +261,19 @@ class TranDau:
                 zoom=1.0+.028*(b['luc']-2)-.24*min(1,cao/800)-.52*min(1,max(0,rong-540)/760);pitch=.13-.06*min(1,cao/420)
                 if can and max(abs(tai(s.a,t+u)['x']-tai(s.b,t+u)['x']) for u in (-.3,0,.3,.6,.9))<640 and max(tai(q,t+u).get('y',0) for q in (s.a,s.b) for u in (0,.3,.6))<200:                    # can: đang trao đòn dồn dập sát nhau thì máy dí vào, tối đa 1+can lần; tách ra hay bay lên thì tự lùi
                     day=sum(1 for q in s.lop.get('contacts',[])+s.lop.get('ne',[]) if abs(q['t']-t-.2)<.55);zoom*=1+can*min(1,day/3)
-                q=D(t=round(t,3),yaw=round(yaw*b['may'].get('phia',1),3),pitch=round(pitch,3),zoom=round(zoom,3),focus=.5);q.update({m:v if m!='zoom' else min(v,q['zoom']+.04) for m,v in b['may'].items() if m!='phia'})      # xa nhau thì máy phải lùi, kịch bản không ép gần được
+                ep=b['may'].get('ep')                               # ep=True: kịch bản ép hẳn cỡ khung, bỏ trần +.04
+                q=D(t=round(t,3),yaw=round(yaw*b['may'].get('phia',1),3),pitch=round(pitch,3),zoom=round(zoom,3),focus=.5);q.update({m:v if m!='zoom' or ep else min(v,q['zoom']+.04) for m,v in b['may'].items() if m not in('phia','ep','moc')})      # xa nhau thì máy phải lùi, kịch bản không ép gần được
                 if cu and q['t']-cu['t']<.45:continue
                 if cu:                                              # máy có quán tính: không xoay quá .55 rad/giây
                     m=.55*(q['t']-cu['t']);q['yaw']=round(max(cu['yaw']-m,min(cu['yaw']+m,q['yaw'])),3)
                 L.append(q);cu=q
-        L.append(D(cu,t=round(s.t+duoi,3)));L[0]['t']=0;return L
+        for b in s.so:                                              # moc: đặt thẳng mốc máy trong một nhịp, giờ tính từ đầu nhịp. Mốc tự sinh cách dưới .12 giây bị thay
+            for dt,d in b['may'].get('moc',()):
+                t=round(b['t0']+dt,3);truoc=[q for q in L if q['t']<=t]
+                g=D(truoc[-1] if truoc else L[0],t=t);g.update(d)
+                L=[q for q in L if abs(q['t']-t)>.05]+[g]      # xoá hẹp thôi: đường máy thưa thì hàm safe() không kịp nhìn trước, người chạm mép và máy giật
+        L.sort(key=lambda q:q['t'])
+        L.append(D(L[-1],t=round(s.t+duoi,3)));L[0]['t']=0;return L
     def cham_chuan(s,toi_da=4):
         """Ngân sách quay chậm: chỉ giữ ở những đòn nặng nhất, mỗi hồi nhiều nhất một lần."""
         C=[q for q in s.lop['contacts']+s.lop['cues'] if q.get('slow')];hoi=lambda t:next((b for b in s.so if b['t0']-.2<=t<=b['t1']+.01),s.so[-1])

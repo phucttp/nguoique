@@ -2,28 +2,24 @@
 
 Đọc tệp này đầu mỗi phiên. Chỉ ghi hiện tại, cập nhật cuối mỗi bước. Lý do của các lựa chọn nằm ở [QUYET_DINH.md](QUYET_DINH.md), việc cần làm ở [PLAN_CHUYEN_DONG.md](../PLAN_CHUYEN_DONG.md).
 
-**Cập nhật:** 17/12/2026
+**Cập nhật:** 18/12/2026
 
-## BÀN GIAO, đọc phần này trước (tối 17/12/2026)
+## BÀN GIAO, đọc phần này trước (rạng sáng 18/12/2026, máy phụ)
 
-**Đang làm:** tập 2, trận tay không Thiếu Lâm (Xanh, La Hán Quyền, hổ) đấu Cái Bang (Đỏ, Giáng Long Chưởng, rồng). YouTube Shorts dọc, combat khoảng 30 giây, nằm trong loạt khoảng 100 short.
+**Đang làm:** tập 2, Thiếu Lâm (Xanh) đấu Cái Bang (Đỏ), tay không, Shorts dọc.
 
-**Đang dừng ở:** `films/tap_2.json` bản 2 đã dựng, **người dùng chưa xem, chưa duyệt**. Dài 24,2 giây trong phim, phát khoảng 25,7 giây vì có đoạn chậm. 12 nhịp, 22 lần chạm. Bản 1 bị chê "dở, không thu hút", "góc quay dở", "chiêu của Giáng Long đơn giản", giữ ở `films/tap_2_v1.json` để so.
+**Đang dừng ở:** `films/tap_2.json` dựng xong trong đêm, 29,0 giây, 12 nhịp, 19 lần chạm. `lam_phim.py` báo **PASS phần máy**: 0 luật ★ hỏng, đạt 12/14 luật còn lại. **Người dùng chưa xem, chưa duyệt.** Chưa commit, chưa xuất mp4.
 
-**Việc tiếp theo, theo thứ tự:**
+**Việc tiếp theo:**
 
-1. Chờ người dùng xem bản 2 và chỉ giây nào chưa ưng.
-2. Câu đã hỏi, người dùng **chưa trả lời**: có cho chèn 1 đến 2 cú cận cảnh (cú đá giữa trời, cú chốt) không. Luật hiện tại là một máy liền, không cắt cảnh, nên chưa làm.
-3. Nếu người dùng ưng hướng này: dựng Giáng Long thức 5, 7, 8, 9 theo ảnh `anh/CaiBang_TayKhong/glc_05, 07, 08, 09.jpg`, rồi thay vào các nhịp của Đỏ còn yếu. Hình lệch với chữ thì theo chữ: thức 8 khung 2 là húc vai, thức 7 khung 8 là chưởng mở.
-4. Vẽ ảnh thức 10, lệnh ở mục dưới. Lần trước hết lượt tạo ảnh của Gemini, chưa hẹn chạy lại.
-5. Phim được duyệt mới làm nhạc, mở đầu và xuất mp4.
+1. Người dùng xem trên `index.html` (Ctrl+F5) và chỉ giây chưa ưng. Xem trước nhịp 3 (3,6 tới 6,3) và nhịp 11 (20,2 tới 22,7): hai chỗ đổi nhiều nhất.
+2. Nhịp 4 tới 7 vẫn đánh gần bằng chiêu cũ. Nếu chưa ưng thì viết lại theo mục 5 của [HE_PHAI.md](../guides/HE_PHAI.md).
+3. Chờ chốt: tầm chưởng 225–265 px (góp ý gửi 17/12) hay 270–320 px (`KINH_NGHIEM_PHIM.md`).
+4. Ảnh linh thú muốn thực hơn thì phải vẽ lại ảnh gốc, máy này không có `anh/` và `agy`.
 
-**Còn yếu, đã biết:**
+**Đọc trước khi sửa:** [HE_PHAI.md](../guides/HE_PHAI.md), [RANG_BUOC_PHIM.md](../guides/RANG_BUOC_PHIM.md) phần máy quay, DC-90 tới DC-97 trong [NHAT_KY_LOI.md](NHAT_KY_LOI.md).
 
-- Gemini chê góc máy phẳng và trống nhiều phía trên khung.
-- Khoảng giây 16,6 hai người đổi bên, thân chồng lên nhau vài khung.
-- `phe_binh.py` còn báo REJECT ở N1, N3, N4, T4, L1, L2. N1 (phim 50 đến 62 giây) không áp cho phim 30 giây. N3 báo giây 13,2 đến 17,4 vì chỉ đếm lần chạm tay chân, đoạn đó là rồng đụng hổ. Bốn mục kia chưa xử lý.
-- Dáng giữ cuối phim chỉ 0,6 giây, sổ lỗi DC-62 đòi 1,2 giây.
+**Máy phụ (i5-5200, 8 GB):** `lam_phim.py` gần 6 phút. Sửa một nhịp thì dựng riêng bằng `--chi <tên nhịp>` rồi `chup_khung.py`, nhưng trước khi giao phải chấm cả phim: từng nhịp đẹp vẫn vỡ ở chỗ nối. `test_combat.py NEXT` không chạy được trên máy này, có từ trước. `kiem_phim_cu.py` báo `la_han_cuoc KHÁC`, cũng có từ trước.
 
 **Tệp chính của tập 2:**
 

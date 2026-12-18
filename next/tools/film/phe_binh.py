@@ -44,7 +44,9 @@ nang=[c for c in C if c['kh']>=6];nhe=[c for c in C if c['kh']<=4];tho=[sum(v<.6
 trung=[c for c in C if c['trung']];nua=len(V)/2;xt=sum(c['a']=='a' and c['f']<nua for c in trung);dt=sum(c['a']=='b' and c['f']<nua for c in trung)
 B=[(float(a),float(b),int(t)) for a,b,t in re.findall(r'\| +([\d.]+)– *([\d.]+) \|.*?thế ([+-]?\d+)',nhip)]
 def luat(ma,ten,dat,so):L.append((ma,ten,'không đo được' if dat is None else 'PASS' if dat else 'REJECT',so))
-luat('N1 ★','độ dài 50–62 giây',50<=giay<=62,f'{giay:.1f} giây')
+MUC=__import__('json').loads(f.read_text(encoding='utf8')).get('muc',{});DAI=MUC.get('dai',[50,62]);MOT=MUC.get('motchieu')      # phim tự khai ngưỡng ở `muc`; không khai thì theo phim 60 giây
+T1TEN=f'không một chiều quá {MOT:g} giây' if MOT else 'không một chiều quá 8 giây (kết 18)'
+luat('N1 ★',f'độ dài {DAI[0]:g}–{DAI[1]:g} giây',DAI[0]<=giay<=DAI[1],f'{giay:.1f} giây')
 luat('N2','quãng chạm không đều ≥ 0,6',st.pstdev(Q)/st.mean(Q)>=.6,f'{st.pstdev(Q)/st.mean(Q):.2f}')
 xa=[(x/60,y/60) for x,y in zip([0]+G,G) if y-x>210];luat('N3','không quãng chết quá 3,5 giây',not xa,'; '.join(f'{a:.1f}–{b:.1f}' for a,b in xa) or 'không có')
 luat('N4','nhanh gấp 3 lần chậm',ph(N2,.9)>=3*ph(N2,.25),f'{ph(N2,.9)/max(.01,ph(N2,.25)):.1f} lần')
@@ -55,10 +57,10 @@ if B:
         if K and K[-1][2]*t>0:K[-1][1]=b
         else:K.append([a,b,t])
     if trung:K[-1][1]=min(K[-1][1],r['s'][trung[-1]['f']//60]['phim']+1)      # sau cú chốt thì không tính nữa
-    lau=[k for k in K if k[1]-k[0]>(18 if k is K[-1] and k[2]>0 else 8)];T=B[-1][1];tb=lambda D:sum((b-a)*t for a,b,t in D)/max(.01,sum(b-a for a,b,t in D))
-    luat('T1','không một chiều quá 8 giây (kết 18)',not lau,'; '.join(f"{a:.1f}–{b:.1f} {'Xanh' if t>0 else 'Đỏ'}" for a,b,t in lau)+' (giờ phim)' if lau else 'không có')
+    lau=[k for k in K if k[1]-k[0]>(MOT or (18 if k is K[-1] and k[2]>0 else 8))];T=B[-1][1];tb=lambda D:sum((b-a)*t for a,b,t in D)/max(.01,sum(b-a for a,b,t in D))
+    luat('T1',T1TEN,not lau,'; '.join(f"{a:.1f}–{b:.1f} {'Xanh' if t>0 else 'Đỏ'}" for a,b,t in lau)+' (giờ phim)' if lau else 'không có')
     d,c=tb([q for q in B if q[0]<T/2]),tb([q for q in B if q[1]>T*.75]);luat('T2 ★','nửa đầu Đỏ, phần tư cuối Xanh',d<0<c,f'{d:+.1f} rồi {c:+.1f}')
-else:luat('T1','không một chiều quá 8 giây (kết 18)',None,'thiếu bản soạn');luat('T2 ★','nửa đầu Đỏ, phần tư cuối Xanh',None,'thiếu bản soạn')
+else:luat('T1',T1TEN,None,'thiếu bản soạn');luat('T2 ★','nửa đầu Đỏ, phần tư cuối Xanh',None,'thiếu bản soạn')
 luat('T3 ★','Xanh chốt sau 80%',bool(trung) and trung[-1]['a']=='a' and trung[-1]['f']>.8*len(V),f"{trung[-1]['f']/60:.1f} giây" if trung else 'không có đòn')
 luat('T4','nửa đầu Xanh trúng ≤ 1/3 Đỏ',xt*3<=dt,f'Xanh {xt}, Đỏ {dt}')
 def nguong(ma,ten,v,toi,dv='lỗi'):luat(ma,ten,None if v is None else v<=toi,'—' if v is None else f'{v:g} {dv}')

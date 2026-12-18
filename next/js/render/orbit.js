@@ -29,7 +29,7 @@ const Orbit = (() => {
       return {x:mid+X*k, y:g-up-Y*k, s:k, d};
     };
     // soft: góc xoay vừa phải giữ nguyên sàn và nét vẽ của góc nền, chỉ đổi phép chiếu, nên không lộ chỗ chuyển kiểu vẽ
-    return {c, e:c.soft ? 0 : e, turn:n-(N ? (w.sc.flow.depth || BASE).yaw : B?.yaw || 0), base:!!B, yaw:n, at, g, cx, cn, sn, mid, up, lens:!!N};
+    return {c, e:c.soft ? 0 : e, turn:n-(N ? (w.sc.flow.depth || BASE).yaw : B?.yaw || 0), base:!!B, yaw:n, at, g, cx, cn, sn, cp, sp, mid, up, lens:!!N};   // cp,sp: phép vẽ trên mặt sàn phải ép dẹt theo đúng pitch, không ghi số cứng
   }
 
   /* ---------- người ---------- */

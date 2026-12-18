@@ -223,3 +223,28 @@ Dành cho mọi phiên làm engine, kể cả Codex và Gemini. Người dùng c
 3. **VK-07:** ba lần hai đầu gần chạm nhau lúc trúng đòn vào cổ hoặc hông.
 
 Công cụ trong `tools/film/`: `cham_tieu_chi.py` (14 tiêu chí), `do_may.py` (máy giật, người lọt khung), `do_khung.py` (khựng và giật thật ở từng điểm chạm), `do_muot.py` (so độ mượt các video).
+
+## Tối 17/12/2026, lỗi engine tìm được khi sửa tập 2
+
+- **DC-90 Số `freeze` của kịch bản bị engine vứt.** `flow.js:277` kẹp `Math.min(4, c.freeze)`. Kịch bản ghi `freeze=7..10`, đo thẳng trong engine chỉ ra 2 khung (20/22 cú) và 4 khung (2 cú). Đường duy nhất lên 6–8 khung là cờ **`nang`** trên điểm chạm; `giang` (5 khung) chỉ mở cho côn hai tay. Chưa phim nguồn nào từng bật `nang`. Bật `nang` cũng tăng hệ số phản lực từ 0,8 lên 1,9.
+- **DC-91 Cờ `nang` và luật `D1 ★ không chớp` loại trừ nhau.** Bật `nang` ở cú mở màn đẻ ra một chớp trắng 4,4% khung ở giây 0,78, làm hỏng luật ★. Phải tách phần chớp khỏi phần khựng hình thì `nang` mới dùng được cho phim tuân luật không-chớp. Hiện né bằng cách không bật `nang` ở cú đó.
+- **DC-92 `mo` của linh thú không nhân cho các lớp sáng.** `toa`, `lua` và lượt vẽ chồng `lighter` dùng alpha cố định. Hạ `mo` thì con vật mờ đi còn vầng sáng giữ nguyên, nên **càng hạ càng xấu**. Đã thêm hệ số `GL` cho mọi lớp sáng, và hạ `shadowBlur` 34–40 xuống 8–9 cho nét vẽ đọc được.
+- **DC-93 Vầng sáng trên mặt sàn ghi số cứng.** `tran` và `cot` dùng `scale(1,.3)` và `scale(1,.28)` trong khi vòng vẽ qua `V.at` bị ép theo `sin(pitch)` thật (0,17–0,36). Ở pitch thấp vầng sáng cao gần gấp đôi vòng nên loè ra ngoài mép. Nguyên nhân: `orbit.js` không phơi `sp`/`cp` ra ngoài. Đã phơi và cho hai hàm tính từ đó.
+- **DC-94 `tall()` ghi cứng `y:0`** nên không có cách nào nâng người lên trong khung. Đã mở thành `tall.y`.
+- **DC-95 `phe_binh.py` ghi cứng ngưỡng độ dài 50–62 giây,** và `tap_2.py --soat` không in mốc giờ nên `T1`/`T2 ★` báo "thiếu bản soạn". Hai luật ★ cùng không đạt được, phim không bao giờ PASS. Đã sửa cả hai.
+- **Chưa sửa: `test_combat.py NEXT` báo "KHÔNG CHẠY ĐƯỢC TEST"** trên máy phụ (i5-5200, Python 3.11.4). Đã kiểm bằng cách cất hết thay đổi rồi chạy lại: lỗi có sẵn, không phải do sửa tối nay.
+
+## DC-96 Rối và Blend không chạy trong phim `flow`
+
+- `world.js:80` cho phim `flow` chạy `Flow.step` **thay cho** `a.update`. `Blend`, `Duet`, `Puppet` chỉ được gọi từ `stickman.update` và `contacts.js`, tức đường không bao giờ chạy tới. Mở cổng `Blend.on` vì thế không đổi gì, đã đo: tổng dịch chuyển khớp y hệt nhau.
+- Không gắn `sc.board` vào phim `flow`: `world.js` sẽ đổi hẳn sang luồng bảng khung.
+- *Bản ghi đầu tiên nói luồng `flow` "ghim cứng mọi khớp, không có lớp thủ tục" là sai.* Luồng này có sẵn `LAG`, `foot`, `lien`, `song`, `chuoi`, `landing`, `crouch`. Muốn bớt đơ thì sửa trong các hàm đó.
+
+## DC-97 "Đơ, không liên kết" ở tập 2, đo rồi mới sửa (18/12/2026)
+
+- Thước mới `tools/film/do_don.py`. Phim **không** đứng sững hơn phim được khen (Đỏ 5,7% so với 7,0% ở Đại Chiến 60). Thứ tệ là **giật**: Đỏ 23,3 lần mỗi 10 giây, bản gốc là 0.
+- 64 trong 71 cú giật nằm ở hai nhịp Claude mới viết. Nguyên nhân: cú lộn xoay quá nửa vòng rồi ghi `r=PI2` nên bị kéo ngược về; nhịp 10 kết trên không nên máy chèn cảnh rơi. Cách đúng: lộn trọn vòng tới `-PI2`, người bên phải viết ở x âm rồi bọc `P_()`.
+- Đổi chỗ `quet_tra` lên trước `bai_vi` làm Xanh "đang chống tay" khi chưa hề ngã. Đã trả lại thứ tự.
+- Cú đá bắt giữa trời hụt 145 px vì cổ Đỏ cao hơn gót Xanh. Đã hạ điểm gặp.
+- Thêm `flow.mem`. Riêng lớp này lợi ít: tay, đầu và thân dừng cùng lúc giảm từ 32/41% (Xanh/Đỏ) xuống 31/37%. Phần lớn cải thiện đến từ sửa biên đạo.
+- `phe_binh.py` từng vẫn chấm `T1` ở 8/18 giây dù bible đã ghi 6. Nay đọc `muc.motchieu`.

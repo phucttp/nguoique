@@ -1,4 +1,4 @@
-# DIRECTOR_BIBLE: luật chấm PASS/REJECT cho phim đánh 60 giây
+# DIRECTOR_BIBLE: luật chấm PASS/REJECT cho phim đánh
 
 Dành cho AI giám sát (hiện là Gemini) và cho ai soạn phim mới. Mỗi bản JSON mới đều chấm theo tệp này. Người dùng yêu cầu ngày 16/12/2026.
 
@@ -30,15 +30,49 @@ Nhà phê bình và đạo diễn hành động, mười năm làm phim đánh n
 - Một máy quay liền mạch: không cắt cảnh, không nghiêng khung.
 - Không chớp sáng toàn màn hình, không chữ trên hình.
 - Một cú kết liễu duy nhất, ở cuối phim.
+- Đỏ áp đảo nửa đầu và ít bị đánh trúng. Xanh lật thế ở nửa sau rồi thắng.
+
+**Phim có vũ khí (Đại Chiến, Phá Cự Ly):**
+
 - Xanh: Thiếu Lâm, trường côn, đòn nặng, giữ cự ly xa.
 - Đỏ: Tinh Túc, **một** đao tay phải, tay trái phóng ám khí và dùng độc, áp sát.
-- Đỏ áp đảo nửa đầu và ít bị đánh trúng. Xanh lật thế ở nửa sau rồi thắng.
+
+**Phim tay không (tập 2 trở đi, chốt 17/12/2026):**
+
+Người dùng chốt 17/12/2026. Bản trước ghi ngược hai phái, đã bỏ.
+
+- **Xanh, Thiếu Lâm — nặng, vững, áp chế.** Thân nặng, đứng vững như tượng, bộ pháp cắm rễ. Quyền pháp thiên về **kình nặng và nội lực**. Không đuổi theo, không nhảy nhót: hứng đòn rồi đè lại. Thắng bằng áp chế, không bằng tốc độ. Linh thú hổ.
+- **Đỏ, Cái Bang — nhẹ, uyển chuyển, phá thế.** Nổi tiếng **khinh công**: bật cao, đổi hướng giữa không trung, tiếp cận bằng thân pháp. Quyền pháp uyển chuyển, ưu về **phá thế tấn công và đánh yếu huyệt**. Linh thú rồng.
+- **Cấm phóng chưởng từ xa.** Khoảng cách được vượt bằng **khinh công và cước pháp**, đòn thì **chạm thật ở tầm gần**. Mỗi pha lớn phải có: lấy đà hoặc bật lên → vận kình → lao vào cận chiến. Không có cú nào bắn kình qua cả sân rồi trúng.
+- Cự ly lúc chạm: chưởng chạm thân 225–265 px, cước đứng 315–365 px, cước bay 380–440 px. Cấm để cước chạm ở đúng cự ly chưởng — mất sạch lợi thế tầm với. Giữa hai pha thì tách xa 500–700 px để thấy rõ đường tiếp cận.
+- Linh thú là **lớp phụ**, vẽ sau lưng người. `mo` 0,30 khi đứng sau lưng, 0,72–0,75 khi lao vào gây sát thương. Chỉ hiện ở cú slow, khoảnh khắc đảo chiều và đòn kết; chiêu lẻ thì bỏ hẳn. Linh thú giữ màu của chính nó (hổ vàng, rồng cam), không đổi theo màu phái.
+### Luật khinh công, nền chung cho cả loạt (người dùng chốt khuya 17/12/2026)
+
+**Khinh công đổi hướng được KHI CÒN CHẠM ĐẤT. Bật lên rồi thì quỹ đạo khóa cứng, không đổi được nữa.**
+
+Đây là thứ phân định hai phái, không riêng tập 2. Từ đó:
+
+| | Cái Bang (nhẹ, khinh công) | Thiếu Lâm (nặng, cắm rễ) |
+| --- | --- | --- |
+| Dưới đất | thắng: đổi hướng, đối thủ đánh đâu hụt đó | thua: càng đuổi càng hụt |
+| Trên không | thua: quỹ đạo khóa, chỉ đỡ được chứ không né | thắng: chỉ cần đứng đúng một điểm |
+
+Cách bên nặng thắng, phải dựng đủ bốn bước, **không được rút gọn**:
+
+1. Thôi đuổi, cắm tấn, không di chuyển nữa. Vờn chỉ ăn khi đối thủ đuổi theo.
+2. Đối thủ không vờn được người đứng yên nên buộc phải đánh thẳng.
+3. **Cố ý chịu một đòn mà gót không nhích.** Đây là lúc ưu thế thân nặng hiện ra. Đòn này phải `kick=0` và người chịu **không đổi tọa độ x một pixel nào**, nếu không mất sạch ý nghĩa.
+4. Đẩy không nổi thì đối thủ chỉ còn đường bật lên. Vừa rời đất là quỹ đạo khóa, bên nặng đánh vào điểm quỹ đạo bắt buộc đi qua.
+
+**Gieo trước, trả sau.** Hồi 2 phải cho thấy đủ hai vế: (a) dưới đất đối thủ né sạch mọi đòn, (b) một lần đối thủ ở trên không và bị ép phải đỡ chứ không né được. Thiếu vế nào thì cú thắng cuối thành ăn may, hỏng luật T6.
+
+- Linh thú phải đi kèm **một chuỗi có chuẩn bị**: bật lên hoặc hạ tấn → vận kình, linh thú hiện và tụ → lao vào cận chiến cùng người. Không cho linh thú bay một mình qua sân như một viên đạn.
 
 ## 1. Nhịp điệu (Timing)
 
 Nguyên lý: nhanh chỉ thấy nhanh khi đứng cạnh chậm. Đòn có lấy đà, chạm, dư lực. Khoảng cách giữa các hình dày là chậm, thưa là nhanh. Đòn nào cũng cách đều nhau thì nghe như máy đếm.
 
-- **N1 ★ [MÁY] Độ dài.** Từ 50 đến 62 giây video.
+- **N1 ★ [MÁY] Độ dài.** Theo dải phim tự khai ở `muc.dai` trong JSON. Không khai thì mặc định 50–62 giây (phim 60 giây). Phim combat ngắn khai `[22,32]` theo quyết định 17/12/2026.
 - **N2 [MÁY] Không đều như máy.** Độ lệch chuẩn của quãng giữa hai lần chạm, chia cho trung bình, từ 0,6 trở lên.
 - **N3 [MÁY] Không có quãng chết.** Không quá 3,5 giây liền không có chạm nào, trừ sau cú chốt.
 - **N4 [MÁY] Nhanh chậm tương phản.** Chia phim thành từng nửa giây. Tốc độ nhóm nhanh (bách phân vị 90) gấp ít nhất 3 lần nhóm chậm (bách phân vị 25).
@@ -53,12 +87,12 @@ Cách sửa thường dùng: kéo dài lấy đà rồi rút ngắn cú vung; th
 
 Nguyên lý: mỗi nhịp là một hành động gặp một phản ứng. Cảnh sống khi cán cân đổi dấu. Nhịp nào xong mà thế trận y như trước thì là thừa. Đổi chiều nhỏ không bắt buộc phải trúng đòn: ép lùi, khóa được vũ khí, suýt trúng đều tính.
 
-- **T1 [MÁY] Không một chiều quá lâu.** Không quá 8 giây liền mà mọi nhịp đều nghiêng về một bên (đọc cột "thế" của bản soạn). Riêng mạch lật kèo cuối của Xanh được dài tới 18 giây: người dùng khen bản v3, Xanh giữ thế 15,8 giây tới hết (DC-63).
+- **T1 [MÁY] Không một chiều quá lâu.** **Tối đa 6 giây** liền mà mọi nhịp đều nghiêng về một bên (đọc cột "thế" của bản soạn). *Người dùng siết từ 8 xuống 6 giây, khuya 17/12/2026, và yêu cầu áp cho cả mạch cuối:* số liệu người xem cho thấy **phần lớn chỉ xem khoảng 35% đầu**, nên để một bên thắng lâu là mất người xem ngay chỗ đắt nhất. Cứ 5–6 giây phải có một lần đổi chiều, kể cả đổi chiều nhỏ: ép lùi, khóa được tay, suýt trúng đều tính. Ngoại lệ cũ cho mạch lật kèo cuối dài tới 30% thời lượng (DC-63, phim 60 giây) **đã bỏ**.
 - **T2 ★ [MÁY] Đúng cung truyện.** Trung bình thế trận nửa đầu nghiêng Đỏ, phần tư cuối nghiêng Xanh.
 - **T3 ★ [MÁY] Chốt đúng người, đúng chỗ.** Đòn trúng cuối cùng là của Xanh và nằm sau 80% thời lượng.
 - **T4 [MÁY] Đỏ ít bị trúng ở nửa đầu.** Số lần Xanh đánh trúng không quá một phần ba số lần Đỏ đánh trúng.
 - **T5 [MẮT] Lật thế có lý do.** Thấy được trên hình vì sao thế trận đổi: một sơ hở, một cái giá, một vũ khí mất tác dụng.
-- **T6 [MẮT] Bất ngờ có gài trước.** Khán giả thấy hoặc ngờ điều nhân vật chưa biết, ví dụ bàn tay giấu phi đao.
+- **T6 [MẮT] Bất ngờ có gài trước.** Khán giả thấy hoặc ngờ điều nhân vật chưa biết. Phim có vũ khí: bàn tay giấu phi đao. Phim tay không: chưởng giấu sau hông, thói quen lặp lại của một bên.
 - **T7 [MẮT] Leo thang.** Lần sau nguy hơn lần trước. Không lặp lại cùng một cỡ nguy hiểm ba lần.
 
 Cách sửa thường dùng: chèn cho bên yếu một cú chặn, khóa hoặc ép lùi ngắn 0,5 đến 1 giây giữa chuỗi bị đánh; cho bên mạnh trả giá khi quá tham.
@@ -81,11 +115,11 @@ Nguyên lý: mỗi lúc một thứ để nhìn. Bóng đen của hai người �
 
 - **D1 ★ [MÁY] Không chớp.** `do_chop.py` báo 0 chỗ chớp.
 - **D2 [MÁY] Hai đầu tách nhau lúc chạm.** Mục 11 của `cham_tieu_chi.py` không quá 2 lỗi.
-- **D3 [MÁY] Đao không xuyên đầu.** Dưới 1,5% số khung, theo `do_cam_dao.py`.
+- **D3 [MÁY] Đao không xuyên đầu.** Dưới 1,5% số khung, theo `do_cam_dao.py`. *Chỉ áp cho phim có đao.*
 - **D4 ★ [MẮT] Bóng đọc được.** Tưởng tượng tắt hiệu ứng: ít nhất 80% ảnh trải đều cho biết ai đang đánh, ai đang chịu.
 - **D5 [MẮT] Hiệu ứng không che chạm.** Ở khung chạm vẫn thấy vũ khí hoặc tay chân tới đích.
 - **D6 [MẮT] Một điểm nhìn.** Không có hai thứ sáng ngang nhau tranh mắt ở hai góc khung.
-- **D7 [MẮT] Ám khí rõ đường.** Thấy tay rút, hướng bay và đích.
+- **D7 [MẮT] Ám khí rõ đường.** Thấy tay rút, hướng bay và đích. *Chỉ áp cho phim có ám khí.*
 
 Cách sửa thường dùng: dời một người 40 đến 80 px cho hở bóng; tắt vệt của người không ra đòn; lùi hiệu ứng lớn lại sau khung chạm.
 

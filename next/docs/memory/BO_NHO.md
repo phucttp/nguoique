@@ -4,6 +4,8 @@ Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong
 
 **Mục tiêu là engine tốt hơn, phim chỉ là bài thử.** Lỗi nào tìm thấy cũng ghi vào [sổ lỗi](NHAT_KY_LOI.md).
 
+**Làm phim tay không thì đọc [HE_PHAI.md](../guides/HE_PHAI.md) trước**, nó gom luật dựng của hai phái.
+
 **Làm phim đánh thì đọc trước:** [kinh nghiệm làm phim 60 giây](../guides/KINH_NGHIEM_PHIM.md), [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
 
 ## Kinh nghiệm dùng lại từ những phiên trước
@@ -61,6 +63,7 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | --- | --- |
 | [Trạng thái](TRANG_THAI.md) | Bước hiện tại, bước tiếp theo, số nền và bảng tiến độ |
 | [Quyết định đã chốt](QUYET_DINH.md) | Lựa chọn theo ngày, lý do và nguyên nhân Phá Cự Ly dở |
+| [Hệ phái](../guides/HE_PHAI.md) | **Cách dựng** phim tay không: luật vật lý (cự ly chạm, chịu đòn không lùi, khóa quỹ đạo trên không), luật thời gian (khựng hình, đổi chiều 5–6 giây, giữ dáng kết), bộ hiệu ứng theo phái, khung hình. nối đòn Dẫn → Bạn → Phách, lớp thủ tục `flow.mem` |
 | [Ràng buộc phim đánh](../guides/RANG_BUOC_PHIM.md) | Luật đã chốt về máy quay, chuyển động, nhân vật, cách làm và các ý chưa dùng |
 | [Kinh nghiệm làm phim](../guides/KINH_NGHIEM_PHIM.md) | Quy trình, khung kịch bản đã được khen, lỗi hay lặp, phần nào đã tự động |
 | [Luật chấm phim](../guides/DIRECTOR_BIBLE.md) | Luật PASS/REJECT cho mỗi JSON mới |
