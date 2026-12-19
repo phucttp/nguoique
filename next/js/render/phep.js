@@ -189,6 +189,7 @@ const Phep = (() => {
 
   // Đất lún. Tính thẳng từ giờ, không dùng hạt. Nửa vành phía xa vẽ sau lưng người, nửa gần vẽ đè lên bàn chân nên người trông như lún xuống.
   function lun(g,w,V,m,S,e,sau) {
+    if (Canh.la(w)) return Canh.bung(g,w,V,m,S,e,sau);
     const R = mulberry32(S.hat+5), s = w.t-m.t0, b = 175*(m.k || 1), mo = ra(clamp01(s/.1)), x0 = S.x, tam = V.at(x0,0,0), noi = (x,h,z) => V.at(x0+x,h,z), tha = m.bung ? Math.max(0,s-m.bung) : 0;
     const da = (P,mat,canh,day) => { const D = P.map(p => ({x:p.x,y:p.y+day})); g.fillStyle = canh; for (let i = 0; i < P.length; i++) { const j = (i+1)%P.length; g.beginPath(); g.moveTo(P[i].x,P[i].y); g.lineTo(P[j].x,P[j].y); g.lineTo(D[j].x,D[j].y); g.lineTo(D[i].x,D[i].y); g.fill(); } g.fillStyle = mat; g.beginPath(); P.forEach((p,i) => i ? g.lineTo(p.x,p.y) : g.moveTo(p.x,p.y)); g.closePath(); g.fill(); g.strokeStyle = 'rgba(158,174,178,.5)'; g.lineWidth = 1.5; g.stroke(); };
     g.globalAlpha = e;
@@ -207,6 +208,7 @@ const Phep = (() => {
   // Đất vỡ thật (DC-133): lun cũ có vành phiến đá đều như cánh hoa, đá sáng hơn sàn và treo lơ lửng nên trông giả. Ở đây: nứt dài tẽ nhánh, lòng hố méo, phiến gãy to nhỏ không đều cùng màu sàn,
   // đá văng theo đường ném có trọng lực rồi nằm lại trên sàn, bụi phụt lên rồi tan. m.dap = [[giây từ t0, sức]]: những cú nện sau làm vỡ thêm.
   function lunThat(g,w,V,m,S,e,sau) {
+    if (Canh.la(w)) return Canh.bung(g,w,V,m,S,e,sau);
     const R = mulberry32(S.hat+23), s = w.t-m.t0, k = m.k || 1, b = 235*k, gx = S.x+S.d*(m.xa || 0), noi = (x,h,z) => V.at(gx+x,h,z), sc = V.at(gx,0,0).s, D = [[0,1],...(m.dap || [])].filter(d => s >= d[0]), them = D.slice(1).reduce((v,d) => v+d[1]*.22*ra(clamp01((s-d[0])/.12)),0);
     const mo = ra(clamp01(s/.09)), duong = P => { g.beginPath(); P.forEach((p,i) => i ? g.lineTo(p.x,p.y) : g.moveTo(p.x,p.y)); g.closePath(); }, to = (P,c) => { g.fillStyle = c; duong(P); g.fill(); };
     const bui = (x,h,z,r,al) => { const p = noi(x,h,z), q = r*p.s, G = g.createRadialGradient(p.x,p.y,0,p.x,p.y,q); G.addColorStop(0,`rgba(146,158,156,${al})`); G.addColorStop(.55,`rgba(118,131,130,${al*.5})`); G.addColorStop(1,'rgba(100,114,114,0)'); g.fillStyle = G; g.fillRect(p.x-q,p.y-q,q*2,q*2); };

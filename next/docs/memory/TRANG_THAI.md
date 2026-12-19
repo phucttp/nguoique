@@ -6,12 +6,28 @@
 
 ## Bàn giao, đọc phần này trước
 
-**Tập 2 đã chốt.** Người dùng chốt bản 28 ngày 19/12/2026, không sửa thêm. Video: `out/tap_2_c_ban28.mp4`, chỉ nằm trên máy người dùng. Chưa rõ đã đăng chưa.
+**Tập 2 đã chốt.** Người dùng chốt bản 28 ngày 19/12/2026, không sửa thêm. Đã đăng YouTube cùng ngày. Số đầu tiên: trung bình xem 34 trên 41 giây, tập 1 là 35%. Video: `out/tap_2_c_ban28.mp4`.
+
+**Hình ảnh, chốt 19/12:** GIỮ NHÂN VẬT CŨ. Mọi bản da mới (`da.js`, kiểu A tới E) người dùng đều không chọn, đừng đưa lại làm mặc định.
+
+**Xuất 2K:** thêm `--2k` vào `xuat_tap.py`, hoặc chọn 2K trên trang (`js/render/net.js`). Cả phim 41 giây mất khoảng 50 giây trên GPU T1200. `flow.hat:1` là hạt mịn lên nền, nén thử thấy gần như không khác. Chưa biết YouTube cho Shorts 2K chuẩn nén nào: chờ người dùng đăng Riêng tư rồi xem.
+
+**Tập 2 bị lướt qua nhiều** (người dùng báo 19/12, chưa có số). Nghi do khung đầu: người nhỏ, nửa dưới là sàn xám trống, tối. Tập 3 phải sửa từ khung 0.
+
+**Bối cảnh sáng** (`js/render/canh.js`, 19/12, tập 3 dùng `vodang`): `flow.canh` = `cat`, `song`, `tuyet`, `lang`, `kinh`, `noc`, `vodang`. Người dùng chê rừng trúc âm u, sương làm chìm người. Cảnh mới tự nối vai (`flow.noiVai`), bỏ vết bầm tím, đổi vỡ đá thành cát bung hoặc nước tóe. Phim không ghi `canh` giữ nguyên hình.
+
+**Mặt đất và vật cản** (`js/render/dat.js`): tự dò lực chạm đất, 4 mức, mỗi loại đất một kiểu. Vật cản đặt bằng `flow.vat`, vỡ hoặc oằn theo người. Đầu tệp có chú thích đủ.
+
+**Thư viện đòn (19/12, việc đang làm):** người dùng tạm ngưng tập 3 để làm thư viện theo tập 2, vì tập 2 có số đẹp (932 lượt xem, xem trung bình 78,1% sau 3 giờ 28 phút). Đã xong `kho_don.py` (23 đòn, ghép trận), `bien_kich.py` (nháp, soát, so với tập 2), `cham_am.py` (chấm tiếng, tập 2 là tâm, có vùng sáng tạo). Tài liệu: [THU_VIEN_DON.md](../guides/THU_VIEN_DON.md), [CHAM_AM_THANH.md](../guides/CHAM_AM_THANH.md), [CONG_CU.md](../guides/CONG_CU.md). Phim mẫu: `films/mau_kho_don.json`, người dùng chưa xem.
+
+**Tập 3 (TẠM NGƯNG):** Trương Vô Kỵ (đỏ, Cửu Dương hộ thể, Thái Cực Kiếm đỏ cam) một mình đánh Huyền Minh nhị lão (hai người xanh lè), sân Võ Đang. Bảng nhịp nháp 3 ở `films/soan/tap_3.md`, chờ duyệt. Ý cũ Đại Lý gặp Võ Đang đã bỏ. Engine `flow` mới chịu hai người, phải mở lên ba trước.
+
+**Mở đầu tập 3, người dùng chốt:** khung 0 là khung trúng đòn, tiếng đập ngay, rồi tiếng hút vào. Bản thử còn giữ: `out/mo_dau_vodang.mp4` (4,5 giây, mượn đòn tập 2).
 
 **Việc tiếp theo**
 
 1. Người dùng đăng tập 2, sau 2 tới 3 ngày gửi biểu đồ giữ chân. So từng giây với bảng nhịp để biết người xem rớt ở đâu.
-2. Viết kịch bản tập 3 theo [LAM_PHIM_MOI.md](../guides/LAM_PHIM_MOI.md). Bảng nhịp phải được duyệt trước khi viết mã.
+2. Khi người dùng mở lại tập 3: viết theo [LAM_PHIM_MOI.md](../guides/LAM_PHIM_MOI.md). Bảng nhịp phải được duyệt trước khi viết mã.
 3. Ba món đã chốt cho tập 3: bụi chân mỗi pha một kiểu, trúc rung và lá bay theo lực nổ, có đổi góc máy.
 4. Muốn cải thiện engine trước thì bắt đầu từ mục "Cú cần cải thiện" trong [tap_2_c.md](../../films/soan/tap_2_c.md).
 

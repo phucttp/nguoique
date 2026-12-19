@@ -41,6 +41,26 @@
     onlyWarnings=review.some(r=>r.warnings.length);
     showReview();
   });
+  /* Chọn màu từng người: đổi thẳng trên hình đang chạy, ghi luôn vào kịch bản nên Lưu JSON và Xuất MP4 đều theo. Chỉ cho phim JSON có sẵn. */
+  document.addEventListener('engine-loaded',()=>{
+    const box=$('mauNguoi'); let phim=null;
+    try { phim=field.value.trimStart().startsWith('{')?JSON.parse(field.value):null; } catch {}
+    box.hidden=!(phim?.flow && Array.isArray(phim.actors)); if(box.hidden) return;
+    box.replaceChildren(...phim.actors.map((q,i)=>{
+      const sel=document.createElement('select'); sel.id='mau_'+q.id; sel.title='Màu nhân vật '+(i+1);
+      const them=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};
+      them('','Người '+(i+1)+': kiểu cũ'); for(const k in Da.BO) them(k,'Người '+(i+1)+': '+Da.BO[k].ten);
+      const bo=typeof q.da==='string'?q.da:q.da&&typeof q.da==='object'?'*':''; if(bo==='*') them('*','Người '+(i+1)+': tự pha'); sel.value=bo;
+      sel.onchange=()=>{
+        if(Exporter.active){sel.value=bo;return;}
+        const d=JSON.parse(field.value), t=d.actors[i]; if(sel.value==='*') t.da=q.da; else if(sel.value) t.da=sel.value; else delete t.da;
+        field.value=ta.value=JSON.stringify(d,null,2);
+        const s=world.sc.actors[i], a=world.actors[i]; s.da=Da.doc(t.da,s.color); a.da=s.da; a._dm=null; a.color=a.da?a.da.chinh:s.color; a.rgb=hexToRgb(a.color); a.darkCss=rgba(a.rgb.map(c=>c*.74),1);
+        if(!playing) render(world,1,false,false);
+      };
+      return sel;
+    }));
+  });
   $('reviewOnly').onclick=()=>{onlyWarnings=!onlyWarnings;showReview()};
   $('reviewSave').onclick=()=>download({title:world.sc.title,fps:world.sc.fps,rows:review},'duyet-kich-ban.json');
   const example=`Tên phim: Dư ảnh

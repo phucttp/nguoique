@@ -29,7 +29,7 @@ function parseScript(text) {
     const color = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(a.color || '') ? a.color : '#ffffff';
     const weapon = WEAPONS.includes(a.weapon) ? a.weapon : (a.weapon == null ? 'none' : 'sword');
     return { id, color, weapon, x: Number.isFinite(+a.x) ? +a.x : 540, y: Number.isFinite(+a.y) && a.y != null ? +a.y : 1400,
-             facing: a.facing ? Math.sign(a.facing) : 0, boots: !!a.boots, style: typeof a.style === 'string' ? a.style : null };
+             facing: a.facing ? Math.sign(a.facing) : 0, boots: !!a.boots, style: typeof a.style === 'string' ? a.style : null, da: Da.doc(a.da, color) };
   });
   const num = v => v != null && Number.isFinite(+v);
   const events = (s.events || []).map((e, i) => {

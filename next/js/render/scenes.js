@@ -163,7 +163,8 @@ function renderFrameOf(w, alpha, debug, refl, cdebug) {
   renderFrame = w.frame;
   if (w.sc.inkSilhouette) { drawInkProof(w, alpha); return; }
   const orbit = w.sc.flow ? Orbit.view(w) : null;     // đang đổi góc nhìn: nền trượt ngang theo vòng xoay
-  if (w.landscape) { w.turn = orbit ? orbit.turn : 0; drawLandscape(w); }
+  if (Canh.la(w)) ;                                          // cảnh sáng: canh.js vẽ trời và đất trong Orbit.draw
+  else if (w.landscape) { w.turn = orbit ? orbit.turn : 0; drawLandscape(w); }
   else {
     ctx.drawImage(bgCanvas, -40 + w.cam.x * 0.5 + clamp((W / 2 - w.cam.fx) * 0.08, -38, 38), -40 + w.cam.y * 0.5);
     drawSky(w);
@@ -220,7 +221,8 @@ function renderFrameOf(w, alpha, debug, refl, cdebug) {
   if (w.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${w.flash * 0.3 * (w.sc && w.sc.soft ? 0.3 : 1)})`; ctx.fillRect(0, 0, W, H); }   // soft: chớp còn 30%
   if (!w.landscape && w.sc.pace === 'duel' && w.scene && w.scene.kind === 'bamboo') drawEdgeStalks();
   if (typeof transitionFrame === 'function') transitionFrame(w);   // chuyển cảnh ĐẨY KHUNG (duel.js): chụp khung cũ / trượt khung cũ ra
-  ctx.drawImage(vignette, 0, 0);
+  if (Canh.la(w)) ctx.globalAlpha = .35;
+  ctx.drawImage(vignette, 0, 0); ctx.globalAlpha = 1;
   drawTitle(w.sc, w);
   if (w.sc.flow?.sect) sectOver(w);
   if (w.sc.flow?.intro) drawIntro(w);
@@ -513,7 +515,7 @@ function drawLeaves(w, front) {
   ctx.restore();
 }
 function drawSceneBack(w) {
-  const S = w.scene; if (!S) return;
+  const S = w.scene; if (!S || Canh.la(w)) return;
   if (S.kind === 'bamboo') {
     if (!w.landscape) drawBambooLayer(w, 1);
     drawGrass(w, false); drawPuddles(w); drawLeaves(w, false); return;
@@ -572,6 +574,7 @@ function drawSceneBack(w) {
 }
 function drawSceneFront(w) {
   if (!w.scene) return;
+  if (Canh.la(w)) { Canh.truoc(w); return; }
   if (w.scene.kind === 'bamboo') {
     drawGrass(w, true); drawLeaves(w, true); drawMist(w);
     if (w.sc.pace !== 'duel' && !w.landscape) drawBambooLayer(w, 2);

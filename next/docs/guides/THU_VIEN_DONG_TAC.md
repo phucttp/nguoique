@@ -1,5 +1,7 @@
 # Thư viện động tác hai người
 
+**Đòn tay không của tập 2 nằm ở [THU_VIEN_DON.md](THU_VIEN_DON.md), dùng cái đó trước.** Tệp này là kho côn và dao đời trước.
+
 Dành cho người soạn kịch bản kiểu đánh liền mạch (`flow`). Xanh cầm côn, Đỏ cầm dao.
 
 ## Dùng thế nào

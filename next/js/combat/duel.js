@@ -651,7 +651,7 @@ let _snapCv = null;
 function transitionFrame(w) {
   if (w._snapReq) {                                                     // chụp khung cũ (đã vẽ xong, trước khi đổi cảnh)
     if (!_snapCv) { _snapCv = document.createElement('canvas'); _snapCv.width = W; _snapCv.height = H; }
-    _snapCv.getContext('2d').drawImage(cv, 0, 0); w._snapReq = false; w._snapDone = true;
+    _snapCv.getContext('2d').drawImage(cv, 0, 0, W, H); w._snapReq = false; w._snapDone = true;
   }
   const Tr = w.trans; if (!Tr || !_snapCv) return;
   const k = (w.frame - Tr.f0) / Tr.dur; if (k >= 1) { w.trans = null; return; }

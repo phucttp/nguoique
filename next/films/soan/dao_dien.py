@@ -187,11 +187,12 @@ class TranDau:
         if ne:lam_ne(c,ne)
         if vang:lam_vang(c,vang)
         if linh:c.setdefault('linh',[]).extend(dict(q) for q in linh)
-        for q in c.get('contacts',[]):                                # côn đánh trúng gần cuối côn: thân hai người cách gấp đôi lúc đao trúng (DC-27)
+        chot=c.get('chot')                                           # đòn lấy từ phim đã chốt (kho_don.py): giữ nguyên dáng, không qua các bước làm nặng, chặn gập lần nữa
+        for q in () if chot else c.get('contacts',[]):                                # côn đánh trúng gần cuối côn: thân hai người cách gấp đôi lúc đao trúng (DC-27)
             if q['by']=='a' and not q.get('part') and q.get('s',0)>0 and not q.get('khoa'):q['s']=max(q['s'],TAM_CON)
-        for q in c.get('contacts',[]):                                # đòn côn nặng trúng người thì phải thấy nặng
+        for q in () if chot else c.get('contacts',[]):                                # đòn côn nặng trúng người thì phải thấy nặng
             if q['by']=='a' and q['to'] not in('weapon','cross') and q.get('power')=='heavy' and not q.get('tudo'):q['nang']=True;q['freeze']=8
-        lam_nang(c)
+        if not chot:lam_nang(c)
         for q in c.get('linh',[]):                                    # linh thú hiện ngay sau lúc trúng để không che điểm chạm
             T=next((p['t'] for p in c.get('contacts',[]) if p.get('nang') and q['t0']-.1<=p['t']<=q['t0']+.75 and q['by']=='a' and q['kieu']=='lao'),None)
             if T is not None:q['t1']=round(max(q['t1'],T+.85),3);q['t0']=round(T+.03,3)
@@ -203,11 +204,15 @@ class TranDau:
                 L.append(D(q,t=round(s.t+roi*u,4),x=round(P['x']+lui*150*min(1,u),1),r=r))
             s.lop['cues'].append(D(t=round(s.t+roi,4),by=n,land=.8));s.t=L[-1]['t']
         A,B=s._cuoi('a'),s._cuoi('b');d0=B['x']-A['x'];a0,b0=tai(c['a'],0),tai(c['b'],0);e0=b0['x']-a0['x']
-        if d0*e0<0 and not giu_huong: lat(c);a0,b0=tai(c['a'],0),tai(c['b'],0);e0=-e0
+        if d0*e0<0 and not giu_huong:
+            lat(c)
+            for q in c.get('phep',()) if chot else ():
+                if 'lx' in q:q['lx']=-q['lx']
+            a0,b0=tai(c['a'],0),tai(c['b'],0);e0=-e0
         dau_van=hashlib.md5((json.dumps(c,sort_keys=True,ensure_ascii=False,default=str)+f'|{toc}').encode()).hexdigest()[:10]   # dấu vân tay chiêu: đổi nội dung, chiều hay tốc độ thì canh điểm chạm lại (chinh_cham_chieu)
         le=d0-e0                                                    # dương: hai người đang xa hơn chiêu cần
         xa=A['x']+le*phan;dx=xa-a0['x'];di=max(abs(le)*phan,abs(le)*(1-phan))
-        noi=max(cho,di/HOI if s.so else 0);t0=round(math.ceil(round((s.t+noi)*60,3))/60,4);noi=t0-s.t      # nhịp nào cũng bắt đầu đúng khung, nếu không thêm bớt nhịp trước sẽ làm lệch điểm chạm phía sau (TC-20)
+        noi=max(cho,di/HOI if s.so else 0);t0=round(math.ceil(round((s.t+noi)*60,1 if chot else 3))/60,4);noi=t0-s.t      # nhịp nào cũng bắt đầu đúng khung, nếu không thêm bớt nhịp trước sẽ làm lệch điểm chạm phía sau (TC-20)
         for n,P,di_ in (('a',A,le*phan),('b',B,-le*(1-phan))):
             L=getattr(s,n)
             if abs(di_)>130 and noi>.16 and s.so:                    # quãng nối dài thì có dáng lướt, không trôi thẳng
@@ -241,7 +246,7 @@ class TranDau:
                     q['to']='cross'
                     if .8<(q.get('ang') or 0)%math.pi<2.3:q['guard']='cao'
                 s.lop[m].append(q)
-        for q in s.lop['contacts']:                                   # không gập kép: engine tự gập người trúng đòn, dáng soạn sẵn chỉ được chúi ít
+        for q in () if chot else s.lop['contacts']:                                   # không gập kép: engine tự gập người trúng đòn, dáng soạn sẵn chỉ được chúi ít
             if q['t']>=t0 and q['to'] in('pelvis','neck') and not q.get('guc'):      # guc: bị đạp lưng thì cứ để chúi
                 for p in getattr(s,'b' if q['by']=='a' else 'a'):
                     if -.02<=p['t']-q['t']<=.13 and 'l' in p:p['l']=min(p['l'],.12);p['hd']=min(p.get('hd',0),.15)

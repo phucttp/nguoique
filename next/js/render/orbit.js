@@ -118,15 +118,21 @@ const Orbit = (() => {
   }
   function parts(V,o) {
     const {a,P,R,staff,lead} = o, t = a.thick || 1, col = a.color, L = [], far = (...k) => k.reduce((s,q) => s+P[q].d,0)/k.length;
-    const add = (d,fn) => L.push({d,fn});
+    const add = (d,fn) => L.push({d,fn}), D = a.da && Da.bang(a), mo = D && Da.moc(P);
+    const khuc = (A,M,B,w,M0) => { ctx.shadowBlur = 0; Da.cum(ctx,[Da.chi(A,M,B,w*(A.s+M.s+B.s)/3)],M0,{...mo,quang:6}); };
     for (const q of ['F','B']) {
       // lúc còn gần góc ngang thì chi sau tối hơn, quay chính diện thì hai bên sáng như nhau
       const c = q === 'B' ? mix(a.rgb.map(v => v*.55),a.rgb,V.e) : col;
-      add(far('hip'+q,'knee'+q,'foot'+q),() => limb3(P['hip'+q],P['knee'+q],P['foot'+q],21*t,20*t,18*t,c));
-      add(far('shoulder'+q,'elbow'+q,'hand'+q)+14+(lead ? lead+30 : 0),() => limb3(P['shoulder'+q],P['elbow'+q],P['hand'+q],19*t,18*t,17*t,c));
+      add(far('hip'+q,'knee'+q,'foot'+q),() => { if (!D) return limb3(P['hip'+q],P['knee'+q],P['foot'+q],21*t,20*t,18*t,c); const m = q === 'B' && V.e < .5 ? D.sau : D.truoc, f = P['foot'+q]; khuc(P['hip'+q],P['knee'+q],f,20*t,m); Da.bangQuan(ctx,f,P['knee'+q],20*t*f.s,m,9*f.s,27*f.s); });
+      add(far('shoulder'+q,'elbow'+q,'hand'+q)+14+(lead ? lead+30 : 0),() => { if (!D) return limb3(P['shoulder'+q],P['elbow'+q],P['hand'+q],19*t,18*t,17*t,c); const m = q === 'B' && V.e < .5 ? D.sau : D.truoc, h = P['hand'+q]; khuc(P['shoulder'+q],P['elbow'+q],h,18*t,m); Da.bangQuan(ctx,h,P['elbow'+q],18*t*h.s,m,12*h.s,32*h.s); });
     }
-    add(far('pelvis','neck'),() => { bone(P.shoulderF,P.shoulderB,19*t,19*t,col); back(V,o,t,col); bone(P.hipF,P.hipB,20*t,20*t,col); });
-    add(P.head.d,() => { bone(P.neck,P.head,15*t,15*t,col); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(P.head.x,P.head.y,DIM.headR*(a.headK || 1)*P.head.s,0,TAU); ctx.fill(); ctx.shadowBlur = 0; face(V,o); });
+    if (D) add(far('pelvis','neck'),() => {
+      const c = a.spine || 0, J = o.J, dx = J.neck.x-J.pelvis.x, dy = J.neck.y-J.pelvis.y, f = Math.sign(a.fx) || 1, s = (P.pelvis.s+P.neck.s)/2;
+      const Q = V.at((J.pelvis.x+J.neck.x)/2+dy*f*c*.56,V.g-((J.pelvis.y+J.neck.y)/2-dx*f*c*.56),0); ctx.shadowBlur = 0;
+      Da.cum(ctx,[Da.thang(P.shoulderF,P.shoulderB,19*t*s),Da.cong(P.pelvis,Q,P.neck,25*t*s),Da.thang(P.hipF,P.hipB,20*t*s),Da.thang(P.neck,P.head,15*t*s)],D.truoc,{...mo,quang:6}); Da.dai(ctx,{pelvis:P.pelvis,neck:Q},25*t*s,D.truoc); });
+    else add(far('pelvis','neck'),() => { bone(P.shoulderF,P.shoulderB,19*t,19*t,col); back(V,o,t,col); bone(P.hipF,P.hipB,20*t,20*t,col); });
+    if (D) add(P.head.d,() => { ctx.shadowBlur = 0; Da.cum(ctx,[Da.tron1(P.head,DIM.headR*(a.headK || 1)*P.head.s)],D.truoc,{...mo,quang:6}); face(V,o); });
+    else add(P.head.d,() => { bone(P.neck,P.head,15*t,15*t,col); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(P.head.x,P.head.y,DIM.headR*(a.headK || 1)*P.head.s,0,TAU); ctx.fill(); ctx.shadowBlur = 0; face(V,o); });
     if (staff) {
       const D = staff.D, q = s => { const p = staff.on(s); return V.at(p.x,p.h,p.z); }, A = q(D.seg.from), B = q(D.seg.to);
       if (D.twoHand) for (let i = 0; i < 6; i++) { const s0 = lerp(D.seg.from,D.seg.to,i/6), s1 = lerp(D.seg.from,D.seg.to,(i+1)/6), M = q(s0), N = q(s1);
@@ -162,6 +168,7 @@ const Orbit = (() => {
         const c = V.at(cx,0,cs), gan = feet.reduce((m,f) => Math.max(m,f.n*clamp01(1.5-Math.hypot(c.x-f.x,(c.y-f.y)*2)/260)),0);
         g.lineWidth = Math.min(7,(1.5+2.1*bam(i,j,7))*sc); g.strokeStyle = `rgba(13,19,19,${(.2+.2*mo)*(1-.35*gan)})`; g.stroke();
         if (sc < .72) continue;
+        if (w.sc.flow.trong) continue;
         g.lineWidth = 1.5*sc; g.strokeStyle = 'rgba(176,192,188,.1)'; g.beginPath(); g.moveTo(q[3].x,q[3].y+3*sc); g.lineTo(q[2].x,q[2].y+3*sc); g.stroke();   // gờ xa bắt trăng
         const r = bam(i,j,11);
         if (r > .86) { const a = V.at(lerp(x0,x1,.15+.3*bam(i,j,12)),0,s0), b = V.at(lerp(x0,x1,.5),0,cs+(bam(i,j,13)-.5)*60), d = V.at(lerp(x0,x1,.55+.35*bam(i,j,14)),0,s1); g.lineWidth = 1.8*sc; g.strokeStyle = 'rgba(12,17,18,.36)'; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.lineTo(d.x,d.y); g.stroke(); }   // phiến nứt sẵn
@@ -175,10 +182,11 @@ const Orbit = (() => {
     g.lineCap = 'round'; g.strokeStyle = 'rgba(19,32,26,.95)'; g.lineWidth = 3; g.beginPath();
     for (let i = Math.floor((V.cx-2600)/46); i < (V.cx+2600)/46; i++) { const x = i*46+bam(i,4)*30, s = RIA+(bam(i,5)-.6)*130; for (let m = 0; m < 3; m++) { const a = V.at(x+m*9,0,s), b = V.at(x+m*9+(bam(i,m,6)-.5)*26,12+34*bam(i,m,8),s); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); } } g.stroke();
     // lá trúc rụng
-    for (let i = Math.floor((V.cx-1500)/210); i <= (V.cx+1500)/210; i++) for (let j = -4; j < 6; j++) {
+    if (!w.sc.flow.trong) for (let i = Math.floor((V.cx-1500)/210); i <= (V.cx+1500)/210; i++) for (let j = -4; j < 6; j++) {
       if (bam(i,j,90) < .45) continue; const x = (i+bam(i,j,91))*210, s = (j+bam(i,j,92))*210, n = bam(i,j,93)*TAU, L = 19+17*bam(i,j,94), o = V.at(x,0,s); if (o.s > near || o.s < .6) continue;
       const a = V.at(x+Math.cos(n)*L,0,s+Math.sin(n)*L), b = V.at(x-Math.cos(n)*L,0,s-Math.sin(n)*L), e = 4.6*o.s; g.fillStyle = bam(i,j,95) > .5 ? 'rgba(112,116,66,.62)' : 'rgba(74,92,58,.62)'; g.beginPath(); g.moveTo(a.x,a.y); g.quadraticCurveTo(o.x,o.y-e,b.x,b.y); g.quadraticCurveTo(o.x,o.y+e,a.x,a.y); g.fill();
     }
+    if (w.sc.flow.trong) { g.restore(); return; }
     const haze = g.createLinearGradient(0,y0-90,0,y0+400); haze.addColorStop(0,'rgba(120,160,160,0)'); haze.addColorStop(.24,'rgba(88,122,122,.6)'); haze.addColorStop(1,'rgba(60,85,86,0)');
     g.fillStyle = haze; g.fillRect(V.mid-3000,y0-90,6000,490); g.restore();
   }
@@ -205,6 +213,8 @@ const Orbit = (() => {
   function bits(w,V) {
     const L = [];
     for (const p of w.particles) {
+      if (Canh.la(w) && (p.type === 'thuong' || p.type === 'dust' || p.type === 'debris' && !p.mau)) continue;   // mặt đất do dat.js lo
+      if (w.sc.flow.trong && (p.type === 'dust' || p.type === 'thuong')) continue;   // bụi đã vẽ sau lưng người; vết bầm tím nhìn như vết bẩn
       if (p.type === 'crack' || V.e > .4 && (p.type === 'ring' || p.type === 'flash' || p.type === 'spark' && L.length%2)) { if (p.type === 'spark') L.push({...p, life:0, w:0}); continue; }   // góc cận: bớt lóe để thấy hai tay chống côn
       const n = V.lens && /ring|shock|flash|lom|nen/.test(p.type) || p.type === 'chemcong' || p.ro ? 0 :   // vệt chém, tia máu: đúng độ sâu điểm chạm, không lệch ngẫu nhiên (DC-36)
         Math.sin(p.max*913.7+(p.r || p.w || 1)*57.3+(p.color ? p.color.length : 0)), z = (p.dep || 0)+n*130*Math.min(1,(1-p.life/p.max)*4+.15), q = V.at(p.x,V.g-p.y,z), v = Math.hypot(p.vx || 0,p.vy || 0)*n;
@@ -237,13 +247,17 @@ const Orbit = (() => {
   }
   /* vẽ thay cho cả nhóm người, vệt và hạt khi đang ở góc mới; gọi sau applyCam */
   function draw(w,V,Js) {
+    Da.den(w,V); w.actors.forEach(a => { a.noiVai = w.sc.flow.noiVai ?? Canh.la(w); });      // phim cũ không ghi thì giữ nguyên hình
     const M = w.actors.map((a,i) => body(w,V,a,Js[i]));
-    floor(w,V,M.flatMap(o => ['footF','footB'].map(k => ({...V.at(o.R[k].x,0,o.dep || 0), n:clamp01(1-o.R[k].h/70)}))));
-    for (const p of w.particles) if (p.type === 'crack') crack(V,p);
-    M.forEach(o => shadow(V,o));
+    if (Canh.la(w)) Canh.ve(w,V,w.actors.map((a,i) => flat(V,a,Js[i])));
+    else floor(w,V,M.flatMap(o => ['footF','footB'].map(k => ({...V.at(o.R[k].x,0,o.dep || 0), n:clamp01(1-o.R[k].h/70)}))));
+    for (const p of w.particles) if (p.type === 'crack' && !Canh.la(w)) crack(V,p);
+    Dat.ve(w,V,0);
+    Da.nen(w,V); Net.hat(w); Da.hat(w,V); ctx.save(); if (Canh.la(w)) ctx.globalAlpha = .5; M.forEach(o => shadow(V,o)); ctx.restore(); Dat.ve(w,V,1);
     if (w.sc.flow.sect) sectUnder(w,V);
     if (w.sc.flow.phep) Phep.draw(w,V,true);
     if (V.e > .05) rush(w,V);
+    Da.bui(w,V);
     const side = V.base && V.e < .12, F = w.actors.map((a,i) => flat(V,a,Js[i]));
     ctx.save(); ctx.globalAlpha = 1-V.e;
     F.forEach(o => drawGhosts(o.a)); F.forEach(o => drawSpeedLines(o.a,o.J)); ctx.restore();
@@ -252,12 +266,12 @@ const Orbit = (() => {
     if (w._am && amDraw(w,V,F)) return;
     const DM = danhMuc(w), mo = id => Math.min(1-(w.byId[id]?._an || 0),DM.q && DM.q.by !== id ? 1-.55*DM.e : 1);   // đang vận kình thì đối thủ mờ đi; `_an`: người đang biến mất
     if (w.flowLost && DM.e < .5) lost(w,V);
-    if (side) { F.forEach(o => { const rung = w.freeze > 0 && w._nan === o.a.id ? (w.freeze%2 ? 3 : -3) : 0; ctx.save(); const al = mo(o.a.id); if (al < .04) { ctx.restore(); return; } if (al < .98) ctx.filter = `opacity(${al})`; ctx.translate(rung,0); drawActor(o.a,o.J); ctx.restore(); }); blades(w,V); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false); if (AutoCam.on(w)) AutoCam.front(w,V); return; }
+    if (side) { F.forEach(o => { const rung = w.freeze > 0 && w._nan === o.a.id ? (w.freeze%2 ? 3 : -3) : 0; ctx.save(); const al = mo(o.a.id); if (al < .04) { ctx.restore(); return; } if (al < .98) ctx.filter = `opacity(${al})`; ctx.translate(rung,0); drawActor(o.a,o.J); ctx.restore(); }); blades(w,V); Dat.ve(w,V,2); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false); if (AutoCam.on(w)) AutoCam.front(w,V); return; }
     for (const a of w.actors) trail(V,a);
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     for (const o of M) for (const q of o.L = parts(V,o)) q.a = o.a;
     for (const q of M.flatMap(o => o.L).sort((x,y) => x.d-y.d)) { ctx.shadowColor = q.a.color; ctx.shadowBlur = 14; q.fn(); }
-    ctx.restore(); blades(w,V); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false);
+    ctx.restore(); blades(w,V); Dat.ve(w,V,2); bits(w,V); if (w.sc.flow.phep) Phep.draw(w,V,false);
   }
   return {view, draw};
 })();

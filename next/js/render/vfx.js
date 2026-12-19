@@ -666,7 +666,7 @@ function drawParticles(w) {
   for (const p of w.particles) {
     const k = p.life / p.max;
     if (p.type === 'dust') {
-      ctx.globalAlpha = k * 0.28; ctx.fillStyle = '#b8c2e0';
+      const bc = Canh.la(w) && Canh.mau(w); ctx.globalAlpha = k * (bc ? .4 : .28); ctx.fillStyle = bc ? bc.bui : '#b8c2e0';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
     } else if (p.type === 'smoke') {           // khói bùng sau va chạm nặng (duel)
       ctx.globalAlpha = k * p.a; ctx.fillStyle = p.color || '#9aa3b8';
@@ -683,7 +683,7 @@ function drawParticles(w) {
       else { ctx.fillStyle = '#8b929b'; ctx.beginPath(); ctx.moveTo(p.s, 0); ctx.lineTo(0, p.s * .7); ctx.lineTo(-p.s * .9, p.s * .2); ctx.lineTo(-p.s * .3, -p.s * .7); ctx.closePath(); ctx.fill(); }
       ctx.restore();
     } else if (p.type === 'debris') {
-      ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = p.mau ? p.color : '#3a3f55';
+      ctx.globalAlpha = Math.min(1, k * 2); ctx.fillStyle = p.mau ? p.color : Canh.la(w) ? Canh.mau(w).da : '#3a3f55';
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.nhon) { ctx.beginPath(); ctx.moveTo(p.s, 0); ctx.lineTo(-p.s * .35, p.s * p.nhon); ctx.lineTo(-p.s * .6, -p.s * p.nhon * .5); ctx.closePath(); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore();   // nhon: mảnh nhọn như kính vỡ
     } else if (p.type === 'crack') {
       ctx.globalAlpha = Math.min(1, k * 2) * 0.85; ctx.strokeStyle = '#05060c'; ctx.lineWidth = 5;

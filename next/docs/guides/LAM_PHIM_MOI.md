@@ -2,6 +2,8 @@
 
 Đọc tệp này đầu tiên khi bắt đầu một phim mới. Đây là phần chắt lại từ **toàn bộ kinh nghiệm tốt nhất tính tới 19/12/2026**: các phim đã duyệt, 144 mục trong sổ lỗi, luật hai phái, nghiên cứu âm thanh và mọi lời khen chê của người dùng. Tài liệu khác viết khác tệp này thì theo tệp này.
 
+**Tập 2 là chuẩn.** Đòn lấy từ [thư viện đòn](THU_VIEN_DON.md), tiếng chấm theo [CHAM_AM_THANH.md](CHAM_AM_THANH.md), lệnh tra ở [CONG_CU.md](CONG_CU.md).
+
 ## 1. Người dùng nhắn gì để bắt đầu
 
 Chép khung này. Dòng nào trống thì Claude tự đề xuất.
@@ -94,7 +96,7 @@ Các số dưới đây lấy từ pha đã được người dùng khen hoặc 
 
 1. Đọc [tap_2_c.md](../../films/soan/tap_2_c.md), nhất là mục "Đã thử rồi bỏ" và "Cú cần cải thiện".
 2. Viết bảng nhịp: giây, ai lấn, diễn biến, vì sao. **Người dùng duyệt rồi mới viết mã.**
-3. Chép cách làm của `tap_2_c.py`. Làm 5 giây đầu cho xong hẳn, có cả tiếng, đưa xem.
+3. Ghép khung phim bằng thư viện đòn (chép `mau_kho_don.py`), chiêu chưa có thì viết theo cách của `tap_2_c.py`. Làm 5 giây đầu cho xong hẳn, có cả tiếng, đưa xem.
 4. Làm ba pha muốn thấy nhất, rồi mới tới các nhịp nối.
 5. Dựng: `python -X utf8 tools/film/lam_phim.py <phim>`. Tự soi theo mục 8.
 6. Xuất: `python -X utf8 tools/film/xuat_tap.py <phim> out/<tên>.mp4`.

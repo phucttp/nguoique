@@ -1,0 +1,61 @@
+{
+ "day_du": {
+  "nguon": [
+   "tap_2_c.json",
+   "tap_2_c_ban28.mp4"
+  ],
+  "so": {
+   "mo": -0.22,
+   "hon_nhac": 95.31,
+   "noi": 11.17,
+   "noi_yeu": 8.8,
+   "cap": 2.42,
+   "no": 15.4,
+   "doi_mau": 2.23,
+   "hut": 8.18,
+   "len_xuong": 10.8,
+   "cuoi": 1.19,
+   "im": 0.48,
+   "dien_thoai": -2.67
+  },
+  "kt": {
+   "lufs": -12.02,
+   "dinh_song": 2.03,
+   "vo": 5,
+   "tre": 25.0,
+   "tre_rong": 0.0,
+   "mono": -0.39,
+   "cham": 70,
+   "giay": 41.22
+  }
+ },
+ "hieu_ung": {
+  "nguon": [
+   "tap_2_c.json"
+  ],
+  "so": {
+   "mo": -1.19,
+   "hon_nhac": null,
+   "noi": 13.1,
+   "noi_yeu": 9.72,
+   "cap": 2.71,
+   "no": 16.04,
+   "doi_mau": 2.28,
+   "hut": 10.54,
+   "len_xuong": 11.99,
+   "cuoi": 1.42,
+   "im": 0.97,
+   "dien_thoai": -2.55
+  },
+  "kt": {
+   "lufs": -16.13,
+   "dinh_song": -0.5,
+   "vo": 0,
+   "tre": 20.0,
+   "tre_rong": 0.0,
+   "mono": -0.41,
+   "cham": 70,
+   "giay": 41.22
+  }
+ }
+}

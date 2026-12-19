@@ -125,6 +125,7 @@ function knockPose(p, I) {
 class Actor {
   constructor(d, i) {
     this.id = d.id; this.color = d.color; this.rgb = hexToRgb(d.color);
+    this.da = d.da || null; if (this.da) { this.color = this.da.chinh; this.rgb = hexToRgb(this.color); }   // da: vệt, tia, bóng mờ theo luôn màu chính (js/render/da.js)
     this.darkCss = rgba(this.rgb.map(c => c * 0.74), 1);
     this.weapon = d.weapon; this.explicitFacing = d.facing; this.boots = !!d.boots;
     this.x = d.x; this.ground = d.y; this.yOff = 0; this.phase = i * 1.9;
@@ -722,7 +723,7 @@ function drawFace(a, J) {
   const S = DIM.headR / 36;                                       // toạ độ mặt thiết kế cho đầu r=36, scale theo đầu thật
   const P = (fw, upv) => ({ x: J.head.x + F.x * fw * S * f + U.x * upv * S, y: J.head.y + F.y * fw * S * f + U.y * upv * S });
   const ang = Math.atan2(U.y, U.x) + Math.PI / 2;
-  const dark = '#0b0d14';
+  const dark = a.da?.kieu === 'bong' ? '#ffffff' : '#0b0d14';
   ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = dark; ctx.strokeStyle = dark; ctx.lineCap = 'round';
   const line = (A, B, w) => { ctx.lineWidth = w * S; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); };
   const ell = (C, rx, ry) => { ctx.beginPath(); ctx.ellipse(C.x, C.y, Math.max(0.5, rx * S), ry * S, ang, 0, TAU); ctx.fill(); };
@@ -809,11 +810,22 @@ function drawActor(a, J) {
   // chân sau
   const vat = (a._grip === 'di' || a._grip === 'chay') && a._one > .5;   // vắt côn sau lưng: côn nằm dưới mọi lớp thân
   if (vat) { ctx.save(); ctx.filter = 'brightness(.7)'; drawWeaponV2(a, J); ctx.restore(); }   // tối hơn để thấy rõ côn ở phía sau
+  if (a.da && !a.ink && !a.proof) {
+    Da[a.da.kieu ? 'tronNguoi' : 'nguoi'](ctx, a, J, {
+      sau1() {}, sau2() { if (J.vDir && !(a._cross > .4)) { drawOffhand(a, J); ctx.shadowBlur = 0; } },
+      truoc() { if (a.boots) drawBoots(a, J); if (J.vDir && a._cross > .4) drawOffhand(a, J); if (WEAPON_DEFS[a.weapon] && !vat) drawWeaponV2(a, J); ctx.shadowBlur = 0; } });
+    if (a._grip && !vat && (a._free || 0) < .5) gripFists(a,J.elbowF,J.handF,J.elbowB,J.handB,1,thick);
+    if (a.headK) { ctx.translate(J.head.x, J.head.y); ctx.scale(a.headK, a.headK); ctx.translate(-J.head.x, -J.head.y); }
+    drawFace(a, J); ctx.restore(); return;
+  }
   ctx.shadowColor = col; ctx.shadowBlur = a.proof ? 0 : 12;
   if (!a._chanTruoc) joint(J.pelvis, J.kneeB, J.footB, 20, dark);
   // luân tay sau → tay sau
   if (a.weapon === 'chakram') { drawFireChakram(J.c2, a, 0.5); ctx.shadowColor = col; ctx.shadowBlur = 12; }
   if (J.vDir && !(a._cross > .4)) { drawOffhand(a, J); ctx.shadowColor = col; ctx.shadowBlur = 12; }   // đao tay sau nằm dưới thân, lúc bắt chéo thì đưa ra trước
+  const vai = (P, w, c) => {                                          // cầu vai: lúc xoay người vai bị đẩy ra khỏi thân, thiếu khúc này thì tay rời hẳn ra
+    if (!a.noiVai || !P) return; const N = { x: lerp(J.neck.x, J.pelvis.x, .07), y: lerp(J.neck.y, J.pelvis.y, .07) }; if (Math.hypot(P.x - N.x, P.y - N.y) > 5) poly([N, P], w * thick, c); };
+  vai(J.shoulderB, 18, dark);
   joint(J.shoulderB || J.shoulder, J.elbowB, J.handB, 18, dark);
   if (a.banTay) banTay(J.shoulderB || J.shoulder, J.elbowB, J.handB, dark, thick);
   // thân + đầu
@@ -839,6 +851,7 @@ function drawActor(a, J) {
   else if (a.weapon === 'chakram' && !a.thrown) drawFireChakram(J.c1, a, 0);
   else if (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[a.weapon]) { if (!vat) drawWeaponV2(a, J); }   // vũ khí v2
   ctx.shadowColor = col; ctx.shadowBlur = glow;
+  vai(J.shoulderF, 19, col);
   joint(J.shoulderF || J.shoulder, J.elbowF, J.handF, 19, col);
   if (a.banTay) banTay(J.shoulderF || J.shoulder, J.elbowF, J.handF, col, thick);
   if (a._grip && !vat && (a._free || 0) < .5) gripFists(a,J.elbowF,J.handF,J.elbowB,J.handB,1,thick);

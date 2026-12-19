@@ -48,6 +48,7 @@ const AutoCam = (() => {
   }
   /* tiền cảnh: thân tre mờ sát ống kính, lướt nhanh hơn hậu cảnh. Vào giữa khung thì mờ hẳn để không che đòn */
   function front(w,V) {
+    if (Canh.la(w)) return;                                             // thân trúc lướt qua ống kính: chỉ hợp rừng trúc
     const D = -1150, GAP = 1650, i0 = Math.floor(w.cam.fx/GAP); ctx.save();
     for (let i = i0-2; i <= i0+3; i++) {
       const R = mulberry32(i*7919+11), p = V.at(i*GAP+R()*700,0,D), wd = (52+R()*34)*p.s, x = W/2+(p.x-w.cam.fx)*w.cam.zoom, side = Math.abs(x-W/2)/(W/2), a = .35*clamp01((side-.5)/.4);

@@ -145,7 +145,7 @@ function setExportUI(on) {
   btnExport.textContent = on ? '✕ Huỷ xuất' : '⬇ Xuất MP4';
   btnExport.classList.toggle('danger', on);
   for (const el of document.querySelectorAll('#inkPanel input, #inkPanel select, #inkPanel button')) el.disabled = on;
-  for (const el of [$('btnLoad'), btnPause, $('btnRestart'), scrub, optBitrate, $('btnTry'), moveSel, ...presetBox.querySelectorAll('button'), ...$('myScripts').querySelectorAll('button')]) el.disabled = on;
+  for (const el of [$('btnLoad'), btnPause, $('btnRestart'), scrub, optBitrate, $('optNet'), $('btnTry'), moveSel, ...presetBox.querySelectorAll('button'), ...$('myScripts').querySelectorAll('button')]) el.disabled = on;
 }
 let tenPhim = '';                                  // tên tệp vừa mở, dùng đặt tên mp4
 function stamp() {
@@ -158,7 +158,7 @@ btnExport.onclick = async () => {
   setExportUI(true); expBar.style.width = '0%'; expInfo.className = 'status';
   try {
     const res = await Exporter.run(world.sc, world, {
-      audio: optSound.checked, monitor: optMonitor.checked, bitrate: +optBitrate.value,
+      audio: optSound.checked, monitor: optMonitor.checked, bitrate: +optBitrate.value, net: +$('optNet').value,
       onProgress: (txt, f) => { expInfo.textContent = txt; expBar.style.width = (f * 100).toFixed(1) + '%'; },
     });
     if (!res) { expInfo.textContent = 'Đã huỷ xuất video.'; expBar.style.width = '0%'; }

@@ -24,6 +24,7 @@
         <button id="storyPlay">Xem thử</button>
         <button id="storyRender" class="primary">Sinh phim MP4</button>
       </div>
+      <div class="row" id="mauNguoi" hidden></div>
       <div id="storyResult" class="status" role="status"></div>
       <details id="reviewPanel" hidden><summary id="reviewTitle">Duyệt kịch bản</summary>
         <div class="row"><button id="reviewOnly">Chỉ cảnh cần xem</button><button id="reviewSave">Lưu báo cáo</button></div>
@@ -98,6 +99,11 @@
           <option value="8000000">8 Mbps</option>
           <option value="16000000" selected>16 Mbps</option>
           <option value="30000000">30 Mbps</option>
+          <option value="45000000">45 Mbps</option>
+        </select>
+        <select id="optNet" title="Cỡ khung. 2K vẽ lại từng nét ở khung lớn, không phải phóng to ảnh">
+          <option value="1" selected>1080×1920</option>
+          <option value="1.3333333333333333">2K 1440×2560</option>
         </select>
         <label class="mini" id="nhomMonitor" title="Vừa xuất vừa nghe qua loa"><input type="checkbox" id="optMonitor" checked> nghe khi xuất</label>
       </div>
@@ -153,6 +159,7 @@
 <script src="js/motion/puppet.js"></script>
 <script src="js/render/vfx.js"></script>
 <script src="js/render/scenes.js"></script>
+<script src="js/render/net.js"></script>
 <script src="js/render/landscape.js"></script>
 <script src="js/audio/audio_samples.js"></script>
 <script src="js/audio/tieng_dam.js"></script>
@@ -181,6 +188,9 @@
 <script src="js/render/phep_rong.js"></script>
 <script src="js/render/phep_chi.js"></script>
 <script src="js/render/phep.js"></script>
+<script src="js/render/da.js"></script>
+<script src="js/render/canh.js"></script>
+<script src="js/render/dat.js"></script>
 <script src="js/render/orbit.js"></script>
 <script src="js/motion/flow.js"></script>
 <script src="js/render/autocam.js"></script>

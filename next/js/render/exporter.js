@@ -26,7 +26,7 @@ const Exporter = {
   coNhanh() { return !!(window.VideoEncoder && window.VideoFrame && window.AudioEncoder && window.AudioData && typeof Mp4 !== 'undefined'); },
   async nhanh(sc, world, opts) {
     const say = opts.onProgress || (() => {}), fps = sc.fps || 60, t0 = performance.now(), nghi = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-    const cau = {codec:'avc1.64002a', width:cv.width, height:cv.height, framerate:fps, bitrate:opts.bitrate || 16e6, latencyMode:'quality', avc:{format:'avc'}};
+    const cau = {codec:(opts.net || 1) > 1.4 ? 'avc1.640034' : (opts.net || 1) > 1 ? 'avc1.640033' : 'avc1.64002a', width:Math.round(W*(opts.net || 1)), height:Math.round(H*(opts.net || 1)), framerate:fps, bitrate:opts.bitrate || 16e6, latencyMode:'quality', avc:{format:'avc'}};
     let hinhOK = null;
     for (const hw of ['prefer-hardware','prefer-software']) if (!hinhOK && (await VideoEncoder.isConfigSupported({...cau,hardwareAcceleration:hw})).supported) hinhOK = {...cau,hardwareAcceleration:hw};
     const aac = {codec:'mp4a.40.2', sampleRate:48000, numberOfChannels:2, bitrate:192000};
@@ -52,6 +52,7 @@ const Exporter = {
       }
       ve = new VideoEncoder({error:bat, output:(q,m) => { const d = new Uint8Array(q.byteLength); q.copyTo(d); v.push({data:d, key:q.type === 'key'}); if (m?.decoderConfig?.description) avcC = new Uint8Array(m.decoderConfig.description.slice ? m.decoderConfig.description.slice(0) : m.decoderConfig.description); }});
       ve.configure(hinhOK);
+      Net.dat(opts.net || 1);
       const w = new World(sc); let ra = 0, bao = 0;                // thế giới riêng: không dính gì tới bản đang xem
       while (w.frame < total && !w.done) {
         w.tick(); w.cues.length = 0;
@@ -66,7 +67,7 @@ const Exporter = {
       if (v.length !== n || !avcC) throw new Error(`Thiếu khung hình: ${v.length}/${n}.`);
       say('Đang đóng tệp…', .99); await nghi();
       return { blob:Mp4.dong({w:cv.width, h:cv.height, fps, v, avcC, a, asc, rate:48000}), ext:'mp4', mime:'H.264 + AAC', seconds:n/fps };
-    } finally { this.active = false; this.ngoai = false; for (const e of [ve,at]) if (e && e.state !== 'closed') e.close(); }
+    } finally { Net.dat(1); this.active = false; this.ngoai = false; for (const e of [ve,at]) if (e && e.state !== 'closed') e.close(); }
   },
 
   /* opts: { audio, monitor, bitrate, onProgress(text, frac) } → resolve { blob, ext, mime, seconds } hoặc null nếu huỷ */

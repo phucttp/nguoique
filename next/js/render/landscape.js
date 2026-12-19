@@ -10,8 +10,9 @@ function buildValley() {
   const R = mulberry32(275);
   const layer = paint => {
     const c = document.createElement('canvas');
-    c.width = W + 320; c.height = 1740;
+    c.width = (W + 320) * Net.k; c.height = 1740 * Net.k;
     const g = c.getContext('2d');
+    g.scale(Net.k, Net.k);
     g.translate(160, 120);
     withCtx(g, () => paint(g));
     return c;
@@ -158,9 +159,9 @@ function drawLandscape(w) {
   const u = L.from ? Ease.easeInOutSine(clamp01((w.frame - L.start) / MIST_FRAMES)) : 1;
   const forest = L.name === 'court' ? 1 : L.name === 'grove' ? u : 1-u;
   ctx.save();
-  ctx.drawImage(sky, -160 + dx * .035 - turn * 230, -120 + tilt * .25);
+  ctx.drawImage(sky, -160 + dx * .035 - turn * 230, -120 + tilt * .25, W + 320, 1740);
   ctx.save(); ctx.translate(pan, tilt);
-  ctx.drawImage(rocks, -160, -120);
+  ctx.drawImage(rocks, -160, -120, W + 320, 1740);
   for(let i=0; i<54; i++) {
     const x = 848 + i*73%139;
     if (x>935 && x<957) continue;
@@ -185,7 +186,7 @@ function drawLandscape(w) {
   if (forest > 0) {
     ctx.save();
     ctx.globalAlpha = forest;
-    ctx.drawImage(grove, -160 + dx * .17, -120 + tilt);
+    ctx.drawImage(grove, -160 + dx * .17, -120 + tilt, W + 320, 1740);
     ctx.restore();
     if (forest < 1) {
       const y = lerp(1600, -240, u), mist = ctx.createLinearGradient(0,y-320,120,y+320);

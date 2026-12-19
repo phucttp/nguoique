@@ -444,3 +444,9 @@ Cũ: nhún hời hợt rồi trôi lên. Sửa: hạ tấn vận kình, giậm v
 
 ## DC-144 Cú đá chót và cú chụp chân nhẹ (19/12/2026)
 Cũ: Đỏ lướt thấp rồi đứng một chân đá xoay. Sửa: nén hết người, hai sải chạy đà, giậm bật khỏi đất, xoay người trên không, cả thân lao theo gót. Xanh chụp được nhưng bị ủi lùi khoảng 150 px, sàn vỡ dưới chân. **Luật:** cú đỡ hay cú chụp chỉ nặng khi người đỡ bị đẩy lùi thấy rõ; trước cú dốc hết sức phải có quãng chạy đà.
+
+## DC-145 Người nhìn phẳng, viền neon mờ, tay rời vai lúc xoay (19/12/2026)
+Một màu phẳng và `shadowBlur` 30 nên người như dán lên nền; không có cầu vai nên lúc xoay người tay tách khỏi thân. Sửa: `js/render/da.js` vẽ nét tối, viền trăng, mảng tối, mảng sáng, và nối vai. **Luật:** đừng kẻ sọc sáng giữa chi, nhìn thành ống nhựa. Bản nét viền đen kèm đai, băng tay bị người dùng chê xấu: giữ dáng trơn, chỉ làm ánh sáng, đừng thêm trang trí.
+
+## DC-146 Lên YouTube hình đục và mờ (19/12/2026)
+Đo bằng cách nén thử 720p 2,5 Mbps rồi soi khung, vì bản gốc vẫn nét. Gốc: quầng `shadowBlur` nhòe hết mép, nền sáng ngang người, sương phủ, lá trúc vụn ăn hết dung lượng nén, vết bầm (`thuong`) chồng thành đốm tím. Sửa: `flow.trong` và kiểu da `that`. **Luật:** soi hình phải soi bản đã nén. Chờ người dùng duyệt.

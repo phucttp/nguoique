@@ -27,6 +27,7 @@ def chinh():
     D={q[1]:(q[0],q[2].strip()) for q in re.findall(r'^(PASS|REJECT|không đo được) +(\w\d)(.*)$',o4,re.M)};N=RA/f'diem_{ten}.json';cu=json.loads(N.read_text(encoding='utf8')) if N.exists() else {}
     m5,o5=chay(T+'do_dang.py',F);print('\n# Hình thể, lưng, cờ kẹt\n'+o5[-700:])
     m6,o6=chay(T+'do_lac.py',F);print('\n# Tay lắc thừa (không phải đánh, đỡ, nắm)\n'+o6[-300:])
+    m7,o7=chay(T+'cham_am.py',F);print('\n# Tiếng đòn so với tập 2, chưa có nhạc\n'+'\n'.join(q for q in o7.splitlines() if 'COI LẠI' in q or 'SÁNG TẠO' in q or q[:4] in('ĐIỂM','Kỹ t') or 'coi lại:' in q or 'Error' in q))
     print('\n# Luật trong DIRECTOR_BIBLE')
     for ma,(kq,chu) in D.items():
         x=cu.get(ma);doi='' if not x or x[0]==kq else f'   <- lần trước {x[0]}'
