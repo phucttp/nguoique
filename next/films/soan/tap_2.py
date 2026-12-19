@@ -1,5 +1,5 @@
 # Tập 2, bản 2: Thiếu Lâm (Xanh, 'a') đấu Cái Bang (Đỏ, 'b'), tay không. Viết lại 17/12/2026 sau khi người dùng chê bản 1 dở, góc máy dở, chiêu Giáng Long đơn giản.
-#   Khung kịch bản của Codex, lỗi hình do Gemini chỉ: films/soan/tap_2.md. Bản 1 để so: films/tap_2_v1.json.
+#   Khung kịch bản của Codex, lỗi hình do Gemini chỉ: films/soan/tap_2.md.
 #   python -X utf8 tools/film/lam_phim.py tap_2          (danh sách nhịp: python -X utf8 films/soan/tap_2.py --soat)
 # Cách viết: người ra đòn chính luôn đứng bên TRÁI, nhìn phải; người kia bên phải, mốc đầu ghi f=-1. Đỏ là người ra đòn thì bọc doi_vai(). nhip() tự lật trái phải cho khớp chỗ đứng.
 #   Đòn của người bên phải bọc P_() (lật hướng, x truyền số âm).

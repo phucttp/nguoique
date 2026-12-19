@@ -1,5 +1,7 @@
 # Kinh nghiệm làm phim đánh 60 giây
 
+> Bắt đầu tập mới thì đọc [LAM_PHIM_MOI.md](LAM_PHIM_MOI.md) trước. Tệp này là phần chi tiết.
+
 Dành cho phiên sau, đọc trước khi soạn phim mới. Rút từ phim `dai_chien_60` bản v3, bản người dùng khen "ổn vãi rồi" ngày 16/12/2026, và từ [sổ lỗi](../memory/NHAT_KY_LOI.md). Luật đã chốt nằm ở [RANG_BUOC_PHIM.md](RANG_BUOC_PHIM.md), bảng chấm ở [DIRECTOR_BIBLE.md](DIRECTOR_BIBLE.md). Tệp này ghi cách đi tới một bản gần chuẩn mà không phải sửa lại hàng chục vòng.
 
 ## Làm theo thứ tự này
@@ -135,3 +137,25 @@ Giờ ghi theo giờ phim, tổng 53,6 giây, ra video 60,9 giây.
 - Hai nhịp liền nhau phải khác cự ly hoặc độ cao. Nối nhiều đòn cùng tầm tay thì đòn đúng vẫn chán.
 - Người thắng nhịp không đứng nhìn đối thủ bò dậy: cho đuổi theo ngay, hoặc rút quãng đó bằng `gian=[(từ, tới, số lần)]` trong chiêu.
 - Hai cú hất ngã liền nhau thì chen một nhịp trả đòn ở giữa.
+
+## Kinh nghiệm từ 28 bản của tập 2 (19/12/2026)
+
+Mỗi dòng là một lần bị chê, nguyên nhân tìm ra và cách đã chữa được.
+
+| Người dùng thấy | Nguyên nhân thật | Cách giải quyết | Sổ lỗi |
+|---|---|---|---|
+| Pha đá loạn, khó nhìn | Bốn thế lộn nhào trong 1,4 giây | Giữ thân một thế, chỉ đổi độ cao cú đá | DC-137 |
+| Đá xấu, kỳ | Tự viết dáng, thân đứng thẳng | Dùng lại cú đã được khen | DC-137 |
+| Chậm nhịp | Các cú cách nhau nửa giây | Đá đôi cùng một chân, cách 0,26 giây | DC-138 |
+| Bay tới mà không đã | Bay nhưng không mang theo đòn, đáp xong đứng khựng | Bay là đạp, dáng đáp là dáng lấy đà | DC-139 |
+| Mở âm nhỏ chỉ nghe nhạc | Đòn nhẹ bị vặn còn một phần ba | Khóa `tieng`, `don`, thêm gió và tiếng trầm | DC-140 |
+| Combo chưa đã | Đứng yên, bị đỡ hết, khâu tự canh giật người 150 px | Lấn tới, cú cuối trúng thật, `giu_cho=True` | DC-141 |
+| Tiếng rầm trễ | Tiếng xếp sau đoạn khựng hình | Đặt trước lúc chạm một khung | DC-142 |
+| Bật lên trời nhẹ | Nhún hời hợt rồi trôi lên | Vận kình, giậm vỡ đất, phóng thẳng | DC-143 |
+| Cú đá, cú chụp nhẹ | Không có đà, người đỡ không lùi | Chạy đà, bay hẳn lên, người đỡ bị ủi lùi | DC-144 |
+
+**Ba bài học về cách làm việc**
+
+- Người dùng nói cảm giác ("nhẹ", "chưa đã", "kỳ"), nguyên nhân thường nằm chỗ khác. Đo vị trí và giờ của từng mốc trước khi sửa.
+- Lấy một pha đã được khen ra so với pha bị chê. Pha đá mở màn chỉ hay lên khi đem so với pha đấm liên hoàn.
+- Sửa một khúc xong phải soi cả chỗ nối trước và sau. Lỗi Xanh xuyên qua người Đỏ ở giây 4,5 có từ trước mà nhiều bản liền không ai thấy.

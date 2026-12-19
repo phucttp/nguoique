@@ -206,7 +206,7 @@ const Orbit = (() => {
     const L = [];
     for (const p of w.particles) {
       if (p.type === 'crack' || V.e > .4 && (p.type === 'ring' || p.type === 'flash' || p.type === 'spark' && L.length%2)) { if (p.type === 'spark') L.push({...p, life:0, w:0}); continue; }   // góc cận: bớt lóe để thấy hai tay chống côn
-      const n = V.lens && /ring|shock|flash|lom/.test(p.type) || p.type === 'chemcong' || p.ro ? 0 :   // vệt chém, tia máu: đúng độ sâu điểm chạm, không lệch ngẫu nhiên (DC-36)
+      const n = V.lens && /ring|shock|flash|lom|nen/.test(p.type) || p.type === 'chemcong' || p.ro ? 0 :   // vệt chém, tia máu: đúng độ sâu điểm chạm, không lệch ngẫu nhiên (DC-36)
         Math.sin(p.max*913.7+(p.r || p.w || 1)*57.3+(p.color ? p.color.length : 0)), z = (p.dep || 0)+n*130*Math.min(1,(1-p.life/p.max)*4+.15), q = V.at(p.x,V.g-p.y,z), v = Math.hypot(p.vx || 0,p.vy || 0)*n;
       const o = {...p, x:q.x, y:q.y, vx:(p.vx || 0)*V.cn+v*V.sn}; if (p.r > 0) o.r = p.r*Math.min(1.6,q.s)*(p.type === 'ring' ? .8 : 1); L.push(o);
     }

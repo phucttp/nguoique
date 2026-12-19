@@ -248,3 +248,199 @@ Công cụ trong `tools/film/`: `cham_tieu_chi.py` (14 tiêu chí), `do_may.py` 
 - Cú đá bắt giữa trời hụt 145 px vì cổ Đỏ cao hơn gót Xanh. Đã hạ điểm gặp.
 - Thêm `flow.mem`. Riêng lớp này lợi ít: tay, đầu và thân dừng cùng lúc giảm từ 32/41% (Xanh/Đỏ) xuống 31/37%. Phần lớn cải thiện đến từ sửa biên đạo.
 - `phe_binh.py` từng vẫn chấm `T1` ở 8/18 giây dù bible đã ghi 6. Nay đọc `muc.motchieu`.
+
+## DC-98 `lam_nang` đè dáng vung côn lên cú đá (19/12/2026)
+- **Thấy:** cú hất gót của `dap_tay_len_troi` (tap_2_b): chân đã co lên thì Xanh bỗng quỵ sâu, chân duỗi lại xuống sàn rồi mới đá.
+- **Gốc:** `lam_nang()` trong `dao_dien.py` ghi `H=104, chân sau -215` lên mốc lấy đà của mọi đòn `nang` trên đất, trừ khi người đó vừa xoay mặt trong 0,4 giây trước. Viết cho côn, nay cú đá không xoay người cũng dính.
+- **Cách né:** `tach_tay()` trong `films/soan/tap_2_b.py` ghi tay ra mốc riêng nên mốc lấy đà bị bỏ qua. Chưa sửa gốc vì phim côn cũ đang dựa vào nó.
+- `soi_json.py`: DC-62 nay đọc `muc.giu` (giây giữ dáng kết), không ghi thì vẫn 1,2.
+
+## DC-99 Nút Xuất MP4 trên trang làm mất khung (19/12/2026)
+- **Thấy:** xuất `tap_2_b` bằng nút trên trang ra 1661 khung, phim có 1914. Cách cũ quay canvas theo thời gian thực (MediaRecorder), máy chậm là rớt khung.
+- **Sửa:** `Exporter.nhanh()` dựng từng khung, nén bằng WebCodecs, `js/render/mp4.js` gói tệp. Ra đủ 1914 khung, 22 giây cho phim 31,9 giây. Cách cũ giữ làm dự phòng.
+
+## DC-100 Lưng Xanh cứng hơn Đỏ, quét đất nhìn dị dạng, di chuyển còn đơ (19/12/2026)
+- **Thấy:** người dùng chê lưng Xanh cứng hơn lưng Đỏ, cú quét đất lúc 9 giây nhìn méo người, các đoạn khinh công còn đơ.
+- **Lưng cứng:** cờ `nhin`, `duoi`, `goi` của cú đá xoay giữ giá trị cũ nếu dáng sau không ghi. `lam_nang()` xóa mất mốc tắt, nên cờ bật suốt 77% phim ở Xanh, 0% ở Đỏ. `go_co()` trong `films/soan/di_chuyen.py` tắt cờ ở mọi dáng đủ. Thêm `flow.lung`: lưng cong theo đà, chỉ chạy khi phim bật. Bước lưng thẳng của Xanh từ 51% còn 12%, Đỏ từ 25% còn 14%.
+- **Quét méo:** xoay ngang cả vòng lúc hông sát đất thì người co thành cục. Thay bằng quét nằm nghiêng, chống tay sau. Đừng xoay ngang khi hông thấp.
+- **Di chuyển đơ:** dáng `chay` chỉ đảo hai chân. `di_chuyen()` thay bằng đạp, lướt, thu gối, hãm; Đỏ lướt thấp, Xanh chạy dậm.
+- **Thước mới:** `tools/film/do_dang.py`, đã gắn vào `lam_phim.py`. Trước đó không công cụ nào đo hình thể, nên mọi thước đều đạt mà người xem vẫn thấy méo.
+- Nới khung bằng `tall.wide` phải chia nhiều nấc lệch giờ. Hai nấc làm máy giật 16 khung, sáu nấc thì 0.
+
+## DC-101 Nâng `freeze` không thấy khựng hơn; dải đen dưới đáy sân (19/12/2026)
+- **Khựng:** phim `pace:'duel'` bị `impact()` trong `js/render/vfx.js` kẹp khựng của đòn thường ở 2 khung, ghi `freeze` bao nhiêu cũng vậy. Muốn khựng lâu hơn thì thêm cue `stop` đúng giờ chạm, xem `sau()` trong `films/soan/tap_2_c.py`.
+- **Dải đen:** sàn chỉ vẽ tới hàng gạch `j=-10` trong `js/render/orbit.js`. Máy cúi ít (`pitch` .13) mà zoom gần là thấy hết gạch. Vẽ thêm hàng thì gạch dồn dày sát đáy, đã thử và bỏ. Cách dùng: để `pitch` từ .2 trở lên.
+
+## DC-102 Quay mặt thì khuỷu lật trong một khung; bước chân thấp nhìn như trượt patin (19/12/2026)
+- **Thấy:** bài phân tích xem clip người dùng gửi chê đơ, bật khớp, trượt chân.
+- **Khuỷu:** `solve()` chọn bên gập theo dấu của hướng mặt, nên mỗi lần quay mặt khuỷu nhảy từ -88 sang +88 px trong một khung (20 lần ở tap_2_c). Thêm `flow.khop` trong `js/motion/flow.js`: khớp đi qua giữa, khuỷu quét tối đa .66 rad mỗi bước, tay chân bị dời đột ngột thì giữ phần lệch rồi cho tan. Điểm chạm không đổi. Chỉ chạy khi phim bật cờ.
+- **Trượt chân:** đo thì bàn chân trụ đứng yên, nhưng bước chuyển chỗ chỉ nhấc 14 px nên mắt thấy là trượt. `flow.khop` nhấc 30 tới 74 px. Đo đạt mà người xem vẫn chê thì tìm thứ họ thấy, đừng bác.
+- **Đã có sẵn, không làm lại:** lệch pha theo chuỗi khớp (`LAG`, `MEM`), khóa chân theo sàn (`foot`), lò xo lưng (`LUNG`), gập người khi trúng đòn (`fold`, `_jolt`).
+
+## DC-103 Tay đưa qua đưa lại như con lắc (19/12/2026)
+- **Thấy:** người dùng chê chuyển động thừa nhiều, "chuyển động nào cũng phải có mục đích".
+- **Gốc:** mốc tay chứ không phải engine (tắt mem, khop, lung số lần lắc không đổi). `uyen.py` chèn vòng vận tay, vượt đà, lấy đà; cộng với mốc nối nhịp thì có lúc hơn 30 mốc tay trong 2,4 giây.
+- **Sửa:** `films/soan/gon.py`, gọi cuối `sau()` của phim. Tay chỉ đổi hướng khi nạp đòn, đánh, đỡ, nắm, chống đất. tap_2_c từ 107 còn khoảng 50 lần. Phần còn lại là tay văng khi trúng đòn, lúc nhào lộn, và vài chỗ chuyển thế.
+- **Thước mới:** `tools/film/do_lac.py`, đã gắn vào `lam_phim.py`.
+
+## DC-104 Bỏ cú quét nằm, thay bằng Tảo Đường Cước (19/12/2026)
+- Người dùng bảo bỏ khỏi thư viện cú quét nằm xoạc, đưa tài liệu năm pha. `cuoc.quet` viết lại: nén, chống tay, xoay hông rồi mới bung chân, quá đà, ấn tay bật dậy.
+- Cách xoay không bị co cục: chân sau giữ nguyên thế kéo lê, chỉ cho `f` đi từ 1 sang -1; hông vòng qua bàn tay ghim (`plants`). Chân vẽ đè lên thân nhờ `flow.chantruoc`. `cham_xoay` tự thêm cả hai khi gặp dang `dc_tao0`.
+- Điểm chạm giờ là `footB` (trước là `footF`). la_han_cuoc và giang_long đã đổi trong mã nguồn nhưng CHƯA dựng lại JSON; dựng thử thì cú quét lệch chừng 80 px, phải chạy `lam_phim.py` để canh lại.
+- `phe_binh.py`: chạm vào bàn tay đang đỡ giờ tính là bị đỡ, không tính là trúng (luật T4).
+
+## DC-105 Đòn tay chạm lúc khuỷu còn gập (19/12/2026)
+- **Thấy:** tay Đỏ chỉ vươn 74 tới 81% lúc chạm; dời hai người ra xa không ăn thua vì khâu canh lại kéo sát vào.
+- **Gốc:** mốc duỗi tay đặt đúng giờ chạm, mà tay đi qua lớp làm mềm nên tới đỉnh trễ 2 tới 4 khung. `chuong.py` đã duỗi sớm (DC-78), `tay.py` thì chưa.
+- **Sửa:** `duoi_som()` trong `films/soan/gon.py`: duỗi hết trước giờ chạm .065 giây, mốc giơ tay dời sớm theo. `rieng` cho cú cần sớm hơn.
+- Khâu canh dừng ngay khi khe hở dưới ngưỡng nên có thể còn thiếu chừng 10 px.
+- `gon()` giờ bỏ cả mốc tay máy tự chèn lúc người đang lộn: trước đó nén nhanh đoạn ngã làm khuỷu nhảy 259 px.
+
+## DC-106 Dọn tay thừa xóa luôn cú đấm hụt (19/12/2026)
+- **Thấy:** Xanh lao tới rồi đứng im cho Đỏ né.
+- **Gốc:** `gon()` chỉ giữ tay quanh lúc chạm. Cú đấm bị né không có điểm chạm nên bị coi là tay thừa và xóa mất.
+- **Sửa:** giữ các mốc tay quanh cue `vut`. Viết đòn hụt thì phải có cue `vut`.
+
+## DC-107 Nén nhịp hai lần và mất quãng bay (19/12/2026)
+- **Thấy:** đoạn kết giật, quá nhanh, như bỏ mất động tác trung gian.
+- **Gốc:** đoạn kết bị nén hai lớp, còn chừng 58% thời gian gốc. Thêm nữa `lam_nang` áp cho cả đòn của Đỏ nên xóa mốc bay của Xanh: Xanh đứng .34 giây rồi nhảy 400 px.
+- **Sửa:** bỏ lớp nén, `lam_nang` chỉ nhận chạm có `by=='a'`. Muốn nhanh thì nén một lớp thôi.
+- **Dàn dựng:** không ai bay nếu không có lý do, không ai đứng im chờ ăn đòn.
+
+## DC-108 Vòng tròn và bánh răng che bàn chân đang chạm (19/12/2026)
+- **Gốc:** phim bật `ruc` thì `gonFx` tắt, nên mỗi cú chạm nổ đủ vòng tròn, tám vạch tỏa đều và chùm sao.
+- **Sửa:** cờ `flow.xuyen`: một sóng nén bầu dục dựng vuông góc đường đòn, tia bắn ra sau lưng người trúng. Nện xuống sàn thì vành nằm bẹt, tia tóe lên. tap_2_c bỏ luôn phép `song` để không chồng lớp.
+
+## DC-109 Ba lỗi phản ứng tìm ra khi đo (19/12/2026)
+- `flow.ngua`: trúng mặt thì đầu bật ra sau. Trước đó đầu chúi về phía người đánh.
+- `flow.rung`: cue `stop` trùng cú chạm xóa mất rung của người trúng (28/28 cú). Bật cờ thì vẫn rung.
+- `flow.ikmem`: tay gần duỗi hết thì ghìm mềm, khuỷu bớt bật. Không áp cho chân.
+
+## DC-110 Đá bay như nằm ngửa đá tại chỗ (19/12/2026)
+- **Gốc:** `phi_cuoc` ngả thân 45 độ và hông gần hết đà ngay lúc chạm.
+- **Sửa:** `dap_bay` trong `tap_2_c.py`: thân thẳng, hông cao hơn bàn chân, vẫn lao lúc chạm và lấn qua điểm chạm. Người dùng chê thế ngả vì dễ bị bắt chân, nên không theo gợi ý ngả 35 tới 45 độ của các bài phân tích.
+- **Bẫy:** `P_` coi mốc thiếu `f` là 1. Soi gương `da_xoay` phải ghi đủ `f` trước, không thì chân đá lật ngược ngay lúc chạm.
+
+## DC-111 Kết chóng vánh, hổ chớp rồi mất (19/12/2026)
+- **Gốc:** hổ chỉ hiện 0,27 giây; đỡ, vận lực và ra đòn dồn trong 0,65 giây; Đỏ ăn một chưởng là gục.
+- **Sửa:** kết là một chuỗi có lý do: bắt bài cú đá xoay mở màn, giậm tấn, xoay hông quăng, đạp bồi trên không, ghì đấm liên hoàn, vận hổ, đấm chót. Linh vật phải hiện ít nhất chừng 1 giây. Quăng người thì phải thấy chân, hông, vai dùng sức.
+
+## DC-112 Bay đá xoay mà thân treo như cột (19/12/2026)
+- **Gốc:** ở `rong_nuot_ho`, các mốc lúc quay mặt đều giữ thân thẳng, tay dính thân, chân duỗi. Nhìn ra một cái cột tự xoay.
+- **Sửa:** mượn lực cú bị gạt mà vặn hông quay lưng, co gối khi lướt qua góc nhìn ngang (`f` gần 0), đổ thân ra xa rồi duỗi gót, hông vẫn lao tới. Đáp đất xong mới xoay mặt lại.
+
+## DC-113 Tiếng chạm đục, không ra đấm đá (19/12/2026)
+- **Gốc:** một cú nặng chồng 3 tới 4 tiếng cùng lúc, mà lại là bộ tiếng côn đao.
+- **Sửa:** `flow.tiengDam`, mỗi cú chạm một tiếng đấm thu thật (CC0). Xem [AM_THANH.md](../research/AM_THANH.md). Nhạc nền bỏ, giữ gió rừng tre.
+
+## DC-114 KO xong Xanh đứng lên ngay trên chân Đỏ (19/12/2026)
+- **Sửa:** bật lùi một nhịp qua khỏi chân Đỏ rồi mới chắp tay. Hổ ở lại tới sau cú đấm chót.
+
+## DC-115 Khinh công mà như chạy bộ (19/12/2026)
+- **Gốc:** lúc vào nhịp kết, Đỏ giữ nguyên một dáng chạy 0,35 giây rồi trôi, tay vẫn thủ trước ngực, trước đó đứng thẳng để quay mặt.
+- **Sửa:** `khinh_cong` trong tap_2_c.py: quay mặt lúc còn ngồi thấp, nén gối, điểm mũi chân, nằm dài lướt vòng cung thấp, tay thả ra sau, chạm mũi chân là vào đòn ngay. Phải đặt sau bước `gon`, không thì tay bị kéo về thế thủ.
+
+## DC-116 Cái Bang ăn đòn mà không né (19/12/2026)
+- **Sửa:** `lon_ne`: cú đá hậu nặng của Xanh thành hụt, Đỏ lộn ngược qua trên bàn chân rồi phản công. Lần sau Đỏ lại nhảy thì mới bị bắt giữa trời, nên cú dính đó có lý do.
+
+## DC-117 Linh thú vẽ chì mà nhìn như đèn neon (19/12/2026)
+- **Gốc:** bóng sáng (`shadowBlur`) màu phái lọt qua thân trong mờ, phủ kín con vật. Hạ độ nhuộm không ăn thua.
+- **Sửa:** `flow.chi` bật thì bỏ bóng sáng và bỏ nhuộm; màu ghi thẳng vào nét lúc tạo ảnh (`tools/film/ve_chi.py` -> `js/render/phep_chi.js`): hổ cam lửa, rồng xanh ngọc.
+
+## DC-118 Rồng lao theo cú chỏ khó thấy (19/12/2026)
+- **Gốc:** hình rồng cong chữ S nên xoay dọc vẫn không thẳng; đường lao dồn hết vào cuối nên chỉ thấy 0,2 giây.
+- **Sửa:** ảnh `rongdai` duỗi theo sống lưng, `P('rong',...,dai=True,mu=1.25)` lao đều trong 0,6 giây, quay chậm một hơi ở đỉnh, nán lại sau khi chạm.
+
+## DC-119 Bổ chỏ lọt sang bên kia người đối thủ (19/12/2026)
+- **Gốc:** bộ canh điểm chạm dời cả hông cho khuỷu tới đích, khuỷu co nên hông bị kéo quá 70 px và rơi sát đất.
+- **Sửa:** sau bước canh, `sau` đặt lại hông Đỏ theo vị trí Xanh. Cú song quyền mở màn cũng giữ cự ly kiểu này.
+
+## DC-120 Khúc đầu một chiều, hai bên đứng nhìn nhau (19/12/2026)
+- **Sửa:** Xanh hất Đỏ xong lao tới song quyền trúng ngực; `diem_chan`: Đỏ điểm mũi chân lên ống chân Xanh rồi lướt ra.
+
+## DC-121 Hai mốc trùng giờ làm góc tay thành NaN (19/12/2026)
+- **Sửa:** `dat_tay` thấy mốc cách dưới 0,004 giây thì ghi vào mốc đó, không thêm mốc mới.
+
+## DC-122 Đòn hụt nhìn như quơ tay (19/12/2026)
+- **Gốc:** đòn không có điểm chạm nên không có gì kéo tay duỗi; cách nhau 0,24 giây thì tay chưa duỗi đã rút, hông không lao theo.
+- **Sửa:** ít đòn hơn mà to hơn: bước dài, người đổ theo, giữ tay duỗi trên 0,1 giây, người né sát nắm đấm.
+
+## DC-123 Đòn lớn nhất của Đỏ trúng trọn thì Xanh thắng vô lý (19/12/2026)
+- **Sửa (ý người dùng):** Xanh đỡ được cú chỏ kèm thanh long nhưng rất khó khăn: khuỵu gối, đất lún, đá bật lên; vận Dịch Cân Kinh hất Đỏ ra rồi quỳ thở. Đỏ tưởng Xanh cạn sức nên lao vào đá lại cú cũ, đó là lý do bị bắt chân ở nhịp kết.
+- **Công cụ mới:** `P('lun', người, t0, t1, k=, bung=)` trong `phep.js`: hố lún, phiến đá vênh, đá lơ lửng. `bung` tính bằng giây sau `t0`, không phải giờ phim (phim chỉ dời `t0`, `t1`).
+
+## DC-124 Đỏ lướt khinh công quá đà rồi trượt lùi (19/12/2026)
+- **Gốc:** `khinh_cong` canh theo chỗ xuất phát, nhịp trước đổi là điểm tới lệch theo.
+- **Sửa:** canh theo chỗ phải tới.
+
+## DC-125 Phim ổn mà rời rạc, hụt nhịp (19/12/2026)
+- **Gốc:** khựng và chậm cộng dồn 4,5 giây (12%), thêm chừng 6 giây gần như đứng yên ở chỗ nối hai nhịp.
+- **Sửa:** cắt khung khựng; `nen_gio` nén mọi mốc giờ qua cùng một đường sau khi đã đặt xong, không xóa tư thế trung gian.
+
+## DC-126 Pha quét đất đơn giản, lạc loài (19/12/2026)
+- **Gốc:** 1,8 giây chỉ có 1 lần chạm, người né nhảy tại chỗ rồi đứng chờ đòn sau.
+- **Sửa:** cú né phải kèm đòn trả: nhảy qua chân quét rồi đạp xuống, vừa đáp là đấm, đối thủ né bằng chính cú xoay của đòn kế.
+
+## DC-127 Vòng sáng đòn nhẹ to bằng đòn nặng, che chỗ chạm (19/12/2026)
+- **Sửa:** `flow.phanCap`: đòn nhẹ chỉ một vành nhỏ tắt sau 0,13 giây, vòng lớn dành cho đòn nặng. Tàn ảnh Cái Bang đổi sang đỏ viền ngọc.
+- **Nhớ:** số `zoom` trong JSON không phải cỡ khung thật, `tall()` còn nhân thêm theo khoảng cách. Đo `w.cam.zoom` rồi mới chỉnh.
+- `long_nhac.py` trước đây không nhận tiếng `dam_nang`, `dam_ko` nên nhạc không lùi khi trúng đòn.
+
+## DC-128 Tiếng đánh một màu, nhạc rời rạc (19/12/2026)
+- **Gốc:** mọi cú lấy từ một bộ thu dồn trầm, tiếng vung tổng hợp đè lên cú chạm. Nhạc bị ghép hai đoạn, bịt tiếng và tắt giữa phim.
+- **Sửa:** `flow.tiengVo` ghép ba lớp, mỗi loại đòn một tiếng; nhạc một đoạn chạy liền. Xem `docs/research/AM_THANH.md`.
+
+## DC-129 Tiếng chạm mỏng, nhạc đè tiếng (19/12/2026)
+- **Gốc:** mẫu 22 kHz mất phần trên 10 kHz, đuôi cụt ở 0,25 giây, không có gió dồn trước cú chạm. Nhạc lấy khúc dày, trầm 80 Hz kéo suốt phim.
+- **Sửa:** mẫu 32 kHz, gió dồn 0,1 tới 0,3 giây rồi mới chạm, thêm vang và vài tiếng hét. Nhạc lấy khúc thưa, hạ trầm 11 dB (`tram`), nhún cả ở đòn nhẹ (`lui_nhe`).
+- **Đo:** cú nổi bật mỗi giây từ 0,4 lên khoảng 0,8; video mẫu 0,9. Người dùng chưa nghe duyệt.
+
+## DC-130 Cú nào cũng kêu to như nhau (19/12/2026)
+- **Gốc:** 36 cú chạm đều có đủ gió, nổ, vang nên cú lớn không nổi.
+- **Sửa:** `flow.tietChe`: cú nhẹ nhỏ và ít vang, gió dồn chỉ cho cú nặng và cú mở loạt, sát cú chạm thì tiếng vung im.
+
+## DC-131 Phim chậm, khựng nhiều, ít liên hoàn (19/12/2026)
+- **Gốc:** cú nào cũng dừng khung, mười chỗ quay chậm, chỉ 36 cú chạm trong 33 giây.
+- **Sửa:** bỏ khựng ở đòn thường, quay chậm chỉ còn cú chỏ và KO; thêm nhịp `doi_cong`; chuỗi đấm của Đỏ 8 cú, của Xanh 7 cú, cách nhau 0,13 giây. Giờ 54 cú chạm, phim vẫn 33,5 giây.
+- **Bẫy:** tay tới trễ chừng 0,1 giây, nên đòn cách nhau 0,13 giây phải đặt mốc duỗi sớm 0,05 giây.
+
+## DC-132 Thưa đòn, khựng ở khúc đầu, pha áp sát trông kỳ (19/12/2026)
+Người dùng chê khúc đầu còn khựng, thưa, cần combo đá; pha né đấm của Xanh bị trống. Đã thêm bốn cước bay thấp ở `phi_long`, pha `doi_cuoc`, sáu cú ở `do_lien_cuoc`, ba cú điểm huyệt ở `bai_vi`. Bản đầu của ba cú đó bị chê "kỳ": Đỏ đang ngả ngửa bật thẳng dậy trong 0,07 giây, tay dài xuyên qua mặt Xanh. **Luật:** nối từ dáng ngả sang đòn áp sát phải có mốc thụp người luồn vào, hông không bật lên; hai cú cách nhau chừng 0,17 giây. Chuỗi đá từ ba cú trở lên chạy 0,95 tốc độ (`nen_gio` tự nhận ra).
+
+## DC-133 Hố đất trông giả, cú kết dàn trải (19/12/2026)
+Vành phiến đá cũ đều như cánh hoa, sáng hơn sàn, đá treo lơ lửng. Nay `lun` có `that:true` (`phep.js`, `lunThat`): nứt tẽ nhánh, phiến to nhỏ không đều cùng màu sàn, đá rơi theo trọng lực rồi nằm lại, bụi phụt rồi tan, `dap` cho các cú nện sau làm vỡ thêm. Cú kết bỏ năm cú đá liền, còn **một** cú: quăng vút lên, Xanh lộn người bay theo, chân giơ quá đầu giữ một hơi rồi bổ. **Luật:** cú trúng ở trên cao thì không có bụi hay vòng sóng dưới sàn; không áp máy vào cú ở sát mép trên khung; quầng sáng ở bàn chân chỉ bật lúc chân đã bổ xuống, bật sớm là che mất cái chân.
+
+## DC-134 Cú chạm của linh thú kêu "kỳ, đơn giản" (19/12/2026)
+Cú chỏ rồng ghép từ tiếng chặt gỗ và gập sách rồi vặn to, nên nghe "cộp". Rồng, hổ gầm bằng sóng răng cưa nên mỏng. Nay `dung_tieng_vo.py` dựng bốn tiếng: `rong`, `ho` (giọng người CC0 kéo trầm nhiều lớp, rung cổ họng, vang), `cho`, `ko` (trống lớn, đất nứt, đá vụn rơi, rền dài; cú chốt hổ thêm chuông đồng). Nhạc lùi 1,3 giây ở hai cú này. **Luật:** muốn một cú nghe to lớn thì thêm đuôi dài, vang và khoảng lặng quanh nó, đừng vặn to một tiếng ngắn.
+
+Cùng ngày: pha `doi_cuoc` chỉ đá qua lại bị chê chán, thêm `ne_quyen`: Xanh sáu quyền nặng, Đỏ né hết bằng bộ pháp có tàn ảnh. **Luật:** đòn hụt cách nhau chừng 0,25 giây, tay duỗi trước giờ chạm 0,1 giây và giữ tới sau 0,06 giây thì mới ra lực.
+
+## DC-135 Chuỗi đá chỉ đổi chân, một dáng, một chỗ đánh (19/12/2026)
+Người dùng chê hai chuỗi đá (mở màn và trên không) đơn giản: "đa dạng thế và điểm đặt, đối thủ đa dạng thế đỡ". Đã thay `cuoc_khong` lặp lại bằng bốn thế khác hẳn bóng người. Mở màn: quét ống chân, đạp gót quay lưng vào sườn, trồng chuối đá đỉnh đầu, đạp bay nằm ngang vào ngực. Trên không: đạp ngực, giẫm lên chân đỡ lấy đà, tạt đầu, tống hai chân vào bụng. Xanh đỡ mỗi cú một kiểu. **Luật:** trong một chuỗi, mỗi cú phải khác cú trước cả ba thứ: bóng người, chỗ đánh, cách đỡ; cú sau mượn đà cú trước. Khi ghép `chong()` sau một mốc quay lưng phải ghi `f=1`, không thì chân lật ngược. Thêm: `ne_quyen` có cú bổ gót vỡ sàn, Đỏ lách thoát; người né phải rời chỗ trước cú đánh chừng 0,15 giây, không thì chân lướt xuyên người.
+
+## DC-136 Giây đầu không có tiếng hút tai (19/12/2026)
+Dàn trống chỉ bắt đầu từ cú chạm đầu tiên nên 0,68 giây đầu im. Nay `dung_trong_dan.py` nổ trống ngay khung 0, dồn nhanh dần, im một hơi rồi nổ đúng cú chạm; Xanh thét ở 0,05 giây; nhạc 3 giây đầu to thêm 4 đến 5 dB. **Luật:** phim Shorts phải có tiếng mạnh ngay khung đầu, đừng chờ cú chạm đầu tiên.
+
+## DC-137 Bốn thế lộn nhào liền nhau thì loạn, cú đá tự viết thì đơ, hố đất lạc kiểu (19/12/2026)
+Bản 22 mở màn bằng quét, đạp lưng, trồng chuối, đạp bay trong 1,4 giây: người dùng chê loạn, nhanh, khó nhìn. Viết lại: Đỏ đứng một chỗ đá thượng, trung, hạ, Xanh đỡ ba chỗ, cú thứ tư thúc chỏ lên cằm. Bản nháp tự viết dáng đá bị chê xấu vì thân đứng thẳng, chỉ đưa cẳng chân. **Luật:** đá đứng thì dùng cú có sẵn người dùng đã khen (`da_xoay`, `da_dep`), cách nhau chừng nửa giây: lực đi từ vai, hông rồi tới chân, đầu tới gót thành một đường. Đa dạng không có nghĩa là lộn nhào: đổi chỗ đánh là đủ. `da_dep` không ghi `f`, đặt sau cú quay lưng thì phải thêm `f=1`. Vết nứt `nutDat` cũ được `sau()` đổi hết sang `lunThat` cho cả phim một kiểu.
+
+## DC-138 Ba cú đá cách nhau nửa giây thì chậm nhịp, đổi chân gấp thì hai chân cùng trên không (19/12/2026)
+Bản 23 bị chê chậm nhịp, người dùng đòi thêm đòn. Thành năm cú đá rồi chỏ: thượng, cùng chân dội xuống bụng, xoay lưng đạp sườn, hạ, cùng chân bật lên thượng. Bản nháp dùng `da_sau` (chân kia) sau `da_dep` 0,28 giây thì chân trước chưa hạ, chân sau đã đá, thân lại đứng thẳng. **Luật:** hai cú cách dưới 0,3 giây thì đá cùng một chân, chỉ thu gối rồi bung lại; đổi chân hay xoay lưng thì để chừng 0,44 giây. Giữ người đứng một chỗ, đổi độ cao để nhịp dày mà vẫn dễ nhìn.
+
+## DC-139 Bay tới mà không ra đòn, đáp xong đứng khựng (19/12/2026)
+Bản 24 Đỏ bật cao giậm hai chân rồi đứng thẳng một nhịp mới đá. Người dùng muốn bay tới là đá luôn, hụt vì Xanh lộn thoát. Sửa: bay đạp chéo, thân và chân một đường, gót bổ nứt sàn, vọt từ dáng đáp vào cú đá cao. **Luật:** đã bay tới thì phải mang theo đòn. Đòn hụt thì đối thủ phải ra khỏi chỗ gót chạm trước khi chạm, cách hẳn một quãng, không thì mắt tưởng trúng. Dáng đáp chính là dáng lấy đà của đòn sau.
+
+## DC-140 Nhạc che mất đòn, mở màn không có tiếng trầm, đòn mới thêm không có tiếng (19/12/2026)
+Bản 25 cú bay đá gần như im, loạt đá đầu bị `tietChe` vặn còn 0,34, người dùng mở âm nhỏ chỉ nghe nhạc. Sửa: khóa `tieng` cho từng cú chạm cần to hơn mức chung; cue gió, tiếng hét, `v_nang` và `boom` cho cú hụt bổ sàn; tiếng kèn trầm tự tạo ở khung 0 và ở cú đá đầu; câu đàn gảy kiểu shamisen tự tạo lặp bốn ô (`dan` trong tệp trống); `don` trong tệp nhạc đẩy cả lớp hiệu ứng lên; gió to thêm khoảng 1,6 lần. **Luật:** thêm đòn mới thì thêm tiếng cùng lúc, cú hụt cũng phải có gió. Đo lớp đòn và lớp nhạc sau khi bỏ phần dưới 150 Hz: lúc chạm đòn phải to hơn nhạc.
+
+## DC-141 Pha đá mở màn chưa đã: đứng yên, đối thủ đỡ hết, và khâu canh kéo người qua lại 150 px (19/12/2026)
+Pha đấm liên hoàn được khen vì đòn dày, người lấn tới, đối thủ lùi, cú cuối trúng thật. Pha đá viết lại theo đúng bốn điều đó: bốn cước cùng một chân cách 0,16 giây, xoay lưng đạp trúng bụng, quét ống chân, đá bật mặt, chỏ lên cằm. `chinh_cham_chieu.py` canh từng cú riêng nên với loạt đòn dày nó kéo người đánh +150, -150, +150 px và kéo Xanh xuyên qua Đỏ ở cú song chưởng (có từ bản 25 trở về trước). **Luật:** loạt đòn cách dưới 0,2 giây thì tự đặt chỗ đứng rồi ghi `giu_cho=True` cho cú chạm; thấy số canh chạm trần 150 trong `_chinh.json` là dấu hiệu hỏng.
+
+## DC-142 Tiếng rầm trễ 0,1 giây so với lúc gót chạm sàn (19/12/2026)
+Cue `boom` đặt sau lúc chạm 0,01 tới 0,02 giây phim nên rơi sau đoạn khựng hình (`stop`), ra video trễ khoảng 0,1 giây. **Luật:** tiếng của cú nặng đặt trước lúc chạm chừng một khung (`T-.012` tới `T-.018`), không bao giờ đặt sau `T` khi cú đó có khựng.
+
+## DC-143 Xanh bật lên trời chậm và nhẹ (19/12/2026)
+Cũ: nhún hời hợt rồi trôi lên. Sửa: hạ tấn vận kình, giậm vỡ đất (hố, khựng 4 khung, tiếng nặng), phóng thẳng thân duỗi như mũi tên. **Luật:** bật nhanh là nhanh lúc rời đất, không phải cắt ngắn đoạn bay. Người dùng dặn cả phim chỉ có một lần bay nên phải cho lướt lâu, gần một giây.
+
+## DC-144 Cú đá chót và cú chụp chân nhẹ (19/12/2026)
+Cũ: Đỏ lướt thấp rồi đứng một chân đá xoay. Sửa: nén hết người, hai sải chạy đà, giậm bật khỏi đất, xoay người trên không, cả thân lao theo gót. Xanh chụp được nhưng bị ủi lùi khoảng 150 px, sàn vỡ dưới chân. **Luật:** cú đỡ hay cú chụp chỉ nặng khi người đỡ bị đẩy lùi thấy rõ; trước cú dốc hết sức phải có quãng chạy đà.

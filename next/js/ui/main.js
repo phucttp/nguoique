@@ -97,6 +97,7 @@ const HEADLESS_TEST = /[#&](test=|audit|render)/.test(location.hash);   // Bộ 
 function frame(now) {
   const el = Math.min((now - last) / 1000, 0.1); last = now;
   if (HEADLESS_TEST) return;
+  if (Exporter.ngoai) { requestAnimationFrame(frame); return; }      // xuất từng khung: exporter tự vẽ, vòng lặp đứng ngoài
   if (Exporter.active) {                         // đang xuất: exporter lái đồng hồ theo audio
     Exporter.step();
     render(world, world.subAlpha != null ? world.subAlpha : 1, false, optRefl.checked);
@@ -141,11 +142,12 @@ optVol.oninput = () => AudioFX.setVolume(+optVol.value);
 function setExportUI(on) {
   $('writer').inert=on;
   $('studio').inert = on;
-  btnExport.textContent = on ? '✕ Huỷ xuất' : '⬇ Xuất video';
+  btnExport.textContent = on ? '✕ Huỷ xuất' : '⬇ Xuất MP4';
   btnExport.classList.toggle('danger', on);
   for (const el of document.querySelectorAll('#inkPanel input, #inkPanel select, #inkPanel button')) el.disabled = on;
   for (const el of [$('btnLoad'), btnPause, $('btnRestart'), scrub, optBitrate, $('btnTry'), moveSel, ...presetBox.querySelectorAll('button'), ...$('myScripts').querySelectorAll('button')]) el.disabled = on;
 }
+let tenPhim = '';                                  // tên tệp vừa mở, dùng đặt tên mp4
 function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -161,7 +163,7 @@ btnExport.onclick = async () => {
     });
     if (!res) { expInfo.textContent = 'Đã huỷ xuất video.'; expBar.style.width = '0%'; }
     else {
-      const url = URL.createObjectURL(res.blob), name = `stickman_${stamp()}.${res.ext}`;
+      const url = URL.createObjectURL(res.blob), name = `${tenPhim || 'stickman'}_${stamp()}.${res.ext}`;
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       expBar.style.width = '100%';
@@ -176,9 +178,10 @@ btnExport.onclick = async () => {
   }
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && Exporter.active) { expInfo.className = 'status err'; expInfo.textContent = '⚠ Tab bị ẩn khi đang xuất — video sẽ bị đứng hình. Huỷ và xuất lại nhé.'; }
+  if (document.hidden && Exporter.active && !Exporter.ngoai) { expInfo.className = 'status err'; expInfo.textContent = '⚠ Tab bị ẩn khi đang xuất — video sẽ bị đứng hình. Huỷ và xuất lại nhé.'; }
 });
-expInfo.textContent = `Định dạng: ${Exporter.pickMime() || 'không hỗ trợ'}`;
+$('nhomMonitor').hidden = Exporter.coNhanh();                        // xuất từng khung thì không có gì để nghe
+expInfo.textContent = Exporter.coNhanh() ? 'Mở phim rồi bấm Xuất MP4. Tệp vào thư mục Tải xuống.' : `Định dạng: ${Exporter.pickMime() || 'không hỗ trợ'}`;
 
 // presets
 const presetBox = $('presets') || document.createElement('div');   // (đã bỏ khỏi giao diện)

@@ -2,6 +2,15 @@
 
 Mỗi mục ghi ngày, quyết định, lý do. Mục mới ở trên cùng. Khi đổi ý, thêm mục mới và ghi rõ mục cũ bị thay.
 
+## 19/12/2026
+
+- **Chốt tập 2 ở bản 28** (`tap_2_c`). *Người dùng chốt.* Thay cho `tap_2` bản 2 và bản v3.
+- **Bỏ bản v3.** *Người dùng chê và giao xóa bản không dùng.* Kịch bản, mã, biên bản hội đồng của v3 đã xóa.
+- **Nhạc nền kiểu D:** dàn trống Nhật tự dựng, thêm câu đàn gảy tự tạo. *Người dùng chọn D.* Bỏ A, B, C.
+- **Tiếng đòn và gió phải to hơn nhạc.** *Người dùng chốt*, vì hay mở âm nhỏ.
+- **Combo phải nhiệt như pha đấm:** dày, lấn tới, đối thủ lùi, cú cuối trúng thật. *Người dùng chốt, thay cho ý "đứng tại chỗ đá ba cú, đỡ hết".*
+- **Tập 3 có ba món mới:** bụi chân đa dạng, trúc rung theo lực nổ, đổi góc máy. *Gemini góp ý, người dùng đồng ý.*
+
 ## 18/12/2026, rạng sáng
 
 - **Làm lớp thủ tục cho engine.** *Người dùng chốt, rồi đi ngủ và giao làm hết.* Đã thêm `flow.mem`.

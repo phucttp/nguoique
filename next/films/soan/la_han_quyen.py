@@ -159,7 +159,7 @@ def van_phap():
 BO=[da_ho,thoai,dao_chung,lien_hoan,kim_than,diep_anh,cach_khong,linh_anh,phi_cuoc,van_phap]
 XA={'lh_cach_khong':2.2,'lh_van_phap':3.15}                                           # chiêu đánh xa: máy bớt lùi tới giây này của chiêu
 # Đoạn xoay người trước cú đá, giây so với lúc chạm, và số lần giãn (người dùng xin chậm lại một xíu 17/12/2026). Khúc bung chân nằm ngoài đoạn này nên vẫn nhanh.
-XOAY=[('da_y',-.44,-.085,1.45),('da_xoay',-.44,-.085,1.45),('dc_phiFx',-.41,-.1,1.3),('dc_phiBx',-.41,-.1,1.3),('dc_quet',-.4,-.05,1.35)]
+XOAY=[('da_y',-.44,-.085,1.45),('da_xoay',-.44,-.085,1.45),('dc_phiFx',-.41,-.1,1.3),('dc_phiBx',-.41,-.1,1.3)]
 def cham_xoay(m):
     """Giãn thời gian của cả chiêu ở các đoạn xoay: mốc hai người, điểm chạm, tiếng và hiệu ứng cùng giãn nên vẫn khớp nhau."""
     K=[]
@@ -169,6 +169,12 @@ def cham_xoay(m):
                 t=q['t'];dau=min(p['t'] for p in L if t+d0-.01<=p['t']<=t and str(p.get('dang','')).startswith(ten));K.append((dau,t+d1,k-1))
     K+=[(a,b,k-1) for a,b,k in m.pop('gian',[])]                                          # chiêu tự khai đoạn giãn hay rút: (từ, tới, số lần)
     W=lambda t:round(t+sum(g*max(0,min(t,b)-a) for a,b,g in K),4)
+    for n in 'ab':                                                                         # Tảo Đường Cước: ghim tay xuống sàn và cho chân quét vẽ đè lên thân ở nửa vòng phía ống kính
+        for q in m[n]:
+            if q.get('dang')=='dc_tao0':
+                g=[p for p in m[n] if p.get('dang')=='dc_tao-0.17' and 0<q['t']-p['t']<.3];d=1 if not g or g[0]['f']>0 else -1;t=q['t']
+                m.setdefault('plants',[]).append(D(by=n,part='handF',t0=t-.17,t1=t+.17,x=round(q['x']-55*d,1)));m.setdefault('chantruoc',[]).append(D(by=n,t0=t-.1,t1=t+.1))
+    for q in m.get('plants',[])+m.get('chantruoc',[]):q['t0'],q['t1']=W(q['t0']),W(q['t1'])
     for n in ('a','b','contacts','cues'):
         for q in m[n]:q['t']=W(q['t'])
     for q in m.get('phep',[]):

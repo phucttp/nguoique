@@ -69,9 +69,9 @@ def bai_vi():
     return xong('gl_bai_vi',
      [A(0,-20,'chuong_thu',r=0)]+_quay('da_y',.6,98,248,250,.56,-46)+quet(1.42,226)+[A(1.9,220,'ho'),A(2.14,214,'ho')]+da_xoay(T,346,cao=340)+[A(T+.84,384,'chuong_thu'),A(T+1.5,384,'chuong_thu')],
      [B(0,410,'thu')]+day(.6,400,'bung',70)+[B(1.16,484,'thu'),B(1.4,492,'thu'),D(B(1.5,506,'bay_v'),H=176,l=-.42,y=46,fF=[190,170],fB=[120,130]),D(B(1.64,546,'bay_v'),H=160,l=-.7,y=52,fF=[190,130],fB=[110,60]),B(1.8,600,'nam'),B(2.0,608,'nam'),B(2.2,612,'chong_tay'),B(T-.22,616,'day'),B(T-.02,614,'thu')]+van(T,T+.78,614,1150,270),
-     [H(.6,'pelvis','footB',freeze=4,kick=18),H(1.42,'kneeF','footF',short=16,low=86,freeze=4),K(T,'neck','footB',low=10,ang=-.1)],
+     [H(.6,'pelvis','footB',freeze=4,kick=18),H(1.42,'kneeF','footB',short=16,low=86,freeze=4),K(T,'neck','footB',low=10,ang=-.1)],
      vut((.52,1.1),(1.34,1.1),(T-.2,.9),(T-.05,1.4))+[c(1.42,'a',dust=1.5),c(1.8,'b',land=.7,dust=.8),cham(T),roi(T+.78,1.8)],
-     phep=[P('tran','a',.02,.5,k=.9)]+don(.6,'footB','pelvis')+don(1.42,'footF','footF',.75)+rong(1.8,T,'footB')+thu(T+.8,T+1.5))
+     phep=[P('tran','a',.02,.5,k=.9)]+don(.6,'footB','pelvis')+don(1.42,'footB','footF',.75)+rong(1.8,T,'footB')+thu(T+.8,T+1.5))
 BO=[khang_long,phi_long,kien_long,tiem_long,bai_vi]
 BO=[rut(f,*q) for f,q in zip(BO,((1.6,2.22),(1.6,2.18),(1.55,2.3),(1.36,1.9),(1.86,2.28)))]
 if __name__=='__main__':

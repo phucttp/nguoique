@@ -105,14 +105,14 @@ Cam thắng.`;
   file.onchange=async()=>{
     const f=file.files[0]; if(!f) return;
     file.value='';
-    try { field.value=await f.text(); list('shotList',[]); run(true); }
+    try { field.value=await f.text(); tenPhim=f.name.replace(/\.[^.]+$/,''); list('shotList',[]); run(true); }
     catch(e) { report(e.message,true); }
   };
   $('storyPlay').onclick=()=>run(true);
   $('storyRender').onclick=async()=>{
     if (!run(false)) return;
     const summary=result.textContent;
-    report(summary+'\nĐang xuất phim. Giữ tab hiển thị.');
+    report(summary+'\nĐang xuất phim, xem tiến độ ở mục Xuất video.');
     await btnExport.onclick();
     report(summary+'\n'+expInfo.textContent,expInfo.classList.contains('err'));
   };

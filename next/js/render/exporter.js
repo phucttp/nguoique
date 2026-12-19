@@ -1,7 +1,8 @@
 'use strict';
 /* Stickman Shorts Engine — exporter.js: xuất video 1080×1920 @60 FPS kèm âm thanh
 
-   Cách làm:
+   Cách chính, `nhanh()`: dựng từng khung rồi nén bằng WebCodecs, gói mp4 bằng mp4.js. Không rớt khung, không cần giữ tab hiện, máy chậm thì chỉ lâu hơn.
+   Cách dự phòng (trình duyệt thiếu WebCodecs), ghi theo thời gian thực:
    1. Chạy thử kịch bản 1 lượt (deterministic) → tổng số frame + toàn bộ cue âm thanh.
    2. AudioFX.renderOffline → 1 AudioBuffer khớp từng frame.
    3. canvas.captureStream(60) + MediaStreamAudioDestination → MediaRecorder (MP4 H.264/AAC nếu trình duyệt hỗ trợ, không thì WebM).
@@ -22,9 +23,56 @@ const Exporter = {
     return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
   },
 
+  coNhanh() { return !!(window.VideoEncoder && window.VideoFrame && window.AudioEncoder && window.AudioData && typeof Mp4 !== 'undefined'); },
+  async nhanh(sc, world, opts) {
+    const say = opts.onProgress || (() => {}), fps = sc.fps || 60, t0 = performance.now(), nghi = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+    const cau = {codec:'avc1.64002a', width:cv.width, height:cv.height, framerate:fps, bitrate:opts.bitrate || 16e6, latencyMode:'quality', avc:{format:'avc'}};
+    let hinhOK = null;
+    for (const hw of ['prefer-hardware','prefer-software']) if (!hinhOK && (await VideoEncoder.isConfigSupported({...cau,hardwareAcceleration:hw})).supported) hinhOK = {...cau,hardwareAcceleration:hw};
+    const aac = {codec:'mp4a.40.2', sampleRate:48000, numberOfChannels:2, bitrate:192000};
+    if (!hinhOK || opts.audio && !(await AudioEncoder.isConfigSupported(aac)).supported) return undefined;      // thiếu bộ nén: gọi cách cũ
+    this.active = true; this.cancelled = false; this.ngoai = true; let loi = null, ve = null, at = null;
+    const thoi = () => { if (loi) throw loi; return this.cancelled; }, bat = e => { loi ||= e; };
+    try {
+      say('Đang chạy thử kịch bản…', 0); await nghi();
+      const probe = new World(sc); while (!probe.done) probe.tick();
+      const total = probe.frame, n = Math.ceil(total*fps/60), v = [], a = []; let avcC = null, asc = null;
+      if (opts.audio) {
+        say('Đang tổng hợp âm thanh…', .01); await nghi();
+        const buf = await AudioFX.renderOffline(probe.cues.slice(), total*DT, 48000, sc.music);
+        at = new AudioEncoder({error:bat, output:(q,m) => { const d = new Uint8Array(q.byteLength); q.copyTo(d); a.push({data:d}); if (m?.decoderConfig?.description) asc = new Uint8Array(m.decoderConfig.description.slice ? m.decoderConfig.description.slice(0) : m.decoderConfig.description); }});
+        at.configure(aac);
+        const L = buf.getChannelData(0), R = buf.getChannelData(buf.numberOfChannels > 1 ? 1 : 0);
+        for (let i = 0; i < L.length && !thoi(); i += 4800) {
+          const m = Math.min(4800,L.length-i), d = new Float32Array(m*2); d.set(L.subarray(i,i+m)); d.set(R.subarray(i,i+m),m);
+          const q = new AudioData({format:'f32-planar', sampleRate:48000, numberOfFrames:m, numberOfChannels:2, timestamp:Math.round(i/48000*1e6), data:d}); at.encode(q); q.close();
+        }
+        if (thoi()) return null;
+        await at.flush(); asc ||= new Uint8Array([0x11,0x90]);
+      }
+      ve = new VideoEncoder({error:bat, output:(q,m) => { const d = new Uint8Array(q.byteLength); q.copyTo(d); v.push({data:d, key:q.type === 'key'}); if (m?.decoderConfig?.description) avcC = new Uint8Array(m.decoderConfig.description.slice ? m.decoderConfig.description.slice(0) : m.decoderConfig.description); }});
+      ve.configure(hinhOK);
+      const w = new World(sc); let ra = 0, bao = 0;                // thế giới riêng: không dính gì tới bản đang xem
+      while (w.frame < total && !w.done) {
+        w.tick(); w.cues.length = 0;
+        if (w.frame-1 < Math.floor(ra*60/fps)) continue;
+        render(w, w.subAlpha ?? 1, false, true);
+        const f = new VideoFrame(cv,{timestamp:Math.round(ra*1e6/fps), duration:Math.round(1e6/fps)}); ve.encode(f,{keyFrame:ra%(2*fps) === 0}); f.close(); ra++;
+        while (ve.encodeQueueSize > 6 && !loi) await new Promise(r => ve.addEventListener ? (ve.addEventListener('dequeue',r,{once:true}), setTimeout(r,50)) : setTimeout(r,5));
+        if (thoi()) return null;
+        if (performance.now()-bao > 120) { bao = performance.now(); const g = (bao-t0)/1000, u = ra/n; say(`Đang dựng ${ra}/${n} khung · còn khoảng ${Math.max(1,Math.round(g/u*(1-u)))} giây`, .02+.96*u); await nghi(); }
+      }
+      await ve.flush(); if (thoi()) return null;
+      if (v.length !== n || !avcC) throw new Error(`Thiếu khung hình: ${v.length}/${n}.`);
+      say('Đang đóng tệp…', .99); await nghi();
+      return { blob:Mp4.dong({w:cv.width, h:cv.height, fps, v, avcC, a, asc, rate:48000}), ext:'mp4', mime:'H.264 + AAC', seconds:n/fps };
+    } finally { this.active = false; this.ngoai = false; for (const e of [ve,at]) if (e && e.state !== 'closed') e.close(); }
+  },
+
   /* opts: { audio, monitor, bitrate, onProgress(text, frac) } → resolve { blob, ext, mime, seconds } hoặc null nếu huỷ */
   async run(sc, world, opts) {
     if (this.active) throw new Error('Đang xuất rồi.');
+    if (this.coNhanh()) { const kq = await this.nhanh(sc, world, opts); if (kq !== undefined) return kq; }
     const mime = this.pickMime();
     if (!mime || !cv.captureStream) throw new Error('Trình duyệt không hỗ trợ ghi video (MediaRecorder/captureStream). Hãy dùng Chrome hoặc Edge bản mới.');
     const say = opts.onProgress || (() => {});
@@ -92,5 +140,5 @@ const Exporter = {
     try { if (this.src) this.src.stop(); } catch (_) {}
     if (this.rec.state !== 'inactive') this.rec.stop();
   },
-  cancel() { this.cancelled = true; this.finish(); },
+  cancel() { this.cancelled = true; if (!this.ngoai) this.finish(); },
 };

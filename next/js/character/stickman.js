@@ -810,7 +810,7 @@ function drawActor(a, J) {
   const vat = (a._grip === 'di' || a._grip === 'chay') && a._one > .5;   // vắt côn sau lưng: côn nằm dưới mọi lớp thân
   if (vat) { ctx.save(); ctx.filter = 'brightness(.7)'; drawWeaponV2(a, J); ctx.restore(); }   // tối hơn để thấy rõ côn ở phía sau
   ctx.shadowColor = col; ctx.shadowBlur = a.proof ? 0 : 12;
-  joint(J.pelvis, J.kneeB, J.footB, 20, dark);
+  if (!a._chanTruoc) joint(J.pelvis, J.kneeB, J.footB, 20, dark);
   // luân tay sau → tay sau
   if (a.weapon === 'chakram') { drawFireChakram(J.c2, a, 0.5); ctx.shadowColor = col; ctx.shadowBlur = 12; }
   if (J.vDir && !(a._cross > .4)) { drawOffhand(a, J); ctx.shadowColor = col; ctx.shadowBlur = 12; }   // đao tay sau nằm dưới thân, lúc bắt chéo thì đưa ra trước
@@ -831,6 +831,7 @@ function drawActor(a, J) {
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(J.head.x, J.head.y, DIM.headR * (a.headK || 1), 0, TAU); ctx.fill();
   // chân trước
   joint(J.pelvis, J.kneeF, J.footF, 21, col);
+  if (a._chanTruoc) joint(J.pelvis, J.kneeB, J.footB, 22, col);
   if (a.boots) drawBoots(a, J);
   if (J.vDir && a._cross > .4) { drawOffhand(a, J); ctx.shadowBlur = 0; joint(lerpPt(J.elbowB, J.handB, .35), lerpPt(J.elbowB, J.handB, .68), J.handB, 18, dark); }
   // vũ khí tay trước rồi tới tay trước (tay che chuôi)

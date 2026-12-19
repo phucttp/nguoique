@@ -1,9 +1,10 @@
 # Tập 2: Thiếu Lâm đấu Cái Bang, tay không (bản 2)
 
+> Bản nền, đã được thay bằng [tap_2_c.md](tap_2_c.md). Mã `tap_2.py` vẫn cần vì bản chốt dùng lại hàm trong đó.
+
 Bản 1 bị người dùng chê dở, không thu hút, góc quay dở, chiêu Giáng Long đơn giản (17/12/2026). Bản 2 viết lại theo góp ý của Codex (kịch bản) và Gemini (hình). Bản 2 cũng bị chê **không cuốn, rời rạc, camera phẳng**; tối 17/12 sửa tiếp theo chỉ đạo mới của người dùng, xem mục "Sửa sau khi chê bản 2". **Người dùng chưa duyệt.**
 
 - Phim: `films/tap_2.json`, 12 nhịp, 29,0 giây video. Nguồn: `films/soan/tap_2.py`.
-- Bản 1 để so: `films/tap_2_v1.json`, kịch bản `tap_2_v1.md`.
 
 ## Khung truyện, người dùng duyệt khuya 17/12/2026
 

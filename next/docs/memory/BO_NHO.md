@@ -6,7 +6,7 @@ Rà soát ngày 13/12/2026. Người dùng xác nhận toàn bộ Markdown trong
 
 **Làm phim tay không thì đọc [HE_PHAI.md](../guides/HE_PHAI.md) trước**, nó gom luật dựng của hai phái.
 
-**Làm phim đánh thì đọc trước:** [kinh nghiệm làm phim 60 giây](../guides/KINH_NGHIEM_PHIM.md), [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
+**Làm phim mới thì đọc trước:** [LAM_PHIM_MOI.md](../guides/LAM_PHIM_MOI.md). Chi tiết hơn: [kinh nghiệm làm phim 60 giây](../guides/KINH_NGHIEM_PHIM.md), [ràng buộc đã chốt](../guides/RANG_BUOC_PHIM.md), [phòng phim và các chuyên gia](../guides/PHONG_PHIM.md), [tiêu chí đo](../guides/TIEU_CHI_FLOW.md), [trạng thái](TRANG_THAI.md). Phim `flow` nay là 2.5D một máy liền. Chỗ nào dưới đây nói khác về 2D, cắt cảnh hay K.O. thì theo các tệp này.
 
 ## Kinh nghiệm dùng lại từ những phiên trước
 
@@ -62,7 +62,10 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | Tài liệu | Nội dung cần dùng |
 | --- | --- |
 | [Trạng thái](TRANG_THAI.md) | Bước hiện tại, bước tiếp theo, số nền và bảng tiến độ |
+| [Lịch sử trạng thái](LICH_SU.md) | Phần cũ của Trạng thái, chỉ để tra lại |
 | [Quyết định đã chốt](QUYET_DINH.md) | Lựa chọn theo ngày, lý do và nguyên nhân Phá Cự Ly dở |
+| [Làm phim mới](../guides/LAM_PHIM_MOI.md) | **Đọc đầu tiên.** Bản chắt lọc kinh nghiệm tốt nhất, công thức đòn, luật cũ đã bị thay |
+| [Kịch bản tập 2](../../films/soan/tap_2_c.md) | Bảng nhịp bản chốt, thứ đã bỏ, cú cần cải thiện |
 | [Hệ phái](../guides/HE_PHAI.md) | **Cách dựng** phim tay không: luật vật lý (cự ly chạm, chịu đòn không lùi, khóa quỹ đạo trên không), luật thời gian (khựng hình, đổi chiều 5–6 giây, giữ dáng kết), bộ hiệu ứng theo phái, khung hình. nối đòn Dẫn → Bạn → Phách, lớp thủ tục `flow.mem` |
 | [Ràng buộc phim đánh](../guides/RANG_BUOC_PHIM.md) | Luật đã chốt về máy quay, chuyển động, nhân vật, cách làm và các ý chưa dùng |
 | [Kinh nghiệm làm phim](../guides/KINH_NGHIEM_PHIM.md) | Quy trình, khung kịch bản đã được khen, lỗi hay lặp, phần nào đã tự động |
@@ -98,3 +101,6 @@ Chỉ đạo của người dùng là làm côn có sức nặng, dao có tốc 
 | [Đối chiếu Phá Cự Ly](../research/PHA_CU_LY.md) | 120 mốc, 13 nhóm chuyển động, sai lệch giữa lệnh và kết quả |
 | [Rà soát biên kịch](../research/PHA_CU_LY_BIEN_KICH.md) | Thứ tự tình tiết, mô-típ lặp và lựa chọn cuối của B |
 | [Rà soát đạo diễn](../research/PHA_CU_LY_DAO_DIEN.md) | Dáng, bố cục dọc, nhịp hình, âm thanh và các mốc cần xem lại |
+| [CHUYEN_DONG_THU_VIEN_VA_YOUTUBE](../research/CHUYEN_DONG_THU_VIEN_VA_YOUTUBE.md) | Nghiên cứu chuyển động từ thư viện và YouTube |
+| [LINH_VAT_TINH_CACH](../research/LINH_VAT_TINH_CACH.md) | Nghiên cứu tính cách linh vật |
+| [HOP_HOI_DONG_TAP_2](../research/HOP_HOI_DONG_TAP_2.md) | Biên bản hội đồng tập 2 |

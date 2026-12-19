@@ -11,7 +11,7 @@
 5. Mở **Canh nhịp và độ cao**. Số âm cho vai phụ bắt đầu sớm hơn. 12 khung tương đương 0,2 giây ở tốc độ phim 1×. **Di chuyển mocap** điều chỉnh phần dịch ngang của track, từ 0 đến 1. Engine giới hạn quãng đi để hai nhân vật còn trong sân. Độ cao tác động tới các pha có quỹ đạo bay do engine tạo.
 6. **Bật lên điểm cao** dùng bậc mây trên hồ và tháp nước trên mái nhà. **Lướt đổi bên** cho hai vai đi qua nhau ở hai độ cao. Có thể đổi rừng và thác theo pha. Mái nhà áp dụng cho cả dự án.
 7. **Tốc độ** gần nút âm thanh chỉ thay đổi xem trước. **Tốc độ phim** trong thiết lập dự án thay đổi cả bản xuất. BPM bằng 0 tắt nhạc nền, vẫn giữ tiếng động. Nút loa điều khiển cả âm thanh khi xuất.
-8. **Xuất MP4** ghi theo thời gian thực bằng MediaRecorder. Giữ tab hiện trong khi xuất. Engine sẽ chọn WebM nếu trình duyệt thiếu bộ mã hóa MP4. Máy chậm có thể rớt khung khi ghi.
+8. **Xuất MP4** dựng từng khung ngay trong trang nên không rớt khung. Phim 30 giây mất chừng nửa phút, tệp vào thư mục Tải xuống, tên theo tệp phim đã mở. Bấm lại nút để huỷ. Trình duyệt cũ thiếu WebCodecs thì máy tự quay về cách ghi theo thời gian thực, lúc đó phải giữ tab hiện.
 
 ## Lưu và mở lại
 

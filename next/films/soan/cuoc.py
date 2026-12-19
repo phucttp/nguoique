@@ -11,18 +11,22 @@ def nhun(t,x,**q):
 def dap(t,x,H=140,**q):
     """Đáp đất chùng gối."""
     return D(t=t,x=x,y=0,f=1,H=H,l=.34,hd=0,nhin=0,duoi=0,goi=0,hF=[120,-10],hB=[-70,40],fF=[96,0],fB=[-84,0],dang='dc_dap',**q)
-def quet(t,x,cao=34,**them):
-    """Quét sát đất: hạ người, xoay một vòng trên chân trụ co gấp, tay sau chống sàn, chân trước duỗi dài quét vào cổ chân."""
-    def m(dt,dx,**q): return D(t=round(t+dt,3),x=round(x+dx,1),y=0,dang='dc_quet'+str(dt),**q)
+def quet(t,x,cao=24,**them):
+    """Tảo Đường Cước (người dùng đưa tài liệu 19/12/2026, thay cú quét nằm cũ). Năm pha: bước áp sát và nén, chống tay vặn lò xo, xoay hông quét sát đất, quá đà thu chân, ấn tay bật dậy.
+    Cả người xoay quanh bàn tay trước ghim cứng trên sàn: f đi từ 1 sang -1, chân sau kéo lê nên tự vòng qua phía ống kính ra trước. Chạm bằng footB ở x+238. Vào từ x-250.
+    Chỗ ghim tay và quãng vẽ chân đè lên thân do cham_xoay (la_han_quyen.py) tự thêm, đọc từ dang 'dc_tao'."""
+    def m(dt,dx,**q): return D(t=round(t+dt,3),x=round(x+dx,1),y=0,dang='dc_tao'+str(dt),**q)
     return [
-     m(-.4,-70,f=1,H=150,l=.5,hd=-.1,nhin=0,hF=[40,96],hB=[-110,-20],fF=[96,0],fB=[-96,0],face='grit'),
-     m(-.26,-40,f=.9,H=104,l=.62,nhin=1,hF=[52,128],hB=[-120,-40],fF=[70,0],fB=[-120,0]),
-     m(-.15,-20,f=-.95,H=92,l=.5,nhin=1,hF=[60,120],hB=[60,60],fF=[40,0],fB=[-170,16]),
-     m(-.05,-6,f=.9,H=92,l=-.6,nhin=1,hF=[40,-30],hB=[-40,150],fF=[150,40],fB=[6,0]),
-     m(0,0,f=1,H=94,l=-.82,hd=.3,nhin=1,hF=[50,-40],hB=[-56,160],fF=[240,cao],fB=[10,0],face='shout',**them),
-     m(.1,4,f=1,H=92,l=-.86,hd=.32,nhin=1,hF=[56,-30],hB=[-58,162],fF=[238,cao+26],fB=[6,0]),
-     m(.2,10,f=1,H=104,l=-.3,nhin=1,hF=[90,-10],hB=[-30,120],fF=[130,20],fB=[-20,0]),
-     m(.34,24,f=1,H=176,l=.24,hd=0,nhin=0,hF=[112,-30],hB=[40,20],fF=[92,0],fB=[-90,0])]
+     m(-.4,-250,f=1,H=182,l=.36,hd=-.1,nhin=0,hF=[96,20],hB=[-50,50],fF=[110,0],fB=[-100,0],face='grit'),        # 1: bước dài lên
+     m(-.27,-186,f=1,H=108,l=.74,hd=-.2,nhin=1,hF=[90,110],hB=[-90,10],fF=[100,0],fB=[-120,0]),                   #    hông tụt sâu, vươn tay xuống
+     m(-.17,-160,f=1,H=68,l=.95,hd=-.36,nhin=1,hF=[100,140],hB=[-70,10],fF=[85,0],fB=[-112,0]),                   # 2: tay ấn sàn, đùi ép ngực
+     m(-.1,-150,f=1,H=62,l=.96,hd=-.36,nhin=1,hF=[96,140],hB=[-96,-10],fF=[75,0],fB=[-104,20]),                   #    vặn lò xo
+     m(-.035,-52,f=-.5,H=66,l=.92,hd=-.3,nhin=1,hF=[40,150],hB=[40,30],fF=[48,0],fB=[-150,22]),                   # 3: hông quay trước, gối còn gập
+     m(0,0,f=-1,H=72,l=.9,hd=-.1,nhin=1,hF=[60,150],hB=[70,20],fF=[75,0],fB=[-238,cao],face='shout',**them),      #    chân bung thẳng
+     m(.07,8,f=-1,H=74,l=.88,hd=-.1,nhin=1,hF=[66,150],hB=[70,20],fF=[83,0],fB=[-232,cao+8]),
+     m(.16,16,f=-.4,H=86,l=.8,nhin=1,hF=[60,140],hB=[60,10],fF=[90,0],fB=[-130,36]),                              # 4: quá đà, gối gập lại
+     m(.25,26,f=.9,H=120,l=.62,nhin=1,hF=[70,110],hB=[50,10],fF=[92,0],fB=[-96,0]),                               # 5: ấn tay bật dậy
+     m(.38,38,f=1,H=180,l=.22,hd=0,nhin=0,hF=[108,-34],hB=[52,10],fF=[94,0],fB=[-92,0])]
 def phi_cuoc(t,x,y,chan='F',cao=250,nga=-.78,da=330,xoay=False,pha='12345',**them):
     """Phi cước đủ năm pha, theo bảng sửa người dùng gửi 17/12/2026: 1 nhún chúi tới rồi đạp chân đá vào sàn lao chéo, 2 cuộn (gối chân phụ giật cao, gót chân đá sát mông, hai đùi luôn tách),
     3 bung và giữ (thân ngả 45 độ thẳng với chân đá), 4 nảy lùi, rút gối, duỗi chân phụ tìm đất, 5 chạm đất một chân rồi nhún. Bay lên chỉ 0,17 giây, thân không lúc nào dựng đứng.

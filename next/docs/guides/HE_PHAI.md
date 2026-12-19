@@ -1,5 +1,7 @@
 # Hệ phái: thư viện chuyển động, hiệu ứng, vật lý, thời gian
 
+> Vài luật ở đây đã đổi ngày 19/12/2026 (khựng hình, linh thú theo đòn). Xem bảng "Luật cũ đã bị thay" trong [LAM_PHIM_MOI.md](LAM_PHIM_MOI.md).
+
 Luật nền cho cả loạt phim tay không, không riêng tập 2. Viết khuya 17/12/2026 theo chỉ đạo người dùng và theo số đo thật trên `films/tap_2.json`.
 Ví dụ đang chạy: `films/soan/tap_2.py`.
 

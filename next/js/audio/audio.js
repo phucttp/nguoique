@@ -31,6 +31,22 @@ function playSample(ac, out, t, type, level) {
   return true;
 }
 
+// Tiếng đấm đá thu thật (tieng_dam.js): chọn mẫu theo số thứ tự cú đòn, `cao` là tốc độ phát (trầm, thanh)
+const _dam = {};
+/* Bộ tiếng võ (tieng_vo.js, flow.tiengVo): nhóm, độ to. Vung và bước chân nhỏ hơn cú chạm hẳn, chỉ để cảm thấy (DC-128) */
+const VO_THAT = { v_dam:['dam',2.3], v_mat:['mat',2.3], v_da:['da',2.4], v_do_tay:['do_tay',2], v_do_da:['do_da',2.2], v_nang:['nang',2.6], v_rong:['rong',1.1], v_ho:['ho',1.1], v_cho:['cho',3], v_ko:['ko',3], v_gio_tay:['gio_tay',2.1], v_gio_chan:['gio_chan',2.2], v_gio_ngan:['gio_ngan',1.9], v_gio_nang:['gio_nang',2.4], v_buoc:['buoc',.5], v_roi:['roi',1.3], v_het_x1:['het_x1',1.5], v_het_x2:['het_x2',1.5], v_het_x3:['het_x3',2], v_het_d1:['het_d1',1.5], v_het_d2:['het_d2',1.5], v_het_d3:['het_d3',1.9], v_dau_x:['dau_x',1.3], v_dau_d1:['dau_d1',1.2], v_dau_d2:['dau_d2',1.3] };
+function phatVo(ac, out, t, c) {
+  const [nhom, to] = VO_THAT[c.type], L = TIENG_VO_THAT[nhom], i = (c.so ?? c.seed ?? 0) % L.length, key = 'v' + nhom + i;
+  if (!_dam[key]) { const b = atob(L[i]), d = _dam[key] = ac.createBuffer(1, b.length / 2, 32000), x = d.getChannelData(0); for (let j = 0; j < x.length; j++) x[j] = ((b.charCodeAt(2 * j) | b.charCodeAt(2 * j + 1) << 8) << 16 >> 16) / 32768; }
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = _dam[key]; s.playbackRate.value = (c.cao || 1) * (/nang|cho|ko|gio|het|dau|rong|^ho$/.test(nhom) ? 1 : [1, .87, 1.13, .94, 1.2][(c.so ?? c.seed ?? 0) % 5]); g.gain.value = to * c.k; s.connect(g).connect(out); s.start(t);
+}
+function phatDam(ac, out, t, nhom, so, cao, level) {
+  if (typeof TIENG_DAM === 'undefined') return false;
+  const L = TIENG_DAM[nhom], i = so % L.length, key = nhom + i;
+  if (!_dam[key]) { const b = atob(L[i]), d = _dam[key] = ac.createBuffer(1, b.length / 2, 22050), x = d.getChannelData(0); for (let j = 0; j < x.length; j++) x[j] = ((b.charCodeAt(2 * j) | b.charCodeAt(2 * j + 1) << 8) << 16 >> 16) / 32768; }
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = _dam[key]; s.playbackRate.value = cao; g.gain.value = level; s.connect(g).connect(out); s.start(t); return true;
+}
+
 const _noiseCache = new WeakMap();
 function noiseBuffer(ac) {
   let b = _noiseCache.get(ac);
@@ -157,6 +173,18 @@ const SYNTH = {
     const k = c.k, con = c.w === 'staff';
     sNoise(ac, out, t, { f0: con ? 260 : 900, f1: con ? 1500 : 4200, q: 1.3, a: 0.07, peak: 0.6 * k, d: 0.07, seed: c.seed });
     sNoise(ac, out, t, { type: 'highpass', f0: con ? 2400 : 5200, q: 0.6, a: 0.08, peak: 0.16 * k, d: 0.05, seed: c.seed + 4 });
+  },
+  /* ---- tay không (flow.tiengDam): tiếng thu thật là chính, đòn nặng thêm một lớp trầm 60-190 Hz cho loa điện thoại ---- */
+  dam_nhe(ac, out, t, c) { phatDam(ac, out, t, 'dam_nhe', c.so || 0, (c.cao || 1) * CAO, 1.7 * c.k) || SYNTH.thui(ac, out, t, c); },
+  dam_do(ac, out, t, c) { phatDam(ac, out, t, 'dam_do', c.so || 0, (c.cao || 1) * CAO, 1.5 * c.k) || SYNTH.thui(ac, out, t, c); },
+  dam_nang(ac, out, t, c) {
+    const k = c.k; if (!phatDam(ac, out, t, 'dam_nang', c.so || 0, (c.cao || 1) * .95, 1.9 * k)) return SYNTH.dam(ac, out, t, c);
+    sTone(ac, out, t, { type: 'triangle', f0: 190, f1: 70, a: 0.002, peak: 0.5 * k, d: 0.26, glide: 0.1 });
+  },
+  // cú KO: hai mẫu nặng chập sát nhau, trầm rơi sâu
+  dam_ko(ac, out, t, c) {
+    const k = c.k; phatDam(ac, out, t, 'dam_nang', 0, .8, 2.4 * k); phatDam(ac, out, t + .012, 'dam_nhe', 0, .9, 1.7 * k);
+    sTone(ac, out, t, { f0: 95, f1: 32, a: 0.003, peak: 1 * k, d: 0.95, glide: 0.35 }); sTone(ac, out, t, { type: 'triangle', f0: 210, f1: 75, a: 0.002, peak: 0.55 * k, d: 0.32, glide: 0.12 });
   },
   // hổ gầm: khàn, rung nhanh, trầm dần
   ho_gam(ac, out, t, c) {
@@ -333,6 +361,7 @@ function buildChain(ac, dest, vol) {
   return { input, gain, vang, nhac };
 }
 function playCue(ac, out, t, c, vang = null, nhac = null) {
+  if (VO_THAT[c.type]) { const p = ac.createStereoPanner(); p.pan.value = clamp(c.pan, -1, 1) * .6; p.connect(out); if (vang && !/gio|buoc|cho|ko|rong|v_ho/.test(c.type)) { const v = ac.createGain(); v.gain.value = c.type === 'v_ko' ? 1.1 : /nang|cho|het/.test(c.type) ? .75 : c.k < .62 ? .2 : .4; p.connect(v).connect(vang); } phatVo(ac, p, t, c); return; }
   const fn = SYNTH[c.vo && TIENG_VO[c.type] || c.type]; if (!fn) return;
   const p = ac.createStereoPanner(); p.pan.value = clamp(c.pan, -1, 1); if (c.vo) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 7600; f.Q.value = .4; p.connect(f).connect(out); } else p.connect(out); if (c.vo && vang && c.type !== 'slash') p.connect(vang);
   if (c.vo && nhac && (c.type === 'hit' || (c.type === 'clash' || c.type === 'slam') && c.k >= 1)) { const g = nhac.gain; g.setTargetAtTime(.5, t, .008); g.setTargetAtTime(1, t + .12, .13); }   // nhạc nhường chỗ 0,1 giây cho cú đòn

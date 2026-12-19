@@ -9,3 +9,8 @@ __pycache__/
 *.pyc
 _s_*.png
 out/
+# nhạc nền, không đưa lên kho công khai
+next/NHACNEN*/
+# ảnh mẫu và logo, không đưa lên kho công khai
+anh/
+logo/

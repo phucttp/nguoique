@@ -8,7 +8,7 @@ import copy,json,math,os,hashlib
 from thu_vien import chieu,tai
 N=6.283185;D=dict;TAM_CON=300
 GIO=('t','t0','t1','draw','hit')
-LOP=('contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon','danh','gac','nung','an','phep')
+LOP=('chantruoc','contacts','cues','throws','plants','grips','rides','free','drain','lose','mist','waves','twist','taint','dark','after','tatvet','dragon','ne','linh','bongcon','danh','gac','nung','an','phep')
 HOI=1500.           # px mỗi giây khi lướt nối hai chiêu
 def lat(c):
     """Lật trái phải một chiêu."""
@@ -120,7 +120,7 @@ def lam_vang(c,vang):
     return c
 def lam_nang(c):
     """Đòn nặng của Xanh trên đất: trước đòn thì nén sâu, trúng rồi còn giữ thế và lấn tới, Đỏ gập người quanh đầu côn rồi mới bay."""
-    for m in [q for q in c['contacts'] if q.get('nang')]:
+    for m in [q for q in c['contacts'] if q.get('nang') and q['by']=='a']:      # chỉ đòn của Xanh: đòn nặng của Đỏ mà sửa thế Xanh thì xóa mất dáng bay (DC-107)
         T=m['t'];A=c['a'];P=min(A,key=lambda q:abs(q['t']-T))
         if abs(P['t']-T)>.03 or tai(A,T).get('y',0)>5 or 'H' not in P or 'hF' not in P:continue
         d=1 if tai(c['b'],T)['x']>=tai(A,T)['x'] else -1;sau=[q['t'] for q in c['contacts'] if q['by']=='a' and q['t']>T+.01]+[q['t'] for q in c.get('ne',[]) if q['t']>T+.01];roi=min(sau+[T+9])-T

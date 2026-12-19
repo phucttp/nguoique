@@ -9,7 +9,7 @@ JS='''([t,buoc])=>{const w=new World(parseScript(t)),o=[],s=[];buildVignette?.()
 const V=[],Z=[],C=[];let f=0,cu=null,n=0,kh=0,lan=0,hl=0;const K=['head','handF','handB','footF','footB'];
 while(!w.done&&f<14000){w.tick();f++;render(w,1);const [a,b]=w.actors,i=Math.floor(f/60),r=s[i]||={td:[0,0],khung:0,sang:0,hut:0,n:0,xa:0,zoom:0,trung:[],phim:+w.t.toFixed(2)};
 const J=[a,b].map(q=>K.map(k=>({x:q.J[k].x,y:q.J[k].y})));const v=[0,0];if(cu)J.forEach((L,m)=>{r.td[m]+=v[m]=L.reduce((z,p,k)=>z+Math.hypot(p.x-cu[m][k].x,p.y-cu[m][k].y),0)/K.length});cu=J;V.push(Math.max(v[0],v[1]));Z.push(w.cam?.zoom||1);r.khung++;if(w.freeze>0)r.hut++;r.xa+=Math.abs(a.x-b.x);r.zoom+=w.cam?.zoom||0;
-while(hl<w.hitLog.length){const h=w.hitLog[hl++];C.push({f,a:h.a,trung:h.result==='hit',kh:w.freeze});r.trung.push((h.a==='a'?'Xanh':'Đỏ')+(h.result==='hit'?' trúng ':' bị đỡ ')+h.region)}
+while(hl<w.hitLog.length){const h=w.hitLog[hl++];const tr=h.result==='hit'&&!/^hand/.test(h.region);C.push({f,a:h.a,trung:tr,kh:w.freeze});r.trung.push((h.a==='a'?'Xanh':'Đỏ')+(tr?' trúng ':' bị đỡ ')+h.region)}
 if(f%10===0){g.drawImage(mainCtx.canvas,0,0,36,64);const d=g.getImageData(0,0,36,64).data;let z=0;for(let k=0;k<d.length;k+=4)z+=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];r.sang+=z/(d.length/4)/2.55;r.n++}
 if(f/60>=n*buoc){o.push([f/60,mainCtx.canvas.toDataURL('image/jpeg',.8)]);n++}}return {o,s,V,Z,C}}'''
 f=Path(sys.argv[1]);buoc=float(sys.argv[2]) if len(sys.argv)>2 else .7;ra=Path('out/phong-phim')

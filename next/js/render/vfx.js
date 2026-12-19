@@ -46,6 +46,20 @@ class WorldFX {
   }
   /* cue âm thanh (audio.js phát trực tiếp hoặc render offline khi xuất video) */
   sfx(type, a, k = 1) {
+    if (this.sc?.flow?.tiengVo && a) {                         // bộ tiếng võ: đổi tiếng game sang tiếng thu thật, mỗi người một lúc chỉ một tiếng vung (DC-128)
+      const V = this._vung ||= {}, vo = /^(vut|dash|jump)$/.test(type);
+      if (type === 'rong_gam' || type === 'ho_gam') type = type === 'rong_gam' ? 'v_rong' : 'v_ho';      // linh thú gầm bằng giọng dựng lại (DC-134)
+      if (type === 'slam') { type = 'v_roi'; V['r' + a.id] = this.frame; }
+      else if (type === 'land') { if (this.frame - (V['r' + a.id] ?? -99) < 9) return; type = k > 1.25 ? 'v_roi' : 'v_buoc'; V['r' + a.id] = this.frame; k = type === 'v_roi' ? .6 : Math.min(1, k); }
+      else if (vo) {
+        if (this.frame - (V[a.id] ?? -99) < 11) return; V[a.id] = this.frame;
+        const c = this.sc.flow.contacts.find(q => q.by === a.id && q.t > this.t - .02 && q.t < this.t + .4);
+        if (type === 'vut' && c) return;                        // sắp có cú chạm thì gió dồn của cú đó lo, không kêu hai lần
+        const che = this.sc.flow.tietChe; if (che && this.sc.flow.contacts.some(q => Math.abs(q.t - this.t) < .22)) return;   // sát cú chạm thì im, nhường cho cú chạm
+        k = type === 'vut' ? .5 + .3 * Math.min(1, k / 1.4) : .35; type = type === 'jump' ? 'v_buoc' : type === 'dash' ? 'v_gio_chan' : 'v_gio_tay';
+      }
+    }
+    if (type === 'v_buoc' && this.sc.flow.tietChe) k *= .6;
     this.cues.push({ frame: this.frame, type, pan: a ? clamp((a.x / W * 2 - 1) * 0.7, -0.8, 0.8) : 0,
                      w: a ? a.weapon : '', k: clamp(k, 0.2, 1.4), seed: this.frame, ...(this.sc?.flow?.gon ? { vo: 1 } : {}) });
   }
@@ -544,6 +558,13 @@ function drawParticles(w) {
     } else if (p.type === 'ring') {
       ctx.strokeStyle = p.color; ctx.globalAlpha = k; ctx.lineWidth = p.lw * k + 1;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.stroke();
+    } else if (p.type === 'nen') {             // sóng nén (flow.xuyen): vành bầu dục dựng vuông góc đường đòn, rồi tia nhọn bắn ra sau lưng người trúng
+      const u = 1 - k, n = 1 - (1 - u) ** 3, r = p.r * (.45 + .75 * n); ctx.save(); ctx.translate(p.x, p.y); const nen = Math.sin(p.ang) > .7; ctx.rotate(nen ? -Math.PI / 2 : p.ang); ctx.lineCap = 'round';      // nen: nện xuống sàn thì vành nằm bẹt, tia tóe ngược lên chứ không đâm xuyên sàn
+      for (let i = 0; i < 2; i++) { const x = nen ? -24 : 10 + i * 26 + p.sau * .6 * n, q = r * (1 - i * .28);
+        for (const [lw, al, c] of [[13, .34, p.color], [3.6, .95, '#ffffff']]) { ctx.strokeStyle = c; ctx.globalAlpha = al * k; ctx.lineWidth = lw * (.4 + .6 * k); ctx.beginPath(); ctx.ellipse(x, 0, q * .2, q, 0, 0, TAU); ctx.stroke(); } }
+      for (let i = 0; i < 7; i++) { const v = (i - 3) / 3, l0 = p.sau + p.r * (.2 + 1.1 * n), b0 = nen ? 2.6 : 1, l1 = l0 + p.r * (nen ? .9 : 1) * (1.5 - .8 * Math.abs(v) + .3 * (i % 2)) * (1 - .6 * u), y = v * p.r * .5, b = (i % 2 ? 4 : 7) * k;
+        ctx.globalAlpha = Math.min(1, k * 1.6); ctx.fillStyle = i % 2 ? '#ffffff' : p.color; ctx.beginPath(); ctx.moveTo(l0 - p.r * .25, y * .8 * (nen ? 2.3 : 1)); ctx.lineTo(l0, y * b0 - b); ctx.lineTo(l1, y * 1.35 * b0); ctx.lineTo(l0, y * b0 + b); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
     } else if (p.type === 'lom') {             // quầng sáng nhỏ ngay điểm chạm (flow.gon)
       const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, p.manh ? p.color : 'rgba(255,255,255,.8)'); gr.addColorStop(0.12, p.color); gr.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.globalAlpha = Math.min(1, k * 1.4) * (p.manh ? .5 : .6); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();

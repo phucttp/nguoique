@@ -120,7 +120,7 @@ const Flow = (() => {
     const lan = other ? Math.abs(other.x-(other.want ?? other.x)) : 0; s.want = to;
     if (other?.swing ? run > .5 && other.swing.u > .45 || hip > STEP.reach+8 && other.swing.u > .7 || hip > STEP.reach+45 : off > (w.sc.flow.tan || STEP.far) && !(lan > off+20 && lan > STEP.far) || hip > STEP.reach) {
       const gap = Math.abs(to-s.x); if (gap < 12) return;
-      s.swing = {u:0, from:s.x, to, time:lerp(STEP.time,.1,Math.max(run,clamp01((lan-STEP.far)/80))), lift:Math.max(clamp(gap*.22,14,58),lerp(0,lerp(STEP.knee[0],STEP.knee[1],clamp01((v-STEP.run)/1200)),run))};
+      s.swing = {u:0, from:s.x, to, time:lerp(STEP.time,.1,Math.max(run,clamp01((lan-STEP.far)/80))), lift:Math.max(w.sc.flow.khop ? clamp(gap*.36,30,74) : clamp(gap*.22,14,58),lerp(0,lerp(STEP.knee[0],STEP.knee[1],clamp01((v-STEP.run)/1200)),run))};
     }
   }
 
@@ -142,10 +142,64 @@ const Flow = (() => {
     for (const k of ['kneeF','kneeB']) { const K = a.J[k]; if (K && K.y > san-30) a.J[k] = {...K, y:san-30*Math.exp(-(K.y-san+30)/30)}; }
   }
 
+  // `flow.khop` (DC-102): quay mặt thì khuỷu và gối phải đi qua giữa rồi mới sang bên kia, không lật trong một khung; bàn tay bàn chân bị dời đột ngột thì giữ phần lệch lại và cho tan dần (inertialization).
+  // lat: px mỗi bước khớp giữa được đổi bên. nhay: px mỗi bước (so với hông) trở lên là nhảy chứ không phải vung. tan: giây phần lệch tan. Đúng lúc chạm thì phần lệch bằng 0 nên điểm chạm không đổi.
+  // Bước chân cũng nhấc cao hơn (foot): nhấc 14 px mà dời cả trăm px thì nhìn như trượt patin dù bàn chân trụ đứng yên.
+  const KHOP = {lat:26, nhay:64, tan:.035, cham:.07, khuyu:.66};   // khuyu: rad mỗi bước khuỷu được quét quanh vai; bàn tay lướt sát vai thì khuỷu quét nửa vòng trong một khung nếu không chặn
+  function khop(w,a) {
+    const J = a.J, P = J.pelvis, S = a._khop, rot = a.pose.rot, moi = !S || w.t < S.t || w.t-S.t > .05, N = a._khop = {t:w.t, rot, chi:{}};
+    const quay = !moi && Math.abs(Math.atan2(Math.sin(rot-S.rot),Math.cos(rot-S.rot))) > .09, nam = (w.sc.flow.grips || []).some(q => w.t > q.t0-.1 && w.t < q.t1);
+    for (const end of ['footF','footB','handF','handB']) {
+      const [root,mid,l1,l2] = LIMB_CHAIN[end], R = J[root], E = J[end], M = J[mid], cu = S?.chi[end];
+      const side = (A,B,C) => { const d = Math.hypot(B.x-A.x,B.y-A.y) || 1; return ((B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x))/d; };
+      let h = side(R,E,M), lech = {x:0,y:0}, T = E; const rel = {x:E.x-P.x, y:E.y-P.y}, san = /foot/.test(end) && E.y > a.ground-10;
+      if (cu && !nam) {
+        lech = {x:cu.lech.x*Math.exp(-DT/KHOP.tan), y:cu.lech.y*Math.exp(-DT/KHOP.tan)};
+        const dx = rel.x-cu.rel.x, dy = rel.y-cu.rel.y, d = Math.hypot(dx,dy);
+        if (d > KHOP.nhay && !quay && !san) { const k = 1-KHOP.nhay/d; lech.x -= dx*k; lech.y -= dy*k; }
+        let e = 1; for (const c of w.sc.flow.contacts) if ((c.by === a.id ? c.part || 'handF' : c.to) === end) e = Math.min(e,clamp01(Math.abs(w.t-c.t)/KHOP.cham));
+        lech.x *= e; lech.y = san ? Math.min(0,lech.y*e) : lech.y*e;
+        if (Math.hypot(lech.x,lech.y) > 1) {
+          const q = ik2(R.x,R.y,E.x+lech.x,Math.min(E.y+lech.y,a.ground),l1,l2,h >= 0 ? 1 : -1), k = Math.abs(h)/Math.max(1,Math.abs(side(R,q.e,q.j)));
+          T = q.e; const u = T.x-R.x, v = T.y-R.y, n = Math.hypot(u,v) || 1, g = side(R,T,q.j)*Math.min(1,k), t = ((q.j.x-R.x)*u+(q.j.y-R.y)*v)/n; J[end] = T; J[mid] = {x:R.x+u/n*t-v/n*g, y:R.y+v/n*t+u/n*g}; h = g;
+        }
+        const lat = h*cu.h < 0 && Math.abs(h)+Math.abs(cu.h) > KHOP.lat || cu.lat;
+        if (lat && Math.abs(h-cu.h) > KHOP.lat) {                          // đang đổi bên: khớp giữa trượt qua đường nối hai đầu
+          const g = cu.h+Math.sign(h-cu.h)*KHOP.lat, u = T.x-R.x, v = T.y-R.y, n = Math.hypot(u,v) || 1, m = J[mid], t = ((m.x-R.x)*u+(m.y-R.y)*v)/n;
+          J[mid] = {x:R.x+u/n*t-v/n*g, y:R.y+v/n*t+u/n*g}; N.chi[end] = {h:g, rel, lech, lat:true}; continue;
+        }
+      }
+      N.chi[end] = {h, rel, lech, lat:false};
+    }
+    for (const end of ['handF','handB']) {
+      const [root,mid] = LIMB_CHAIN[end], R = J[root], M = J[mid], E = J[end], cu = S?.chi[end]?.m, x = M.x-R.x, y = M.y-R.y;
+      if (cu && !quay) {
+        const g0 = Math.atan2(cu.y,cu.x), d = Math.atan2(y,x)-g0, g = Math.atan2(Math.sin(d),Math.cos(d));
+        if (Math.abs(g) > KHOP.khuyu && Math.hypot(x,y) > 40 && Math.hypot(cu.x,cu.y) > 40) {
+          const L = Math.hypot(x,y), n = g0+Math.sign(g)*KHOP.khuyu; J[mid] = {x:R.x+Math.cos(n)*L, y:R.y+Math.sin(n)*L};
+          const u = E.x-R.x, v = E.y-R.y; N.chi[end].h = (u*(J[mid].y-R.y)-v*(J[mid].x-R.x))/(Math.hypot(u,v) || 1);
+        }
+      }
+      N.chi[end].m = {x:J[mid].x-R.x, y:J[mid].y-R.y};
+    }
+  }
+
   // Lưng cong theo độ cúi và theo đà, cổ đi tiếp hướng của lưng trên. Đầu nhỏ hơn và tách khỏi vai để đọc được dáng.
   const NECK = 32, HEAD = .84;
-  function spine(a,before,lean,tilt,rot) {
-    const J = a.J, s = Math.sign(a.fx) || 1, stiff = 1-.65*(a._stiff || 0), c = clamp(lean*.62+(lean-before)*.8,-.85,.85)*stiff*(1-(a._duoi || 0));   // người đứng thẳng thì lưng ít uốn
+  // `flow.lung` (DC-100): lưng có đà riêng thay vì là một phần cố định của độ ngả. Thân vọt tới thì lưng trên bị bỏ lại, hãm thì cuộn tới, hông sụp thì lưng tròn lại, rồi lắng xuống bằng lò xo.
+  // true, hoặc {a:1,b:1} để chỉnh riêng từng người. Chỉ đổi đường cong lưng và đầu, vai và tay chân không dời nên điểm chạm không lệch.
+  const LUNG = {hz:3.1, tat:.36, nen:.1, ngam:.6, theo:1.1, keo:5.5e-5, sup:5.5e-4, tho:.045, tran:.8};
+  function lung(w,a,K,c,lean,before) {
+    const k = w.sc.flow.lung === true ? 1 : w.sc.flow.lung?.[a.id] || 0; if (!k) return c;
+    const t = w.t, S = a._lung ||= {}, moi = S.t == null || t < S.t || t-S.t > .2, dt = moi ? 0 : t-S.t; S.t = t;
+    const tan = a.yOff > -6 ? 1 : 0, sup = (at(K,'H',t-.05)-at(K,'H',t+.03))/.08, o = 2*Math.PI*LUNG.hz;
+    const dich = clamp(LUNG.nen*tan+lean*LUNG.ngam+(lean-before)*LUNG.theo+k*(-(a._gmem || 0)*a.fTarget*LUNG.keo+clamp(sup*LUNG.sup*tan,-.3,.4)+LUNG.tho*tan*Math.sin(5.4*t+(a.id === 'a' ? 0 : 1.9))),-LUNG.tran,LUNG.tran)*(1-.55*(a._duoi || 0));
+    if (moi) { S.x = dich; S.v = 0; }
+    else for (let i = 0; i < 2; i++) { S.v += (o*o*(dich-S.x)-2*LUNG.tat*o*S.v)*dt/2; S.x += S.v*dt/2; }
+    return clamp(S.x,-.9,.9);
+  }
+  function spine(w,a,K,before,lean,tilt,rot) {
+    const J = a.J, s = Math.sign(a.fx) || 1, stiff = 1-.65*(a._stiff || 0), c = lung(w,a,K,clamp(lean*.62+(lean-before)*.8,-.85,.85)*stiff*(1-(a._duoi || 0)),lean,before);   // người đứng thẳng thì lưng ít uốn
     a.softSpine = true; a.headK = HEAD; a.spine = c;
     const up = lean+c*.38, way = clamp(up*.8+tilt*.6+.1,up-.55,up+.55)+rot, len = NECK+DIM.headR*HEAD;
     J.head = {x:J.neck.x+Math.sin(way)*len*a.fx+Math.sin(rot)*len*(s-a.fx)*.5, y:J.neck.y-Math.cos(way)*len};
@@ -272,7 +326,12 @@ const Flow = (() => {
     if (!tl) for (let i = 0; i < (heavy ? 4 : 2); i++) w.particles.push({type:'ember', that:1, x:p.x, y:p.y, vx:Math.cos(ang)*200+(w.rng()-.5)*420, vy:-w.rng()*260, r:3+w.rng()*3, life:.5, max:.5, color:i%2 ? M.tia[0] : M.tia[1], g:260});
   }
   function strikeFx(w) {
-    const gon = gonFx(w), sang = w.sc.flow.ruc, mau = (a,cu) => sang ? mauPhai(w,a).lom : cu;      // ruc: vòng và tia lấy màu phái, không trắng lóa
+    const gon = gonFx(w), xuyen = !!w.sc.flow.xuyen, sang = w.sc.flow.ruc, mau = (a,cu) => sang ? mauPhai(w,a).lom : cu;      // ruc: vòng và tia lấy màu phái, không trắng lóa
+    if (w.sc.flow.tiengVo) for (const c of w.sc.flow.contacts) {   // gió dồn lên rồi tắt đúng cú chạm, như video mẫu: đòn nặng 0,3 giây, đòn thường 0,2, đòn liên hoàn 0,1 (DC-129)
+      const day = w.sc.flow.contacts.some(q => q !== c && q.by === c.by && q.t < c.t && c.t-q.t < .3), nang = !day && (c.power === 'heavy' || c.nang), som = nang ? .3 : day ? .1 : .2;
+      const che = w.sc.flow.tietChe, thua = che && !nang && w.sc.flow.contacts.some(q => q !== c && q.t < c.t && c.t-q.t < .45);   // tietChe: gió dồn chỉ cho cú nặng và cú mở loạt, cú nhẹ nhỏ lại để cú lớn nổi lên (DC-130)
+      if (!thua && Math.abs(w.t-(c.t-som)) <= DT*.51) w.sfx(nang ? 'v_gio_nang' : day ? 'v_gio_ngan' : /foot|knee/.test(c.part || '') ? 'v_gio_chan' : 'v_gio_tay',w.byId[c.by],nang ? che ? .85 : 1.1 : che ? .45 : .9);
+    }
     for (const c of w.sc.flow.contacts) {
       if (Math.abs(w.t-c.t) > DT*.51 || dropped(w.byId[c.by],c)) continue;
       const a = w.byId[c.by], o = w.actors.find(x => x !== a), p = striking(a,c), dir = Math.sign(o.x-a.x) || 1;
@@ -282,9 +341,11 @@ const Flow = (() => {
       const gan = Math.min(Math.hypot(a.J.head.x-o.J.head.x,a.J.head.y-o.J.head.y),Math.hypot(a.J.pelvis.x-o.J.pelvis.x,a.J.pelvis.y-o.J.pelvis.y)), nho = lerp(.65,1,clamp01((gan-150)/130))*(w.sc.flow.lua ?? 1);   // flow.lua: cỡ tia lửa và vòng sáng, nhỏ thì thấy rõ chỗ hai vũ khí gặp nhau
       if (c.quiet) w.burst(p.x,p.y,ang,1.2,6,['#ffffff'],300,900,.2,3);  // quiet: ít tia để thấy nắm tay
       else if (gon) tiaGon(w,a,c,p,ang,heavy,steel);
+      else if (xuyen) { const be = w.sc.flow.phanCap && !heavy && !c.nang; w.particles.push({type:'nen', x:p.x, y:p.y, ang, r:heavy ? 150 : be ? 46 : 88, sau:guarded(c) ? 34 : be ? 44 : 70, color:mau(a,'#fff4d2'), life:heavy ? .3 : be ? .13 : .2, max:heavy ? .3 : be ? .13 : .2}); }   // phanCap: đòn nhẹ chỉ một vành nhỏ tắt nhanh, vòng lớn để dành cho đòn nặng (DC-127)
+        // xuyen: sóng nén dựng đứng và tia xuyên ra sau lưng, không phủ vòng tròn lên bàn chân đang chạm (DC-108)
       else if (w.sc.flow.thuong && !steel && !c.part && c.to !== 'weapon' && c.to !== 'cross' && !weaponGeom(a).D.twoHand) w.ring(p.x,p.y,mau(a,'#fff4d2'),heavy ? 1700 : 1100,.045,heavy ? 10 : 7);   // đao trúng thịt: chỉ chớp trắng cam 2-3 khung, nhường chỗ cho vệt chém (DC-32)
       else w.burst(p.x,p.y,ang,heavy ? 1.3 : 2.2,Math.round((heavy ? 34 : 13)*nho),steel ? ['#ffd35a','#ffffff','#ffb02e'] : ['#ffffff',a.color,'#ffe27a'],500,(heavy ? 2600 : 1700)*nho,heavy ? .5 : .34,heavy ? 7 : 5);
-      if (!gon && !c.quiet && !(w.sc.flow.thuong && !steel && !c.part && c.to !== 'weapon' && c.to !== 'cross' && !weaponGeom(a).D.twoHand)) w.ring(p.x,p.y,mau(a,'#ffffff'),(heavy ? 1500 : 800)*nho,heavy ? .13 : .13,heavy ? 8 : 4);
+      if (!gon && !xuyen && !c.quiet && !(w.sc.flow.thuong && !steel && !c.part && c.to !== 'weapon' && c.to !== 'cross' && !weaponGeom(a).D.twoHand)) w.ring(p.x,p.y,mau(a,'#ffffff'),(heavy ? 1500 : 800)*nho,heavy ? .13 : .13,heavy ? 8 : 4);
       const giang = heavy && !c.part && c.to !== 'weapon' && (c.to !== 'cross' || c.freeze === 5) && weaponGeom(a).D.twoHand;   // côn giáng trúng người: khựng 5 khung, đòn khác tối đa 4
       w._nan = o.id;
       w.impact(p.x,p.y,{hitstop:c.nang ? (gon ? 6 : 8) : giang ? 5 : Math.min(4,c.freeze ?? (heavy ? 4 : 1)), shake:heavy ? 24 : 9, big:heavy},a.color,heavy ? 230 : 120);
@@ -295,20 +356,28 @@ const Flow = (() => {
           // vệt chém theo vector vận tốc mũi đao ở khung chạm, cong quanh tay cầm, hai đầu lố qua người (DC-32, góp ý Gemini g36)
           vetChem(w,a,c,p,ang,heavy,false);
         } else {
-          if (!gon) for (let i = 0; i < 8; i++) w.particles.push({type:'scratch', x:p.x, y:p.y, ang:i*TAU/8+.2, L:heavy ? 190 : 120, w:heavy ? 16 : 10, color:mau(a,'#fff4d6'), life:.2, max:.2});
-          if (!gon) w.ring(p.x,p.y,'#d8d0c0',heavy ? 1900 : 1100,.22,heavy ? 14 : 8);
+          if (!gon && !xuyen) for (let i = 0; i < 8; i++) w.particles.push({type:'scratch', x:p.x, y:p.y, ang:i*TAU/8+.2, L:heavy ? 190 : 120, w:heavy ? 16 : 10, color:mau(a,'#fff4d6'), life:.2, max:.2});
+          if (!gon && !xuyen) w.ring(p.x,p.y,'#d8d0c0',heavy ? 1900 : 1100,.22,heavy ? 14 : 8);
           w.particles.push({type:'thuong', id:o.id, part:c.to, ang:0, L:heavy ? 34 : 24, sac:false, life:1.8, max:1.8});
         }
       }
       AutoCam.kick(w,gon ? huongVung(a,c,ang) : ang,c.kick != null ? c.kick*AutoCam.PX : heavy ? 1150 : 420);   // kick: máy giật bấy nhiêu px
       if (c.nang && gon && (capDon(w).get(c) < 3 || o.yOff < -40)) { if (o.yOff > -40) w.dust(o,1.2); }          // nặng nhưng không đổi thế: chỉ bụi. Đang trên không: không có gì dưới sàn, để dành cho lúc rơi xuống
       else if (c.nang) {                                   // nang: đòn đắt, khựng 8 khung, sóng ép sát sàn, bụi quạt theo hướng văng, nứt dưới chân người ra đòn
-        if (!gon && !sang) w._white = {k:.16, at:w.frame}; if (!gon) w.sfx('slam',a,1.3); if (!gon) w.ring(p.x,p.y,a.color,2300,.26,8); w.shake = Math.max(w.shake,30);
-        if (!gon) w.particles.push({type:'shock', x:p.x, y:o.ground, r:30, vr:2100, life:.45, max:.45, color:'#ffc94d'});
-        for (let i = 0; i < 22; i++) w.particles.push({type:'dust', x:p.x+dir*w.rng()*60, y:o.ground-4-w.rng()*30, vx:dir*(400+w.rng()*1500), vy:-w.rng()*260, r:14+w.rng()*20, life:.7, max:.7});
+        if (!gon && !sang) w._white = {k:.16, at:w.frame}; if (!gon && !w.sc.flow.tiengDam) w.sfx('slam',a,1.3); if (!gon && !xuyen) w.ring(p.x,p.y,a.color,2300,.26,8); w.shake = Math.max(w.shake,30);
+        if (!gon && o.ground-p.y < 330) w.particles.push({type:'shock', x:p.x, y:o.ground, r:30, vr:2100, life:.45, max:.45, color:'#ffc94d'});
+        if (o.ground-p.y < 330) for (let i = 0; i < 22; i++) w.particles.push({type:'dust', x:p.x+dir*w.rng()*60, y:o.ground-4-w.rng()*30, vx:dir*(400+w.rng()*1500), vy:-w.rng()*260, r:14+w.rng()*20, life:.7, max:.7});
         if (!gon && a.yOff > -6 && w.sc.flow.sect && w.sc.flow.nutDat !== false) sectFx(w,a,'nutDat','footF');   // flow.nutDat=false: giữ khựng hình nặng của `nang` nhưng bỏ vết nứt, vì nó vẽ ra như nắm rơm vàng
       }
-      w.sfx(steel ? 'clash' : heavy ? 'hit' : 'punch',a,heavy ? 1.2 : .7);
+      if (w.sc.flow.tiengVo && !steel) {                   // mỗi loại đòn một tiếng: đấm, đấm mặt, đá, tay đỡ, đỡ đá, đòn nhấn, chỏ, KO. Chuỗi đòn liền nhau lên giọng và to dần
+        const chan = /foot|knee/.test(c.part || ''), bd = guarded(c) || /^(hand|foot|elbow)/.test(c.to), N = w._noiDon ||= {}, last = N[a.id], n = last && w.t-last.t < .55 ? Math.min(5,last.n+1) : 0; N[a.id] = {t:w.t, n};
+        const loai = c.sfx === 'dam_ko' ? 'v_ko' : c.part === 'elbowF' ? 'v_cho' : heavy || c.nang ? 'v_nang' : bd ? (chan ? (/^foot/.test(c.to) ? 'v_da' : 'v_do_da') : 'v_do_tay') : chan ? 'v_da' : c.to === 'neck' || c.to === 'head' ? 'v_mat' : 'v_dam';
+        w.sfx(loai,a,Math.min(1.3,(heavy || c.nang ? w.sc.flow.tietChe ? .8 : 1.05 : w.sc.flow.tietChe ? .34 : .82)*(1+.06*n)*(c.sfx === 'dam_ko' || loai === 'v_cho' ? 1.25 : 1))*(c.tieng || 1));   // tieng: cú này to hơn mức chung của tietChe (DC-140)
+        Object.assign(w.cues[w.cues.length-1],{so:w._soDam = (w._soDam ?? -1)+1, cao:(a.id === 'a' ? .92 : 1.07)*(1+.035*n)});
+      } else if (w.sc.flow.tiengDam && !steel) {                  // tay không: mỗi cú chạm đúng một tiếng đấm thu thật, xoay vòng mẫu để hai cú liền nhau không giống nhau; Xanh trầm hơn Đỏ
+        w.sfx(c.sfx || (heavy ? 'dam_nang' : guarded(c) || /^(hand|foot)/.test(c.to) ? 'dam_do' : 'dam_nhe'),a,c.vol ?? (heavy ? 1.15 : .8));
+        Object.assign(w.cues[w.cues.length-1],{so:w._soDam = (w._soDam ?? -1)+1, cao:a.id === 'a' ? .9 : 1.06});
+      } else w.sfx(steel ? 'clash' : heavy ? 'hit' : 'punch',a,heavy ? 1.2 : .7);
       w.hitLog.push({t:w.t, a:a.id, b:o.id, result:guarded(c) ? 'block' : 'hit', region:c.to === 'cross' ? 'weapon' : c.to});
       // Người chịu lực rung ngay ở khung chạm.
       (o._jolt ||= []).push({t:w.t, dir, k:c.nang ? 1.9 : heavy ? 1.4 : .8});
@@ -322,6 +391,7 @@ const Flow = (() => {
   /* ---------- điểm tì sàn ---------- */
   // `plants`: ghim đầu côn hay bàn tay vào một chỗ trên sàn trong quãng t0..t1 để thấy rõ người tì vào đó. {by, part:'weapon'|'handF'|'handB', t0, t1, x}
   function plant(w) {
+    for (const a of w.actors) a._chanTruoc = (w.sc.flow.chantruoc || []).some(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1);   // chân sau đang vòng qua phía ống kính: drawActor vẽ nó đè lên thân
     for (const c of w.sc.flow.plants || []) {
       const IN = .05, e = clamp01(Math.min((w.t-c.t0)/IN+1,(c.t1-w.t)/IN+1));
       if (e <= 0) continue;
@@ -860,7 +930,7 @@ const Flow = (() => {
         const s = Math.sign(a.fx) || 1, n = a.pose.rot*s, x = Math.cos(a._v)*a.fx, y = Math.sin(a._v); a.J.vDir = {x:x*Math.cos(n)-y*Math.sin(n), y:x*Math.sin(n)+y*Math.cos(n)};
         for (const p of [a.prevJ,...a.ghosts.map(g => g.J)]) if (p && !p.vDir) p.vDir = {...a.J.vDir};
       }
-      if (w.sc.flow.softSpine) spine(a,at(K,'l',t-.07)+(a._fixed || 0),lean,head,rot);
+      if (w.sc.flow.softSpine) spine(w,a,K,at(K,'l',t-.07)+(a._fixed || 0),lean,head,rot);
       if (coDao(w,a.id)) camDao(w,a,K);
       const face = K.faces.findLast(q => q.t <= t); a.face = face ? face.face : 'angry';
       // chân
@@ -913,6 +983,13 @@ const Flow = (() => {
     if (w.sc.flow.grips) hold(w);
     for (const a of w.actors) { const q = (w.sc.flow.offhand || []).find(q => q.by === a.id && w.t >= q.t0 && w.t <= q.t1); if (q && !a._off) w.sfx('slash',a,.5); a._off = q ? q.ang ?? .65 : 0; }   // offhand: rút đao thứ hai, {by, t0, t1, ang}
     if (w.sc.flow.feel) for (const a of w.actors) calm(w,a);
+    if (w.sc.flow.khop) for (const a of w.actors) khop(w,a);
+    if (w.sc.flow.ikmem) for (const a of w.actors) for (const end of ['handF','handB']) {      // ikmem: tay gần duỗi hết thì ghìm mềm lại, khuỷu khỏi bật. Chừa lúc chạm, lúc vung hụt và lúc nắm nhau (DC-109)
+      const J = a.J, t = w.t, [root,mid,l1,l2] = LIMB_CHAIN[end], R = J[root], E = J[end], M = J[mid], L = l1+l2, ds = .06*L, da = L-ds, u = E.x-R.x, v = E.y-R.y, d = Math.hypot(u,v); if (d <= da) continue;
+      if ((w.sc.flow.grips || []).some(q => t > q.t0-.1 && t < q.t1+.1)) continue;
+      let e = 1; for (const c of w.sc.flow.contacts) if ((c.by === a.id ? c.part || 'handF' : c.to) === end) e = Math.min(e,clamp01(Math.abs(t-c.t)/.07)); for (const c of w.sc.flow.cues || []) if (c.sfx === 'vut' && c.by === a.id) e = Math.min(e,clamp01(Math.abs(t-c.t-.05)/.07));
+      const n = lerp(d,da+ds*(1-Math.exp(-(d-da)/ds)),e*e*(3-2*e)), side = u*(M.y-R.y)-v*(M.x-R.x), q = ik2(R.x,R.y,R.x+u/d*n,R.y+v/d*n,l1,l2,side >= 0 ? 1 : -1); J[mid] = q.j; J[end] = q.e;
+    }
     for (const a of w.actors) goiSan(a);
     if (typeof smearTrack === 'function') smearTrack(w);
     if (w.sc.flow.gon) gonStep(w);
@@ -925,7 +1002,8 @@ const Flow = (() => {
       if (c.am) w._am = {at:w.frame, n:c.am};
       if (c.white) w._white = {k:w.sc.flow.gon ? Math.min(.2,c.white) : c.white, at:w.frame, mau:w.sc.flow.gon && (w.sc.flow.sect?.[c.by] === 'tinhtuc' ? '150,90,255' : '255,196,96')};                                                    // lóe trắng một khung
       if (c.song) sectWave(w,a,c.song,c.k ?? 1,c.lech);
-      if (c.stop) { w.freeze = Math.max(w.freeze,c.stop); w._nan = null; }   // đánh hụt nện sàn cũng phải thấy nặng
+      if (c.stop) { w.freeze = Math.max(w.freeze,c.stop); if (!(w.sc.flow.rung && w.sc.flow.contacts.some(q => Math.abs(q.t-c.t) < .03))) w._nan = null; }   // flow.rung: cue khựng đi kèm cú chạm thì người trúng vẫn rung (DC-109)
+        // đánh hụt nện sàn cũng phải thấy nặng
       if (c.dust) w.dust(a,c.dust);
       if (c.land) w.land(a,c.land);
       if (c.ring && !gonFx(w)) w.ring(a.J[c.ring].x,a.J[c.ring].y,'#ffffff',620,.2,6);  // vòng sáng ở một khớp, để mắt nhìn vào tay nắm

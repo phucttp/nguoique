@@ -1,0 +1,47 @@
+{
+ "ghi_chu": "Dàn trống Nhật tự viết (dung_trong_dan.py), học phong cách, không lấy nhạc của ai. Chạy với --khong-mo-dau.",
+ "to_nhac": -21.5,
+ "tong": 1,
+ "tram": [
+  110,
+  -4
+ ],
+ "doan": [
+  {
+   "bai": "out/nhac/tap_2_c_trong.wav",
+   "moc": [
+    38.35,
+    38.35
+   ],
+   "luc": 0,
+   "den": 41.22,
+   "vao": 0.01,
+   "ra": 1.6
+  }
+ ],
+ "to": [
+  [
+   0,
+   5
+  ],
+  [
+   0.9,
+   5
+  ],
+  [
+   1.25,
+   1
+  ],
+  [
+   5.5,
+   0
+  ],
+  [
+   41.22,
+   0
+  ]
+ ],
+ "lui": 0.5,
+ "lui_nhe": 0.45,
+ "don": 3
+}

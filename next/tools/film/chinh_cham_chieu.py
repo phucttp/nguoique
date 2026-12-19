@@ -23,7 +23,7 @@ def canh(J,L,C):
     xong=set()
     for q in L:
         c=next((c for c in C if abs(c['t']-q['t'])<.006 and id(c) not in xong),None)
-        if c is None:continue
+        if c is None or c.get('giu_cho'):continue      # giu_cho: người soạn đã đặt chỗ đứng, các cú cách dưới .2 giây mà canh từng cú thì kéo qua kéo lại 150 px (DC-141)
         xong.add(id(c))
         hai=c.get('hand')=='B' and any(d is not c and abs(d['t']-c['t'])<.005 for d in C)      # hai đao cùng lúc: người dời theo đao trước, đao sau chỉ tự xoay
         o=J[c['by']].setdefault(round(c['t'],4),[0,0,{}])

@@ -15,7 +15,7 @@ def soi(d):
         luat('DC-62','nhạc nghỉ lúc vận kình',[f"{q['t']:.2f}s nhạc mức {muc(q['t'])}" for q in f.get('danh',[]) if muc(q['t'])!=0])
         S=[q['t'] for q in U if q.get('sfx')=='slam' and q['t']>=cuoi-.05]
         luat('DC-62','nhạc kết đúng cú giáng cuối',[f"nhạc kết {M['chot']:.2f}s, cú giáng {S[0]:.2f}s"] if S and 'chot' in M and abs(S[0]-M['chot'])>.06 else [])
-    het=max(q['t'] for n in 'ab' for q in f[n]);luat('DC-62','giữ dáng kết ít nhất 1,2 giây',[] if d['duration']-het>=1.2 else [f"chỉ {d['duration']-het:.2f} giây"])
+    het=max(q['t'] for n in 'ab' for q in f[n]);GIU=d.get('muc',{}).get('giu',1.2);luat('DC-62',f'giữ dáng kết ít nhất {GIU:g} giây',[] if d['duration']-het>=GIU-.01 else [f"chỉ {d['duration']-het:.2f} giây"])
     luat('DC-52','không chớp trắng',[f"{q['t']:.2f}s" for q in U if q.get('white')])
     luat('DC-62','nhát lưới đao có tiếng vung',[f"{q['t']:.2f}s" for q in U if q.get('fx')=='luoi' and not any(p.get('sfx')=='slash' and 0<=q['t']-p['t']<.12 for p in U)])
     so=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)

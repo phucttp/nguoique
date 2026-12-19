@@ -32,9 +32,9 @@ def quet_dia():
     return xong('lc_quet_dia',
      [A(0,0,'cung',r=0)]+quet(.5,118)+da_sau(1.24,216)+[A(1.74,206,'ho'),A(2.1,202,'ho')]+da_dep('mat',T,322)+[A(T+.7,352,'chuong_thu'),A(T+1.4,352,'chuong_thu')],
      [B(0,420,'thu'),B(.3,390,'dam'),B(.48,384,'dam'),D(B(.6,396,'nga_nhe'),H=176,l=.4,hd=-.3,hF=[120,80],hB=[-100,-80],fF=[-96,84],fB=[30,0]),D(B(.76,446,'gap'),H=146,l=.7,hF=[110,120],hB=[60,130],fF=[-70,30],fB=[70,0]),B(1.0,500,'thu')]+day(1.24,512,'bung',80)+[B(1.9,604,'gap_sau'),B(T-.02,612,'thu')]+van(T,T+.74,612,1070,290),
-     [H(.5,'kneeF','footF',short=16,low=86,freeze=4),H(1.24,'pelvis','footB'),K(T,'neck','footF',ang=-.35)],
+     [H(.5,'kneeF','footB',short=16,low=86,freeze=4),H(1.24,'pelvis','footB'),K(T,'neck','footF',ang=-.35)],
      vut((.42,1),(1.16,1),(T-.08,1.4))+[c(.2,'a',dust=1),c(.5,'a',dust=1.4),cham(T),roi(T+.74,1.7)],
-     phep=[P('tran','a',.02,.5,k=.9)]+don(.5,'footF','footF',.75)+don(1.24,'footB','pelvis',.9)+ho(1.66,T,'footF',ang=-.35)+thu(T+.7,T+1.4))
+     phep=[P('tran','a',.02,.5,k=.9)]+don(.5,'footB','footF',.75)+don(1.24,'footB','pelvis',.9)+ho(1.66,T,'footF',ang=-.35)+thu(T+.7,T+1.4))
 def xoay_than():
     """Thức 12, Xoay Thần Cước: đá vòng vào cổ, xoay lưng đạp hậu vào ngực, vận hổ xoay lái gót trúng cằm."""
     T=2.56
@@ -115,12 +115,12 @@ def phong_bao():
     """Thức 19, Phong Bạo Cước: đá vạt tung tay thủ, quét chân hất Đỏ ngã ngửa, bật lên cùng hổ bổ gót nện trúng ngực."""
     T=2.36
     return xong('lc_phong_bao',
-     [A(0,0,'cung',r=0)]+da_dep('mat',.44,80)[:9]+quet(1.06,186)[1:7]+[A(1.42,180,'ho'),A(1.66,180,'ho'),nhun(1.78,196),D(t=1.96,x=280,y=150,H=200,f=1,l=.2,hF=[100,-90],hB=[-60,60],fF=[90,160],fB=[-80,60],dang='dc_vot',face='grit')]+bo_got(T,470,60,62)+[D(t=T+.2,x=412,y=100,H=176,f=1,l=.2,hd=-.1,hF=[90,-60],hB=[-110,-20],fF=[70,70],fB=[-40,50],dang='dc_lui'),dap(T+.38,336),A(T+.6,326,'quy_dap'),A(T+.95,322,'chuong_thu'),A(T+1.5,322,'chuong_thu')],
+     [A(0,0,'cung',r=0)]+da_dep('mat',.44,80)[:9]+quet(1.06,186)[:8]+[A(1.42,180,'ho'),A(1.66,180,'ho'),nhun(1.78,196),D(t=1.96,x=280,y=150,H=200,f=1,l=.2,hF=[100,-90],hB=[-60,60],fF=[90,160],fB=[-80,60],dang='dc_vot',face='grit')]+bo_got(T,470,60,62)+[D(t=T+.2,x=412,y=100,H=176,f=1,l=.2,hd=-.1,hF=[90,-60],hB=[-110,-20],fF=[70,70],fB=[-40,50],dang='dc_lui'),dap(T+.38,336),A(T+.6,326,'quy_dap'),A(T+.95,322,'chuong_thu'),A(T+1.5,322,'chuong_thu')],
      [B(0,400,'thu')]+day(.44,352,'tay',60)+[D(B(.9,430,'thu'),hF=[110,-90],hB=[-90,-60]),B(1.04,444,'thu'),D(B(1.14,462,'bay_v'),H=170,l=-.5,y=40,fF=[190,190],fB=[150,120]),D(B(1.3,510,'bay_v'),H=150,l=-1.1,y=70,fF=[220,190],fB=[190,120]),B(1.46,570,'nam'),B(1.56,590,'nam',y=26),B(1.66,604,'nam'),B(T-.02,610,'nam')]+
       [D(B(T+.08,614,'nam'),H=26,hF=[60,-150],hB=[90,-130],fF=[190,130],fB=[210,80]),D(B(T+.2,622,'nam'),y=34,fF=[170,120]),B(T+.34,628,'nam'),B(T+1.0,628,'nam'),B(T+1.2,628,'chong_tay'),B(T+1.5,622,'day')],
-     [H(.44,'handF','footF',short=10,low=0),H(1.06,'kneeF','footF',short=16,low=86,freeze=4),K(T,'pelvis','footF',short=10,low=-24,ang=1.3)],
+     [H(.44,'handF','footF',short=10,low=0),H(1.06,'kneeF','footB',short=16,low=86,freeze=4),K(T,'pelvis','footF',short=10,low=-24,ang=1.3)],
      vut((.36,1),(.98,1.1),(T-.07,1.4))+[c(1.06,'a',dust=1.4),roi(1.46,.8),c(1.82,'a',sfx='jump',dust=1.4),cham(T),c(T,'b',land=2,dust=2,sfx='slam',k=1),c(T+.38,'a',land=.8)],
-     phep=[P('tran','a',.02,.5,k=.9)]+don(.44,'footF','handF',.7)+don(1.06,'footF','footF',.8)+ho(1.36,T,'footF','pelvis',ang=1.2)+thu(T+.8,T+1.5))
+     phep=[P('tran','a',.02,.5,k=.9)]+don(.44,'footF','handF',.7)+don(1.06,'footB','footF',.8)+ho(1.36,T,'footF','pelvis',ang=1.2)+thu(T+.8,T+1.5))
 def hoi_ma():
     """Thức 20, Hồi Mã Liên Cước: chân sau đá vòng vào sườn, xoay lưng ngoái đầu đạp hậu vào bụng, xoay tiếp gót lái trúng thái dương."""
     T=2.3
